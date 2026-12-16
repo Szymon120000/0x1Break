@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-NUMBER = re.compile(r"(?P<key>[A-Za-z][A-Za-z0-9_]*):?(?P<value>[^\s]+)")
+NUMBER = re.compile(r"(?P<key>[A-Za-z][A-Za-z0-9_]*)(?:=|:)(?P<value>[^\s]+)")
 TIME = re.compile(r"\bt=(?P<time>-?\d+(?:\.\d+)?)\b")
 
 
