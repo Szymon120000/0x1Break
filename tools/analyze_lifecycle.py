@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 NUMBER = re.compile(r"(?P<key>[A-Za-z][A-Za-z0-9_]*):?(?P<value>[^\\s]+)")
-TIME = re.compile(r"\\bt=(?P<time>-?\\d+(?:\\.\\d+)?)\\b")
+TIME = re.compile(r"\\bt=(?P<time>-?\\d+(?:\\.\\d+)?)\b")
 
 
 def parse_line(line: str, line_number: int) -> dict[str, Any] | None:
