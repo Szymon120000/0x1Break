@@ -702,3 +702,31 @@ patched iOS version. It does not ship a complete jailbreak or kernel exploit. Us
 it only on devices you own or are explicitly authorized to test. The app is
 provided as-is with no warranty; race experiments intentionally stress userclient
 teardown and can leave stale kernel objects or require a reboot.
+
+
+## v3.0 — passive lifecycle log analysis
+
+The v3.0 diagnostics milestone adds a parser for **saved** `tools/monitor.c`
+output. It does not modify the iOS app or inspect a live device/VM.
+
+Run the unit tests:
+
+```sh
+python3 -m unittest discover -s tools/tests -v
+```
+
+Convert an archived monitor log to JSON:
+
+```sh
+python3 tools/analyze_lifecycle.py /path/to/monitor.log -o lifecycle-report.json
+```
+
+The report preserves sample timestamps, sampled field changes, and the first
+sample where a previously observed watched tag is absent. Because the monitor
+uses periodic snapshots, tag absence does not prove object free, finalization,
+or the exact cleanup instant. Likewise, sampled `__ipc` and `__ipcFinal`
+values do not independently identify when finalization was scheduled or when
+`stop` ran. See [the v3 lifecycle report](notes/v3_lifecycle_report.md).
+
+This is offline analysis only; no new VM or physical-device measurements are
+claimed by the v3.0 tooling change.
