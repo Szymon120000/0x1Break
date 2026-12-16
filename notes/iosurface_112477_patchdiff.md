@@ -456,3 +456,53 @@ Goal: preempt `IOServiceClose` between `scheduleTerminatePhase2()` and `ipcExit(
   `scheduleFinalize(true)` if `__ipcFinal` was set; in either case
   `remove_by_owner` runs after the waiters finish, sweeping all late nodes.
   That matches the v1.9/v2.9 monitor timelines.
+
+## 15. v3.0 preparation — owner-UC lifecycle tracking in host monitor
+
+Goal: determine precisely why v2.9's `remove_by_owner` sweep still happened only
+after queued selector-17 waiters drained, by observing the victim UC's state
+transitions from host RAM rather than inferring them from node counts.
+
+### Verified owner offsets (27.0.1)
+
+- `IOService::isInactive()` at `0xfffffff008895540` loads `w21` from
+  `[x19, #148]` (`+0x94`) and returns bit 0, so `__state[0]` is at UC `+0x94`.
+- `IOUserClient::ipcExit` at `0xfffffff00af632a4`:
+  - decrements `__ipc` at `[x20, #156]` (`+0x9c`);
+  - on 1→0 calls virtual `isInactive()` (vtable `+664` / `0x298`);
+  - reads `__ipcFinal` at `[x20, #154]` (`+0x9a`) under `gIOObjectPortLock`,
+    clears it, and calls `scheduleFinalize(true)` at `0xaf63354` **before**
+    releasing the UC rwlock at `+0xb0` (`0xaf633a0`/`0xaf633b4`);
+  - the raw qword at `+0x98` includes the `+0x9a` byte and the upper half is
+    adjacent to `__ipc` at `+0x9c`, so it is logged as raw `wf98`.
+- Idle system-UCSanity check on current VM boot (registry total=3, tags `6`×2,
+  `a`×1): all three owner UCs show `ws0=0`, `wf98=0x32000000`, `wipcf=0`,
+  `wipc=0`, `wstarted=1`.
+
+### `tools/monitor.c` changes
+
+- Optional argv[6] = watch tag (default `0xE422`, pass `0xe500` for v2.9/v3.0
+  attempts).
+- Tracks first registry node with that tag; logs owner UC:
+  `wowner`, `wva`, `ws0` (`+0x94`), `wf98` raw (`+0x98`), `wipcf` (`+0x9a`),
+  `wipc` (`+0x9c`), `wstarted` (`+0xf0`), plus `wpresent`.
+- Continues polling the last owner UC after the watched node is swept, so
+  post-sweep `stop`, free, and same-type reuse transitions remain visible.
+- Compiles warning-free with `/usr/bin/clang -O2 -Wall -Wextra`; tested against
+  idle system UCs (`watch:0006`) and absent tag (`watch:e500`, `wpresent=0`).
+
+### How the next run discriminates the blockers
+
+- If `wipcf` becomes 1 while close still holds the UC lock (long close duration),
+  terminate phase2 reached `finalizeUserReferences` and set `__ipcFinal`.
+- If `wipc` then reaches 0 while selector-17 nodes are still being inserted and
+  `remove_by_owner` does not sweep them until drain completes, finalize was
+  queued but `_workLoopAction`/stop was delayed (investigate workloop gate or
+  phase-3 scheduling).
+- If `wipcf` never becomes 1 during the close, the terminate worker had not
+  reached phase2's `scheduleFinalize(false)` before close's `ipcExit`; need a
+  longer close preemption window or different worker scheduling.
+- If `wipc` remains >0 until all nodes are inserted and only then reaches 0,
+  waiters acquired the UC lock continuously before the worker's finalize check;
+  need to force a gap where `__ipc==0` while waiters are still queued (the
+  desired `scheduleFinalize(true)`-before-unlock path).

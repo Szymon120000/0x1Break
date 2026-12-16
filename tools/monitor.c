@@ -21,6 +21,16 @@ static inline uint64_t ld64(uint64_t off) {
     return v;
 }
 
+static inline uint32_t ld32(uint64_t off) {
+    uint32_t v;
+    memcpy(&v, mem + off, 4);
+    return v;
+}
+
+static inline uint8_t ld8(uint64_t off) {
+    return mem[off];
+}
+
 static uint64_t translate(uint64_t va) {
     if (va < 0xffff000000000000ULL) return 0;
     uint64_t e1 = ld64(l1_phys + ((va >> 36) & 0x7ff) * 8);
@@ -50,6 +60,7 @@ int main(int argc, char **argv) {
     uint64_t root_va = argc > 3 ? strtoull(argv[3], 0, 0) : 0xfffffe2adc424810ULL;
     double dur_ms = argc > 4 ? atof(argv[4]) : 10000.0;
     int interval_us = argc > 5 ? atoi(argv[5]) : 1000;
+    uint32_t watch_tag = argc > 6 ? (uint32_t)strtoul(argv[6], NULL, 0) : 0xE422;
     int fd = open(path, O_RDONLY);
     if (fd < 0) { perror("open"); return 1; }
     struct stat st; fstat(fd, &st);
@@ -58,14 +69,17 @@ int main(int argc, char **argv) {
     if (mem == MAP_FAILED) { perror("mmap"); return 1; }
 
     static uint32_t tagcnt[65536];
-    char prev[512] = "";
+    char prev[1200] = "";
     double t0 = now_ms(), last_heartbeat = t0;
     uint64_t head = root_va + 0x188ULL;
+    uint64_t last_watch_owner = 0;
     int polls = 0;
     while (now_ms() - t0 < dur_ms) {
         memset(tagcnt, 0, sizeof(tagcnt));
         int total = 0, other = 0;
         uint64_t ham_owner = 0, ham_key = 0, ham_va = 0, ham_next = 0, ham_prev = 0;
+        uint64_t watch_owner = 0, watch_key = 0, watch_va = 0;
+        int watch_found = 0;
         uint64_t cur = translate(head) ? ld64(translate(head)) : 0;
         while (cur && cur != head && total < 200000) {
             uint64_t p = translate(cur);
@@ -84,7 +98,27 @@ int main(int argc, char **argv) {
                 ham_key = key; ham_owner = owner; ham_va = cur;
                 ham_next = next; ham_prev = prev;
             }
+            if (tag == watch_tag && !watch_found) {
+                watch_found = 1;
+                watch_key = key; watch_owner = owner; watch_va = cur;
+            }
             cur = next;
+        }
+        // Keep watching the last owner UC even after its tagged registry node
+        // is swept, so post-sweep stop/free/reuse transitions remain visible.
+        if (watch_found) last_watch_owner = watch_owner;
+        uint32_t ws0 = 0, wipc = 0;
+        uint64_t wf98 = 0;
+        uint8_t wipcf = 0, wstarted = 0;
+        if (last_watch_owner) {
+            uint64_t op = translate(last_watch_owner);
+            if (op && op + 0xf8 <= memsize) {
+                ws0 = ld32(op + 0x94);
+                wf98 = ld64(op + 0x98);
+                wipcf = ld8(op + 0x9a);
+                wipc = ld32(op + 0x9c);
+                wstarted = ld8(op + 0xf0);
+            }
         }
         // build summary of interesting tags
         char tags[256]; int tn = 0;
@@ -94,12 +128,15 @@ int main(int argc, char **argv) {
             tn += snprintf(tags + tn, sizeof(tags) - tn, "%x:%u,", t, tagcnt[t]);
             if (tn > (int)sizeof(tags) - 32) break;
         }
-        char state[640], line[768];
+        char state[1200];
         snprintf(state, sizeof(state),
-            "total=%d helper=%u ham=%u extra=[%s] hamkey=%016llx owner=%016llx va=%016llx next=%016llx prev=%016llx",
-            total, tagcnt[0x4444], tagcnt[0xE422], tags,
+            "total=%d bad=%d helper=%u ham=%u extra=[%s] hamkey=%016llx owner=%016llx va=%016llx next=%016llx prev=%016llx watch:%04x wpresent=%d wkey=%016llx wowner=%016llx wva=%016llx ws0=%08x wf98=%016llx wipcf=%u wipc=%u wstarted=%u",
+            total, other, tagcnt[0x4444], tagcnt[0xE422], tags,
             (unsigned long long)ham_key, (unsigned long long)ham_owner,
-            (unsigned long long)ham_va, (unsigned long long)ham_next, (unsigned long long)ham_prev);
+            (unsigned long long)ham_va, (unsigned long long)ham_next, (unsigned long long)ham_prev,
+            watch_tag, watch_found, (unsigned long long)watch_key,
+            (unsigned long long)last_watch_owner, (unsigned long long)watch_va,
+            ws0, (unsigned long long)wf98, wipcf, wipc, wstarted);
         double nw = now_ms();
         if (strcmp(state, prev) != 0) {
             printf("t=%.3f %s\n", nw - t0, state);

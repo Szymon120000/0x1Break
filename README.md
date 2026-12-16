@@ -570,8 +570,17 @@ diagnostics match device semantics.
 - `tools/monitor.c` — compiled with `/usr/bin/clang -O2` (the environment's `gcc`
   shim is broken); polls the registry list every ~1.2 ms from host RAM and logs
   tag counts, tag changes, `ham` (tag `0xE422`), and extra tags (`bee0`, `bed0`,
-  …). Defaults `/proc/71261/fd/8`, L1 `0x5414000`, root `0xfffffe2adc424810` are
-  specific to one VM boot; re-detect L1/root after rebooting the VM.
+  …). Optional 6th argument = watch tag (hex, default `0xE422`); for the first
+  node with that tag it also tracks the owner UC's lifecycle fields and keeps
+  tracking that owner after the node is swept:
+  - `ws0` = `+0x94` (`__state[0]`, bit 0 = inactive);
+  - `wf98` = raw qword at `+0x98`;
+  - `wipcf`/`wipc` = byte at `+0x9a` (`__ipcFinal`) and word at `+0x9c` (`__ipc`);
+  - `wstarted` = byte at `+0xf0` (UC started flag).
+  Defaults `/proc/71261/fd/8`, L1 `0x5414000`, root `0xfffffe2adc424810` are
+  specific to one VM boot; re-detect L1/root after rebooting the VM. Verified
+  against idle system UCs (`ws0=0`, `wf98=0x32000000`, `wipcf=0`, `wipc=0`,
+  `wstarted=1`).
 
 ### Typical VM loop
 
@@ -582,7 +591,8 @@ python3 /tmp/opencode/vmtool.py term com.nottelling.israce
     --launch com.nottelling.israce --cid 3
 
 # start host monitor, tap button, read guest log
-./tools/monitor /proc/71261/fd/8 0x5414000 0xfffffe2adc424810 20000 1000 \
+# optional final arg is the tag to watch (e.g. 0xe500 for preempt-race attempts)
+./tools/monitor /proc/71261/fd/8 0x5414000 0xfffffe2adc424810 20000 1000 0xe500 \
     > /tmp/opencode/mon.txt 2>&1 &
 python3 /tmp/opencode/vmtool.py tap 215 210
 python3 /tmp/opencode/vmtool.py read \
@@ -651,9 +661,11 @@ experiments; this README summarizes the same arc.
    close delayed to ~264ms and hogs stopped immediately after close, the
    terminate worker's `remove_by_owner` still ran only after the last queued
    selector-17 waiter drained (monitor saw all 240 `e500` nodes swept together).
-   Need a different way to reach finalize while waiters are still queued, e.g.
-   get `__ipcFinal=true` and force an `ipcExit` to call `scheduleFinalize(true)`
-   before the waiter queue drains, or exploit another lifecycle path.
+   The host monitor now exposes the owner UC's `__ipc`/`__ipcFinal`/started/
+   inactive fields (`watch:<tag>`), so the next VM run can show directly whether
+   terminate phase2 sets `__ipcFinal` while close still holds the UC lock, and
+   exactly when the last `ipcExit` queues finalize relative to waiter drain and
+   `remove_by_owner`.
 3. **Stale node survival confirmation.** Once any node survives cleanup, use the
    host monitor to verify the node remains in `root+0x188` after `stop`, then
    reclaim the owner slot with same-type UCs bound to the trigger surface.
