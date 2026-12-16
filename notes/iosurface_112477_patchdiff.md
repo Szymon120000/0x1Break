@@ -1,0 +1,376 @@
+# CVE-2026-112477 — iOS 27.0.1 (24A446) IOSurfaceRootUserClient registry UAF
+
+Target device: iPhone 15 Pro Max (iPhone16,2, A17 Pro, `H15.h`, **no `HAS_MTE`**).
+Fixed in 27.2 (24B119), xnu-13432.42.3~28 vs 27.0.1 xnu-13432.2.10~2.
+
+## 1. Patch diff (27.0.1 -> 27.2)
+
+- `IOSurfaceRoot::register` (27.0.1 `0xfffffff00a0253c0`): in 27.2, under the root node-list
+  lock, reads sticky byte `self+0xf1` and returns `kIOReturnNotAttached (0xe00002d8)` if set.
+  27.0.1 has no `+0xf1` accesses at all.
+- `IOSurfaceRoot::remove_by_owner` (27.0.1 `0xfffffff00a025634`): in 27.2, sets `self+0xf1 = 1`
+  under the same lock.
+- `IOSurfaceRootUserClient::stop` (`0xfffffff00a02a5ac` in 27.0.1):
+  - 27.0.1 order: clear `+0xf0` started flag -> `client_stopped(root,self,task)`
+    (`0xa027be0`) -> `root` task-cleanup (`0xa024380`) -> `remove_by_owner(root,self)`
+    (`0xa02a65c`) -> `super::stop`.
+  - 27.2 order: `remove_by_owner` first (sets sticky `+0xf1`), then the rest.
+- Race: selector 17 (register, async-only) can be in flight when close reaches
+  `remove_by_owner`. It acquires the root lock after removal, inserts a node owned by the
+  dying UC, and completes while the UC still has in-flight refs. When those refs drop, the
+  UC is freed and the node remains in the registry with a dangling `owner` pointer.
+  On 27.2 the sticky `+0xf1` check under the same lock rejects that late registration.
+
+## 2. Selector dispatch (T1 at `0xfffffff0081ee890`, stride `0x28`)
+
+Each entry is `{ fn, scalarInCount, structInSize, scalarOutCount, structOutSize, allowAsync, pad, checkEntitlement }`.
+Raw fn pointer low32 + fileset base `0xfffffff007004000`.
+
+| sel | thunk / fn | scalarIn | structIn | scalarOut | structOut | async |
+|----|----|----|----|----|----|----|
+| 0  | `0xa0283e4` s_create_surface | 1 | variable (`0xffffffff`) | 0 | `0xc68` | 0 |
+| 4  | `0xa0285fc` -> `0xa02b180` | 1 | 0 | 0 | `0xc68` | 0 |
+| 14 | `0xa028b24` -> `0xa02c6cc` | 2 | 0 | 0 | 0 | 0 |
+| 15 | `0xa028b38` -> `0xa02c7e0` | 2 | 0 | 0 | 0 | 0 |
+| 17 | `0xa028bc4` -> `0xa0253c0` | 0 | 24 | 0 | 0 | 1 |
+| 18 | `0xa028bec` -> `0xa0254c4` | 0 | 24 | 0 | 0 | 0 |
+
+### Selector 17 (register)
+- Requires `args->asyncReference != NULL` (async only), else `kIOReturnBadArgument`.
+- `structureInput[3] = {in0,in1,in2}` (24 bytes).
+- Takes root node-list lock `root+0x150` (`0xa03910c` -> `0xa7e5fe0` lck_mtx_lock;
+  unlock `0xa03912c` -> `0xa7e6b18`).
+- Walks list head `root+0x188` (tail `root+0x190`), duplicate check is
+  `node+0x20 == in1 && node+0x58 == self` -> `kIOReturnNotAttached`-style error `0xe00002bd`.
+- Allocates node from kalloc_type view `0xfffffff0081f0ff0` (size `0x60`, bucket 96):
+  `adrp x0,#...` at `0xa02542c`, `add x0,x0,#0xff0`, call `0xa03916c`.
+
+### Node layout (0x60 bytes)
+- `+0x00` next, `+0x08` prev
+- `+0x10` reference[0] overwritten by kernel to `wake_port | kIOUCAsync64Flag(1)`
+- `+0x18` = in0
+- `+0x20` = in1
+- `+0x28..+0x48` **uninitialized kernel heap** (leaked via notification refs 3..7)
+- `+0x50` = in2
+- `+0x58` = owner `IOSurfaceRootUserClient*`
+
+### Selector 18 (unlink)
+- Takes root lock, matches `node+0x20 == structureInput[1] && node+0x58 == self`, unlinks and
+  frees node. Cannot unlink another owner's stale node.
+
+### Selector 14/15 (lock/unlock a bound surface)
+- `scalarInput` is `uint64_t[2]`; thunk reads `w1 = *(u32*)(in+0)`, `w2 = *(u32*)(in+8)`.
+  So `in[0] = surfaceID`, `in[1] = category` (0 or 1 only).
+- Calls `getSurfaceClient(self, handle, &client)`. Then `client+0x40` PAC-signed
+  `IOSurface*`, calls `IOSurface::increment_use_count_for_category` (`0xa012a50`) /
+  `decrement_use_count_for_category` (`0xa012b9c`).
+
+### Selector 4 (bind existing global surface ID into calling UC)
+- `scalarInput[0] = surfaceID`; `structureOutput` size must be `0xc68`.
+- Calls `getSurfaceClient(self,id)` first; if already bound (`returns 1`), exits with error
+  (+5, `0xe00002c5`). Fresh UC: `count=0` so not bound.
+- Then `IOSurfaceRoot::find_surface(root,id,task,uc)` (locked wrapper `0xa0235bc`, checks
+  surface's owning task at `surface+0x170` == current task), creates `IOSurfaceClient`
+  (`0xa01b380`), `set_surface_handle` (`0xa02ee08`), `add_client_buffer`, fills output
+  via `0xa01bcfc`:
+  - output+0x18 (u32) = surface ID (`client+0x38`, copied from `IOSurface+0x10`)
+  - output+0x00.. = qwords from `client+0x50`, etc.
+- This is the bridge to get app-created/framework-created surfaces bound into app-owned UCs.
+
+## 3. Walker / dispatcher / notification
+
+- `IOSurface::decrement_use_count_for_category` (`0xa012b9c`): when per-category use count
+  transitions to 0, loads global root `[global+3840]`, calls
+  `IOSurfaceRoot::walker(root, 0, surface)` at `0xa012cb0` -> `0xa0255c0`.
+- Walker (`0xa0255c0`): locks `root+0x150`; iterates nodes from `root+0x188`; for each node:
+  `dispatcher(owner=[node+0x58], node, 0, handle=[surface+0x10])` (`0xa02f218`).
+  Walker does not validate that the owner UC is still alive.
+- Dispatcher (`0xa02f218`):
+  - locks `[owner+0xd8]` (`0xa03910c` on `owner+0xd8`); calls
+    `getSurfaceClient(owner, handle, &client)` (`0xa02eb9c`); unlocks `owner+0xd8`.
+  - On success (handle exists in owner's table and token matches), stores args
+    `{w21=x2=0, w20=handle}` at sp+8 and calls
+    `0xa03933c(node+0x10, 0, &args, 2)` -> `_sendAsyncResult64` (`0xaf6592c`).
+  - On failure it skips silently (no MTE trap on A17 if memory readable).
+- `getSurfaceClient` (`0xa02eb9c`):
+  - rejects `handle==0` or `handle >= [owner+0x110]`;
+  - base `[owner+0x108]`, slot `base+handle*8`;
+  - authenticates slot (`autda` key `0xf69b`, slot addr), requires `[slot+0x10] == [owner+0x118]`
+    token else traps (`0xc472` / cold trap `0xa02e818`);
+  - returns IOSurfaceClient*.
+
+### Async notification layout (user receive buffer)
+64-bit task: `reference[0]` has bit0 `kIOUCAsync64Flag` set by kernel (`wake_port|1`).
+`_sendAsyncResult64` sends `msgh_id = 53`. User-visible layout (confirmed from
+`OSMessageNotification.h`, `IOUserClient.cpp`, disassembly):
+- `[0x00]` msgh_bits (u32), `[0x04]` msgh_size (u32; for numArgs=2 = `120`),
+  `[0x08]` remote, `[0x0c]` local, `[0x10]` voucher, `[0x14]` msgh_id=53.
+- body at `0x18`:
+  - `+0x00` size = `4 + numArgs*8` (20 for 2 args)
+  - `+0x04` type = 150 (`kIOAsyncCompletionNotificationType`)
+  - `+0x08` reference[0] = 0
+  - `+0x10` reference[1] = node+0x18 = in0
+  - `+0x18` reference[2] = node+0x20 = in1
+  - `+0x20..+0x40` reference[3..7] = node+0x28..0x48 (5 uninitialized kernel qwords)
+  - `+0x48` result (u32) = 0
+  - `+0x4c` args[0] (u64 packed, unaligned) = 0
+  - `+0x54` args[1] (u64) = handle (surface ID)
+  - body rounded up to 8-byte alignment (trailing 4 pad bytes for numArgs=2)
+- i.e. absolute user offsets for numArgs=2: ref1 @0x28, ref2 @0x30, ref3..7 @0x38..0x58,
+  result @0x60, arg0 @0x64, arg1 @0x6c; total size 120.
+
+## 4. Root / UC object layouts
+
+- `IOSurfaceRoot`: node-list lock `+0x150`; node head `+0x188`, tail `+0x190`;
+  surface-ID lock `+0x140`; surface array `+0xd0`, count `+0xd8`, cached free index `+0xe0`,
+  free bitmap `+0xe8`, bitmap qwords `+0xf0`.
+- `IOSurfaceRootUserClient`: typed view `0xfffffff0081f1370`, size `0x148` (bucket 368):
+  - `+0xd8` lock (dispatcher takes this on `owner`)
+  - `+0xe0` second lock, `+0xe8` root, `+0xf0` started bool, `+0xf8` PAC-signed task
+  - `+0x108` handle array base, `+0x110` count, `+0x118` token OSObject
+  - `+0x138` object
+- Handle table allocation `alloc_handles` (`0xa02fc40`): allocates array sized
+  `[root+0xd8]*8`, copies/re-signs old entries; destructor `0xa02a1d0` authenticates,
+  releases surface clients, zeroes/frees array, clears `+0x108/+0x110`.
+- `IOSurface`: surface ID at `+0x10`. `IOSurfaceClient`: surface ID `+0x38`,
+  PAC-signed IOSurface* `+0x40`, use/lock state `+0x90`, buffer pointer `+0x3f0` region etc.
+- Surface IDs allocated from bitmap at root+0xe8, freed/reused (so IDs are small/reused).
+
+## 5. Exploit constraints / state
+
+- iPhone 15 Pro Max has no MTE: freed owner is not trapped by tag mismatch. Freeing victim
+  without reclaim is silent as long as destructor zeroed handle fields (`+0x108/+0x110`).
+- Same-type reclaim uses new `IOSurfaceRootUserClient` objects (same kalloc_type view, bucket
+  368). Opening replacements from hammer threads (likely freeing CPU) plus main thread should
+  reclaim the victim slot; cross-type reclaim is possible in principle but kmem_shuffle
+  randomizes view->zone mapping and fields must satisfy dispatcher (`+0xd8` lock,
+  `+0x108` base, `+0x110` count, `+0x118` token) — avoid for now.
+- To get a notification from a stale node, the owner address must be reclaimed by a live UC
+  whose handle table contains the handle passed by the walker (`[surface+0x10]` = SID of the
+  surface being unlocked). Bind that SID to every replacement UC with selector 4.
+- Trigger walker deterministically: selector 14 (lock, cat 0) then selector 15 (unlock, cat 0)
+  on any UC with the SID bound; unlock decrement to 0 invokes walker inline before the
+  unlock trap returns.
+- Leak potential: ref3..ref7 expose 5 qwords of uninitialized node heap (bucket 96) ->
+  first kernel pointer leak candidate for KASLR/heap layout. ref2 is attacker key.
+- No kernel r/w yet.
+
+## 6. v0.2 oracle app (`exploit/israce/main.m`)
+
+- `2. Live Oracle`: creates surface, opens UC, selector 4 bind, selector 17 async register
+  with `in={ORACLE_MAGIC, key, 0xEF01}`, selector 14 lock + selector 15 unlock, drains wake
+  port and prints parsed notification + raw hex. Expect one id=53 size=120 type=150 message
+  with ref1=`4f5241434c450001`, ref2=key, res=0, arg1=surface id.
+- `3. Stale Oracle x10`: each attempt opens victim UC, 12 hammer threads loop selector 17
+  with distinct keys (tag in bits 32..47), closes victim during hammer, threads then open
+  8 replacement UCs each on the CPU where in-flight calls returned (plus 16 main-thread
+  replacements), binds current surface SID via selector 4 to all replacements, triggers
+  walker via selector 14/15, drains wake port. A marked wake with an old key proves stale
+  registry node + owner reclaim and leaks ref3..ref7.
+- Old sanity/Kimi/Race++ buttons retained.
+
+## 7. v0.4 fix: surface ownership is cleared by stop
+
+`IOSurfaceRootUserClient::stop` calls `0xa024380(root, task)` (after `client_stopped`,
+before `remove_by_owner`). That routine walks the root's surface list (`root+0x90` via
+`+0x18` next links), authenticates each surface's task pointer at `surface+0x170`, and if
+it equals the closing UC's task it stores 0. `find_surface` rejects a task mismatch unless
+the calling UC already has that handle bound. Consequence: any surface created *before*
+`IOServiceClose(victim)` can no longer be newly bound to replacement UCs with selector 4
+after the close. That is why v0.2 showed `bind=0` on all 112 replacements.
+
+v0.4 creates the trigger surface **after** closing the victim and opening the replacement
+UCs, then binds that fresh SID to every replacement and triggers selector 14/15 on one of
+them. Boot-clearing stale nodes from earlier v0.2 runs before testing v0.4 is advisable:
+the walker traverses all registry nodes, including leftovers with dangling owners.
+
+## 8. v0.4 result and v0.5 timing changes
+
+v0.4 on device: 10/10 stale attempts showed `bind=112`, `lk=0x0`, `uk=0x0`, `wake=0`.
+So the post-close fresh-surface fix works and selector 14/15 driven walker runs, but no
+stale-node notification was observed.
+
+v0.5 changes:
+- `MAX_HAMMER` 12 -> 32 and `dur=` counter (successful selector-17 calls completing while
+  `IOServiceClose` is in progress) to measure overlap with close.
+- Removed replacement opens from hammer threads. Userclient finalization is deferred via
+  `scheduleFinalize(true)` to the IOKit terminate worker (`ipcExit`/`gIOFinalizeList`), so
+  spraying immediately after close could happen before the victim is actually freed.
+- After close/join, sleeps 10 ms, then sprays up to 256 same-type
+  `IOSurfaceRootUserClient`s from 16 threads before creating/binding the fresh trigger
+  surface and firing the walker.
+
+## 9. v0.7 race design: keep queued selector-17 calls behind `remove_by_owner`
+
+Key lifecycle detail confirmed from `is_io_service_close` + `IOSurfaceRootUserClient::clientClose`
+(vtable `+0x560` -> `0xa02a6a0` -> `IOService::terminate(0)`):
+
+- `IOSurfaceRootUserClient::start` (`0xa02a458`) sets `IOUserClientDefaultLocking`,
+  `IOUserClientDefaultLockingSetProperties`, and
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` on the UC, so external methods and
+  close serialize on the UC's IPC rwlock in write mode.
+- `is_io_service_close` -> `ipcEnter(kIPCLockWrite)` -> `clientClose()` -> `terminate(0)` ->
+  `ipcExit(kIPCLockWrite)`. `terminate(0)` only marks the service inactive and queues the
+  asynchronous terminate worker; the worker later calls `IOSurfaceRootUserClient::stop`
+  (`0xa02a5ac`) without taking the UC IPC lock.
+- Therefore selector-17 threads that are already blocked in `ipcEnter` during close become
+  pending writers behind close. When close unlocks, they execute concurrently with the
+  terminate worker's `stop`/`remove_by_owner`. A selector-17 call that inserts its registry
+  node after `remove_by_owner` has finished produces the stale node.
+- v0.4/v0.5 stopped hammering immediately after `IOServiceClose` returned and had only 32
+  threads. A pending selector-17 call is fast, so the whole queue could drain before the
+  terminate worker reached `remove_by_owner`.
+
+v0.7 changes:
+- Prefill the victim UC with `PREFILL_NODES=2048` selector-17 nodes before starting the
+  race. This makes selector-17's duplicate scan O(N) under the root lock and makes
+  `remove_by_owner` walk/free 2048+ nodes while holding that lock.
+- Raise hammer threads from 32 to 128 (128 KiB stacks) so the IPC-lock queue is deep.
+- Add `aft=` counter (successful selector-17 calls completing after `IOServiceClose`
+  returned), alongside `dur=` and `pre=`.
+- Raise reclaim spray to 32 threads x 32 = 1024 same-type UCs and wait 50 ms after join for
+  the terminate worker to finish `remove_by_owner` and finalization before spraying.
+- Trigger surface is still created after spray and bound into every replacement UC.
+
+Expected new diagnostics:
+- `pre=2048/2048` means the victim registry was prefilled.
+- `aft>0` means selector-17 calls were still draining after close returned.
+- Heartbeat is still `wake>0` with `MARKER`/`key`/`ref3..7` in the wake notification.
+
+## 10. v0.7 freeze analysis -> v0.8
+
+v0.7 froze the app on device. Root cause not proven from a log yet, but two v0.7-only hazards are clear:
+
+- `IOUserClient::ipcEnter()` takes the client rwlock first and increments `__ipc` only after
+  acquiring it. `is_io_service_close` holds the write lock, calls `terminate(0)`, then in
+  `ipcExit()` sees `__ipc==0`, `isInactive()`, and `__ipcFinal` set, and calls
+  `scheduleFinalize(true)` *before* unlocking. Queued selector-17 writers are not counted in
+  `__ipc`, so the terminate worker can finalize/free the UC while 128 hammer threads are still
+  blocked on the UC's embedded rwlock. v0.7 then calls `pthread_join` on all of them, which can
+  block forever if a waiter is stuck on freed/reused lock memory.
+- v0.7 logged nothing between the start of the attempt and the final line, so a stall at
+  prefill, close, thread drain, spray, bind, or walker looked like a freeze.
+
+v0.8 changes:
+- `MAX_HAMMER=64`; hammer threads are created detached and share a heap-leaked `RaceShared`
+  (never touches stack after the attempt can return).
+- No `pthread_join`: wait up to `HAMMER_DRAIN_TIMEOUT_MS=200` for the `active` counter to reach
+  zero, log `stuck=N`, and continue regardless.
+- Stage logs: prefill time `pre=OK/N(Nus)`, `th=N close=...us reg=.. dur=.. aft=.. drain=..us stuck=N`,
+  `spray repl=N`, `bind=B/O sid=.. walking...`, then the final result line.
+- Spray reduced to 32 threads x 16 = 512 same-type UCs.
+
+If v0.8 still stalls, the last logged stage pinpoints it:
+- stops before first line after the title -> prefill/thread creation
+- stops at `... th=N close=...` or "walking..." -> kernel-side deadlock (possibly race hit)
+- finishes all 10 lines without `wake>0` -> no stale node / no reclaim / no notification
+
+## 11. v0.8 device result and v0.9 timing fix
+
+v0.8 ran cleanly (no freeze) but 0 hits. Representative log per attempt:
+`pre=2048/2048(14000us) th=64 close=26..73us reg=84..269 dur=3..26 aft=4..30 drain=630..1343us stuck=0 wake=0`
+
+Analysis:
+- `aft` is the number of selector-17 calls that were already inside the kernel (blocked on the
+  UC client IPC rwlock) when close ran and completed after `IOServiceClose` returned. The port
+  kobject is disabled synchronously in `terminatePhase1` via `destroyUserReferences`, so no new
+  calls can enter after close returns; only these in-flight waiters can execute after close.
+- With only `aft=4..30` waiters and each register taking ~a few microseconds, the whole queue
+  drains in tens of microseconds, well before the async IOKit terminate worker reaches
+  `stop`/`remove_by_owner`. Every late-registered node is still removed, so nothing is stale.
+- (Holding an extra send right on the connect port does not help: `destroyUserReferences`
+  disables the ICONNECT kobject during `terminatePhase1`.)
+
+v0.9 changes:
+- Increase `PREFILL_NODES` from 2048 to **16384** (~1.5 MB of 0x60 registry nodes). Selector-17
+  duplicate scan is O(N) under the root lock, so each call takes ~80 us; 64 hammer threads form
+  a deep queue and drain for several ms after close, long enough for the terminate worker to run
+  `remove_by_owner`. `remove_by_owner` itself must also walk/free 16384 nodes while holding the
+  root lock, forcing the next queued waiter to block on the root lock and then register after
+  removal (the stale node).
+- `HAMMER_DRAIN_TIMEOUT_MS=1000`, drain poll 100 us.
+- Expected: `pre=16384/16384(~800-1000ms)`, `aft` much larger than before, and `wake>0` with
+  marker/key/ref3..7 if the stale node is reclaimed by one of the 512 replacement UCs.
+
+## 10. v1.6–v2.0 diagnostics (VM + physical device)
+
+- v1.6–v1.8 "early walker": binding both victim and a separate trigger UC to a
+  surface *before* close lets selector 14/15 walker deliver notifications for
+  late victim registry nodes. Proves walker + owner/handle lookup + async
+  notification works for nodes registered after close.
+- v1.9 timeline (helper-UC prefill 16384, victim zero prefill, 64 hammer threads,
+  all keys from victim):
+  - close=716us; walker rounds at t=2.1/8.3/15.6/21.1ms saw 125/140/156/166
+    marked nodes (active threads 56/41/24/15).
+  - at t=30.3ms active=0, walker saw 0 marked nodes: finalize/stop's
+    `remove_by_owner` ran only after the last selector-17 call finished and
+    cleared *all* late nodes.
+  - Explains v0.9/v1.5 stale-oracle `wake=0`: there were no stale nodes left
+    by the time the post-drain spray/walk ran.
+- v2.0 post-close register test: `mach_port_mod_refs(victim, SEND, +1)` then
+  `IOServiceClose(victim)`; extra uref does NOT keep connection usable:
+  - VM: sentinels gone t=3256us; post-close selector17 -> 0x10000003
+    (MACH_SEND_INVALID_DEST), dur=119us; drop extra uref -> 0x11; spray 512,
+    fresh surface bind 512/512, post-reclaim walker wake=0 at t=294207us.
+  - Physical iPhone 15 Pro Max (iPhone16,2, 27.0.1 24A446, ISRace-2.0):
+    sanity + live oracle passed (`id=0xb`, wake size=120 type=150 marker OK);
+    sentinels gone t=1637us; post-close selector17 -> 0x10000003, dur=9us;
+    drop extra uref -> 0x11; spray 512 + fresh bind 512/512; post-reclaim
+    walker wake=0 at t=43112us.
+  - Device matches VM semantics; device is ~2x faster to sentinel removal and
+    ~7x faster through spray+bind than VM.
+- Remaining core gap: make a selector-17 registration execute after
+  finalize/remove_by_owner (or find another route to leave a node behind for a
+  freed/reclaimed UC). Kernel r/w not yet achieved.
+
+## 12. v2.1–v2.4, host-RAM inspection, and physical-device v2.4
+
+### v2.1–v2.4 summary
+- v2.1 fine timeline was flawed; v2.2/v2.3 storm attempts stalled on the VM
+  `IOSurfaceRoot` child limit (`kIOServiceBusyMax`=1023): opening >~1000 UCs
+  concurrently makes `IOService::attach` spin on "stalling for detach from
+  IOCoreSurfaceRoot". v2.4 fixes this by creating the fresh trigger surface
+  before the 896-UC storm.
+- VM v2.4 result: `helperpre=16384/16384`, `close=456us`, `drain go=15738us
+  zero=26314us reg=202/203 aft=63`, `storm 896/896 ~292ms`,
+  `bind=896/896 63498us`, `walker marked=0 hits=0`.
+
+### Host-side VM RAM introspection
+- QEMU guest RAM memfd is readable from the host (`/proc/<pid>/fd/N`, 8 GiB,
+  `memfd:vphone-ram`). Added `tools/guestmem.py` for scanning/VA translation
+  and `tools/monitor.c` (compiled with `/usr/bin/clang`, not the broken `gcc`
+  shim) for ~1.2ms full registry-list polling.
+- VM 16KiB page tables located in the current boot: L1 memfd `0x5414000`,
+  L2 `0x6d44000`, L3 `0x9164000`; guest RAM base in PTEs is `0x70000000`.
+  Translation verified against all 16,384 helper nodes.
+- `IOSurfaceRoot` object on current VM boot: VA `0xfffffe2adc424810`,
+  registry list head at `root+0x188` (`0xfffffe2adc424998`), head->next =
+  newest node. Node layout confirmed: +0 next, +8 prev, +0x10 async,
+  +0x18 in0 magic, +0x20 key, +0x50 in2, +0x58 owner UC.
+- Baseline v2.4 storm timeline with host monitor: helper nodes reach 16,384 at
+  t≈1984.7ms, hammer (`0xE422`) nodes start t≈1987.2ms, rise to 236 by
+  t≈2046.7ms, then **all 236 disappear in a single <1.2ms poll at t≈2049.4ms**.
+  Final list is helper 16,384 + 3 pre-existing system nodes, ham 0. No stale
+  hammer node survived. (close time still inferred; v2.5 will add helper-node
+  stage markers so host monitor can align close return and active=0 exactly.)
+
+### Physical iPhone 15 Pro Max v2.4 (ISRace-2.4.ipa)
+- Stale Oracle x10: no hit in 1 attempt; spray `repl=512`, `bind=512/512
+  sid=0x92`, `lk=0x0 uk=0x0 wake=0`.
+- Storm timeline:
+  - `helperpre=16384/16384 (680971us)`
+  - `th=64 close=73us(0x0)`
+  - `drain activeEnd=0 minActive=0 go=5313us zero=5916us reg=109/109 aft=64`
+  - `fresh surface sid=0x92 created`
+  - `storm progress: 896/896 at t=31534us`, `storm: repl=896 at t=31643us`
+  - `bind=896/896 sid=0x92 binddur=2841us`
+  - `pre-walker drain=0`
+  - `walker lk=0x0 uk=0x0 dur=189us marked=0 hits=0 other=0`
+- Device vs VM v2.4: helper prefill 0.681ms? no 681ms vs 1248ms (1.8x faster);
+  close 73us vs 680us (~9x faster); drain zero 5.9ms vs 31.6ms (~5.3x faster);
+  storm ~31.6ms vs 327ms (~10x faster); bind 2.8ms vs 64.8ms (~23x faster);
+  walker 189us vs 1307us (~7x faster). Semantics match; device remains much
+  faster, so the race window is tighter on real hardware.
+- Next: v2.5 stage markers + host-monitored VM run to determine whether
+  `remove_by_owner` sweep occurs before, during, or after waiter drain, and
+  whether anything serializes stop behind the blocked selector-17 callers.
