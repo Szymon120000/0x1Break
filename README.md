@@ -1,37 +1,679 @@
-# ISRace — iOS 27.0.1 IOSurfaceRootUserClient registry UAF research
+# ISRace — CVE-2026-112477 (iOS 27.0.1) research & diagnostics
 
-Research and diagnostic app for **CVE-2026-112477** on **iOS 27.0.1 (24A446)**,
-targeting iPhone 15 Pro Max (iPhone16,2 / A17 Pro), with VM diagnostics on
-`vresearch101`.
+ISRace is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
+registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
+**iPhone 15 Pro Max (iPhone16,2 / A17 Pro)**. The bug class was fixed in **iOS 27.2
+(24B119)** by adding a sticky root flag checked under the registry lock.
 
-> **Status:** work in progress. ISRace is currently a diagnostic/instrumentation
-> harness for the registry-node lifecycle race. It does **not** yet provide
-> kernel read/write or a complete jailbreak.
+> **Status: work in progress — no kernel read/write yet.**
+> ISRace currently proves the notification/walker pipeline end to end and measures
+> teardown timing, port lifetime, and registry-node lifetime under race attempts.
+> It does **not** contain a working kernel exploitation primitive, KASLR leak, or
+> jailbreak payload. The repo documents both what worked and every hypothesis that
+> failed, so the next step does not repeat dead ends.
 
-## Repository layout
+The app was built for a personal device on iOS 27.0.1 and tested in a local
+`vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
+as well as by sideloading onto the physical iPhone 15 Pro Max.
 
-- `exploit/israce/` — Theos app source (`main.m`, `Makefile`, `Resources/Info.plist`)
-- `tools/` — kernel disassembly helpers and host-side VM RAM/registry inspection tools
-- `notes/iosurface_112477_patchdiff.md` — kernel patch diff, reverse-engineering offsets,
-  lifecycle analysis, and experiment results
-- `inputs/public/` — public reference material
-- `build/` — signed diagnostic IPA builds
+---
 
-Apple kernelcaches, decoded kernel images, symbol maps, logs, and local build
-artifacts are intentionally excluded from the repository.
+## Table of contents
 
-## Current focus
+1. [Quick start / building](#quick-start--building)
+2. [The vulnerability](#the-vulnerability)
+3. [Target, environment, and constraints](#target-environment-and-constraints)
+4. [Kernel internals](#kernel-internals)
+5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
+6. [The ISRace app](#the-israce-app)
+7. [Experiment history (v0.1 → v2.9)](#experiment-history-v01--v29)
+8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
+9. [Repository layout](#repository-layout)
+10. [Current blockers and next steps](#current-blockers-and-next-steps)
+11. [Build hashes and artifacts](#build-hashes-and-artifacts)
+12. [Scope / responsible use](#scope--responsible-use)
 
-The app tests whether a selector-17 registry registration can land after
-`IOSurfaceRoot::remove_by_owner` runs during userclient teardown, leaving a
-registry node owned by an inactive/freed `IOSurfaceRootUserClient`. See
-`notes/iosurface_112477_patchdiff.md` for the full analysis and test log.
+---
 
-## Build
+## Quick start / building
 
-The app is built with Theos:
+The app is a plain Theos application (`arm64`, iOS 15.0 deployment target) linking
+`UIKit`, `Foundation`, `IOKit`, `IOSurface`, and `CoreFoundation`.
 
 ```sh
 cd exploit/israce
 make
 ```
+
+To package the debug build as an IPA:
+
+```sh
+cd ../..
+rm -rf build/ipa_stage
+mkdir -p build/ipa_stage/Payload
+cp -R exploit/israce/.theos/obj/debug/ISRace.app build/ipa_stage/Payload/ISRace.app
+cd build/ipa_stage
+zip -qry ../ISRace-X.Y.ipa Payload
+```
+
+The app version shown in the top-right corner is read from
+`exploit/israce/Resources/Info.plist` (`CFBundleShortVersionString`) and rendered as
+`ISRace vX.Y`. When changing versions, bump both `CFBundleShortVersionString` and
+`CFBundleVersion`.
+
+Installation on device is via SideStore/sideloading. On the VM the helper is:
+
+```sh
+/mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
+    --launch com.nottelling.israce --cid 3
+```
+
+The app writes a full log to its Documents directory, e.g. on the VM:
+
+```text
+/var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log
+```
+
+`UIFileSharingEnabled` is set so the log/IPA can also be retrieved through the
+Files app. On a fresh test session, run **1. Sanity**, then **2. Live Oracle**,
+then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ tests to clear stale
+registry nodes left by earlier race attempts.
+
+---
+
+## The vulnerability
+
+**CVE-2026-112477** is a race in `IOSurfaceRoot`'s registry of async-method/notifier
+nodes (`IOSurfaceRoot::register` and `IOSurfaceRoot::remove_by_owner`).
+
+Each `IOSurfaceRootUserClient` (UC) can register nodes in a root-owned linked list
+through selector **17** (async-only). Each node records `owner = <calling UC>` at
+`node+0x58`. When the UC closes, `IOSurfaceRootUserClient::stop` calls
+`remove_by_owner(root, self)` to unlink every node owned by that UC.
+
+The race is:
+
+1. A selector-17 call is in flight while the UC is being closed.
+2. The call registers its node **after** `remove_by_owner` has already swept the
+   list for that owner.
+3. The UC eventually finalizes and is freed, but the registry node survives with a
+   dangling `owner` pointer.
+
+Later, `IOSurfaceRoot::walker` iterates the registry and calls
+`_sendAsyncResult64` using fields from the surviving node and the dangling owner.
+If the owner address is reclaimed by a live UC (or a controlled same-bucket object),
+the walker can deliver a notification containing stale-node data. This is the path
+toward a stale notification and possibly an information leak via uninitialized node
+fields.
+
+### Patch diff: iOS 27.0.1 → 27.2
+
+Kernelcache comparison (`27.0.1 24A446`, xnu-13432.2.10~2 vs `27.2 24B119`,
+xnu-13432.42.3~28):
+
+- `IOSurfaceRoot::register` (`0xa0253c0` in 27.0.1):
+  - 27.2 adds, under the root node-list lock, a check of a sticky byte at
+    `root+0xf1`; if set it returns `kIOReturnNotAttached` (`0xe00002d8`).
+  - 27.0.1 has no accesses to `root+0xf1` at all.
+- `IOSurfaceRoot::remove_by_owner` (`0xa025634` in 27.0.1):
+  - 27.2 sets `root+0xf1 = 1` under the same lock.
+- `IOSurfaceRootUserClient::stop` (`0xa02a5ac` in 27.0.1):
+  - 27.0.1 order: clear `+0xf0` started flag → `client_stopped(root,self,task)`
+    (`0xa027be0`) → root task-cleanup (`0xa024380`) → `remove_by_owner(root,self)`
+    (`0xa02a65c`) → `super::stop`.
+  - 27.2 reorders `remove_by_owner` to the **start** of `stop`, so the sticky flag
+    is set before other teardown actions.
+
+The intended fix is a one-way “registry closed for this client” flag: once removal
+has happened, no later `register` is allowed to insert a node for that UC.
+
+---
+
+## Target, environment, and constraints
+
+- **Physical target:** iPhone 15 Pro Max, `iPhone16,2`, `D84AP`, A17 Pro
+  (`H15.h`), iOS 27.0.1 build `24A446`.
+- **No MTE:** A17 Pro does not define `HAS_MTE` (and the local VM target also
+  appears to lack MTE). A freed `owner` pointer is therefore not deterministically
+  caught by a tag mismatch; memory can be read as long as it is mapped. MTE-based
+  traps used in some public notes are not a reliable signal here.
+- **XNU typed allocator:** `IOSurfaceRootUserClient` uses a typed kalloc view
+  (`0xfffffff0081f1370`, size `0x148`, bucket 368 in the 27.0.1 kernelcache).
+  Registry nodes use a separate typed view (`0xfffffff0081f0ff0`, size `0x60`,
+  bucket 96).
+- **Same-type reclaim:** opening replacement `IOSurfaceRootUserClient`s is the
+  natural reclaim of a freed victim UC. Cross-type reclaim would need an object in
+  the same bucket-368 zone with useful fields at `+0xd8`, `+0x108`, `+0x110`, and
+  `+0x118`; none is confirmed.
+- **Owner lookup after reclaim:** to make the walker dispatch a wake, the
+  replacement UC must have a valid handle table containing the surface ID used by
+  the walker (`[surface+0x10]`), so selector 4 is used to bind the trigger surface
+  ID to every replacement UC.
+- **KASLR:** no kernel base/pointer leak has been obtained yet. Uninitialized node
+  qwords (`ref3..ref7`) are a candidate leak if a stale node can be made to fire.
+
+---
+
+## Kernel internals
+
+### Selector dispatch
+
+Root UC dispatch table entry `T1` at `0xfffffff0081ee890`, stride `0x28`. Raw
+function pointer low32 + fileset base `0xfffffff007004000`.
+
+| sel | thunk / fn | scalar in | struct in | scalar out | struct out | async |
+|----|----|----|----|----|----|----|
+| 0  | `0xa0283e4` `s_create_surface` | 1 | variable (`0xffffffff`) | 0 | `0xc68` | 0 |
+| 4  | `0xa0285fc` → `0xa02b180` | 1 | 0 | 0 | `0xc68` | 0 |
+| 14 | `0xa028b24` → `0xa02c6cc` | 2 | 0 | 0 | 0 | 0 |
+| 15 | `0xa028b38` → `0xa02c7e0` | 2 | 0 | 0 | 0 | 0 |
+| 17 | `0xa028bc4` → `0xa0253c0` | 0 | 24 | 0 | 0 | 1 |
+| 18 | `0xa028bec` → `0xa0254c4` | 0 | 24 | 0 | 0 | 0 |
+
+#### Selector 17 — register
+
+- Requires `args->asyncReference != NULL` (async only), else `kIOReturnBadArgument`.
+- Input `structureInput[3] = {in0, in1, in2}` (24 bytes).
+- Takes root registry lock `root+0x150` (`0xa03910c` → `0xa7e5fe0`).
+- Scans list head `root+0x188` (tail `root+0x190`). Duplicate if
+  `node+0x20 == in1 && node+0x58 == self`, returning `0xe00002bd`.
+- Allocates a `0x60` node from the typed kalloc view and inserts it.
+- In 27.2, checks sticky `root+0xf1` under the same lock and refuses.
+
+#### Selector 18 — unlink
+
+- Takes the same root lock, matches `node+0x20 == structureInput[1] &&
+  node+0x58 == self`, unlinks and frees the node. It cannot unlink another owner's
+  node.
+
+#### Selectors 14/15 — lock/unlock surface
+
+- `scalarInput` is `uint64_t[2]`: `in[0] = surfaceID`, `in[1] = category` (0 or 1).
+- Calls `getSurfaceClient(self, handle, &client)`, then
+  `IOSurface::increment_use_count_for_category` (`0xa012a50`) /
+  `decrement_use_count_for_category` (`0xa012b9c`).
+- Unlock to zero triggers the registry walker inline.
+
+#### Selector 4 — bind a surface ID into a UC
+
+- `scalarInput[0] = surfaceID`; `structureOutput` must be `0xc68` bytes.
+- For a fresh UC, `count=0` so the surface is not yet bound. Calls
+  `IOSurfaceRoot::find_surface(root, id, task, uc)`, creates an
+  `IOSurfaceClient`, sets the handle, adds the client buffer, and fills the output.
+  - `output+0x18` (u32) = surface ID (`client+0x38`, copied from `IOSurface+0x10`).
+- `find_surface` checks the surface's owning task (`surface+0x170`) against the
+  current task and rejects mismatches unless the caller already has the handle
+  bound.
+
+### Registry node layout (`0x60` bytes, bucket 96)
+
+| offset | contents |
+|----|----|
+| `+0x00` | next |
+| `+0x08` | prev |
+| `+0x10` | reference[0], overwritten by kernel with `wake_port \| 1` (`kIOUCAsync64Flag`) |
+| `+0x18` | `in0` |
+| `+0x20` | `in1` (key) |
+| `+0x28..+0x48` | **uninitialized kernel heap** (5 qwords, exposed as `ref3..ref7`) |
+| `+0x50` | `in2` |
+| `+0x58` | owner `IOSurfaceRootUserClient *` |
+
+### Object layouts
+
+`IOSurfaceRoot`:
+
+- `+0x140` surface-ID lock, `+0x150` registry-list lock
+- `+0x188` registry head, `+0x190` registry tail
+- `+0xd0` surface array, `+0xd8` count, `+0xe0` cached free index
+- `+0xe8` free bitmap, `+0xf0` bitmap qwords
+
+`IOSurfaceRootUserClient` (size `0x148`, bucket 368, typed view `0xfffffff0081f1370`):
+
+- `+0xd8` lock used by walker dispatcher
+- `+0xe0` second lock, `+0xe8` root, `+0xf0` started flag
+- `+0xf8` PAC-signed task pointer
+- `+0x108` handle array base, `+0x110` handle count, `+0x118` token OSObject
+- `+0x138` object
+
+`IOSurface` / `IOSurfaceClient`:
+
+- `IOSurface`: surface ID at `+0x10`; owner task at `+0x170`.
+- `IOSurfaceClient`: surface ID at `+0x38`, PAC-signed `IOSurface*` at `+0x40`.
+
+### Walker and async notification
+
+`IOSurface::decrement_use_count_for_category` (`0xa012b9c`) invokes
+`IOSurfaceRoot::walker(root, 0, surface)` (`0xa012cb0` → `0xa0255c0`) when a
+per-category use count reaches zero.
+
+1. `walker` locks `root+0x150`, iterates all nodes from `root+0x188`, and for each
+   node calls dispatcher `0xa02f218(owner=[node+0x58], node, 0, handle=[surface+0x10])`.
+   The walker does **not** verify that `owner` is still alive.
+2. Dispatcher locks `owner+0xd8`, calls `getSurfaceClient(owner, handle, &client)`
+   (`0xa02eb9c`), then unlocks.
+3. `getSurfaceClient` rejects `handle==0` or `handle >= owner->count` (`+0x110`);
+   indexes `base + handle*8`; authenticates the slot using `owner+0x118` as the
+   token; returns the `IOSurfaceClient*`.
+4. On success, dispatcher calls `_sendAsyncResult64` (`0xaf6592c`) with
+   `msgh_id = 53` and two args (`0`, `handle`).
+
+Notification body layout for a 64-bit task (`ref[0]` carries the async flag bit):
+
+| user offset | field |
+|----|----|
+| `+0x00` | `msgh_bits` (u32) |
+| `+0x04` | `msgh_size` (u32; 120 for 2 args) |
+| `+0x08` | remote port |
+| `+0x0c` | local port |
+| `+0x10` | voucher |
+| `+0x14` | `msgh_id = 53` |
+| `+0x18` | body size = `4 + numArgs*8` (20) |
+| `+0x1c` | notification type = 150 |
+| `+0x20` | reference[0] = 0 |
+| `+0x28` | reference[1] = `node+0x18` = `in0` |
+| `+0x30` | reference[2] = `node+0x20` = `in1` |
+| `+0x38..+0x58` | reference[3..7] = `node+0x28..+0x48` (5 uninitialized qwords) |
+| `+0x60` | result (u32) = 0 |
+| `+0x64` | arg0 (u64, unaligned) = 0 |
+| `+0x6c` | arg1 (u64) = surface handle/ID |
+| `+0x74` | 4 bytes trailing padding |
+
+The oracle uses `in0 = 0x4F5241434C450001` (`"ORACLE\x00\x01"`) as a marker,
+`in1` as a per-call key carrying a 16-bit tag, and `in2 = 0xEF01`. A valid wake
+shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
+
+### Teardown lifecycle (critical)
+
+- `IOSurfaceRootUserClient::start` (`0xa02a458`) enables
+  `IOUserClientDefaultLocking`, `IOUserClientDefaultLockingSetProperties`, and
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` on the UC. External
+  method calls and close serialize on the UC's embedded IPC rwlock.
+- `is_io_service_close` CASes `closed` 0→1, does `ipcEnter(kIPCLockWrite)`,
+  calls `clientClose()` (which dispatches to `terminate(0)`), then
+  `ipcExit(kIPCLockWrite)`.
+- `terminate(0)` marks the service inactive and queues the async terminate worker;
+  the worker later executes `IOSurfaceRootUserClient::stop` (`0xa02a5ac`) without
+  holding the UC IPC lock.
+- `ipcEnter` acquires the UC lock first and only then increments `__ipc`.
+- `ipcExit` decrements `__ipc`; when it reaches zero with the service inactive and
+  finalization pending, finalize is scheduled.
+- `finalizeUserReferences` under `gIOObjectPortLock` sets
+  `uc->__ipcFinal = (uc->__ipc != 0)` and reports whether `__ipc == 0`.
+- **Result:** while selector-17 callers are queued behind the UC IPC lock, the
+  first waiter to acquire it increments `__ipc`, deferring finalize/stop until all
+  waiters drain. `remove_by_owner` therefore runs **after** the last queued
+  selector-17 call, sweeping any late-registered nodes together with the victim's
+  existing nodes.
+- In addition, `terminatePhase1` synchronously destroys user references/port
+  rights, so after `IOServiceClose` returns the connection name is dead; no new
+  selector call can enter.
+
+This ordering was the central finding that invalidated several earlier race
+designs (v0.2–v2.4): late calls existed, but cleanup ran after them.
+
+---
+
+## Exploit strategy and why it is hard
+
+The intended primitive is a surviving registry node with a dangling `owner`
+pointer:
+
+1. Race selector 17 against `IOServiceClose(victim)` so a node owned by `victim`
+   is inserted after `remove_by_owner(victim)` completes.
+2. Reclaim the freed `victim` slot with a live replacement `IOSurfaceRootUserClient`
+   and bind a known surface ID to it via selector 4.
+3. Trigger the walker via selector 14/15. The walker visits the stale node, uses
+   the reclaimed owner address, finds the bound handle, and sends a level-triggered
+   notification (`id=53`) whose `ref2` is the old node key and whose `ref3..ref7`
+   leak node-heap bytes.
+
+What has been proven:
+
+- Selector 4 binding, selector 17 registration, selector 14/15 walker dispatch,
+  and correctly parsed `id=53`/`type=150` notifications all work on VM and device.
+- Opening 16,384 helper nodes, hammering selector 17, closing, spraying, binding,
+  and walking can all be done without panics on the physical device and VM.
+- Host-side RAM monitoring confirms registry nodes are inserted during the storm
+  and removed in one batch at the end of teardown.
+
+What has **not** been achieved:
+
+- Making `register` run after `remove_by_owner` while the UC still has a live
+  registry entry. All current designs cause cleanup to run only after queued
+  selector-17 waiters drain.
+- Keeping a connection name usable after `IOServiceClose`: an extra SEND right
+  only lasts until close, `mach_port_extract_right(COPY_SEND)` returns the same
+  port name, and all post-close selector calls return `0x10000003`
+  (`MACH_SEND_INVALID_DEST`).
+- Confirming a stale node surviving cleanup, reclaiming its owner with a bound
+  replacement UC, and receiving a stale notification.
+- Any kernel pointer/KASLR leak or kernel read/write primitive.
+
+---
+
+## The ISRace app
+
+`exploit/israce/main.m` is a single-file UIKit app with eight buttons. All test
+code runs on a background queue; buttons are disabled until the current test ends.
+The log is streamed to the text view and written to `Documents/israce.log`.
+
+Version label: top-right `ISRace vX.Y` from `Info.plist`
+(`CFBundleShortVersionString`).
+
+| # | Title | Handler | What it does |
+|---|----|----|----|
+| 1 | `1. Sanity` | `runSanity` | Opens `IOSurfaceRoot`, opens a UC, calls selectors 17, 18 async/sync, creates an `IOSurface`, closes. Basic API smoke test. |
+| 2 | `2. Live Oracle` | `runLiveOracle` | Creates a surface, opens a UC, binds via selector 4, registers selector 17 with marker/key, locks+unlocks via 14/15, drains the wake port and prints the parsed notification + raw hex, then unlinks selector 18 and closes. Proves the pipeline works. |
+| 3 | `3. Stale Oracle x10 (vX.Y)` | `tapStale → runStaleOracle(1)` | The main race attempt. Current button label says `x10` but the source passes `1` attempt. Per attempt: prefill victim with 16,384 selector-17 nodes, spawn up to 64 detached hammer threads, close victim mid-flight, wait for drain, spray 512 replacement UCs (32 threads × 16), create a fresh surface **after** close, bind its SID to all replacements, trigger lock/unlock walker, drain notifications looking for marked hits. |
+| 4 | `4. Preempt race x100` | `runPreemptRace` | Preemption experiment (v2.7–v2.9): prefill a helper UC with 16,384 nodes, spawn 64 hammer threads against a victim, optionally raise CPU hog threads and lower the closing thread QoS to try to preempt `IOServiceClose` before `ipcExit`, then check whether waiters drain and cleanup runs. Current v2.9 source sets `NTRY = 1` (one attempt) even though the label says `x100`. |
+| 5 | `5. Race++ (hammer+close) x200` | `runRace(1, 200)` | Legacy/public-recipe-style race: one UC, 4 surface lock threads, 8 selector-17 hammer threads, close mid-flight, 200 iterations. Kept for comparison/panic logs. |
+| 6 | `6. Teardown timing` | `runTeardownTiming` | Measures selector-17 scan latency as a probe for how long the registry list is and when `remove_by_owner` shortens it after close. |
+| 7 | `7. Thread sweep` | `runSweep` | Runs stale attempts with hammer thread counts `{1,2,4,8,16,32,64}`, each with a register+unlink scan probe, looking for timing transitions and hits. |
+| 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
+
+### Reading output
+
+- `helperpre=16384/16384 (...us)` — helper registry filled; each selector-17
+  registration performs an O(N) duplicate scan.
+- `close=...us` — `IOServiceClose` duration.
+- `drain ... go=... zero=... reg=ok/attempts aft=after-close-ok` — waiters behind
+  the UC lock and how long they took to exit after close.
+- `storm` / `repl=...` — replacement UCs opened by the 32×28 storm.
+- `bind=.../... sid=0x...` — selector 4 bind count for the fresh surface.
+- `walker: lk=... uk=... marked=... hits=...` — selector 14/15 return codes,
+  count of marked nodes the walker dispatched, and `hits` matching the current
+  test's expected tag.
+- `*** MARKER@... key=... tag=... seq=... ***` — parsed live notification;
+  `*** STALE HIT refs: ... ***` would indicate five leaked qwords, never observed
+  yet.
+- `0x10000003` on a selector call = `MACH_SEND_INVALID_DEST` (dead port name).
+
+---
+
+## Experiment history (v0.1 → v2.9)
+
+Builds `ISRace-0.1.ipa` through `ISRace-2.9.ipa` are retained under `build/`.
+The milestones below are the documented iterations.
+
+### v0.1–v0.2 — harness and oracle
+
+- Initial IOKit harness, device info, log file/view.
+- `2. Live Oracle` implemented: create surface, selector 4 bind, selector 17 async
+  register, selector 14/15 walker trigger, parse notification `id=53 size=120
+  type=150`, showing `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
+- `3. Stale Oracle`: open victim, hammer selector 17 with tagged keys, close
+  victim, open replacement UCs, bind current surface SID, trigger walker, drain.
+- `Race++` and public-recipe buttons retained for comparison.
+
+### v0.3–v0.4 — fresh surface after close
+
+- Found that `IOSurfaceRootUserClient::stop` calls root task cleanup
+  (`0xa024380`) before `remove_by_owner`; it clears the owning task pointer on
+  surfaces created before the close. After close, selector 4 could no longer bind
+  such a surface into replacement UCs (`bind=0` on all 112 replacements in v0.2).
+- v0.4 creates the trigger surface **after** close and after replacements are
+  opened, then binds that fresh SID to every replacement. Device result:
+  10/10 attempts `bind=112`, `lk=0x0`, `uk=0x0`, but `wake=0`.
+
+### v0.5–v0.9 — prefill, queue depth, and teardown ordering
+
+- v0.5 raised hammer threads and added a `dur=` counter; stopped opening
+  replacements inside hammer threads because finalization is deferred to the IOKit
+  terminate worker.
+- v0.7 prefilled 2,048 nodes and raised hammer to 128 threads to keep selector-17
+  callers queued behind close. It **froze on device**: the terminate worker could
+  finalize/free the UC while threads were blocked on the UC's embedded lock, and
+  `pthread_join` could hang on freed/reused lock memory.
+- v0.8 moved to detached hammer threads with a leaked shared argument block,
+  bounded drain timeout, stage logging, 64 threads, 32×16 reclaim spray. It ran
+  cleanly (no freeze) but 0 hits:
+  `pre=2048/2048`, `close=26..73us`, `reg=84..269`, `dur=3..26us`,
+  `aft=4..30`, `drain=630..1343us`, `stuck=0`, `wake=0`.
+- Key observation: `terminatePhase1` disables user references/port rights
+  synchronously, so no new selector calls enter after close returns; only the
+  in-flight waiters execute after close. With 2,048 nodes their whole queue drained
+  before the terminate worker reached `remove_by_owner`.
+- v0.9 increased prefill to 16,384 nodes so duplicate scans take ~80 µs and the
+  64-thread queue drains over milliseconds, long enough for `remove_by_owner` to
+  walk/free 16,384 nodes under the root lock.
+
+### v1.6–v2.0 — early walker and extra send-right test
+
+- v1.6–v1.8 “early walker”: bound a victim and a separate trigger UC to a surface
+  before close so selector 14/15 walker notifications could be observed for late
+  victim nodes. Proved walker + owner/handle lookup + async notification works for
+  nodes registered around close.
+- v1.9 timeline (16,384 helper nodes, victim zero prefill, 64 hammer threads):
+  - close ~716 µs; walkers at ~2.1, 8.3, 15.6, 21.1 ms saw 125, 140, 156, 166
+    marked nodes while active threads were 56, 41, 24, 15.
+  - at ~30.3 ms active=0 and the walker saw **0** marked nodes: `remove_by_owner`
+    ran only after the last selector-17 call finished and swept all late nodes.
+- v2.0 tested whether an extra send right keeps the port usable:
+  `mach_port_mod_refs(victim, SEND, +1)` then `IOServiceClose(victim)`.
+  - VM: sentinels gone at 3,256 µs, post-close selector 17 → `0x10000003`
+    (`MACH_SEND_INVALID_DEST`), after dropping extra uref → `0x11`; spray 512,
+    bind 512/512, post-reclaim walker wake=0 at 294,207 µs.
+  - Physical iPhone 15 Pro Max: sanity + live oracle passed; sentinels gone at
+    1,637 µs; post-close selector 17 → `0x10000003` in 9 µs; drop uref → `0x11`;
+    spray 512, bind 512/512, walker wake=0 at 43,112 µs.
+  - Device matches VM semantics and is roughly 2–10× faster on most stages; the
+    race window is tighter on real hardware.
+
+### v2.1–v2.4 — storm timeline and host-side RAM monitoring
+
+- v2.1’s fine timeline was flawed. v2.2/v2.3 storm attempts stalled on the VM
+  `IOSurfaceRoot` child limit (`kIOServiceBusyMax = 1023`): opening >~1,000 UCs
+  concurrently makes `IOService::attach` spin on “stalling for detach from
+  IOCoreSurfaceRoot”.
+- v2.4 fixed this by creating the fresh trigger surface **before** the 896-UC
+  storm.
+- VM v2.4 result: `helperpre=16384/16384`, `close=456us`,
+  `drain go=15738us zero=26314us reg=202/203 aft=63`,
+  `storm 896/896 ~292ms`, `bind=896/896 63498us`, walker `marked=0 hits=0`.
+- Built host-side `tools/guestmem.py` (VA translation through VM page tables via
+  the QEMU guest-RAM memfd) and `tools/monitor.c` (~1.2 ms polling of the full root
+  registry list from the host).
+- Baseline v2.4 VM timeline with the host monitor:
+  - helper nodes reach 16,384 at t≈1984.7 ms;
+  - hammer (`0xE422`) nodes start t≈1987.2 ms and rise to 236 by t≈2046.7 ms;
+  - **all 236 disappear in one <1.2 ms poll at t≈2049.4 ms**;
+  - final list: 16,384 helper + 3 pre-existing system nodes, `ham=0`.
+- Physical iPhone 15 Pro Max v2.4:
+  - stale oracle: no hit, `repl=512`, `bind=512/512`, `sid=0x92`,
+    `lk=0x0 uk=0x0 wake=0`;
+  - timeline: `helperpre=16384/16384 (680971us)`, `th=64 close=73us`,
+    `drain activeEnd=0 go=5313us zero=5916us reg=109/109 aft=64`,
+    fresh surface `sid=0x92` created before storm,
+    `storm 896/896 at 31534us`, `repl=896 at 31643us`,
+    `bind=896/896 sid=0x92 binddur=2841us`, `pre-walker drain=0`,
+    `walker lk=0x0 uk=0x0 dur=189us marked=0 hits=0`.
+  - Device is much faster than the TCG VM at every stage (close ~9×, storm ~10×,
+    bind ~23×, walker ~7×).
+
+### v2.5–v2.6 — retain-port experiments (VM)
+
+Goal: keep the victim connection alive or duplicate it so selector 17 could reach
+the kernel after close.
+
+- **v2.5** (`sha256 6ce7aeb3…`):
+  - `open victim=0x4f13`, pre-close register `0x0`, `mach_port_mod_refs(+1)` `0x0`,
+    send urefs 2.
+  - `IOServiceClose` `0x0` (606 µs).
+  - Post-close immediate/+20 ms/+120 ms selector 17 via same name →
+    `0x10000003`; selector 14 → `0x10000003`.
+  - Host monitor saw node tag `bee0` at t≈640.8 ms, removed by t≈644.1 ms.
+- **v2.6** (`sha256 5a06ac4f…`): added `mach_port_extract_right(COPY_SEND)`:
+  - returned `dup=0x6023` — the **same** port name as the victim, type 17.
+  - pre-close register directly (tag `bee0`) and via dup (tag `bed0`) both `0x0`.
+  - close 428 µs; dup send urefs now 0; all post-close calls via dup →
+    `0x10000003`.
+  - Host monitor showed both `bee0` and `bed0` then both removed together in one
+    sweep by t≈636.2 ms.
+- Conclusion: `IOServiceClose` destroys the connection name; same-name/coalesced
+  send rights do not survive, and no post-close registration lands.
+
+### v2.7–v2.9 — preemption attempts (VM)
+
+Hypothesis: if `IOServiceClose` is preempted between `scheduleTerminatePhase2()`
+and `ipcExit()` while it still holds the UC lock (or if the terminate worker sets
+finalize state at the right moment), `ipcExit` might queue finalize and unlock
+while selector-17 waiters are still blocked, allowing `stop`/`remove_by_owner` to
+race ahead of the waiters.
+
+- **v2.7** (`sha256 407a29f7…`): prefill helper 16,384, 64 hammer threads,
+  100 attempts, close thread at default QoS. Result:
+  `close=343..1562us`, `reg=154..197/...`, `aft=62..64`,
+  `drain=15.6..33.9ms`, `stuck=0`, `staleLocal=0` — no hit. Waiters still drain
+  before cleanup.
+- **v2.8** (`sha256 037757b7…`): added 8 CPU hog threads at
+  `QOS_CLASS_USER_INTERACTIVE` and ran the closer at `QOS_CLASS_BACKGROUND`.
+  Result: closer was preempted heavily (`close≈260ms` in many attempts), but
+  after close the hog threads starved the rest of the process; the 200 ms drain
+  wait timed out with `active` never reaching 0 (`stuck=1`, drain ~220–350 ms) and
+  `aft` stayed small (1–13). No useful stale result. Hogs were only stopped after
+  the timeout.
+- **v2.9** (`sha256 285afe4b…`): source changes stop hog threads immediately
+  after close returns, use `NTRY=1`, and extend the drain wait to 5 s. **Built but
+  not yet VM-tested at repo publication.**
+
+---
+
+## VM testing and host-side tooling
+
+Local VM: `vphone-linux` (`vphone-iPhone17-3-2701`), QEMU `vresearch101`, 8 vCPU
+TCG, 8 GiB RAM, iOS 27.0.1 (24A446). It reports `iPhone16,1 D83AP`, so MTE traps
+seen on newer devices will not reproduce there, but lifecycle/timing/reclaim
+diagnostics match device semantics.
+
+### Tools in this repo
+
+- `tools/kern.py` — read-only view of a decoded Apple fileset kernelcache; maps
+  virtual addresses to file offsets via Mach-O segments and fileset entries.
+- `tools/disasm.py` — disassemble a VA range using the Theos `llvm-mc`
+  (arm64e-apple-darwin).
+- `tools/ann.py` — annotated disassembly resolving `bl`/`b` targets to symbols
+  from `<kernel>.symbols.json`.
+- `tools/ktviews.py` — enumerate `kalloc_type_view` entries from
+  `__DATA_CONST,__kalloc_type` / `__kalloc_var` in a decoded kernelcache.
+- `tools/guestmem.py` — host-side access to the QEMU guest RAM memfd (8 GiB):
+  magic scan, page-table discovery, VA translation (16 KiB pages), list walk,
+  dumps. The memfd is found via `/proc/<pid>/fd/*` with target `vphone-ram`.
+- `tools/monitor.c` — compiled with `/usr/bin/clang -O2` (the environment's `gcc`
+  shim is broken); polls the registry list every ~1.2 ms from host RAM and logs
+  tag counts, tag changes, `ham` (tag `0xE422`), and extra tags (`bee0`, `bed0`,
+  …). Defaults `/proc/71261/fd/8`, L1 `0x5414000`, root `0xfffffe2adc424810` are
+  specific to one VM boot; re-detect L1/root after rebooting the VM.
+
+### Typical VM loop
+
+```sh
+# restart/install app (VM RPC helper at /tmp/opencode/vmtool.py)
+python3 /tmp/opencode/vmtool.py term com.nottelling.israce
+/mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
+    --launch com.nottelling.israce --cid 3
+
+# start host monitor, tap button, read guest log
+./tools/monitor /proc/71261/fd/8 0x5414000 0xfffffe2adc424810 20000 1000 \
+    > /tmp/opencode/mon.txt 2>&1 &
+python3 /tmp/opencode/vmtool.py tap 215 210
+python3 /tmp/opencode/vmtool.py read \
+    /var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log \
+    /tmp/opencode/log.txt
+```
+
+Button centers at the 430×932 logical resolution used by the helper: button 1
+y=96, 2=134, 3=171, 4=210, 5=248, 6=287, 7=325, 8=363 (x=215). The current VM
+boot translated the root object at `0xfffffe2adc424810` with registry head
+`0xfffffe2adc424998`, 16,384 helper nodes + 3 system nodes (tags `6`×2 and `a`×1).
+
+Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
+`inputs/27.2_24B119.kernelcache.decoded*`) are intentionally **not** in this repo;
+`tools/` expects decoded fileset caches and `.symbols.json` maps supplied locally.
+
+---
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── .gitignore
+├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 2.9)
+├── exploit/israce/
+│   ├── Makefile
+│   ├── main.m                     # entire app + diagnostics (~68 KB)
+│   └── Resources/Info.plist       # bundle id com.nottelling.israce, version
+├── inputs/public/
+│   ├── kimi-research.md           # public recipe summary
+│   ├── rust505-poc.c              # public source reference
+│   └── rust505-readme.md
+├── notes/
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v2.4
+└── tools/
+    ├── ann.py, disasm.py, kern.py, ktviews.py
+    ├── guestmem.py                # host VM RAM/PT/registry inspection
+    └── monitor.c                  # fast host registry poller
+```
+
+Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
+`tools/__pycache__/`, `tools/monitor` binary, decoded kernelcaches and symbol
+maps, and local VM logs.
+
+`notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
+reverse-engineering notes through v2.4; this README summarizes later v2.5–v2.9
+work.
+
+---
+
+## Current blockers and next steps
+
+1. **No post-cleanup registration.** `remove_by_owner` runs only after queued
+   selector-17 waiters drain (deferred finalize), and the port is dead after
+   `IOServiceClose`. Need a way either to:
+   - get a selector-17 call to execute after `remove_by_owner` (deeper queue /
+     different lock ordering / preemption at the right point / alternate async
+     path), or
+   - preserve a genuinely separate send right/connection past
+     `terminatePhase1` (not the coalesced `mach_port_extract_right` case), or
+   - find another root-lock operation or owner-destruction path that leaves a
+     stale registry node.
+2. **Preemption timing (v2.9).** Determine whether stopping hogs right after
+   close exposes an ordering where the terminate worker advances while selector
+   waiters are still queued. If not, inspect `scheduleFinalize`/`finalizeUserReferences`
+   windows and whether another thread can hold/release `__ipc` at the right time.
+3. **Stale node survival confirmation.** Once any node survives cleanup, use the
+   host monitor to verify the node remains in `root+0x188` after `stop`, then
+   reclaim the owner slot with same-type UCs bound to the trigger surface.
+4. **Leak/KASLR.** If a stale notification fires, read `ref3..ref7` (five
+   uninitialized node qwords) and check for kernel pointers; otherwise explore
+   reclaim with controlled objects in the bucket-368 UC zone.
+5. **Physical device testing only when justified.** VM is used for all lifecycle
+   and timing iterations; send a new IPA to the device only when a concrete VM
+   result warrants it. Reboot device before fresh tests to clear stale nodes.
+
+---
+
+## Build hashes and artifacts
+
+| File | SHA-256 | Notes |
+|---|---|---|
+| `build/ISRace-2.0.ipa` | `634aaa4c6cad85ee43922be924e05ba347dcdbe9ada285970b5b22001c92f12d` | physical-device extra-send-right test |
+| `build/ISRace-2.4.ipa` | `aa3aff42ce596618fda5a4c90133acf9b5aa46d405a0d7e86e12ac64f87877ed` | storm timeline; VM + physical |
+| `build/ISRace-2.5.ipa` | `6ce7aeb3bbc67d59b8a050e86c5c24bb375cb17251b48055a04e06b3bf4cae4c` | VM retain-port `mod_refs` test |
+| `build/ISRace-2.6.ipa` | `5a06ac4f957692760f5465959a321551019d60fc9dd6708db5a59589ae74bc79` | VM retain-port `extract_right` test |
+| `build/ISRace-2.7.ipa` | `407a29f7bc4a1c9d24b35a163539738fae53e7a652c8ce80a794bdf36bd7dde0` | VM preempt race, 100 attempts |
+| `build/ISRace-2.8.ipa` | `037757b7f166065c968d6bcaa32614893ab4ef3f8003340e8d4e052523fd9b1b` | VM preempt race + CPU hogs |
+| `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | built, pending VM test |
+
+Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
+reproducibility of earlier experiments.
+
+---
+
+## Scope / responsible use
+
+This repository is security research and a diagnostic harness for a specific
+patched iOS version. It does not ship a complete jailbreak or kernel exploit. Use
+it only on devices you own or are explicitly authorized to test. The app is
+provided as-is with no warranty; race experiments intentionally stress userclient
+teardown and can leave stale kernel objects or require a reboot.
