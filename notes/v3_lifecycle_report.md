@@ -41,7 +41,7 @@ python3 tools/analyze_lifecycle.py /path/to/monitor.log -o lifecycle-report.json
 ## Current result
 
 - Parser implementation: added.
-- Automated tests: added; run locally before relying on output.
+- Automated tests: PASS (3 tests; parser and conservative absence interpretation).
 - VM comparison: NOT TESTED in this milestone.
 - Physical-device comparison: NOT TESTED in this milestone.
 - Kernel lifecycle transitions: NOT DIRECTLY OBSERVED by this parser.
