@@ -113,10 +113,11 @@ xnu-13432.42.3~28):
 
 - `IOSurfaceRoot::register` (`0xa0253c0` in 27.0.1):
   - 27.2 adds, under the root node-list lock, a check of a sticky byte at
-    `root+0xf1`; if set it returns `kIOReturnNotAttached` (`0xe00002d8`).
-  - 27.0.1 has no accesses to `root+0xf1` at all.
+    `owner+0xf1` (the owner UC argument, not the root object); if set it returns
+    `kIOReturnNotAttached` (`0xe00002d8`).
+  - 27.0.1 has no `+0xf1` access/check in either function.
 - `IOSurfaceRoot::remove_by_owner` (`0xa025634` in 27.0.1):
-  - 27.2 sets `root+0xf1 = 1` under the same lock.
+  - 27.2 sets `owner+0xf1 = 1` under the same lock, before unlinking the owner's nodes.
 - `IOSurfaceRootUserClient::stop` (`0xa02a5ac` in 27.0.1):
   - 27.0.1 order: clear `+0xf0` started flag → `client_stopped(root,self,task)`
     (`0xa027be0`) → root task-cleanup (`0xa024380`) → `remove_by_owner(root,self)`
@@ -178,7 +179,7 @@ function pointer low32 + fileset base `0xfffffff007004000`.
 - Scans list head `root+0x188` (tail `root+0x190`). Duplicate if
   `node+0x20 == in1 && node+0x58 == self`, returning `0xe00002bd`.
 - Allocates a `0x60` node from the typed kalloc view and inserts it.
-- In 27.2, checks sticky `root+0xf1` under the same lock and refuses.
+- In 27.2, checks sticky `owner+0xf1` under the same lock and refuses.
 
 #### Selector 18 — unlink
 
@@ -533,8 +534,16 @@ race ahead of the waiters.
   `aft` stayed small (1–13). No useful stale result. Hogs were only stopped after
   the timeout.
 - **v2.9** (`sha256 285afe4b…`): source changes stop hog threads immediately
-  after close returns, use `NTRY=1`, and extend the drain wait to 5 s. **Built but
-  not yet VM-tested at repo publication.**
+  after close returns, use `NTRY=1`, and extend the drain wait to 5 s.
+  - VM result: `helperpre=16384/16384 (1316194us)`, then
+    `preempt 1/1 tag=e500 th=64 close=264440us(0x0) reg=240/763 aft=61 drain=23041us stuck=0`,
+    `after 500ms settle: active=0`, `preempt done staleLocal=0`.
+  - Host monitor proof (the decisive ordering observation): tag `e500` nodes
+    first seen at t≈1944.254ms, reached 240 by t≈2647.433ms, then **all 240
+    disappeared in one poll at t≈2648.776ms** (total dropped 16387→16384+3
+    system nodes). No `e500` node survived; cleanup swept them together after
+    the waiters drained. Stopping hogs after close did not let the terminate
+    worker outrun the waiters.
 
 ---
 
@@ -608,7 +617,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v2.4
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v2.9
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
@@ -620,8 +629,9 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v2.4; this README summarizes later v2.5–v2.9
-work.
+reverse-engineering notes through v2.9, including the corrected patch diff
+(sticky flag on the owner UC at `+0xf1`), lifecycle ordering, and preemption
+experiments; this README summarizes the same arc.
 
 ---
 
@@ -637,10 +647,13 @@ work.
      `terminatePhase1` (not the coalesced `mach_port_extract_right` case), or
    - find another root-lock operation or owner-destruction path that leaves a
      stale registry node.
-2. **Preemption timing (v2.9).** Determine whether stopping hogs right after
-   close exposes an ordering where the terminate worker advances while selector
-   waiters are still queued. If not, inspect `scheduleFinalize`/`finalizeUserReferences`
-   windows and whether another thread can hold/release `__ipc` at the right time.
+2. **Preemption timing (v2.9).** VM test resolved this negatively: even with
+   close delayed to ~264ms and hogs stopped immediately after close, the
+   terminate worker's `remove_by_owner` still ran only after the last queued
+   selector-17 waiter drained (monitor saw all 240 `e500` nodes swept together).
+   Need a different way to reach finalize while waiters are still queued, e.g.
+   get `__ipcFinal=true` and force an `ipcExit` to call `scheduleFinalize(true)`
+   before the waiter queue drains, or exploit another lifecycle path.
 3. **Stale node survival confirmation.** Once any node survives cleanup, use the
    host monitor to verify the node remains in `root+0x188` after `stop`, then
    reclaim the owner slot with same-type UCs bound to the trigger surface.
@@ -663,7 +676,7 @@ work.
 | `build/ISRace-2.6.ipa` | `5a06ac4f957692760f5465959a321551019d60fc9dd6708db5a59589ae74bc79` | VM retain-port `extract_right` test |
 | `build/ISRace-2.7.ipa` | `407a29f7bc4a1c9d24b35a163539738fae53e7a652c8ce80a794bdf36bd7dde0` | VM preempt race, 100 attempts |
 | `build/ISRace-2.8.ipa` | `037757b7f166065c968d6bcaa32614893ab4ef3f8003340e8d4e052523fd9b1b` | VM preempt race + CPU hogs |
-| `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | built, pending VM test |
+| `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | VM preempt race + hogs released after close; tested |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments.

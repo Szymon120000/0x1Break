@@ -5,21 +5,35 @@ Fixed in 27.2 (24B119), xnu-13432.42.3~28 vs 27.0.1 xnu-13432.2.10~2.
 
 ## 1. Patch diff (27.0.1 -> 27.2)
 
-- `IOSurfaceRoot::register` (27.0.1 `0xfffffff00a0253c0`): in 27.2, under the root node-list
-  lock, reads sticky byte `self+0xf1` and returns `kIOReturnNotAttached (0xe00002d8)` if set.
-  27.0.1 has no `+0xf1` accesses at all.
-- `IOSurfaceRoot::remove_by_owner` (27.0.1 `0xfffffff00a025634`): in 27.2, sets `self+0xf1 = 1`
-  under the same lock.
-- `IOSurfaceRootUserClient::stop` (`0xfffffff00a02a5ac` in 27.0.1):
-  - 27.0.1 order: clear `+0xf0` started flag -> `client_stopped(root,self,task)`
-    (`0xa027be0`) -> `root` task-cleanup (`0xa024380`) -> `remove_by_owner(root,self)`
-    (`0xa02a65c`) -> `super::stop`.
-  - 27.2 order: `remove_by_owner` first (sets sticky `+0xf1`), then the rest.
+- `IOSurfaceRoot::register` (27.0.1 `0xfffffff00a0253c0`, 27.2 `0xfffffff00a06d894`):
+  - 27.0.1 takes root list lock `root+0x150`, scans list head `root+0x188`, checks
+    duplicates (`node+0x20 == in1 && node+0x58 == owner`), inserts a new node at head.
+    It has **no `+0xf1` access/check at all**.
+  - 27.2 adds a check of a sticky byte on the **owner** `IOSurfaceRootUserClient`
+    (`mov x21, x3` where `x3` is the owner passed to `register`);
+    `ldrb w8, [x21, #0xf1]`; if bit 0 is set it returns
+    `kIOReturnNotAttached (0xe00002d8)` under the same lock.
+- `IOSurfaceRoot::remove_by_owner` (27.0.1 `0xfffffff00a025634`, 27.2 `0xfffffff00a06db14`):
+  - 27.0.1 scans the list at `root+0x188`, matches `[node+0x58] == owner` (`x1`),
+    unlinks and frees each node. No sticky flag write.
+  - 27.2 takes the root lock, sets `[owner+0xf1] = 1` at entry
+    (`strb w1, [x20, #0xf1]` where `x20 = x1` is the victim owner), then
+    unlinks/frees nodes. The flag is **per-owner-UC**, not on `IOSurfaceRoot`.
+- `IOSurfaceRootUserClient::stop` (27.0.1 `0xfffffff00a02a5ac`, 27.2 `0xfffffff00a072a94`):
+  - Both check `ldrb w8, [x0, #0xf0]` (started flag). If bit 0 is clear, **all**
+    cleanup including `remove_by_owner` is skipped. Otherwise clear `+0xf0`.
+  - 27.0.1 order: `client_stopped` (`0xfffffff00a027be0`) -> root task-cleanup
+    (`0xfffffff00a024380`) -> `remove_by_owner(root, self)` (`0xfffffff00a02a65c`)
+    -> `super::stop`.
+  - 27.2 order: `remove_by_owner` (`0xfffffff00a06db14`) **first** (sets sticky
+    owner+0xf1), then `client_stopped` (`0xfffffff00a0700c8`) and task-cleanup
+    (`0xfffffff00a06c850`), then `super::stop`.
 - Race: selector 17 (register, async-only) can be in flight when close reaches
-  `remove_by_owner`. It acquires the root lock after removal, inserts a node owned by the
-  dying UC, and completes while the UC still has in-flight refs. When those refs drop, the
-  UC is freed and the node remains in the registry with a dangling `owner` pointer.
-  On 27.2 the sticky `+0xf1` check under the same lock rejects that late registration.
+  `remove_by_owner`. It registers a node owned by the dying UC after the sweep;
+  when the UC finalizes, the node survives with a dangling `owner`.
+- Why 27.2 fixes it: once `remove_by_owner` has run, sticky `owner+0xf1` rejects
+  any later `register` for that owner under the same root lock. The reorder of
+  `stop` is needed so the sticky marker is set before the remaining teardown.
 
 ## 2. Selector dispatch (T1 at `0xfffffff0081ee890`, stride `0x28`)
 
@@ -292,7 +306,7 @@ v0.9 changes:
 - Expected: `pre=16384/16384(~800-1000ms)`, `aft` much larger than before, and `wake>0` with
   marker/key/ref3..7 if the stale node is reclaimed by one of the 512 replacement UCs.
 
-## 10. v1.6–v2.0 diagnostics (VM + physical device)
+## 11.1 v1.6–v2.0 diagnostics (VM + physical device)
 
 - v1.6–v1.8 "early walker": binding both victim and a separate trigger UC to a
   surface *before* close lets selector 14/15 walker deliver notifications for
@@ -374,3 +388,71 @@ v0.9 changes:
 - Next: v2.5 stage markers + host-monitored VM run to determine whether
   `remove_by_owner` sweep occurs before, during, or after waiter drain, and
   whether anything serializes stop behind the blocked selector-17 callers.
+
+## 13. v2.5–v2.9: retain-port and preemption experiments (VM)
+
+### v2.5–v2.6 — can the connection be kept alive/duplicated?
+- v2.5: `mach_port_mod_refs(victim, SEND, +1)` -> urefs=2 before
+  `IOServiceClose` (606us), urefs=0 after; post-close calls on the same name
+  at 0/+20/+120ms all returned `0x10000003` (`MACH_SEND_INVALID_DEST`).
+- v2.6: `mach_port_extract_right(victim, COPY_SEND)` returned the **same** port
+  name `0x6023` (type 17), not an independent connection. Both `bee0`/`bed0` test
+  nodes registered pre-close were removed in one sweep by t≈636.2ms; post-close
+  calls through the duplicate also returned `0x10000003`.
+- Conclusion: `terminatePhase1` destroys the UC's user references/port rights
+  synchronously. Extra or coalesced send rights do not keep the kobject usable
+  or let a new selector call enter after close returns.
+
+### v2.7–v2.9 — preemption attempts
+Goal: preempt `IOServiceClose` between `scheduleTerminatePhase2()` and `ipcExit()`
+(or otherwise get finalize queued) so the terminate worker could run
+`remove_by_owner` while selector-17 waiters remain queued.
+
+- v2.7: 16,384 helper nodes, 64 hammer threads, closer at default QoS, 100 VM
+  attempts. `close=343..1562us`, `aft=62..64`, `drain=15.6..33.9ms`,
+  `stuck=0`, `staleLocal=0`. Waiters always drained before cleanup.
+- v2.8: 8 CPU hog threads at `QOS_CLASS_USER_INTERACTIVE`, closer at
+  `QOS_CLASS_BACKGROUND`. Close was preempted heavily (~260ms), but hogs starved
+  the rest of the process too; the 200ms drain wait timed out (`stuck=1`,
+  `aft=1..13`), so hogs were stopped only after timeout. No useful stale result.
+- v2.9: hogs stopped immediately after close returns, `NTRY=1`, drain wait 5s.
+  VM result: `helperpre=16384/16384 (1316194us)`,
+  `preempt 1/1 tag=e500 th=64 close=264440us(0x0) reg=240/763 aft=61 drain=23041us stuck=0`,
+  `after 500ms settle: active=0`, `preempt done staleLocal=0`.
+  Host monitor: `e500` nodes appear from t≈1944.254ms, rise to 240 by
+  t≈2647.433ms, then **all 240 are removed in one poll at t≈2648.776ms**,
+  leaving 16,384 helper + 3 system nodes. No stale node survived.
+  - This shows releasing the hogs after close still does not let the terminate
+    worker finish `remove_by_owner` while selector waiters are queued: cleanup
+    is gated by deferred finalize on `__ipc`/queued waiters, not by hog CPU.
+
+## 14. Teardown lifecycle refinement (XNU 12377.121.6 + 27.0.1 disassembly)
+
+- UC `stop(provider)` is reached via `IOService::finalize` (terminate worker
+  phase 3) / `gIOStopList`, not directly from `clientClose()`.
+- `IOService::scheduleFinalize(false)` calls
+  `IOUserClient::finalizeUserReferences(uc)`:
+  - if `uc->__ipc == 0`, it queues finalize immediately;
+  - if `uc->__ipc != 0`, it sets `uc->__ipcFinal = true` and returns without
+    queueing finalize.
+- `IOUserClient::ipcExit()` decrements `__ipc`; when it reaches 0 while the
+  service is inactive and `__ipcFinal` is observed, it calls
+  `scheduleFinalize(true)` **before unlocking the UC rwlock**.
+- In 27.0.1 `is_io_service_close`: CAS closed 0->1, `ipcEnter(kIPCLockWrite)`,
+  `clientClose()` (UC vtable `+752` -> `0xfffffff00a02a6a0` ->
+  `IOService::terminate(0)`), then `ipcExit(kIPCLockWrite)`.
+- `IOSurfaceRootUserClient::start` (`0xfffffff00a02a458`) sets
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` etc., so external
+  methods and close serialize on the UC IPC rwlock. `ipcEnter` acquires the lock
+  **then** increments `__ipc`; waiting selector-17 callers are not counted in
+  `__ipc` until they acquire the lock.
+- Direct callers in 27.0.1 static xrefs: `remove_by_owner` is called from
+  0xfffffff00a02a65c (stop); root task-cleanup from 0xfffffff00a02a650;
+  `client_stopped` from 0xfffffff00a02a618. `register` is only reached through
+  the selector-17 dispatch thunk.
+- Consequence: with queued selector-17 waiters, the first waiter to acquire the
+  UC lock increments `__ipc` before the terminate worker's
+  `scheduleFinalize(false)` sees it, or close's own `ipcExit` calls
+  `scheduleFinalize(true)` if `__ipcFinal` was set; in either case
+  `remove_by_owner` runs after the waiters finish, sweeping all late nodes.
+  That matches the v1.9/v2.9 monitor timelines.
