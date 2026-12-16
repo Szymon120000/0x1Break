@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Parse existing tools/monitor.c output into a cautious lifecycle timeline.
+"""Parse saved tools/monitor.c output into a cautious lifecycle timeline.
 
-This tool is passive: it reads a saved monitor log and never accesses a VM,
-device, kernel memory, or live process.
+Passive only: reads a saved text log and never accesses a live VM, device,
+kernel memory, or process.
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-NUMBER = re.compile(r"(?P<key>[A-Za-z][A-Za-z0-9_]*):?(?P<value>[^\\s]+)")
-TIME = re.compile(r"\\bt=(?P<time>-?\\d+(?:\\.\\d+)?)\b")
+NUMBER = re.compile(r"(?P<key>[A-Za-z][A-Za-z0-9_]*):?(?P<value>[^\s]+)")
+TIME = re.compile(r"\bt=(?P<time>-?\d+(?:\.\d+)?)\b")
 
 
 def parse_line(line: str, line_number: int) -> dict[str, Any] | None:
@@ -25,7 +25,7 @@ def parse_line(line: str, line_number: int) -> dict[str, Any] | None:
         "line": line_number,
         "time_ms": float(tm.group("time")),
         "kind": "heartbeat" if " HEARTBEAT " in line else "sample",
-        "raw": line.rstrip("\\n"),
+        "raw": line.rstrip("\n"),
         "fields": {},
     }
     for match in NUMBER.finditer(line[tm.end():]):
@@ -56,6 +56,7 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
     last_tag_time: float | None = None
     tag_seen = False
     tag_gone_time: float | None = None
+
     for rec in records:
         fields = rec["fields"]
         changes = changed_fields(previous, fields) if previous else {}
@@ -67,8 +68,8 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "changes": changes,
                 "interpretation": "Observed sampled-field change; causal lifecycle event is not established.",
             })
+
         present = fields.get("wpresent")
-        watched = fields.get("watch")
         if present == 1:
             if first_tag_time is None:
                 first_tag_time = rec["time_ms"]
@@ -80,7 +81,7 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "time_ms": rec["time_ms"],
                 "line": rec["line"],
                 "kind": "watched_tag_not_seen",
-                "tag": watched,
+                "tag": fields.get("watch"),
                 "interpretation": "The watched tag was absent from this sampled registry walk; this does not prove object free or finalization.",
             })
         previous = fields
@@ -94,9 +95,7 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
             "identify finalize scheduling, stop entry, object free, or causality."
         ),
         "sample_count": len(records),
-        "time_range_ms": (
-            [records[0]["time_ms"], records[-1]["time_ms"]] if records else None
-        ),
+        "time_range_ms": [records[0]["time_ms"], records[-1]["time_ms"]] if records else None,
         "watched_tag": {
             "first_seen_ms": first_tag_time,
             "last_seen_ms": last_tag_time,
@@ -124,9 +123,12 @@ def main() -> int:
     except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    records = [rec for i, line in enumerate(lines, 1) if (rec := parse_line(line, i))]
-    result = analyze(records)
-    rendered = json.dumps(result, indent=2, sort_keys=True) + "\\n"
+
+    records = [
+        rec for i, line in enumerate(lines, 1)
+        if (rec := parse_line(line, i)) is not None
+    ]
+    rendered = json.dumps(analyze(records), indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:
