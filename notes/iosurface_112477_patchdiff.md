@@ -561,3 +561,93 @@ transitions from host RAM rather than inferring them from node counts.
 - If `wstate` never shows the inactive bit but the node is swept, re-check
   the `+0x48` state write path/monitor translation; do not fall back to the
   invalid `+0x94` field.
+
+## 16. v3.0 — pre-`__ipc` delay feasibility (static, 2026-12-17)
+
+Goal: find a blocking operation inside `is_io_connect_async_method` **after**
+`CHECK(IOUserClient, connection, client)` and **before**
+`callExternalMethod()` increments `__ipc`, so that a selector-17 call can still
+run `register` after terminate phase 2 saw `__ipc == 0` and phase 3 already ran
+`stop`/`remove_by_owner`.
+
+### Call order inside `is_io_connect_async_method` (XNU 12377.121.6)
+
+1. `CHECK(IOUserClient, connection, client)` — resolves the connection port
+   and takes a UC reference. `destroyUserReferences()` disables the port, so
+   any call that has not passed CHECK by the time phase 1 runs fails with
+   `0x10000003`.
+2. `reference[0] = wake_port | kIOUCAsync64Flag`.
+3. `ool_input` / `ool_output` size sanity checks (`> 4096`, `<= UINT_MAX`).
+4. `withAddressRange(ool_input, ool_input_size, kIODirectionOut |
+   kIOMemoryMapCopyOnWrite, current_task())`.
+5. `args.structureInputDescriptor = inputMD`; scalar-output count/bzero;
+   `args.structureOutputSize = *inband_outputCnt`.
+6. `withAddressRange(ool_output, *ool_output_size, kIODirectionIn,
+   current_task())`.
+7. `IOStatisticsClientCall()`, `client->filterForTask(current_task(), 0)`
+   (optional `io_filter_applier` callback), then `client->callExternalMethod()`
+   → `ipcEnter(kIPCLockNone)` → `__ipc++`.
+
+MIG types from `osfmk/device/device.defs`:
+`io_async_ref64_t = array[*:8] of uint64_t`,
+`io_scalar_inband64_t = array[*:16] of uint64_t`,
+`io_struct_inband_t = array[*:4096] of char` (inline message arrays);
+`ool_input`/`ool_output` are raw `mach_vm_address_t` user VAs.
+`IOKit.tbd` exports `_io_connect_async_method`, so the direct MIG client stub
+is callable from the app.
+
+### Why OOL `withAddressRange` cannot be "slow and NULL"
+
+`withAddressRange` → `withAddressRanges` → `IOGeneralMemoryDescriptor::
+initWithOptions(ranges, 1, 0, current_task(), kIOMemoryTypeVirtual64, NULL)`:
+
+- `vm_map_range_physical_size()` has an immediate fast path when
+  `VM_MAP_PAGE_SIZE(task_map) == PAGE_SIZE` (16 KiB on iOS), only computing
+  wraparound/overflow checks; it does not walk page tables.
+- `_pages = atop_64(phys_size)`. If `_pages > atop_64(max_mem)` (8 GiB →
+  524,288 pages on the VM / iPhone 15 Pro Max), `initWithOptions` returns
+  `false` **immediately** — a cheap NULL, no delay.
+- Otherwise `dataSize = offsetof(ioGMDData, fPageList) + pages *
+  sizeof(upl_page_info_t) + 2 * sizeof(ioPLBlock)` (≈16 bytes per 16 KiB page
+  plus a small header; maximum ≈8 MiB for 8 GiB RAM). `initMemoryEntries()`
+  allocates this via `_IOMemoryDescriptorMixedData::withCapacity()` →
+  `kalloc_type_var_impl(KT_IOMD_MIXED_DATA, dataSize, Z_WAITOK_ZERO, ...)`.
+  For sizes past the kalloc zone range this goes to `kalloc_large()` →
+  `kmem_alloc_guard(kernel_map, round_page(size), KMA_ZERO, ...)`.
+  Such an allocation succeeds (and zeroes at most ~8 MiB), returning a
+  non-NULL descriptor whose length is `ool_input_size` (> 4096).
+- `IOUserClient2022::dispatchExternalMethod()` compares selector 17's
+  `checkStructureInputSize == 0x18` against
+  `args->structureInputDescriptor->getLength()`, so a successful OOL
+  descriptor is rejected (`kIOReturnBadArgument`) and `register` never runs.
+
+Thus a **failing** OOL descriptor is obtained only via fast rejection
+(wraparound / `_pages > atop(max_mem)` / size > UINT_MAX), while a **slow**
+descriptor allocation succeeds and blocks selector 17. Making the multi-MiB
+`kalloc_large` block and fail would require extreme kernel memory pressure and
+is not a reliable or safe primitive. The remaining pre-`__ipc` surface
+(`filterForTask` callback, inline array handling, `IOStatisticsClientCall`) is
+bounded/fast and not attacker-tunable from an unprivileged app.
+
+### Consequence for the exploitation plan
+
+The OOL-input idea alone does not produce the needed delayed register. Next
+steps:
+- verify the direct MIG call and OOL behavior/timing empirically (v3.0 probe)
+  to confirm the static model on VM/device;
+- continue searching for either (a) another post-CHECK pre-`__ipc` blocking
+  point (filter policy setup, port/registration paths), (b) another caller of
+  `IOSurfaceRoot::register` with a slower prologue, or (c) an alternate
+  lifecycle ordering that runs `remove_by_owner` while a counted caller later
+  inserts a node (e.g., a second owner reference/connection or a stop path not
+  gated by `__ipc`).
+
+### VM reboot note (TCG)
+
+`system.reboot {"force":true}` via vphoned logs `ApplePSCI - system reset` in
+`serial.log` and the guest then stops: no further serial output and vsock CID 3
+returns `EHOSTUNREACH`. The VM must be restarted by terminating the QEMU
+process and relaunching `run-vphone.sh` with the same environment (`GFX=1`,
+`WINDOW=1`, `VPHONE_RAM=memfd-align`, `VK_DRIVER_FILES=.../radeon_icd.json`,
+`REIMS_VGPU_CENSUS_DIR=~/runs/census`). The RAM memfd PID and
+page-table/root addresses change on every boot and must be re-detected.

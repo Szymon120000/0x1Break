@@ -561,6 +561,37 @@ caller whose `__ipc` increment lands after phase2's zero check.
     the waiters drained. Stopping hogs after close did not let the terminate
     worker outrun the waiters.
 
+### v3.0 prep — OOL `withAddressRange` delay analysis (static)
+
+The next attempt targets the ordering directly: a selector-17 call must pass
+`CHECK()` in `is_io_connect_async_method`, then block **before**
+`callExternalMethod()` increments `__ipc`, so phase 2 can see `__ipc == 0` and
+run `remove_by_owner` before the delayed call's `register` executes. The MIG
+call order exposes `withAddressRange()` for OOL input/output before the
+`__ipc` increment, giving a candidate wait point: pass a 24-byte in-band
+selector-17 input (so dispatch passes when `structureInputDescriptor` is NULL)
+plus an OOL range > 4096 that makes `withAddressRange()` slow and return NULL.
+
+Static XNU 12377.121.6 analysis shows that combination is not achievable with
+the OOL path:
+- `vm_map_range_physical_size()` returns immediately on 16 KiB iOS maps;
+- `_pages > atop(max_mem)` fails instantly (cheap NULL);
+- otherwise the descriptor allocates up to ~8 MiB of zeroed `ioGMDData` via
+  `kalloc_large` (≈16 bytes per 16 KiB page), succeeds, and its length > 4096
+  makes `dispatchExternalMethod` reject selector 17 (structIn must be 0x18).
+
+A v3.0 probe will still verify the direct `io_connect_async_method` ABI and
+measure OOL timings on VM/device; the exploit now needs another post-CHECK
+pre-`__ipc` blocking point, another `register` caller, or an alternate
+lifecycle ordering. Full detail is in
+`notes/iosurface_112477_patchdiff.md` §16.
+
+**VM reboot note:** `system.reboot` on the TCG VM stops after
+`ApplePSCI - system reset` and never returns to vsock. Kill the QEMU process
+and relaunch `run-vphone.sh` with the same `GFX=1 WINDOW=1
+VPHONE_RAM=memfd-align` environment; re-detect the new RAM memfd and
+page-table/root addresses.
+
 ---
 
 ## VM testing and host-side tooling
@@ -682,13 +713,17 @@ experiments; this README summarizes the same arc.
      `terminatePhase1` (not the coalesced `mach_port_extract_right` case), or
    - find another root-lock operation or owner-destruction path that leaves a
      stale registry node.
-2. **Timing instrumentation (v3.0).** v2.9 fixed the monitor's state offset
+2. **Pre-`__ipc` delay (v3.0).** v2.9 fixed the monitor's state offset
    (`+0x48`, not `+0x94`) and disassembly proved `IOSurfaceRootUserClient`
    hardcodes `defaultLocking=false` via its start properties; forcing generic
-   UC locking through open properties is closed off. The next VM step is
-   v3.0 with stage markers and tunable prefill/threads/QoS/closer timing to
-   detect a caller arriving in the post-check window, using the corrected
-   `wstate`/`wflags`/`wf98`/`wipcf`/`wipc` owner tracking.
+   UC locking through open properties is closed off. Static analysis of the
+   direct `io_connect_async_method` OOL path shows a slow OOL descriptor
+   allocation succeeds and makes selector 17 reject, while a failing
+   descriptor fails immediately — so OOL alone does not create the needed
+   delayed register. v3.0 verifies the MIG/OOL ABI and timings; the remaining
+   search is for another post-CHECK blocking point, another `register` caller,
+   or a lifecycle path that runs `remove_by_owner` while a later caller can
+   still register.
 3. **Stale node survival confirmation.** Once any node survives cleanup, use the
    host monitor to verify the node remains in `root+0x188` after `stop`, then
    reclaim the owner slot with same-type UCs bound to the trigger surface.
