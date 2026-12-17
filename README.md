@@ -3,18 +3,24 @@
 ISRace is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
 registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 **iPhone 15 Pro Max (iPhone16,2 / A17 Pro)**. The bug class was fixed in **iOS 27.2
-(24B119)** by adding a sticky root flag checked under the registry lock.
+(24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
+and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet.**
+> **Status: work in progress — no kernel read/write yet (v3.1).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
-> It does **not** contain a working kernel exploitation primitive, KASLR leak, or
+> v3.0/v3.1 switch teardown to the last-send-right no-more-senders path, which
+> skips normal close's `ipcEnter` and may let phase 2 see `__ipc == 0` while
+> selector-17 callers are between `CHECK()` and `callExternalMethod()`. It does
+> **not** yet contain a working kernel read/write primitive, KASLR leak, or
 > jailbreak payload. The repo documents both what worked and every hypothesis that
 > failed, so the next step does not repeat dead ends.
 
 The app was built for a personal device on iOS 27.0.1 and tested in a local
 `vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
-as well as by sideloading onto the physical iPhone 15 Pro Max.
+as well as by sideloading onto the physical iPhone 15 Pro Max. Prebuilt signed
+diagnostic IPAs are attached to GitHub Releases:
+`https://github.com/Szymon120000/ISRace/releases`.
 
 ---
 
@@ -26,19 +32,22 @@ as well as by sideloading onto the physical iPhone 15 Pro Max.
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
 6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v2.9)](#experiment-history-v01--v29)
+7. [Experiment history (v0.1 → v3.1)](#experiment-history-v01--v31)
 8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 9. [Repository layout](#repository-layout)
 10. [Current blockers and next steps](#current-blockers-and-next-steps)
-11. [Build hashes and artifacts](#build-hashes-and-artifacts)
+11. [Build hashes, releases, and artifacts](#build-hashes-releases-and-artifacts)
 12. [Scope / responsible use](#scope--responsible-use)
 
 ---
 
 ## Quick start / building
 
-The app is a plain Theos application (`arm64`, iOS 15.0 deployment target) linking
-`UIKit`, `Foundation`, `IOKit`, `IOSurface`, and `CoreFoundation`.
+Prebuilt signed diagnostic builds are available on the
+[Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
+`v3.1` (`ISRace-3.1.ipa`). To build from source, the app is a plain Theos
+application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
+`IOKit`, `IOSurface`, and `CoreFoundation`.
 
 ```sh
 cd exploit/israce
@@ -76,8 +85,11 @@ The app writes a full log to its Documents directory, e.g. on the VM:
 
 `UIFileSharingEnabled` is set so the log/IPA can also be retrieved through the
 Files app. On a fresh test session, run **1. Sanity**, then **2. Live Oracle**,
-then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ tests to clear stale
-registry nodes left by earlier race attempts.
+then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ race tests to clear
+stale registry nodes left by earlier attempts. For the new no-more-senders
+experiment, reboot first and run **5. NoSenders base** before **4. NoSenders
+race**. On a fresh VM boot, run **7. Hold helpers** before starting host-side
+monitoring so the registry root and page tables can be located.
 
 ---
 
@@ -98,8 +110,10 @@ nodes (`IOSurfaceRoot::register` and `IOSurfaceRoot::remove_by_owner`).
 
 Each `IOSurfaceRootUserClient` (UC) can register nodes in a root-owned linked list
 through selector **17** (async-only). Each node records `owner = <calling UC>` at
-`node+0x58`. When the UC closes, `IOSurfaceRootUserClient::stop` calls
-`remove_by_owner(root, self)` to unlink every node owned by that UC.
+`node+0x58`. When the UC is torn down — via normal `IOServiceClose` or after its
+last user send right is dropped (`mach_port_deallocate`) —
+`IOSurfaceRootUserClient::stop` calls `remove_by_owner(root, self)` to unlink
+every node owned by that UC.
 
 The race is:
 
@@ -306,9 +320,16 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
   `opened=1`. Therefore external method calls and close take **no** UC IPC
   lock (`callExternalMethod` selects `kIPCLockNone`) and every in-flight
   caller increments `__ipc` immediately.
-- `is_io_service_close` CASes `closed` 0→1, calls `ipcEnter(kIPCLockWrite)`
-  (a no-op for locking when `defaultLocking=0`), calls `clientClose()` (which
+- **Normal close path** (`is_io_service_close`): CASes `closed` 0→1, calls
+  `ipcEnter(kIPCLockWrite)` — with `defaultLocking=0` this takes no UC lock but
+  still increments `__ipc` for the closer — calls `clientClose()` (which
   dispatches to `terminate(0)`), then `ipcExit(kIPCLockWrite)`.
+- **No-more-senders path** (last send right dropped with
+  `mach_port_deallocate`): `ipc_notify_no_senders_prepare/emit` →
+  `iokit_connect_no_senders` → `clientDied` → `clientClose(0)`. This path does
+  **not** call `ipcEnter`, so the teardown thread itself does not increment
+  `__ipc`; only `IORWLockWrite(&client->lock)` is held while `clientDied` runs.
+  This is the opening targeted by v3.0.
 - `terminate(0)` marks the service inactive and queues the async terminate worker;
   the worker later executes `IOSurfaceRootUserClient::stop` (`0xa02a5ac`).
 - `terminatePhase1` writes `+0x48` state: `(byte&0xe0)|0x01` (sets inactive bit 0,
@@ -319,16 +340,19 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
 - `finalizeUserReferences` under `gIOObjectPortLock` sets
   `uc->__ipcFinal = (uc->__ipc != 0)` and queues finalize immediately when
   `__ipc == 0`.
-- **Result:** with `defaultLocking=0`, there are no uncounted callers queued on
-  a UC lock: every call is counted as soon as `callExternalMethod` increments
-  `__ipc`. In v2.9 all 64 hammer threads were counted before phase2 ran, so
-  `__ipcFinal` was set, finalize waited for drain, and `remove_by_owner` swept
-  all nodes afterwards. A winning race needs a caller to increment `__ipc`
-  *after* phase2's zero check, while finalize/`remove_by_owner` is underway
-  (what the 27.2 sticky owner flag prevents).
+- **Result on normal close:** phase 2 sees at least the closer's counted
+  `__ipc`, sets `__ipcFinal=1`, and waits for all counted selector-17 callers to
+  drain before `stop`/`remove_by_owner` runs. In v2.9 every hammer caller was
+  counted before phase 2 ran, so `remove_by_owner` swept all nodes after drain.
+- **v3.0 race opening:** on the no-more-senders path phase 2 can observe
+  `__ipc == 0` if selector-17 callers have passed MIG lookup/`CHECK()` but have
+  not yet reached `callExternalMethod()`'s `__ipc++`. Finalize/`stop`/
+  `remove_by_owner` can then run before a delayed caller's `register`; 27.2's
+  sticky `owner+0xf1` closes exactly this window.
 - In addition, `terminatePhase1` synchronously destroys user references/port
-  rights, so after `IOServiceClose` returns the connection name is dead; no new
-  selector call can enter.
+  rights, so after `IOServiceClose` or the final `mach_port_deallocate` the
+  connection name is dead; no new selector call can enter through that port. Only
+  calls already in flight in the kernel can still reach `register`.
 
 This ordering was the central finding that invalidated several earlier race
 designs (v0.2–v2.4): late calls existed, but cleanup ran after them.
@@ -340,8 +364,12 @@ designs (v0.2–v2.4): late calls existed, but cleanup ran after them.
 The intended primitive is a surviving registry node with a dangling `owner`
 pointer:
 
-1. Race selector 17 against `IOServiceClose(victim)` so a node owned by `victim`
-   is inserted after `remove_by_owner(victim)` completes.
+1. Race selector 17 against victim teardown. Normal `IOServiceClose` holds an
+   `ipcEnter` count around close, so phase 2 waits for selector-17 callers; v3.0
+   instead drops the last send right (`mach_port_deallocate`) to take the
+   no-more-senders path, where phase 2 can see `__ipc == 0` while a caller is
+   between `CHECK()` and `callExternalMethod()`. The goal is still for `register`
+   to run after `remove_by_owner` has swept the list.
 2. Reclaim the freed `victim` slot with a live replacement `IOSurfaceRootUserClient`
    and bind a known surface ID to it via selector 4.
 3. Trigger the walker via selector 14/15. The walker visits the stale node, uses
@@ -357,15 +385,19 @@ What has been proven:
   and walking can all be done without panics on the physical device and VM.
 - Host-side RAM monitoring confirms registry nodes are inserted during the storm
   and removed in one batch at the end of teardown.
+- Dropping the last victim send right via `mach_port_deallocate` reaches
+  no-more-senders teardown, returns `0x0`, and disables the port synchronously
+  (v3.0 baseline, VM).
 
 What has **not** been achieved:
 
 - Making `register` run after `remove_by_owner` while the UC still has a live
-  registry entry. All current designs have every in-flight selector-17 caller
-  counted in `__ipc` before cleanup's zero check, so cleanup drains them first.
-- Keeping a connection name usable after `IOServiceClose`: an extra SEND right
-  only lasts until close, `mach_port_extract_right(COPY_SEND)` returns the same
-  port name, and all post-close selector calls return `0x10000003`
+  registry entry. All normal-close designs have every in-flight selector-17
+  caller counted in `__ipc` before cleanup's zero check; the new no-more-senders
+  race has not yet been observed to leave a surviving node.
+- Keeping a connection name usable after teardown: an extra SEND right only lasts
+  until close, `mach_port_extract_right(COPY_SEND)` returns the same port name,
+  and all post-close selector calls return `0x10000003`
   (`MACH_SEND_INVALID_DEST`).
 - Confirming a stale node surviving cleanup, reclaiming its owner with a bound
   replacement UC, and receiving a stale notification.
@@ -387,10 +419,10 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 | 1 | `1. Sanity` | `runSanity` | Opens `IOSurfaceRoot`, opens a UC, calls selectors 17, 18 async/sync, creates an `IOSurface`, closes. Basic API smoke test. |
 | 2 | `2. Live Oracle` | `runLiveOracle` | Creates a surface, opens a UC, binds via selector 4, registers selector 17 with marker/key, locks+unlocks via 14/15, drains the wake port and prints the parsed notification + raw hex, then unlinks selector 18 and closes. Proves the pipeline works. |
 | 3 | `3. Stale Oracle x10 (vX.Y)` | `tapStale → runStaleOracle(1)` | The main race attempt. Current button label says `x10` but the source passes `1` attempt. Per attempt: prefill victim with 16,384 selector-17 nodes, spawn up to 64 detached hammer threads, close victim mid-flight, wait for drain, spray 512 replacement UCs (32 threads × 16), create a fresh surface **after** close, bind its SID to all replacements, trigger lock/unlock walker, drain notifications looking for marked hits. |
-| 4 | `4. Preempt race x100` | `runPreemptRace` | Preemption experiment (v2.7–v2.9): prefill a helper UC with 16,384 nodes, spawn 64 hammer threads against a victim, optionally raise CPU hog threads and lower the closing thread QoS to try to preempt `IOServiceClose` before `ipcExit`, then check whether waiters drain and cleanup runs. Current v2.9 source sets `NTRY = 1` (one attempt) even though the label says `x100`. |
-| 5 | `5. Race++ (hammer+close) x200` | `runRace(1, 200)` | Legacy/public-recipe-style race: one UC, 4 surface lock threads, 8 selector-17 hammer threads, close mid-flight, 200 iterations. Kept for comparison/panic logs. |
+| 4 | `4. NoSenders race` | `runNoSenders(1)` | v3.0 no-more-senders experiment: open a victim UC, launch 64 selector-17 hammer threads, drop the last send right with `mach_port_deallocate` mid-flight, wait for drain, spray 512 replacement UCs, bind a fresh surface, trigger the walker, report hits. |
+| 5 | `5. NoSenders base` | `runNoSenders(0)` | Baseline for the new path: register 8 tagged nodes (`e5f0`), drop the last send right, verify `dealloc=0x0`, then verify a post-drop selector-17 call returns `0x10000003` (`MACH_SEND_INVALID_DEST`). |
 | 6 | `6. Teardown timing` | `runTeardownTiming` | Measures selector-17 scan latency as a probe for how long the registry list is and when `remove_by_owner` shortens it after close. |
-| 7 | `7. Thread sweep` | `runSweep` | Runs stale attempts with hammer thread counts `{1,2,4,8,16,32,64}`, each with a register+unlink scan probe, looking for timing transitions and hits. |
+| 7 | `7. Hold helpers` | `runHoldHelpers` | v3.1: opens one persistent helper UC and registers 256 sequential-key nodes (tag `0x7777`) so host tools can locate the VM registry root/page tables on a fresh boot. The older `runSweep` source remains compiled but this button no longer calls it. |
 | 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
 
 ### Reading output
@@ -409,13 +441,20 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
   `*** STALE HIT refs: ... ***` would indicate five leaked qwords, never observed
   yet.
 - `0x10000003` on a selector call = `MACH_SEND_INVALID_DEST` (dead port name).
+- `nosender base: victim=... pre=8/8 tag=e5f0`,
+  `nosender base: dealloc=0x0 dur=...`, and
+  `post-dealloc selector17 -> 0x10000003` — v3.0 no-more-senders baseline.
+- `nosender race: ...` — no-more-senders race counters (`reg=ok/attempts`,
+  `durOk`, `aft`, `spray repl`, `bind`, `walker`).
+- `hold: uc=... reg=256/256 tag=7777` — v3.1 persistent helper setup.
 
 ---
 
-## Experiment history (v0.1 → v2.9)
+## Experiment history (v0.1 → v3.1)
 
-Builds `ISRace-0.1.ipa` through `ISRace-2.9.ipa` are retained under `build/`.
-The milestones below are the documented iterations.
+Builds `ISRace-0.1.ipa` through `ISRace-3.1.ipa` are retained under `build/` and
+the latest diagnostic builds are attached to GitHub Releases. The milestones below
+are the documented iterations.
 
 ### v0.1–v0.2 — harness and oracle
 
@@ -620,6 +659,19 @@ sequential-key nodes (tag `0x7777`), and leaves it open so host tools can
 derive the fresh boot's registry root and page tables for `tools/monitor`.
 The helper UC's nodes do not affect selector-17 lifetime semantics.
 
+Release assets: `v3.0`
+(`https://github.com/Szymon120000/ISRace/releases/tag/v3.0`, `ISRace-3.0.ipa`)
+and `v3.1`
+(`https://github.com/Szymon120000/ISRace/releases/tag/v3.1`, `ISRace-3.1.ipa`).
+A physical-device run of v3.0/v3.1 and a monitored VM run of `4. NoSenders race`
+are the immediate pending tests.
+
+**VM instability notes:** host memory pressure killed one VM instance via the
+OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
+one VM boot also hit an unrelated SEP entropy panic in `seputil`, and a later
+boot entered a `Trying to restart GPU (Undefined)` loop when the host was busy.
+None of these were panics caused by ISRace; each required a fresh VM boot.
+
 **VM reboot note:** `system.reboot` on the TCG VM stops after
 `ApplePSCI - system reset` and never returns to vsock. Kill the QEMU process
 and relaunch `run-vphone.sh` with the same `GFX=1 WINDOW=1
@@ -648,6 +700,10 @@ diagnostics match device semantics.
 - `tools/guestmem.py` — host-side access to the QEMU guest RAM memfd (8 GiB):
   magic scan, page-table discovery, VA translation (16 KiB pages), list walk,
   dumps. The memfd is found via `/proc/<pid>/fd/*` with target `vphone-ram`.
+  `locate_tables` groups candidate mappings by `(L1, L2)` before choosing test
+  entries, so nodes spread across different regions no longer break L3 discovery.
+- `tools/vmtool.py` — small vsock helper for vphoned RPCs used during VM tests
+  (`path`, `log`, `tap X Y`, `read PATH`, `list PATH`, `rpc METHOD JSON`).
 - `tools/monitor.c` — compiled with `/usr/bin/clang -O2` (the environment's `gcc`
   shim is broken); polls the registry list every ~1.2 ms from host RAM and logs
   tag counts, tag changes, `ham` (tag `0xE422`), and extra tags (`bee0`, `bed0`,
@@ -664,35 +720,39 @@ diagnostics match device semantics.
     1, `__ipcFinal` at byte 2, flags at byte 3, and `__ipc` low half at `+0x9c`);
   - `wipcf`/`wipc` = byte at `+0x9a` (`__ipcFinal`) and word at `+0x9c` (`__ipc`);
   - `wstarted` = byte at `+0xf0` (UC started flag).
-  Defaults `/proc/71261/fd/8`, L1 `0x5414000`, root `0xfffffe2adc424810` are
-  specific to one VM boot; re-detect L1/root after rebooting the VM. Validated
-  against idle system UCs (`wstate=0`, `wflags=0x32`, `wf98=0x32000000`,
-  `wipcf=0`, `wipc=0`, `wstarted=1`). Verified that `terminatePhase1` at
-  `0xaedad18` sets bit 0 of the `+0x48` state byte via `(old&0xe0)|1`.
+  The monitor takes `<memfd> <l1_phys> <root_va> <dur_ms> <interval_us>
+  [watch_tag]`; L1/root are per-boot values and must be passed explicitly.
+  Validated against idle system UCs (`wstate=0`, `wflags=0x32`,
+  `wf98=0x32000000`, `wipcf=0`, `wipc=0`, `wstarted=1`). Verified that
+  `terminatePhase1` at `0xaedad18` sets bit 0 of the `+0x48` state byte via
+  `(old&0xe0)|1`.
 
 ### Typical VM loop
 
 ```sh
-# restart/install app (VM RPC helper at /tmp/opencode/vmtool.py)
-python3 /tmp/opencode/vmtool.py term com.nottelling.israce
+# fresh boot: unlock, install, launch
+python3 tools/vmtool.py rpc screen.unlock '{}'
 /mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
     --launch com.nottelling.israce --cid 3
 
-# start host monitor, tap button, read guest log
-# optional final arg is the tag to watch (e.g. 0xe500 for preempt-race attempts)
-./tools/monitor /proc/71261/fd/8 0x5414000 0xfffffe2adc424810 20000 1000 0xe500 \
-    > /tmp/opencode/mon.txt 2>&1 &
-python3 /tmp/opencode/vmtool.py tap 215 210
-python3 /tmp/opencode/vmtool.py read \
-    /var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log \
-    /tmp/opencode/log.txt
+# tap 7. Hold helpers so tools/guestmem.py can find the registry root/page tables
+python3 tools/vmtool.py tap 215 325
+sleep 1
+python3 tools/guestmem.py scan     # prints ram_base, L1, L2, L3, root_va
+python3 tools/guestmem.py save     # writes /tmp/opencode/scan_state.json
+
+# start host monitor, tap 4. NoSenders race, read guest log
+./tools/monitor /proc/<qemu-pid>/fd/<memfd-fd> <l1_phys> <root_va> \
+    20000 1000 0xe600 > /tmp/opencode/mon.txt 2>&1 &
+python3 tools/vmtool.py tap 215 210
+python3 tools/vmtool.py read \
+    /var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log
 ```
 
 Button centers at the 430×932 logical resolution used by the helper: button 1
-y=96, 2=134, 3=171, 4=210, 5=248, 6=287, 7=325, 8=363 (x=215). The current VM
-boot translated the root object at `0xfffffe2adc424810` with registry head
-`0xfffffe2adc424998`, 16,384 helper nodes + 3 system nodes (tags `6`×2 and `a`×1).
-
+y=96, 2=134, 3=171, 4=210, 5=248, 6=287, 7=325, 8=363 (x=215). Fresh-boot
+`tools/guestmem.py scan` derives the root from the tag-`7777` helper nodes
+inserted by `7. Hold helpers`; no hard-coded boot addresses are assumed.
 Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 `inputs/27.2_24B119.kernelcache.decoded*`) are intentionally **not** in this repo;
 `tools/` expects decoded fileset caches and `.symbols.json` maps supplied locally.
@@ -705,20 +765,21 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 2.9)
+├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 3.1)
 ├── exploit/israce/
 │   ├── Makefile
-│   ├── main.m                     # entire app + diagnostics (~68 KB)
+│   ├── main.m                     # entire app + diagnostics (~76 KB)
 │   └── Resources/Info.plist       # bundle id com.nottelling.israce, version
 ├── inputs/public/
 │   ├── kimi-research.md           # public recipe summary
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v2.9
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.1
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
+    ├── vmtool.py                  # vsock RPC helper for VM tests
     └── monitor.c                  # fast host registry poller
 ```
 
@@ -727,50 +788,56 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v2.9, including the corrected patch diff
-(sticky flag on the owner UC at `+0xf1`), lifecycle ordering, and preemption
-experiments; this README summarizes the same arc.
+reverse-engineering notes through v3.1, including the corrected patch diff
+(sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
+experiments, and the v3.0/v3.1 no-more-senders work; this README summarizes the
+same arc.
 
 ---
 
 ## Current blockers and next steps
 
-1. **No post-cleanup registration.** With `defaultLocking=0` there is no UC
-   lock path to park an uncounted waiter on; every in-flight call increments
-   `__ipc` immediately. v2.9 confirmed all 64 hammer threads were counted
-   before phase2 ran, so `remove_by_owner` swept only after they drained, and
-   the port is dead after `IOServiceClose`. Need a way either to:
-   - land a call's `__ipc` increment after phase2's `__ipc==0` check but before
-     `remove_by_owner` finishes (small timing window: preemption between
-     `callExternalMethod` entry and the `ldadd`, or an alternate path), or
-   - preserve a genuinely separate send right/connection past
-     `terminatePhase1` (not the coalesced `mach_port_extract_right` case), or
-   - find another root-lock operation or owner-destruction path that leaves a
-     stale registry node.
-2. **Pre-`__ipc` delay (v3.0).** v2.9 fixed the monitor's state offset
-   (`+0x48`, not `+0x94`) and disassembly proved `IOSurfaceRootUserClient`
-   hardcodes `defaultLocking=false` via its start properties; forcing generic
-   UC locking through open properties is closed off. Static analysis of the
-   direct `io_connect_async_method` OOL path shows a slow OOL descriptor
-   allocation succeeds and makes selector 17 reject, while a failing
-   descriptor fails immediately — so OOL alone does not create the needed
-   delayed register. v3.0 verifies the MIG/OOL ABI and timings; the remaining
-   search is for another post-CHECK blocking point, another `register` caller,
-   or a lifecycle path that runs `remove_by_owner` while a later caller can
-   still register.
-3. **Stale node survival confirmation.** Once any node survives cleanup, use the
-   host monitor to verify the node remains in `root+0x188` after `stop`, then
-   reclaim the owner slot with same-type UCs bound to the trigger surface.
-4. **Leak/KASLR.** If a stale notification fires, read `ref3..ref7` (five
-   uninitialized node qwords) and check for kernel pointers; otherwise explore
-   reclaim with controlled objects in the bucket-368 UC zone.
-5. **Physical device testing only when justified.** VM is used for all lifecycle
-   and timing iterations; send a new IPA to the device only when a concrete VM
-   result warrants it. Reboot device before fresh tests to clear stale nodes.
+1. **Current lead — no-more-senders teardown (v3.0/v3.1).** The normal
+   `IOServiceClose` path runs `ipcEnter(kIPCLockWrite)`, so the closer is counted
+   in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every selector-17 caller
+   before `remove_by_owner`. v3.0 drops the last send right with
+   `mach_port_deallocate` instead; `iokit_connect_no_senders` → `clientDied` →
+   `clientClose` does not call `ipcEnter`, so phase 2 can see `__ipc == 0` if
+   callers are between `CHECK()` and `callExternalMethod()`. The v3.0 baseline
+   passed on VM; the actual race (`4. NoSenders race`) still needs a clean
+   monitored VM run and/or physical-device run.
+2. **Need a stall after `CHECK()`, before `__ipc++`.** With `defaultLocking=0`
+   there is no UC lock to park a waiter on. OOL `withAddressRange` cannot create
+   the needed delay: a slow descriptor allocation succeeds and causes selector 17
+   to reject on structure size, while fast failure returns immediately. Remaining
+   candidates: scheduler preemption between MIG lookup and `__ipc++`, contention
+   on `filterForTask`/`filterLock`, a different in-flight selector-17 caller, or
+   another `register` caller/lifecycle ordering.
+3. **Stale node survival confirmation.** Watch the owner lifecycle with
+   `tools/monitor` (`wstate`, `wflags`, `wf98`, `wipcf`, `wipc`, `wstarted`) for
+   a tag-`e600` node that remains after owner teardown. If one survives, reclaim
+   the freed owner slot with same-type UCs bound to the trigger surface.
+4. **Leak/KASLR and primitive.** If a stale notification fires, read
+   `ref3..ref7` (five uninitialized node qwords) for kernel pointers; otherwise
+   look for a controlled same-bucket (`bucket 368`) reclaim object with useful
+   fields at `+0xd8`/`+0x108`/`+0x110`/`+0x118`. No kernel read/write exists yet.
+5. **Physical-device validation.** The physical iPhone 15 Pro Max is available
+   for testing; the VM remains the first choice when stable. Always reboot the
+   phone before fresh race tests to clear old registry nodes, then run
+   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, and for the new path
+   **5. NoSenders base → 4. NoSenders race**. Send a new IPA only when asking
+   for device results, and update Releases after every meaningful change.
 
 ---
 
-## Build hashes and artifacts
+## Build hashes, releases, and artifacts
+
+GitHub Releases (recommended downloads):
+
+- **v3.1** — https://github.com/Szymon120000/ISRace/releases/tag/v3.1
+  (`ISRace-3.1.ipa`, no-more-senders trigger + persistent helper for VM root discovery)
+- **v3.0** — https://github.com/Szymon120000/ISRace/releases/tag/v3.0
+  (`ISRace-3.0.ipa`, no-more-senders trigger + baseline; VM baseline verified)
 
 | File | SHA-256 | Notes |
 |---|---|---|
@@ -781,9 +848,12 @@ experiments; this README summarizes the same arc.
 | `build/ISRace-2.7.ipa` | `407a29f7bc4a1c9d24b35a163539738fae53e7a652c8ce80a794bdf36bd7dde0` | VM preempt race, 100 attempts |
 | `build/ISRace-2.8.ipa` | `037757b7f166065c968d6bcaa32614893ab4ef3f8003340e8d4e052523fd9b1b` | VM preempt race + CPU hogs |
 | `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | VM preempt race + hogs released after close; tested |
+| `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
+| `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
-reproducibility of earlier experiments.
+reproducibility of earlier experiments. Release assets are the recommended
+download for physical-device testing.
 
 ---
 

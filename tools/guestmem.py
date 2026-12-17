@@ -121,17 +121,18 @@ class GuestMem:
         return pg
 
     def locate_tables(self, pagemap):
-        """Given a few VA page->phys page mappings, locate L3/L2/L1 page tables."""
-        tests = []
-        seen = set()
+        """Given a few VA page->phys page mappings, locate L3/L2/L1 page tables.
+
+        Entries sharing an L3 table must also share the L1/L2 indices, so group
+        the candidate mappings by (l1, l2) and use only one group.
+        """
+        groups = {}
         for va, pa in sorted(pagemap.items()):
+            key = ((va >> 36) & 0x7ff, (va >> 25) & 0x7ff)
             i = (va >> 14) & 0x7ff
-            if i in seen:
-                continue
-            tests.append((i, pa))
-            seen.add(i)
-            if len(tests) >= 6:
-                break
+            groups.setdefault(key, {})[i] = pa
+        best_key, best = max(groups.items(), key=lambda kv: len(kv[1]))
+        tests = [(i, pa) for i, pa in sorted(best.items())][:6]
         if len(tests) < 3:
             raise RuntimeError("need more mappings")
         mm = self.mm
@@ -159,9 +160,7 @@ class GuestMem:
         self.ram_base = ram_base
         self.l3_phys = l3_mem
         # find L2: table page with entry at l2idx pointing to l3 in PTE address space
-        l3_idx_va = next(iter(pagemap))
-        l2_idx = (l3_idx_va >> 25) & 0x7ff
-        l1_idx = (l3_idx_va >> 36) & 0x7ff
+        l1_idx, l2_idx = best_key
         l3_target = l3_mem + ram_base
         l2_mem = None
         for base in range(0, n_pages * PAGE, PAGE):

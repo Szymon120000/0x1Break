@@ -683,3 +683,9 @@ page-table/root addresses change on every boot and must be re-detected.
   exploit); launch now protects QEMU with `oom_score_adj=-1000`. A stale VM SEP
   entropy panic (`Failed to get response from SEP when getting entropy`,
   `seputil`) also occurred once and required a fresh VM boot.
+- GitHub Releases published with signed diagnostic assets:
+  `v3.0` (`ISRace-3.0.ipa`, SHA-256 `fa73f829…b3830`) and
+  `v3.1` (`ISRace-3.1.ipa`, SHA-256 `16e0ef73…66f8`).
+- At checkpoint: v3.0 baseline passed on VM; v3.1 `Hold helpers` + monitored
+  `4. NoSenders race` still pending (VM GPU reset loop interrupted install;
+  physical-device test is available). No stale node observed yet.
