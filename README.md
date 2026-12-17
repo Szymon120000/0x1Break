@@ -9,14 +9,16 @@ and rejecting later `register` calls for that owner under the same root lock.
 > **Status: work in progress — no kernel read/write yet (v3.2).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
-> v3.0/v3.1 switch teardown to the last-send-right no-more-senders path, which
-> skips normal close's `ipcEnter` and may let phase 2 see `__ipc == 0` while
-> selector-17 callers are between `CHECK()` and `callExternalMethod()`. v3.2 adds
-> microsecond timing to every stage of that experiment (per-call latency,
-> post-dealloc window, spray/bind, walker) so a device run records where the time
-> goes. It does **not** yet contain a working kernel read/write primitive, KASLR leak, or
-> jailbreak payload. The repo documents both what worked and every hypothesis that
-> failed, so the next step does not repeat dead ends.
+> The v3.2 physical-device run disproved the v3.0/v3.1 no-more-senders race:
+> every in-flight Mach call holds a send right until its MIG handler returns, so
+> `no-senders` teardown cannot begin while selector-17 callers are still in
+> flight. The remaining candidate window is on the normal `IOServiceClose` path
+> between the outer lookup/`CHECK()` and `callExternalMethod()`'s `__ipc++`
+> (a small, uncounted pre-`__ipc` gap); v3.2 timing instrumentation also measured
+> that gap and confirmed no stale node yet. It does **not** yet contain a working
+> kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
+> documents both what worked and every hypothesis that failed, so the next step
+> does not repeat dead ends.
 
 The app was built for a personal device on iOS 27.0.1 and tested in a local
 `vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
@@ -326,12 +328,16 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
   `ipcEnter(kIPCLockWrite)` — with `defaultLocking=0` this takes no UC lock but
   still increments `__ipc` for the closer — calls `clientClose()` (which
   dispatches to `terminate(0)`), then `ipcExit(kIPCLockWrite)`.
-- **No-more-senders path** (last send right dropped with
-  `mach_port_deallocate`): `ipc_notify_no_senders_prepare/emit` →
+- **No-more-senders path — structurally dead for this race** (last send right
+  dropped with `mach_port_deallocate`): `ipc_notify_no_senders_prepare/emit` →
   `iokit_connect_no_senders` → `clientDied` → `clientClose(0)`. This path does
-  **not** call `ipcEnter`, so the teardown thread itself does not increment
-  `__ipc`; only `IORWLockWrite(&client->lock)` is held while `clientDied` runs.
-  This is the opening targeted by v3.0.
+  **not** call `ipcEnter`, so the teardown thread itself is not counted in
+  `__ipc`. However, every in-flight Mach call to the connection port increments
+  `ip_srights` in `ipc_kobject_copyin` via `ipc_port_copy_send_any_locked` and
+  only releases that destination send right after the MIG handler returns
+  (`ipc_kobject_server`). Therefore the last send right cannot be released —
+  and no-senders teardown cannot fire — until every in-flight selector-17 call
+  has already finished. v3.0–v3.2 targeted a window that cannot exist.
 - `terminate(0)` marks the service inactive and queues the async terminate worker;
   the worker later executes `IOSurfaceRootUserClient::stop` (`0xa02a5ac`).
 - `terminatePhase1` writes `+0x48` state: `(byte&0xe0)|0x01` (sets inactive bit 0,
@@ -346,11 +352,18 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
   `__ipc`, sets `__ipcFinal=1`, and waits for all counted selector-17 callers to
   drain before `stop`/`remove_by_owner` runs. In v2.9 every hammer caller was
   counted before phase 2 ran, so `remove_by_owner` swept all nodes after drain.
-- **v3.0 race opening:** on the no-more-senders path phase 2 can observe
-  `__ipc == 0` if selector-17 callers have passed MIG lookup/`CHECK()` but have
-  not yet reached `callExternalMethod()`'s `__ipc++`. Finalize/`stop`/
-  `remove_by_owner` can then run before a delayed caller's `register`; 27.2's
-  sticky `owner+0xf1` closes exactly this window.
+- **Real remaining window on normal close:** `IOServiceClose` calls `ipcEnter`
+  and returns after `terminatePhase1`/phase-1 bookkeeping (port disabled,
+  callers cannot enter through the name any more), while finalize waits for
+  counted calls. A caller that has already passed the outer port lookup/retain
+  (`0xa90e268` → helper `0xa90b25c`) and the MIG size/`CHECK()` stage, but has
+  not yet executed `callExternalMethod()`'s `__ipc++` (`0xaf6c398`), is not
+  seen by phase 2's `__ipc == 0` check. If it is preempted long enough for
+  finalize/`stop`/`remove_by_owner` to run, its later `register` can insert a
+  node after the sweep. 27.2's sticky `owner+0xf1` flag closes exactly this
+  window. The window includes inner async method setup, optional OOL descriptor
+  creation, `filterForTask`, and optional filter applier; it is small and not
+  yet known to be attacker-widenable.
 - In addition, `terminatePhase1` synchronously destroys user references/port
   rights, so after `IOServiceClose` or the final `mach_port_deallocate` the
   connection name is dead; no new selector call can enter through that port. Only
@@ -366,12 +379,13 @@ designs (v0.2–v2.4): late calls existed, but cleanup ran after them.
 The intended primitive is a surviving registry node with a dangling `owner`
 pointer:
 
-1. Race selector 17 against victim teardown. Normal `IOServiceClose` holds an
-   `ipcEnter` count around close, so phase 2 waits for selector-17 callers; v3.0
-   instead drops the last send right (`mach_port_deallocate`) to take the
-   no-more-senders path, where phase 2 can see `__ipc == 0` while a caller is
-   between `CHECK()` and `callExternalMethod()`. The goal is still for `register`
-   to run after `remove_by_owner` has swept the list.
+1. Race selector 17 against victim teardown. Normal `IOServiceClose` counts the
+   closer in `__ipc` and returns after phase 1 (disabling the port) while
+   finalize waits for already-counted callers. The only window is a caller that
+   passed the outer lookup/`CHECK()` but has not yet bumped `__ipc` when phase 2
+   observes zero; the goal is for that caller's `register` to run after
+   `remove_by_owner` swept the list. The no-more-senders path cannot provide
+   this window because in-flight calls hold send rights across the handler.
 2. Reclaim the freed `victim` slot with a live replacement `IOSurfaceRootUserClient`
    and bind a known surface ID to it via selector 4.
 3. Trigger the walker via selector 14/15. The walker visits the stale node, uses
@@ -395,8 +409,9 @@ What has **not** been achieved:
 
 - Making `register` run after `remove_by_owner` while the UC still has a live
   registry entry. All normal-close designs have every in-flight selector-17
-  caller counted in `__ipc` before cleanup's zero check; the new no-more-senders
-  race has not yet been observed to leave a surviving node.
+  caller counted in `__ipc` before cleanup's zero check, except for the small
+  uncounted lookup/`CHECK()` → `__ipc++` window; the v3.0–v3.2 no-more-senders
+  race was disproved structurally and produced no stale node on device.
 - Keeping a connection name usable after teardown: an extra SEND right only lasts
   until close, `mach_port_extract_right(COPY_SEND)` returns the same port name,
   and all post-close selector calls return `0x10000003`
@@ -674,7 +689,14 @@ unlike the normal close path, phase 2 can therefore observe `__ipc == 0` while
 selector-17 MIG callers are between `CHECK` and `callExternalMethod()`'s
 `__ipc++`.
 
-Verified on a fresh VM boot (v3.0, `ISRace-3.0.ipa`):
+> **Later structural correction:** the no-more-senders path does not actually
+> expose this window. Every in-flight MIG call holds a send right on the
+> connection port until its handler returns, so no-senders teardown fires only
+> after all selector-17 callers have finished. The v3.0–v3.2 work remains useful
+> as timing/diagnostic evidence, but the real remaining window is the uncounted
+> outer-lookup/`CHECK()` → `__ipc++` gap on the normal `IOServiceClose` path.
+>
+> Verified on a fresh VM boot (v3.0, `ISRace-3.0.ipa`):
 - `4. NoSenders race` runs 64 selector-17 hammer threads across the port drop;
 - `5. NoSenders base` registers 8 nodes, drops the port, then attempts one more
   selector-17.
@@ -728,7 +750,36 @@ What device success looks like (race stage, not yet a jailbreak):
 
 Release asset: `v3.2`
 (`https://github.com/Szymon120000/ISRace/releases/tag/v3.2`,
-`ISRace-3.2.ipa`). Physical-device and monitored VM runs of v3.2 are pending.
+`ISRace-3.2.ipa`).
+
+**Physical-device v3.2 results (iPhone 15 Pro Max, iOS 27.0.1 24A446):**
+- Live Oracle and base checks passed; selector 17/18 and marker pipeline behaved
+  as expected (`id=53 size=120 type=150`).
+- Stale Oracle: `pre=16384/16384 (606441us) th=64 close=163us reg=82/82 dur=2
+  aft=64 drain=233585us`; `probe n=3042 max#1225 dt=753us endT=94755us
+  afterMaxSlow=0`; `spray repl=512 bind=512/512 lk=0x0 uk=0x0 wake=0`.
+  `IOServiceClose` returned after phase 1 in 163 µs while in-flight counted
+  calls drained for 233 ms — finalize/`remove_by_owner` ran only after `__ipc`
+  reached zero, so no node survived.
+- NoSenders baseline: `pre=8/8 open_dur=444us dealloc=0x0 dur=337us
+  post-dealloc selector17 -> 0x10000003 dur=4us`.
+- NoSenders race: `dealloc dur=1us drain=1161us stuck=0 reg=850/851 durOk=0
+  aft=22 drain_from_dealloc=1510us`; `call_stats ok=850 avg=91us min=4us
+  max=4637us last_ok_rel=9053us`; `post_dealloc_ok n=22 ... end=17us
+  last=1380us`; `spray repl=512 bind=512/512`, walker `lk=0x0 uk=0x0 wake=0`.
+  The teardown started only after the last in-flight handler released its send
+  right (`dur=1us` for the dealloc call itself when no callers were in flight).
+- Fixed `relUsFrom()` to preserve negative relative timestamps instead of
+  unsigned-underflowing when a post-close timestamp precedes the base
+  (`post_dealloc_ok start` had logged `768614336404560346us`).
+
+**Why the no-more-senders race is dead:** `ipc_kobject_copyin` copies a send
+right for every in-flight Mach call and `ipc_kobject_server` releases it only
+after the MIG handler returns. Thus `ipc_port_dead`/no-senders cannot be reached
+while any selector-17 caller is still between `CHECK()` and `register`. The
+v3.0–v3.2 results — teardown timing out until all callers exited, no stale hit —
+are exactly what the send-right ordering predicts. v3.3 moves to the normal
+`IOServiceClose` lookup/`CHECK()` → `callExternalMethod()` `__ipc++` gap.
 
 **VM instability notes:** host memory pressure killed one VM instance via the
 OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
@@ -861,22 +912,27 @@ same arc.
 
 ## Current blockers and next steps
 
-1. **Current lead — no-more-senders teardown (v3.0–v3.2).** The normal
+1. **Dead end confirmed — no-more-senders teardown (v3.0–v3.2).** The normal
    `IOServiceClose` path runs `ipcEnter(kIPCLockWrite)`, so the closer is counted
-   in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every selector-17 caller
-   before `remove_by_owner`. v3.0 drops the last send right with
-   `mach_port_deallocate` instead; `iokit_connect_no_senders` → `clientDied` →
-   `clientClose` does not call `ipcEnter`, so phase 2 can see `__ipc == 0` if
-   callers are between `CHECK()` and `callExternalMethod()`. The v3.0 baseline
-   passed on VM. v3.2 keeps the same race and logs per-stage/per-call timings;
-   its first device run and a clean monitored VM run are pending.
-2. **Need a stall after `CHECK()`, before `__ipc++`.** With `defaultLocking=0`
-   there is no UC lock to park a waiter on. OOL `withAddressRange` cannot create
-   the needed delay: a slow descriptor allocation succeeds and causes selector 17
-   to reject on structure size, while fast failure returns immediately. Remaining
-   candidates: scheduler preemption between MIG lookup and `__ipc++`, contention
-   on `filterForTask`/`filterLock`, a different in-flight selector-17 caller, or
-   another `register` caller/lifecycle ordering.
+   in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every counted selector-17
+   caller before `remove_by_owner`. Dropping the last send right does not help:
+   in-flight MIG calls hold send rights until their handlers return, so
+   `iokit_connect_no_senders`/`clientDied`/`clientClose` cannot run while a
+   selector-17 caller is still in flight. Device v3.2 confirmed this.
+2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3).**
+   A caller that passed the outer port lookup/retain (`0xa90b25c` vtable retain)
+   and MIG size/`CHECK()` checks but has not reached `callExternalMethod()`'s
+   `ldadd` (`0xaf6c398`) is invisible to phase 2's zero check. If phase 2 runs
+   finalize/`remove_by_owner` before that caller resumes, its `register` lands
+   after the sweep. Need to test whether scheduler preemption, many hammer
+   threads/attempts, QoS/CPU hogs, or `filterLock` contention can hold a caller
+   there long enough. OOL `withAddressRange` is still unusable for selector 17
+   (slow success makes dispatch reject; fast failure returns immediately);
+   `filterForTask` was disassembled — it takes per-UC `filterLock` (UC+200) and
+   walks `reserved->filterPolicies`, while kernel symbols contain
+   `iofilter_resolver`/`iofilter_applier` (sandbox evaluation via
+   `sb_evaluate_internal`). Whether a runtime filter policy exists and adds any
+   controllable delay on the victim UC needs verification.
 3. **Stale node survival confirmation.** Watch the owner lifecycle with
    `tools/monitor` (`wstate`, `wflags`, `wf98`, `wipcf`, `wipc`, `wstarted`) for
    a tag-`e600` node that remains after owner teardown. If one survives, reclaim
@@ -888,10 +944,10 @@ same arc.
 5. **Physical-device validation.** The physical iPhone 15 Pro Max is available
    for testing; the VM remains the first choice when stable. Always reboot the
    phone before fresh race tests to clear old registry nodes, then run
-   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, and for the new path
-   **5. NoSenders base → 4. NoSenders race** (v3.2 logs microsecond timings for
-   every stage; send back `israce.log`). Send a new IPA only when asking
-   for device results, and update Releases after every meaningful change.
+   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, then the new v3.3 normal-close
+   experiment and (optionally) 5. NoSenders base as a regression check; send back
+   `israce.log`. Send a new IPA only when asking for device results, and update
+   Releases after every meaningful change.
 
 ---
 

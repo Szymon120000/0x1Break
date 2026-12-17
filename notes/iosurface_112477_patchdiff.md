@@ -708,3 +708,75 @@ page-table/root addresses change on every boot and must be re-detected.
   node survived `remove_by_owner` and its owner slot was reclaimed by a bound
   replacement UC. Full kernel R/W/KASLR leak still not implemented.
 - Build: SHA-256 `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886`.
+
+## 19. Structural correction after v3.2 device run: no-more-senders is dead
+
+The v3.2 physical-device log (iPhone16,2 D84AP, 27.0.1 24A446, 104 lines, no
+panic, no stale hit) confirmed the full pipeline on hardware and disproved the
+v3.0–v3.2 no-more-senders race model.
+
+### Why no-more-senders cannot race in-flight selector-17 callers
+
+- In `ipc_kobject_copyin` every in-flight Mach call to a kobject port takes a
+  send right on that destination port via `ipc_port_copy_send_any_locked`
+  (incrementing `ip_srights`). The right is released by `ipc_kobject_server`
+  only after the MIG handler returns.
+- Therefore, while any selector-17 caller is still inside the kernel — from
+  before the outer lookup through `register` and back out — the connection port
+  cannot reach zero send rights, so `ipc_notify_no_senders_prepare/emit`,
+  `iokit_connect_no_senders`, `clientDied`, and `clientClose` cannot run.
+- The v3.2 device numbers match this exactly: with no in-flight callers
+  (`5. NoSenders base`) `mach_port_deallocate` took `dur=337us` and disabled the
+  port synchronously (`post-dealloc selector17 -> 0x10000003`). With 850 in-flight
+  selector-17 calls (`4. NoSenders race`) the race ran `dealloc dur=1us`,
+  `drain=1161us`, `stuck=0`, `aft=22`, `drain_from_dealloc=1510us`, with
+  `call_stats ok=850 avg=91us min=4us max=4637us last_ok_rel=9053us`; all
+  completed calls were accounted for before teardown could proceed.
+
+### What the normal-close path actually showed
+
+- Device v3.2 stale oracle (normal `IOServiceClose`, victim prefilled 16384):
+  `pre=16384/16384(606441us) th=64 close=163us reg=82/82 dur=2 aft=64
+  drain=233585us`; probe `n=3042 max#1225 dt=753us endT=94755us
+  afterMaxSlow=0`; `spray repl=512 bind=512/512 lk=0x0 uk=0x0 wake=0`.
+- `IOServiceClose` returned in 163 µs after phase 1 disabled the port while
+  64 already-counted calls drained over 233 ms. Finalize/`stop`/`remove_by_owner`
+  ran only after `__ipc` reached zero; no node survived.
+
+### Real remaining window: lookup/`CHECK()` → `__ipc++` on normal close
+
+- Normal ordering: `is_io_service_close` CASes `closed` 0→1, `ipcEnter` bumps
+  `__ipc` by 1 (closer), `clientClose()` → phase 1 disables the service/port and
+  queues the terminate worker, `ipcExit` drops the closer's count. Phase 2/3
+  eventually calls `scheduleFinalize(false)` → `finalizeUserReferences`, which
+  reads `uc->__ipc`; if non-zero it sets `__ipcFinal=1` and returns, and the
+  last counted `ipcExit` queues finalize when `__ipc` hits zero.
+- A selector-17 caller that passed the outer `_Xio_connect_async_method` lookup
+  (`0xa90b25c` validates the Mach port and retains the UC through its vtable,
+  then releases the port) and MIG size/`CHECK()` checks, but has not yet executed
+  `callExternalMethod()`'s `__ipc++` (`ldadd` at `0xaf6c398`), is not visible to
+  the zero check. If it is preempted long enough for finalize/`stop`/
+  `remove_by_owner` to run, its later `register` inserts a node after the sweep.
+  iOS 27.2's sticky `owner+0xf1` flag closes this window.
+- The gap is small: inner async setup, scalar/inline argument prep, optional OOL
+  descriptor creation (cannot allow selector 17 to succeed if slow), inline
+  `filterForTask` (per-UC `filterLock` at UC+200, walks `reserved->filterPolicies`
+  at reserved+8) and optional filter applier, then `callExternalMethod`.
+- Kernel symbols contain `iofilter_resolver` (`0xfffffff00a531bec`) and
+  `iofilter_applier` (`0xfffffff00a5319f8`); resolver calls
+  `sb_evaluate_internal` (sandbox operation 68) and returns a policy pointer,
+  applier is called after filterLock release only if a policy exists. The
+  global `gIOUCFilterCallbacks` pointer slot at `0xfffffff007d5f770` is zero in
+  the decoded cache, so runtime registration by a kext (likely sandbox/AMFI)
+  and whether an `IOSurfaceRootUserClient` policy exists still need a runtime
+  check. Even if present, applier cost is not attacker-controlled.
+
+### Tooling fix and next test
+
+- Fixed `relUsFrom()` in `exploit/israce/main.m` to compute signed differences,
+  so pre-base timestamps log negative microseconds instead of underflow (v3.2
+  device had logged `post_dealloc_ok start=768614336404560346us`).
+- Next: implement v3.3 experiment around the normal-close lookup/`CHECK()` →
+  `__ipc++` gap (many hammer threads/repeated attempts, scheduler preemption via
+  QoS/CPU hogs, optional filterLock contention), record whether any call executed
+  `register` after close+finalize, and look for `*** STALE HIT ***`.
