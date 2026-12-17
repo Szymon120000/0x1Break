@@ -6,13 +6,15 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet (v3.1).**
+> **Status: work in progress — no kernel read/write yet (v3.2).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
 > v3.0/v3.1 switch teardown to the last-send-right no-more-senders path, which
 > skips normal close's `ipcEnter` and may let phase 2 see `__ipc == 0` while
-> selector-17 callers are between `CHECK()` and `callExternalMethod()`. It does
-> **not** yet contain a working kernel read/write primitive, KASLR leak, or
+> selector-17 callers are between `CHECK()` and `callExternalMethod()`. v3.2 adds
+> microsecond timing to every stage of that experiment (per-call latency,
+> post-dealloc window, spray/bind, walker) so a device run records where the time
+> goes. It does **not** yet contain a working kernel read/write primitive, KASLR leak, or
 > jailbreak payload. The repo documents both what worked and every hypothesis that
 > failed, so the next step does not repeat dead ends.
 
@@ -32,7 +34,7 @@ diagnostic IPAs are attached to GitHub Releases:
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
 6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v3.1)](#experiment-history-v01--v31)
+7. [Experiment history (v0.1 → v3.2)](#experiment-history-v01--v32)
 8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 9. [Repository layout](#repository-layout)
 10. [Current blockers and next steps](#current-blockers-and-next-steps)
@@ -45,7 +47,7 @@ diagnostic IPAs are attached to GitHub Releases:
 
 Prebuilt signed diagnostic builds are available on the
 [Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
-`v3.1` (`ISRace-3.1.ipa`). To build from source, the app is a plain Theos
+`v3.2` (`ISRace-3.2.ipa`). To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
 `IOKit`, `IOSurface`, and `CoreFoundation`.
 
@@ -60,7 +62,7 @@ To package the debug build as an IPA:
 cd ../..
 rm -rf build/ipa_stage
 mkdir -p build/ipa_stage/Payload
-cp -R exploit/israce/.theos/obj/debug/ISRace.app build/ipa_stage/Payload/ISRace.app
+cp -R exploit/israce/.theos/_/Applications/ISRace.app build/ipa_stage/Payload/ISRace.app
 cd build/ipa_stage
 zip -qry ../ISRace-X.Y.ipa Payload
 ```
@@ -419,8 +421,8 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 | 1 | `1. Sanity` | `runSanity` | Opens `IOSurfaceRoot`, opens a UC, calls selectors 17, 18 async/sync, creates an `IOSurface`, closes. Basic API smoke test. |
 | 2 | `2. Live Oracle` | `runLiveOracle` | Creates a surface, opens a UC, binds via selector 4, registers selector 17 with marker/key, locks+unlocks via 14/15, drains the wake port and prints the parsed notification + raw hex, then unlinks selector 18 and closes. Proves the pipeline works. |
 | 3 | `3. Stale Oracle x10 (vX.Y)` | `tapStale → runStaleOracle(1)` | The main race attempt. Current button label says `x10` but the source passes `1` attempt. Per attempt: prefill victim with 16,384 selector-17 nodes, spawn up to 64 detached hammer threads, close victim mid-flight, wait for drain, spray 512 replacement UCs (32 threads × 16), create a fresh surface **after** close, bind its SID to all replacements, trigger lock/unlock walker, drain notifications looking for marked hits. |
-| 4 | `4. NoSenders race` | `runNoSenders(1)` | v3.0 no-more-senders experiment: open a victim UC, launch 64 selector-17 hammer threads, drop the last send right with `mach_port_deallocate` mid-flight, wait for drain, spray 512 replacement UCs, bind a fresh surface, trigger the walker, report hits. |
-| 5 | `5. NoSenders base` | `runNoSenders(0)` | Baseline for the new path: register 8 tagged nodes (`e5f0`), drop the last send right, verify `dealloc=0x0`, then verify a post-drop selector-17 call returns `0x10000003` (`MACH_SEND_INVALID_DEST`). |
+| 4 | `4. NoSenders race` | `runNoSenders(1)` | v3.0–v3.2 no-more-senders experiment: open a victim UC, launch 64 selector-17 hammer threads, drop the last send right with `mach_port_deallocate` mid-flight, wait for drain, spray 512 replacement UCs, bind a fresh surface, trigger the walker, report hits. v3.2 logs per-stage and per-call microsecond timings. |
+| 5 | `5. NoSenders base` | `runNoSenders(0)` | Baseline for the no-more-senders path: register 8 tagged nodes (`e5f0`), drop the last send right, verify `dealloc=0x0`, verify a post-drop selector-17 call returns `0x10000003` (`MACH_SEND_INVALID_DEST`); v3.2 adds open/register/dealloc/post/settle timings. |
 | 6 | `6. Teardown timing` | `runTeardownTiming` | Measures selector-17 scan latency as a probe for how long the registry list is and when `remove_by_owner` shortens it after close. |
 | 7 | `7. Hold helpers` | `runHoldHelpers` | v3.1: opens one persistent helper UC and registers 256 sequential-key nodes (tag `0x7777`) so host tools can locate the VM registry root/page tables on a fresh boot. The older `runSweep` source remains compiled but this button no longer calls it. |
 | 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
@@ -445,14 +447,41 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
   `nosender base: dealloc=0x0 dur=...`, and
   `post-dealloc selector17 -> 0x10000003` — v3.0 no-more-senders baseline.
 - `nosender race: ...` — no-more-senders race counters (`reg=ok/attempts`,
-  `durOk`, `aft`, `spray repl`, `bind`, `walker`).
-- `hold: uc=... reg=256/256 tag=7777` — v3.1 persistent helper setup.
+  `durOk`, `aft`, `spray repl`, `bind`, `walker`) plus v3.2 timing fields:
+  - `dur=...` (this is the `mach_port_deallocate` call duration),
+    `initdrain`, `open_dur`, `spawn_dur`, `warm`, `dealloc_rel`.
+  - `drain=<us> ... drain_from_dealloc=<us>` — wait for hammer threads to exit
+    after the drop and the time from `mach_port_deallocate` return to zero
+    active callers.
+  - `call_stats ok=... avg=... min=... max=... last_ok_rel=...` — latency of
+    every successful selector-17 register call in the hammer run.
+  - `post_dealloc_ok n=... start=... end=... last=...` — successful registers
+    that completed after phase switched to 2 (relative to dealloc start), which
+    is the key post-teardown registration window.
+  - `call_log n=... ok=... ph1=... ph2=...` — shape of the first 512 captured
+    calls (phase 1 = completion while dealloc in progress, phase 2 = after).
+  - `settle=<us>` and `spray repl=<n> dur=<us>` — wait before reclaim and the
+    512-UC spray duration.
+  - `surface_dur=<us>` and `bind=<n>/<n> bind_dur=<us>` — fresh trigger surface
+    creation and selector-4 binding loop.
+  - `walker_timing lk=<us> uk=<us> wake_drain=<us> total_at_walker=<us>` —
+    selector-14/15 walker trigger and notification drain.
+  - `cleanup=<us> total=<us>` — closing replacement UCs and whole-run duration.
+- v3.0 baseline timing example: `dealloc=0x0 dur=432us`; v3.2 adds
+  `open_dur`/`pre_dur`/`post ... dur`/`settle`/`total` around it.
+- `*** STALE HIT ***` in the `walker ... wake=N *** STALE HIT ***` line and
+  one or more `*** MARKER@... key=... tag=e600 ... ***` notifications with
+  `wake > 0` is the race-stage success signal (a node registered for the
+  victim survived teardown and was reclaimed by a replacement UC bound to the
+  trigger surface).
+- `hold: uc=... reg=256/256 tag=7777 open_dur=... reg_dur=... total=...` —
+  v3.1 persistent helper setup with v3.2 timings.
 
 ---
 
-## Experiment history (v0.1 → v3.1)
+## Experiment history (v0.1 → v3.2)
 
-Builds `ISRace-0.1.ipa` through `ISRace-3.1.ipa` are retained under `build/` and
+Builds `ISRace-0.1.ipa` through `ISRace-3.2.ipa` are retained under `build/` and
 the latest diagnostic builds are attached to GitHub Releases. The milestones below
 are the documented iterations.
 
@@ -663,8 +692,43 @@ Release assets: `v3.0`
 (`https://github.com/Szymon120000/ISRace/releases/tag/v3.0`, `ISRace-3.0.ipa`)
 and `v3.1`
 (`https://github.com/Szymon120000/ISRace/releases/tag/v3.1`, `ISRace-3.1.ipa`).
-A physical-device run of v3.0/v3.1 and a monitored VM run of `4. NoSenders race`
-are the immediate pending tests.
+A physical-device run of the no-more-senders race and a monitored VM run of
+`4. NoSenders race` are the immediate pending tests.
+
+### v3.2 — timing-instrumented no-more-senders run
+
+v3.2 changes only diagnostics, not the race logic:
+- every stage of `4. NoSenders race` and `5. NoSenders base` is timed with
+  `mach_absolute_time()` (24 MHz Apple timebase, divided by 24):
+  victim open, thread spawn, warm-up, `mach_port_deallocate`, drain-to-zero,
+  settle, 512-UC spray, fresh surface creation, selector-4 bind loop,
+  selector-14 lock, selector-15 unlock, wake drain, cleanup, and total run;
+- hammer threads now accumulate successful selector-17 call count, min/avg/max
+  latency, last successful return, and the post-dealloc window
+  (`firstAfterStart`/`firstAfterEnd`/`lastAfterEnd` relative to dealloc);
+- the first 512 calls are summarized by completion phase; all existing log fields
+  (`reg`, `durOk`, `aft`, `bind`, `walker`, `wake`) are preserved;
+- `7. Hold helpers` also logs open/register/total durations.
+
+What device success looks like (race stage, not yet a jailbreak):
+1. `5. NoSenders base` should show `dealloc=0x0`, a short `dur`, and
+   `post-dealloc selector17 -> 0x10000003` (port synchronously disabled).
+2. `4. NoSenders race` should complete without panic. Useful observations are
+   `aft>0` (some selector-17 call returned success after dealloc) and a small
+   `post_dealloc_ok ... start/end` window; normal unsuccessful runs end with
+   `wake=0 no-hit`.
+3. Race-stage success is `*** STALE HIT ***` with `wake>=1` and one or more
+   `*** MARKER@... tag=600 ... ***` messages after the fresh surface walker
+   trigger. That proves a registry node survived `remove_by_owner` and its
+   freed owner was reclaimed by a bound replacement UC; `ref3..ref7` from such a
+   marker are the first leak candidates.
+4. Full exploit success would be logged kernel read/write proving access (and
+   eventually a KASLR slide/escape) with no panic; ISRace does not have that
+   payload yet, so a v3.2 "win" is the stale hit/leak stage only.
+
+Release asset: `v3.2`
+(`https://github.com/Szymon120000/ISRace/releases/tag/v3.2`,
+`ISRace-3.2.ipa`). Physical-device and monitored VM runs of v3.2 are pending.
 
 **VM instability notes:** host memory pressure killed one VM instance via the
 OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
@@ -765,17 +829,17 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 3.1)
+├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 3.2)
 ├── exploit/israce/
 │   ├── Makefile
-│   ├── main.m                     # entire app + diagnostics (~76 KB)
+│   ├── main.m                     # entire app + diagnostics (~83 KB)
 │   └── Resources/Info.plist       # bundle id com.nottelling.israce, version
 ├── inputs/public/
 │   ├── kimi-research.md           # public recipe summary
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.1
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.2
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
@@ -788,24 +852,24 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v3.1, including the corrected patch diff
+reverse-engineering notes through v3.2, including the corrected patch diff
 (sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
-experiments, and the v3.0/v3.1 no-more-senders work; this README summarizes the
+experiments, and the v3.0–v3.2 no-more-senders work; this README summarizes the
 same arc.
 
 ---
 
 ## Current blockers and next steps
 
-1. **Current lead — no-more-senders teardown (v3.0/v3.1).** The normal
+1. **Current lead — no-more-senders teardown (v3.0–v3.2).** The normal
    `IOServiceClose` path runs `ipcEnter(kIPCLockWrite)`, so the closer is counted
    in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every selector-17 caller
    before `remove_by_owner`. v3.0 drops the last send right with
    `mach_port_deallocate` instead; `iokit_connect_no_senders` → `clientDied` →
    `clientClose` does not call `ipcEnter`, so phase 2 can see `__ipc == 0` if
    callers are between `CHECK()` and `callExternalMethod()`. The v3.0 baseline
-   passed on VM; the actual race (`4. NoSenders race`) still needs a clean
-   monitored VM run and/or physical-device run.
+   passed on VM. v3.2 keeps the same race and logs per-stage/per-call timings;
+   its first device run and a clean monitored VM run are pending.
 2. **Need a stall after `CHECK()`, before `__ipc++`.** With `defaultLocking=0`
    there is no UC lock to park a waiter on. OOL `withAddressRange` cannot create
    the needed delay: a slow descriptor allocation succeeds and causes selector 17
@@ -825,7 +889,8 @@ same arc.
    for testing; the VM remains the first choice when stable. Always reboot the
    phone before fresh race tests to clear old registry nodes, then run
    **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, and for the new path
-   **5. NoSenders base → 4. NoSenders race**. Send a new IPA only when asking
+   **5. NoSenders base → 4. NoSenders race** (v3.2 logs microsecond timings for
+   every stage; send back `israce.log`). Send a new IPA only when asking
    for device results, and update Releases after every meaningful change.
 
 ---
@@ -834,6 +899,8 @@ same arc.
 
 GitHub Releases (recommended downloads):
 
+- **v3.2** — https://github.com/Szymon120000/ISRace/releases/tag/v3.2
+  (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; pending device run)
 - **v3.1** — https://github.com/Szymon120000/ISRace/releases/tag/v3.1
   (`ISRace-3.1.ipa`, no-more-senders trigger + persistent helper for VM root discovery)
 - **v3.0** — https://github.com/Szymon120000/ISRace/releases/tag/v3.0
@@ -850,6 +917,7 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | VM preempt race + hogs released after close; tested |
 | `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
+| `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; build verified, device/VM run pending |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments. Release assets are the recommended

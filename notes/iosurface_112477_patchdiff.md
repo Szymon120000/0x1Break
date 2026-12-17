@@ -689,3 +689,22 @@ page-table/root addresses change on every boot and must be re-detected.
 - At checkpoint: v3.0 baseline passed on VM; v3.1 `Hold helpers` + monitored
   `4. NoSenders race` still pending (VM GPU reset loop interrupted install;
   physical-device test is available). No stale node observed yet.
+
+## 18. v3.2 — timing instrumentation for the no-more-senders run
+
+- No race logic change; diagnostics only (`ISRace-3.2.ipa`, Info.plist 3.2/32).
+- `runNoSenders(0/1)` now logs microsecond durations (24 MHz ticks / 24) for:
+  initial wake drain, victim `IOServiceOpen`, hammer thread spawn, 3 ms warm-up,
+  `mach_port_deallocate`, drain-to-zero (and from-dealloc offset), 100 ms settle,
+  512-UC spray, fresh surface creation, selector-4 bind loop, selector-14 lock,
+  selector-15 unlock, walker wake drain, replacement cleanup, and total run.
+- `hammerReclaimThread` now accumulates successful selector-17 call stats:
+  count, min/avg/max duration, last successful timestamp, and the post-dealloc
+  completion window (`aft`, first after start/end, last after end relative to
+  dealloc start). The first 512 calls are also summarized by completion phase.
+- `runHoldHelpers` logs open/register/total durations.
+- Race-stage success condition unchanged: `*** STALE HIT ***` with `wake>0` and
+  `tag=e600` marker notifications from the walker after victim teardown, i.e. a
+  node survived `remove_by_owner` and its owner slot was reclaimed by a bound
+  replacement UC. Full kernel R/W/KASLR leak still not implemented.
+- Build: SHA-256 `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886`.
