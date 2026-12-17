@@ -107,13 +107,20 @@ int main(int argc, char **argv) {
         // Keep watching the last owner UC even after its tagged registry node
         // is swept, so post-sweep stop/free/reuse transitions remain visible.
         if (watch_found) last_watch_owner = watch_owner;
-        uint32_t ws0 = 0, wipc = 0;
+        uint32_t wstate = 0, wipc = 0;
         uint64_t wf98 = 0;
-        uint8_t wipcf = 0, wstarted = 0;
+        uint8_t wipcf = 0, wflags = 0, wstarted = 0;
         if (last_watch_owner) {
             uint64_t op = translate(last_watch_owner);
             if (op && op + 0xf8 <= memsize) {
-                ws0 = ld32(op + 0x94);
+                // Verified against 27.0.1 vtable slot +0x298
+                // (IOService::getState at 0xfffffff00aee315c: ldr w0,[x0,#72]).
+                wstate = ld32(op + 0x48);
+                // IOUserClient bitfield at +0x9b:
+                // bit1 selects the externalMethod variant, bit2 = defaultLocking,
+                // bit3 = defaultLockingSingleThreadExternalMethod,
+                // bit4 = defaultLockingSetProperties, bit5 = opened.
+                wflags = ld8(op + 0x9b);
                 wf98 = ld64(op + 0x98);
                 wipcf = ld8(op + 0x9a);
                 wipc = ld32(op + 0x9c);
@@ -130,13 +137,13 @@ int main(int argc, char **argv) {
         }
         char state[1200];
         snprintf(state, sizeof(state),
-            "total=%d bad=%d helper=%u ham=%u extra=[%s] hamkey=%016llx owner=%016llx va=%016llx next=%016llx prev=%016llx watch:%04x wpresent=%d wkey=%016llx wowner=%016llx wva=%016llx ws0=%08x wf98=%016llx wipcf=%u wipc=%u wstarted=%u",
+            "total=%d bad=%d helper=%u ham=%u extra=[%s] hamkey=%016llx owner=%016llx va=%016llx next=%016llx prev=%016llx watch:%04x wpresent=%d wkey=%016llx wowner=%016llx wva=%016llx wstate=%08x wflags=%02x wf98=%016llx wipcf=%u wipc=%u wstarted=%u",
             total, other, tagcnt[0x4444], tagcnt[0xE422], tags,
             (unsigned long long)ham_key, (unsigned long long)ham_owner,
             (unsigned long long)ham_va, (unsigned long long)ham_next, (unsigned long long)ham_prev,
             watch_tag, watch_found, (unsigned long long)watch_key,
             (unsigned long long)last_watch_owner, (unsigned long long)watch_va,
-            ws0, (unsigned long long)wf98, wipcf, wipc, wstarted);
+            wstate, wflags, (unsigned long long)wf98, wipcf, wipc, wstarted);
         double nw = now_ms();
         if (strcmp(state, prev) != 0) {
             printf("t=%.3f %s\n", nw - t0, state);

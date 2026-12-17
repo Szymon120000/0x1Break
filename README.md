@@ -285,26 +285,37 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
 
 ### Teardown lifecycle (critical)
 
-- `IOSurfaceRootUserClient::start` (`0xa02a458`) enables
+- `IOSurfaceRootUserClient::start` (`0xa02a458`) sets
   `IOUserClientDefaultLocking`, `IOUserClientDefaultLockingSetProperties`, and
-  `IOUserClientDefaultLockingSingleThreadExternalMethod` on the UC. External
-  method calls and close serialize on the UC's embedded IPC rwlock.
-- `is_io_service_close` CASes `closed` 0→1, does `ipcEnter(kIPCLockWrite)`,
-  calls `clientClose()` (which dispatches to `terminate(0)`), then
-  `ipcExit(kIPCLockWrite)`.
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` properties on the UC.
+  **Corrected (v3.0 analysis):** `is_io_service_open_extended`
+  (`0xaf6a308`) reads them and sets flags byte `+0x9b` by comparing against
+  `kOSBooleanFalse`. `start` hardcodes `DefaultLocking=false`,
+  `SingleThread=false`, `SetProperties=true`, yielding `+0x9b=0x32`:
+  `uc2022=1`, `defaultLocking=0`, `singleThread=0`, `setProperties=1`,
+  `opened=1`. Therefore external method calls and close take **no** UC IPC
+  lock (`callExternalMethod` selects `kIPCLockNone`) and every in-flight
+  caller increments `__ipc` immediately.
+- `is_io_service_close` CASes `closed` 0→1, calls `ipcEnter(kIPCLockWrite)`
+  (a no-op for locking when `defaultLocking=0`), calls `clientClose()` (which
+  dispatches to `terminate(0)`), then `ipcExit(kIPCLockWrite)`.
 - `terminate(0)` marks the service inactive and queues the async terminate worker;
-  the worker later executes `IOSurfaceRootUserClient::stop` (`0xa02a5ac`) without
-  holding the UC IPC lock.
-- `ipcEnter` acquires the UC lock first and only then increments `__ipc`.
-- `ipcExit` decrements `__ipc`; when it reaches zero with the service inactive and
-  finalization pending, finalize is scheduled.
+  the worker later executes `IOSurfaceRootUserClient::stop` (`0xa02a5ac`).
+- `terminatePhase1` writes `+0x48` state: `(byte&0xe0)|0x01` (sets inactive bit 0,
+  clears bits 1–4). `IOService::getState()` (vtable `+0x298`, `0xaee315c`)
+  reads the word at `+0x48`; the inline `isInactive()` tests bit 0.
+- `ipcExit` decrements `__ipc` (`+0x9c`); when it reaches zero with the service
+  inactive and `__ipcFinal` (`+0x9a`) pending, finalize is scheduled.
 - `finalizeUserReferences` under `gIOObjectPortLock` sets
-  `uc->__ipcFinal = (uc->__ipc != 0)` and reports whether `__ipc == 0`.
-- **Result:** while selector-17 callers are queued behind the UC IPC lock, the
-  first waiter to acquire it increments `__ipc`, deferring finalize/stop until all
-  waiters drain. `remove_by_owner` therefore runs **after** the last queued
-  selector-17 call, sweeping any late-registered nodes together with the victim's
-  existing nodes.
+  `uc->__ipcFinal = (uc->__ipc != 0)` and queues finalize immediately when
+  `__ipc == 0`.
+- **Result:** with `defaultLocking=0`, there are no uncounted callers queued on
+  a UC lock: every call is counted as soon as `callExternalMethod` increments
+  `__ipc`. In v2.9 all 64 hammer threads were counted before phase2 ran, so
+  `__ipcFinal` was set, finalize waited for drain, and `remove_by_owner` swept
+  all nodes afterwards. A winning race needs a caller to increment `__ipc`
+  *after* phase2's zero check, while finalize/`remove_by_owner` is underway
+  (what the 27.2 sticky owner flag prevents).
 - In addition, `terminatePhase1` synchronously destroys user references/port
   rights, so after `IOServiceClose` returns the connection name is dead; no new
   selector call can enter.
@@ -340,8 +351,8 @@ What has been proven:
 What has **not** been achieved:
 
 - Making `register` run after `remove_by_owner` while the UC still has a live
-  registry entry. All current designs cause cleanup to run only after queued
-  selector-17 waiters drain.
+  registry entry. All current designs have every in-flight selector-17 caller
+  counted in `__ipc` before cleanup's zero check, so cleanup drains them first.
 - Keeping a connection name usable after `IOServiceClose`: an extra SEND right
   only lasts until close, `mach_port_extract_right(COPY_SEND)` returns the same
   port name, and all post-close selector calls return `0x10000003`
@@ -377,8 +388,8 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 - `helperpre=16384/16384 (...us)` — helper registry filled; each selector-17
   registration performs an O(N) duplicate scan.
 - `close=...us` — `IOServiceClose` duration.
-- `drain ... go=... zero=... reg=ok/attempts aft=after-close-ok` — waiters behind
-  the UC lock and how long they took to exit after close.
+- `drain ... go=... zero=... reg=ok/attempts aft=after-close-ok` — in-flight
+  selector-17 calls (counted in `__ipc`) and how long they took to exit after close.
 - `storm` / `repl=...` — replacement UCs opened by the 32×28 storm.
 - `bind=.../... sid=0x...` — selector 4 bind count for the fresh surface.
 - `walker: lk=... uk=... marked=... hits=...` — selector 14/15 return codes,
@@ -422,9 +433,12 @@ The milestones below are the documented iterations.
   replacements inside hammer threads because finalization is deferred to the IOKit
   terminate worker.
 - v0.7 prefilled 2,048 nodes and raised hammer to 128 threads to keep selector-17
-  callers queued behind close. It **froze on device**: the terminate worker could
-  finalize/free the UC while threads were blocked on the UC's embedded lock, and
-  `pthread_join` could hang on freed/reused lock memory.
+  callers busy behind close. It **froze on device**. The original explanation
+  (threads blocked on the UC's embedded lock) was later disproved: with
+  `defaultLocking=0` those calls are counted and take no UC lock. The observed
+  freeze is better explained by the huge in-flight count/long root-lock scans
+  combined with `pthread_join` on detached/leaked argument state; the exact
+  cause was not captured in a panic log.
 - v0.8 moved to detached hammer threads with a leaked shared argument block,
   bounded drain timeout, stage logging, 64 threads, 32×16 reclaim spray. It ran
   cleanly (no freeze) but 0 hits:
@@ -515,11 +529,13 @@ the kernel after close.
 
 ### v2.7–v2.9 — preemption attempts (VM)
 
-Hypothesis: if `IOServiceClose` is preempted between `scheduleTerminatePhase2()`
-and `ipcExit()` while it still holds the UC lock (or if the terminate worker sets
-finalize state at the right moment), `ipcExit` might queue finalize and unlock
-while selector-17 waiters are still blocked, allowing `stop`/`remove_by_owner` to
-race ahead of the waiters.
+Hypothesis at the time: if `IOServiceClose` is preempted between
+`scheduleTerminatePhase2()` and `ipcExit()` (or if the terminate worker sets
+finalize state at the right moment), `ipcExit` might queue finalize while
+selector-17 callers are still in flight, allowing `stop`/`remove_by_owner` to
+race ahead. **Correction:** with `defaultLocking=0` there is no UC lock held by
+close and every in-flight caller is counted in `__ipc`; the only opening is a
+caller whose `__ipc` increment lands after phase2's zero check.
 
 - **v2.7** (`sha256 407a29f7…`): prefill helper 16,384, 64 hammer threads,
   100 attempts, close thread at default QoS. Result:
@@ -573,14 +589,21 @@ diagnostics match device semantics.
   …). Optional 6th argument = watch tag (hex, default `0xE422`); for the first
   node with that tag it also tracks the owner UC's lifecycle fields and keeps
   tracking that owner after the node is swept:
-  - `ws0` = `+0x94` (`__state[0]`, bit 0 = inactive);
-  - `wf98` = raw qword at `+0x98`;
+  - `wstate` = `+0x48` (`IOService::getState()` word; bit 0 = inactive). The
+    earlier `ws0` field read `+0x94`, which is **not** the state field and has
+    been removed;
+  - `wflags` = `+0x9b` (`IOUserClient` bitfield; idle owner is `0x32`;
+    bit2 `defaultLocking`, bit3 `singleThread`, bit4 `setProperties`, bit5
+    `opened`);
+  - `wf98` = raw qword at `+0x98` (contains `sharedInstance`, `closed` at byte
+    1, `__ipcFinal` at byte 2, flags at byte 3, and `__ipc` low half at `+0x9c`);
   - `wipcf`/`wipc` = byte at `+0x9a` (`__ipcFinal`) and word at `+0x9c` (`__ipc`);
   - `wstarted` = byte at `+0xf0` (UC started flag).
   Defaults `/proc/71261/fd/8`, L1 `0x5414000`, root `0xfffffe2adc424810` are
-  specific to one VM boot; re-detect L1/root after rebooting the VM. Verified
-  against idle system UCs (`ws0=0`, `wf98=0x32000000`, `wipcf=0`, `wipc=0`,
-  `wstarted=1`).
+  specific to one VM boot; re-detect L1/root after rebooting the VM. Validated
+  against idle system UCs (`wstate=0`, `wflags=0x32`, `wf98=0x32000000`,
+  `wipcf=0`, `wipc=0`, `wstarted=1`). Verified that `terminatePhase1` at
+  `0xaedad18` sets bit 0 of the `+0x48` state byte via `(old&0xe0)|1`.
 
 ### Typical VM loop
 
@@ -647,25 +670,25 @@ experiments; this README summarizes the same arc.
 
 ## Current blockers and next steps
 
-1. **No post-cleanup registration.** `remove_by_owner` runs only after queued
-   selector-17 waiters drain (deferred finalize), and the port is dead after
-   `IOServiceClose`. Need a way either to:
-   - get a selector-17 call to execute after `remove_by_owner` (deeper queue /
-     different lock ordering / preemption at the right point / alternate async
-     path), or
+1. **No post-cleanup registration.** With `defaultLocking=0` there is no UC
+   lock path to park an uncounted waiter on; every in-flight call increments
+   `__ipc` immediately. v2.9 confirmed all 64 hammer threads were counted
+   before phase2 ran, so `remove_by_owner` swept only after they drained, and
+   the port is dead after `IOServiceClose`. Need a way either to:
+   - land a call's `__ipc` increment after phase2's `__ipc==0` check but before
+     `remove_by_owner` finishes (small timing window: preemption between
+     `callExternalMethod` entry and the `ldadd`, or an alternate path), or
    - preserve a genuinely separate send right/connection past
      `terminatePhase1` (not the coalesced `mach_port_extract_right` case), or
    - find another root-lock operation or owner-destruction path that leaves a
      stale registry node.
-2. **Preemption timing (v2.9).** VM test resolved this negatively: even with
-   close delayed to ~264ms and hogs stopped immediately after close, the
-   terminate worker's `remove_by_owner` still ran only after the last queued
-   selector-17 waiter drained (monitor saw all 240 `e500` nodes swept together).
-   The host monitor now exposes the owner UC's `__ipc`/`__ipcFinal`/started/
-   inactive fields (`watch:<tag>`), so the next VM run can show directly whether
-   terminate phase2 sets `__ipcFinal` while close still holds the UC lock, and
-   exactly when the last `ipcExit` queues finalize relative to waiter drain and
-   `remove_by_owner`.
+2. **Timing instrumentation (v3.0).** v2.9 fixed the monitor's state offset
+   (`+0x48`, not `+0x94`) and disassembly proved `IOSurfaceRootUserClient`
+   hardcodes `defaultLocking=false` via its start properties; forcing generic
+   UC locking through open properties is closed off. The next VM step is
+   v3.0 with stage markers and tunable prefill/threads/QoS/closer timing to
+   detect a caller arriving in the post-check window, using the corrected
+   `wstate`/`wflags`/`wf98`/`wipcf`/`wipc` owner tracking.
 3. **Stale node survival confirmation.** Once any node survives cleanup, use the
    host monitor to verify the node remains in `root+0x188` after `stop`, then
    reclaim the owner slot with same-type UCs bound to the trigger surface.

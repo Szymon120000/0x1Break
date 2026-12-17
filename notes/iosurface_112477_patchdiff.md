@@ -221,19 +221,30 @@ Key lifecycle detail confirmed from `is_io_service_close` + `IOSurfaceRootUserCl
 
 - `IOSurfaceRootUserClient::start` (`0xa02a458`) sets `IOUserClientDefaultLocking`,
   `IOUserClientDefaultLockingSetProperties`, and
-  `IOUserClientDefaultLockingSingleThreadExternalMethod` on the UC, so external methods and
-  close serialize on the UC's IPC rwlock in write mode.
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` on the UC.
+  **CORRECTION (27.0.1 binary, v3.0 analysis):** the open path
+  (`is_io_service_open_extended`, `0xfffffff00af6a308`) reads those UC properties and
+  compares them with `kOSBooleanFalse`; `start` sets `IOUserClientDefaultLocking` and
+  `...SingleThreadExternalMethod` to `false` and only `...SetProperties` to `true`.
+  Resulting UC flags byte `+0x9b` is `0x32`: `uc2022=1`, `defaultLocking=0`,
+  `singleThread=0`, `setProperties=1`, `opened=1`. So external methods and close take
+  **no** UC IPC lock (`callExternalMethod` computes `kIPCLockNone`) and every in-flight
+  caller increments `__ipc` immediately. See section 15 for the disassembly proof.
 - `is_io_service_close` -> `ipcEnter(kIPCLockWrite)` -> `clientClose()` -> `terminate(0)` ->
   `ipcExit(kIPCLockWrite)`. `terminate(0)` only marks the service inactive and queues the
   asynchronous terminate worker; the worker later calls `IOSurfaceRootUserClient::stop`
   (`0xa02a5ac`) without taking the UC IPC lock.
-- Therefore selector-17 threads that are already blocked in `ipcEnter` during close become
-  pending writers behind close. When close unlocks, they execute concurrently with the
-  terminate worker's `stop`/`remove_by_owner`. A selector-17 call that inserts its registry
-  node after `remove_by_owner` has finished produces the stale node.
+- The earlier hypothesis here — selector-17 threads queued in `ipcEnter` as uncounted
+  writers — is **incorrect** for this UC: `defaultLocking=0` means there is no UC lock to
+  queue on, and `__ipc` is incremented before entering the root lock. What remains is the
+  late-arrival window: a caller that reaches `callExternalMethod` (and its `__ipc`
+  increment) *after* `finalizeUserReferences` already observed `__ipc==0` and queued
+  finalize, but before/during the terminate worker's `remove_by_owner`. Such a caller can
+  insert a node after the sweep; the 27.2 sticky owner flag closes exactly this window.
 - v0.4/v0.5 stopped hammering immediately after `IOServiceClose` returned and had only 32
-  threads. A pending selector-17 call is fast, so the whole queue could drain before the
-  terminate worker reached `remove_by_owner`.
+  threads. v2.9 showed all 64 hammer threads were already counted before the
+  `finalizeUserReferences` check, so cleanup waited for them and then swept; the race must
+  land a caller in the post-check window instead.
 
 v0.7 changes:
 - Prefill the victim UC with `PREFILL_NODES=2048` selector-17 nodes before starting the
@@ -442,20 +453,21 @@ Goal: preempt `IOServiceClose` between `scheduleTerminatePhase2()` and `ipcExit(
   `clientClose()` (UC vtable `+752` -> `0xfffffff00a02a6a0` ->
   `IOService::terminate(0)`), then `ipcExit(kIPCLockWrite)`.
 - `IOSurfaceRootUserClient::start` (`0xfffffff00a02a458`) sets
-  `IOUserClientDefaultLockingSingleThreadExternalMethod` etc., so external
-  methods and close serialize on the UC IPC rwlock. `ipcEnter` acquires the lock
-  **then** increments `__ipc`; waiting selector-17 callers are not counted in
-  `__ipc` until they acquire the lock.
+  `IOUserClientDefaultLockingSingleThreadExternalMethod` etc., but the open
+  path resolves those properties to `defaultLocking=0` /
+  `singleThread=0` (see section 9 correction and section 15). Therefore
+  `callExternalMethod` computes `kIPCLockNone`, takes no UC rwlock, and
+  increments `__ipc` immediately at entry. There are no lock-queued uncounted
+  selector-17 waiters.
 - Direct callers in 27.0.1 static xrefs: `remove_by_owner` is called from
   0xfffffff00a02a65c (stop); root task-cleanup from 0xfffffff00a02a650;
   `client_stopped` from 0xfffffff00a02a618. `register` is only reached through
   the selector-17 dispatch thunk.
-- Consequence: with queued selector-17 waiters, the first waiter to acquire the
-  UC lock increments `__ipc` before the terminate worker's
-  `scheduleFinalize(false)` sees it, or close's own `ipcExit` calls
-  `scheduleFinalize(true)` if `__ipcFinal` was set; in either case
-  `remove_by_owner` runs after the waiters finish, sweeping all late nodes.
-  That matches the v1.9/v2.9 monitor timelines.
+- Consequence for v2.9: all 64 hammer threads incremented `__ipc` before
+  `finalizeUserReferences` ran, so phase2 set `__ipcFinal=1`; `ipcExit` queued
+  finalize when the last caller drained, and `remove_by_owner` then swept all
+  nodes. A winning race instead needs a caller reaching the `__ipc` increment
+  *after* the phase2 zero check, while finalize/remove_by_owner is underway.
 
 ## 15. v3.0 preparation — owner-UC lifecycle tracking in host monitor
 
@@ -463,46 +475,89 @@ Goal: determine precisely why v2.9's `remove_by_owner` sweep still happened only
 after queued selector-17 waiters drained, by observing the victim UC's state
 transitions from host RAM rather than inferring them from node counts.
 
-### Verified owner offsets (27.0.1)
+### Verified owner offsets (27.0.1) — corrected
 
-- `IOService::isInactive()` at `0xfffffff008895540` loads `w21` from
-  `[x19, #148]` (`+0x94`) and returns bit 0, so `__state[0]` is at UC `+0x94`.
+- `IOService::getState()` at `0xfffffff00aee315c` is `ldr w0,[x0,#72]; ret`,
+  so `__state[0]` is at UC `+0x48`, **not** `+0x94`. The old `ws0` field read
+  at `+0x94` was invalid and has been replaced.
+- Vtable `+0x298` (`0xfffffff0081ee220+0x298` -> `0xfffffff00aee315c`) is
+  `getState()`, not `isInactive()`. `IOService::isInactive()` is an inline
+  helper testing `getState() & kIOServiceInactiveState` (bit 0).
+- `IOService::terminatePhase1` (`0xfffffff00aedad18`) updates the state qword
+  at `+0x48` (`ldr d0,[x19,#72]` / `str d0,[x19,#72]` at `0xaedaf48` /
+  `0xaedaf54`) with constants `mask=0xffafffffffffffe0`, `orr=0x0040000000000001`:
+  net effect on state byte 0 is `(old & 0xe0) | 0x01`, i.e. clear bits 1–4,
+  set bit 0 (`kIOServiceInactiveState`). Bits in the upper bytes are also
+  adjusted (bit 54 set, bit 52 cleared). This confirms `+0x48` as the live
+  state field the monitor must read.
 - `IOUserClient::ipcExit` at `0xfffffff00af632a4`:
   - decrements `__ipc` at `[x20, #156]` (`+0x9c`);
-  - on 1→0 calls virtual `isInactive()` (vtable `+664` / `0x298`);
+  - on 1→0 calls virtual `getState()` (vtable `+664` / `0x298`, i.e. `+0x48`)
+    and tests bit 0 for inactive;
   - reads `__ipcFinal` at `[x20, #154]` (`+0x9a`) under `gIOObjectPortLock`,
     clears it, and calls `scheduleFinalize(true)` at `0xaf63354` **before**
     releasing the UC rwlock at `+0xb0` (`0xaf633a0`/`0xaf633b4`);
-  - the raw qword at `+0x98` includes the `+0x9a` byte and the upper half is
-    adjacent to `__ipc` at `+0x9c`, so it is logged as raw `wf98`.
-- Idle system-UCSanity check on current VM boot (registry total=3, tags `6`×2,
-  `a`×1): all three owner UCs show `ws0=0`, `wf98=0x32000000`, `wipcf=0`,
-  `wipc=0`, `wstarted=1`.
+  - the raw qword at `+0x98` includes `sharedInstance` (`+0x98`), `closed`
+    (`+0x99`), `__ipcFinal` (`+0x9a`), and the `+0x9b` flags byte; `__ipc` is
+    the dword at `+0x9c`.
+- `IOUserClient` flags byte `+0x9b`: bit0 `messageAppSuspended`, bit1 `uc2022`,
+  bit2 `defaultLocking`, bit3 `defaultLockingSingleThreadExternalMethod`,
+  bit4 `defaultLockingSetProperties`, bit5 `opened`, bits6–7 reserved.
+- Idle `IOSurfaceRootUserClient` owner: `wstate(+0x48)=0`, `wflags(+0x9b)=0x32`
+  (`uc2022=1`, `defaultLocking=0`, `singleThread=0`, `setProperties=1`,
+  `opened=1`), `closed(+0x99)=0`, `__ipcFinal(+0x9a)=0`, `__ipc(+0x9c)=0`,
+  `started(+0xf0)=1`.
+
+### Locking-policy properties are hardcoded off (open path proof)
+
+- `IOSurfaceRootUserClient::start` (`0xa02a458`) calls `IOService::start`
+  (via vtable slot `0x2c0` = `0xaedc2c4`), then `setProperty` on the UC for:
+  `IOUserClientEntitlements`, `IOUserClientDefaultLocking`,
+  `IOUserClientDefaultLockingSetProperties`, and
+  `IOUserClientDefaultLockingSingleThreadExternalMethod`, using two global
+  OSBoolean pointers (0xfffffff00b3a6d70 and 0xfffffff00b3a6d68).
+- `is_io_service_open_extended` (`0xfffffff00af6a308`) reads those UC
+  properties and sets the `+0x9b` bits by comparing each result with the
+  same `kOSBooleanFalse` global:
+  - bit2 `defaultLocking` = (property present and != false);
+  - bit3 `singleThread` = (property present and != false);
+  - bit4 `setProperties` = (property present and != false).
+- Observed `0x32` means `DefaultLocking=false`, `SingleThread=false`,
+  `SetProperties=true`. The UC explicitly opts out of generic UC locking;
+  its `start()` hardcodes the values, and the open path passes
+  `properties=NULL` to `newUserClient`, so a caller cannot force
+  `defaultLocking=1` for `IOSurfaceRootUserClient` through open properties.
+- `callExternalMethod` (`0xfffffff00af6c324`) computes lock mode from `+0x9b`
+  bits 2/3: both 0 -> `kIPCLockNone`, so it skips `ipcEnter` locking and does
+  `ldadd` on `__ipc` immediately. Hence all concurrent calls are counted, and
+  any race must land a caller's `__ipc` increment after phase2's zero check.
 
 ### `tools/monitor.c` changes
 
 - Optional argv[6] = watch tag (default `0xE422`, pass `0xe500` for v2.9/v3.0
   attempts).
 - Tracks first registry node with that tag; logs owner UC:
-  `wowner`, `wva`, `ws0` (`+0x94`), `wf98` raw (`+0x98`), `wipcf` (`+0x9a`),
-  `wipc` (`+0x9c`), `wstarted` (`+0xf0`), plus `wpresent`.
+  `wowner`, `wva`, `wstate` (`+0x48`, via corrected `getState()` offset),
+  `wflags` (`+0x9b`), `wf98` raw (`+0x98`; contains `closed` at byte 1),
+  `wipcf` (`+0x9a`), `wipc` (`+0x9c`), `wstarted` (`+0xf0`), plus `wpresent`.
 - Continues polling the last owner UC after the watched node is swept, so
   post-sweep `stop`, free, and same-type reuse transitions remain visible.
-- Compiles warning-free with `/usr/bin/clang -O2 -Wall -Wextra`; tested against
-  idle system UCs (`watch:0006`) and absent tag (`watch:e500`, `wpresent=0`).
+- Compiles warning-free with `/usr/bin/clang -O2 -Wall -Wextra`; validated
+  against idle system UCs before the VM was shut down (reboot needed for a
+  clean registry after v2.9's 16,384 leaked helper nodes).
 
-### How the next run discriminates the blockers
+### How the next run discriminates the blockers (v3.0)
 
-- If `wipcf` becomes 1 while close still holds the UC lock (long close duration),
-  terminate phase2 reached `finalizeUserReferences` and set `__ipcFinal`.
-- If `wipc` then reaches 0 while selector-17 nodes are still being inserted and
-  `remove_by_owner` does not sweep them until drain completes, finalize was
-  queued but `_workLoopAction`/stop was delayed (investigate workloop gate or
-  phase-3 scheduling).
-- If `wipcf` never becomes 1 during the close, the terminate worker had not
-  reached phase2's `scheduleFinalize(false)` before close's `ipcExit`; need a
-  longer close preemption window or different worker scheduling.
-- If `wipc` remains >0 until all nodes are inserted and only then reaches 0,
-  waiters acquired the UC lock continuously before the worker's finalize check;
-  need to force a gap where `__ipc==0` while waiters are still queued (the
-  desired `scheduleFinalize(true)`-before-unlock path).
+- With `wstate` now reading `+0x48`, the inactive bit (bit 0) should flip
+  during `terminatePhase1`; `wipcf` should flip when phase2 sees `__ipc!=0`.
+- If `wipc` is 0 at the moment phase2 runs, finalize is queued immediately;
+  then, if any selector-17 call still succeeds (or a new one completes) after
+  that, the late caller incremented `__ipc` after the zero check — the
+  candidate stale-node window. Correlate with the first sweep in node counts.
+- If `wipc` remains >0 until all callers drain, all hammer threads were
+  counted before phase2; v3.0 must then time new calls to arrive after the
+  zero check (many short bursts around close, QoS/preemption, or post-check
+  port survivors) rather than relying on UC lock queuing.
+- If `wstate` never shows the inactive bit but the node is swept, re-check
+  the `+0x48` state write path/monitor translation; do not fall back to the
+  invalid `+0x94` field.
