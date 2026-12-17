@@ -1,5 +1,11 @@
 # CVE-2026-112477 — iOS 27.0.1 (24A446) IOSurfaceRootUserClient registry UAF
 
+> **Discovery / credit:** The patch diff and root-cause mapping below are our own
+> independent binary analysis of locally decoded 27.0.1 and 27.2 kernelcaches.
+> We do not claim original discovery/reporting of CVE-2026-112477; if a public
+> researcher or team is credited for that CVE, credit belongs to them. No public
+> CVE-to-function attribution was available when this analysis was performed.
+
 Target device: iPhone 15 Pro Max (iPhone16,2, A17 Pro, `H15.h`, **no `HAS_MTE`**).
 Fixed in 27.2 (24B119), xnu-13432.42.3~28 vs 27.0.1 xnu-13432.2.10~2.
 

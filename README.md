@@ -83,6 +83,16 @@ registry nodes left by earlier race attempts.
 
 ## The vulnerability
 
+> **Bug discovery / credit:** The 27.0.1→27.2 kernelcache diff, the
+> `IOSurfaceRoot` registry race mapping, and the exploit experiments in this repo
+> are this project's own independent work unless noted otherwise. We do **not**
+> claim to be the original reporter of CVE-2026-112477. The CVE ID is used as the
+> public tracking label; if an external iOS researcher or team is credited for
+> CVE-2026-112477, that credit belongs to them. We found no public attribution
+> tying the CVE to this specific function, so this note will be updated if
+> better public information confirms either an external discoverer or that this
+> independent analysis was first.
+
 **CVE-2026-112477** is a race in `IOSurfaceRoot`'s registry of async-method/notifier
 nodes (`IOSurfaceRoot::register` and `IOSurfaceRoot::remove_by_owner`).
 
