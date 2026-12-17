@@ -596,6 +596,30 @@ pre-`__ipc` blocking point, another `register` caller, or an alternate
 lifecycle ordering. Full detail is in
 `notes/iosurface_112477_patchdiff.md` §16.
 
+### v3.0–v3.1 — no-more-senders teardown trigger (VM)
+
+v3.0 switches the teardown trigger from `IOServiceClose` to dropping the last
+user send right with `mach_port_deallocate(mach_task_self(), victim)`. That
+routes through `ipc_notify_no_senders` → `iokit_connect_no_senders` →
+`clientDied` → `clientClose`, which does **not** call `ipcEnter(kIPCLockWrite)`;
+unlike the normal close path, phase 2 can therefore observe `__ipc == 0` while
+selector-17 MIG callers are between `CHECK` and `callExternalMethod()`'s
+`__ipc++`.
+
+Verified on a fresh VM boot (v3.0, `ISRace-3.0.ipa`):
+- `4. NoSenders race` runs 64 selector-17 hammer threads across the port drop;
+- `5. NoSenders base` registers 8 nodes, drops the port, then attempts one more
+  selector-17.
+- Baseline log:
+  `pre=8/8 tag=e5f0`, `dealloc=0x0 dur=432us`,
+  `post-dealloc selector17 -> 0x10000003` (`MACH_SEND_INVALID_DEST`), proving
+  the no-more-senders path disables the connection port synchronously.
+
+v3.1 adds `7. Hold helpers`: opens one persistent helper UC, registers 256
+sequential-key nodes (tag `0x7777`), and leaves it open so host tools can
+derive the fresh boot's registry root and page tables for `tools/monitor`.
+The helper UC's nodes do not affect selector-17 lifetime semantics.
+
 **VM reboot note:** `system.reboot` on the TCG VM stops after
 `ApplePSCI - system reset` and never returns to vsock. Kill the QEMU process
 and relaunch `run-vphone.sh` with the same `GFX=1 WINDOW=1

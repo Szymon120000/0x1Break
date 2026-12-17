@@ -657,3 +657,29 @@ process and relaunching `run-vphone.sh` with the same environment (`GFX=1`,
 `WINDOW=1`, `VPHONE_RAM=memfd-align`, `VK_DRIVER_FILES=.../radeon_icd.json`,
 `REIMS_VGPU_CENSUS_DIR=~/runs/census`). The RAM memfd PID and
 page-table/root addresses change on every boot and must be re-detected.
+
+## 17. v3.0–v3.1 — no-more-senders trigger and persistent helper (VM)
+
+- `runNoSenders` (v3.0) replaces `IOServiceClose` with
+  `mach_port_deallocate(mach_task_self(), victim)` to drop the last send right.
+  `iokit_connect_no_senders` → `clientDied` → `clientClose` does not hold
+  `ipcEnter(kIPCLockWrite)`, so phase 2 can see `__ipc == 0` while selector-17
+  callers are between `CHECK()` and `callExternalMethod()`'s `__ipc++`.
+- Fresh VM baseline (v3.0, 27.0.1 24A446, iPhone16,1 D83AP):
+  ```
+  --- NO-SENDERS mode=0 (v3.0) ---
+  nosender base: victim=0x4f43 pre=8/8 tag=e5f0
+  nosender base: dealloc=0x0 dur=432us
+  nosender base: post-dealloc selector17 -> 0x10000003
+  --- NO-SENDERS mode=0 DONE ---
+  ```
+  `0x10000003` is `MACH_SEND_INVALID_DEST`: the connection port was disabled
+  synchronously during the last-send-right deallocation.
+- v3.1 adds `runHoldHelpers` (`7. Hold helpers`), opening one persistent helper
+  UC and registering 256 sequential-key nodes (tag `0x7777`) to give
+  `tools/guestmem.py` fresh-boot VA→PA pairs for page-table/root discovery.
+  The helper stays open for the session; its nodes are not swept.
+- Host RAM pressure killed the first VM instance via OOM (unrelated to the
+  exploit); launch now protects QEMU with `oom_score_adj=-1000`. A stale VM SEP
+  entropy panic (`Failed to get response from SEP when getting entropy`,
+  `seputil`) also occurred once and required a fresh VM boot.
