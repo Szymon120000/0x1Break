@@ -6,7 +6,7 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet (v3.4).**
+> **Status: work in progress — no kernel read/write yet (v3.5).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
 > The v3.2 physical-device run disproved the v3.0/v3.1 no-more-senders race:
@@ -14,13 +14,16 @@ and rejecting later `register` calls for that owner under the same root lock.
 > `no-senders` teardown cannot begin while selector-17 callers are still in
 > flight. The remaining candidate window is on the normal `IOServiceClose` path
 > between the outer lookup/`CHECK()` and `callExternalMethod()`'s `__ipc++`
-> (a small, uncounted pre-`__ipc` gap); v3.2 timing instrumentation measured
-> that path and confirmed no stale node. v3.3 adds a dedicated normal-close
-> scheduling race experiment (`9. V33 Close Window`) around that window, with
-> per-attempt QoS pressure/hog orchestration and stale-hit detection. The first
-> physical-device v3.3 run produced no hit; v3.4 keeps the same experiment and
-> adds an on-device TCP control/log server plus a host client so checks can be
-> run and logs read remotely while the app is open. It does **not** yet contain
+> (a small, uncounted pre-`__ipc` gap). v3.3 and v3.4 exercised that window on
+> the physical device (two v3.4 remote sessions both passed Sanity/Live Oracle
+> and produced no v33 stale hit). v3.5 changes the per-attempt orchestration to
+> pre-saturate the per-UC `filterLock` with pressure calls before releasing
+> low-QoS targets, then freezes the targets across close and a post-close
+> settle window; its first device run held four target calls across close+settle
+> (`prime=4`) but still produced no stale hit (`walker tagged=0`). v3.5 also
+> adds `tools/israce-deploy.py` for autonomous build → Wi-Fi install →
+> relaunch verification → remote checks, so app updates and reopening
+> no longer require a host-side reboot or manual tap. It does **not** yet contain
 > a working kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
 > documents both what worked and every hypothesis that failed, so the next step
 > does not repeat dead ends.
@@ -41,7 +44,7 @@ diagnostic IPAs are attached to GitHub Releases:
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
 6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v3.4)](#experiment-history-v01--v34)
+7. [Experiment history (v0.1 → v3.5)](#experiment-history-v01--v35)
 8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 9. [Repository layout](#repository-layout)
 10. [Current blockers and next steps](#current-blockers-and-next-steps)
@@ -54,7 +57,7 @@ diagnostic IPAs are attached to GitHub Releases:
 
 Prebuilt signed diagnostic builds are available on the
 [Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
-`v3.4` (`ISRace-3.4.ipa`). To build from source, the app is a plain Theos
+`v3.5` (`ISRace-3.5.ipa`). To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
 `IOKit`, `IOSurface`, and `CoreFoundation`.
 
@@ -105,7 +108,7 @@ Then run the installer (with no IPA argument it picks the newest
 `build/ISRace-*.ipa`):
 
 ```sh
-./tools/israce-install.py build/ISRace-3.3.ipa
+./tools/israce-install.py build/ISRace-3.5.ipa
 ```
 
 The installer verifies/downloads the pinned helper binaries by SHA-256, builds
@@ -128,9 +131,55 @@ disabled and redacts the password, Apple ID, and code from all output. Use
 scrubbed from `state.json` after each run). Never commit `login.txt` (it is in
 `.gitignore`).
 
-Verified on 2026-12-18: `ISRace-3.3.ipa` signed and installed over Wi-Fi on the
-physical iPhone 15 Pro Max (iOS 27.0.1); Splice reports the app healthy with a
-7-day development profile.
+Verified on 2026-12-18: `ISRace-3.3.ipa`, `ISRace-3.4.ipa`, and
+`ISRace-3.5.ipa` were each signed and installed over Wi-Fi on the physical
+iPhone 15 Pro Max (iOS 27.0.1); Splice reports the app healthy with a 7-day
+development profile. Apple did not prompt for 2FA on the 2026-12-18 installs,
+so the automated install path completed without manual input; the installer
+still supports interactive 2FA or `--twofa-fifo` when Apple requests it.
+
+### Autonomous update, relaunch, and checks (v3.5+)
+
+`tools/israce-deploy.py` chains build, Wi-Fi install, automatic app relaunch,
+and remote checks without rebooting the phone or manually reopening ISRace:
+
+```sh
+./tools/israce-deploy.py --build --host <iphone-ip> \
+    --checks sanity,live,stale,v33
+./tools/israce-deploy.py --skip-install --host <iphone-ip> --checks v33=64
+./tools/israce-deploy.py --skip-install --skip-launch --checks sanity
+```
+
+What it does:
+
+- `--build` runs Theos `make` in `exploit/israce`, packages
+  `build/ISRace-<CFBundleShortVersionString>.ipa`, and prints its size/SHA-256.
+  Without `--build`, `--ipa` selects an IPA or the newest `build/ISRace-*.ipa`
+  is used.
+- Installation is delegated to `tools/israce-install.py`, so credentials stay
+  in the private `login.txt` file and are redacted by the installer. The
+  wrapper never reads or prints credentials.
+- After install it discovers the signed app's installed bundle ID (Splice
+  renames it to `com.nottelling.israce.<TEAMID>`, e.g.
+  `com.nottelling.israce.<TEAM_ID>`) through InstallationProxy, then
+  relaunches it with pymobiledevice3 `developer dvt launch --userspace` over an
+  in-process, no-root userspace RSD tunnel. This needs Developer Mode enabled
+  and the Wi-Fi-paired device visible through netmuxd (the installer starts or
+  reuses netmuxd); no Developer Disk Image mount is needed for DVT on iOS 17+.
+- If pymobiledevice3 is unavailable, the wrapper bootstraps pinned
+  `pymobiledevice3==11.78.1` into
+  `~/.cache/israce-installer/pymobiledevice3-venv` using `uv` when present
+  (falling back to `venv`/`pip`). Override with `--pymobiledevice3` or
+  `ISRACE_PYMOBILEDEVICE3`.
+- It waits for `tools/israce-ctl.py`'s `PING` to report the installed version,
+  then runs each requested check sequentially through `israce-ctl.py`
+  (`name` or `name=arg`, e.g. `v33=64`) and returns nonzero if any fails.
+- Installer stdio is inherited, so interactive 2FA remains available when
+  needed and `--twofa-fifo` is passed through for non-TTY automation.
+
+Verified on 2026-12-18 with v3.5: the wrapper installed the IPA over Wi-Fi,
+relaunched the renamed bundle via DVT, observed `OK PONG version=3.5` from the
+control server, and ran `sanity` remotely, with no reboot or manual app open.
 
 On the VM the helper is:
 
@@ -150,9 +199,12 @@ Files app. On a fresh test session, run **1. Sanity**, then **2. Live Oracle**,
 then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ race tests to clear
 stale registry nodes left by earlier attempts. For the new no-more-senders
 experiment, reboot first and run **5. NoSenders base** before **4. NoSenders
-race**. For the v3.3 normal-close window test, reboot first, run **1. Sanity →
-2. Live Oracle → 3. Stale Oracle**, then **9. V33 Close Window** (optionally
-followed by **5. NoSenders base** as a regression check). On a fresh VM boot,
+race**. For the normal-close window test, run **1. Sanity → 2. Live Oracle →
+3. Stale Oracle**, then **9. V33 Close Window** (or remotely
+`./tools/israce-ctl.py --host <iphone-ip> run v33 32`). Reboot the phone before
+fresh race tests when practical to clear old registry nodes, but v3.5 app
+updates/relaunches through `tools/israce-deploy.py` do not require a reboot or
+manual reopen. On a fresh VM boot,
 run **7. Hold helpers** before starting host-side monitoring so the registry root
 and page tables can be located.
 
@@ -502,7 +554,7 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 | 6 | `6. Teardown timing` | `runTeardownTiming` | Measures selector-17 scan latency as a probe for how long the registry list is and when `remove_by_owner` shortens it after close. |
 | 7 | `7. Hold helpers` | `runHoldHelpers` | v3.1: opens one persistent helper UC and registers 256 sequential-key nodes (tag `0x7777`) so host tools can locate the VM registry root/page tables on a fresh boot. The older `runSweep` source remains compiled but this button no longer calls it. |
 | 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
-| 9 | `9. V33 Close Window` | `runV33Race(32)` | v3.3 normal-close lookup/`CHECK()` → `__ipc++` window race. Per attempt (32, cycling 4 QoS/hog variants): open a victim, run low-QoS selector-17 target hammer(s) while quiet, then make `USER_INITIATED` pressure hammers and mid-QoS CPU hogs runnable, close the victim at `USER_INTERACTIVE`, hold the target(s) off-CPU for a 3–5 ms settle window while pressure calls drain and the kernel finalize/`stop`/`remove_by_owner` sweep runs, release hogs, record cross-close/final-call timings, then after the loop spray 512 replacement UCs, create a fresh surface, bind it, trigger the selector-14/15 walker, and drain notifications for this run's tag range (`0x66xx`) looking for a stale hit. |
+| 9 | `9. V33 Close Window` | `runV33Race(32)` | v3.5 `filterLock`-orchestrated normal-close lookup/`CHECK()` → `__ipc++` window race. Per attempt (32, cycling 4 pressure/target/hog variants): pre-create gated threads; run `USER_INITIATED` pressure hammers alone for `warm` µs, release low-QoS targets for `lead` µs, release mid-QoS hogs and close the victim at `USER_INTERACTIVE`, keep targets starved for `settle` µs while pressure calls drain and the kernel finalize/`stop`/`remove_by_owner` sweep runs; stop hogs, record cross/prime/warm/lead timings and top-call roles; after the loop spray 512 replacement UCs, create a fresh surface, bind it, trigger the selector-14/15 walker, and drain notifications for this run's `0x66xx` tag range looking for a stale hit. |
 
 ### Remote control and live log access (v3.4+)
 
@@ -530,7 +582,15 @@ service, or pass `--host <iphone-ip>` / set `ISRACE_HOST`):
 `nosenders`, `nosenders-base`, `timing`, `sweep`, `hold`, `early`, `v33`/`v34`,
 `race`, `retain`, `preempt`; optional integer argument overrides
 attempts/iterations), rejects a second run while one is active, and streams the
-new log bytes to stdout until the app reports idle again.
+new log bytes to stdout until the app reports idle again. v3.5 fixed the
+`RUN <name> [arg]` parser: two-field commands return 2 from `sscanf`, so the
+server now accepts any nonzero field count instead of requiring exactly 1.
+
+Verified remotely over Wi-Fi on the physical device with v3.4 and v3.5:
+`PING`, `INFO`, `STATUS`, `RUN sanity`, `RUN live`, `RUN stale`, `RUN v33`,
+`LOG`, and Bonjour discovery all worked. Each v3.4/v3.5 session passed Sanity
+and Live Oracle and produced no Stale Oracle hit and no v33 stale hit
+(see the experiment history for counts).
 
 Raw TCP commands (usable with `nc`): `PING`, `INFO`, `STATUS`,
 `RUN <name> [arg]`, `LOG <offset> [maxbytes]`, `HELP`, `QUIT`. `LOG` replies
@@ -591,16 +651,19 @@ launch.
 - `hold: uc=... reg=256/256 tag=7777 open_dur=... reg_dur=... total=...` —
   v3.1 persistent helper setup with v3.2 timings.
 - `v33 #n/32 cfg=<idx>(t<targets> q<targetQoS> p<pressure> h<hogs> hq<hogQoS>
-  settle=<us>us) open=... warm=... spawn=... close=<us>(0x<kr>)
-  calls=... ok=... avg=... max=... cross=... ok=... fail=... prime=...
-  aftSetOk=... stuck=... drain=...` — per-attempt v3.3 summary. `cross`
-  counts hammer calls overlapping `IOServiceClose` (`start < closeStart &&
-  end > closeEnd`); `crossOk` are successful cross calls; `prime` are
-  successful calls that also completed after the settle timestamp (late
-  registrations); `aftSetOk` counts any successful call completing after the
-  settle timestamp; `stuck` means the 200 ms drain timeout expired. Top-3
-  longest final calls are logged (`v33 topN: ... start=...us end=...us`) when
-  `prime>0`, `crossFail>0`, or a final call exceeded 1 ms.
+  warm=<us>us lead=<us>us settle=<us>us) open=... spawn=... warm=... lead=...
+  close=<us>(0x<kr>) calls=... ok=... avg=... max=... cross=... ok=...
+  fail=... prime=... aftSetOk=... stuck=... drain=...` — per-attempt summary.
+  `spawn` is thread creation/gate setup time; `warm` and `lead` are the
+  measured pressure-only warmup and target head-start intervals (v3.5+).
+  `cross` counts hammer calls overlapping `IOServiceClose` (`start <
+  closeStart && end > closeEnd`); `crossOk` are successful cross calls;
+  `prime` are successful calls that also completed after the settle timestamp
+  (late registrations); `aftSetOk` counts any successful call completing after
+  the settle timestamp; `stuck` means the 200 ms drain timeout expired. Top-3
+  longest final calls are logged as `v33 topN: role=<p|t> idx=... dur=...
+  kr=... start=...us end=...us` (`p` = pressure hammer, `t` = target hammer)
+  when `prime>0`, `crossFail>0`, or a final call exceeded 1 ms.
 - `v33 loop: done=... calls=... cross=... crossOk=... prime=... stuck=...
   maxFinal=... elapsed=...` — aggregate across attempts; `v33 spray:`,
   `v33 bind:`, `v33 walker: lk=... uk=... tagged=... other=...` follow.
@@ -612,7 +675,7 @@ launch.
 
 ---
 
-## Experiment history (v0.1 → v3.4)
+## Experiment history (v0.1 → v3.5)
 
 Builds `ISRace-0.1.ipa` through `ISRace-3.3.ipa` are retained under `build/` and
 the latest diagnostic builds are attached to GitHub Releases. The milestones below
@@ -933,7 +996,8 @@ while `IOServiceClose` drives phase 2/finalize/`stop`/`remove_by_owner`.
   `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
   Release asset: `v3.3`
   (`https://github.com/Szymon120000/ISRace/releases/tag/v3.3`).
-- Status: built and published; physical-device and VM run pending.
+- Status: built and published; no physical-device or VM hit in the v3.3/v3.4
+  runs.
 
 **VM instability notes:** host memory pressure killed one VM instance via the
 OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
@@ -946,6 +1010,84 @@ None of these were panics caused by ISRace; each required a fresh VM boot.
 and relaunch `run-vphone.sh` with the same `GFX=1 WINDOW=1
 VPHONE_RAM=memfd-align` environment; re-detect the new RAM memfd and
 page-table/root addresses.
+
+### v3.4 — remote control/log server and device runs
+
+- v3.4 kept the v3.3 `runV33Race(32)` experiment unchanged and added the
+  on-device TCP control/log server (`:23230`, Bonjour `_israce._tcp.`), the
+  host client `tools/israce-ctl.py`, and the Wi-Fi local-signing installer
+  `tools/israce-install.py`.
+- Device verification (physical iPhone 15 Pro Max, iOS 27.0.1, installed over
+  Wi-Fi and driven remotely):
+  - Both remote sessions passed Sanity and Live Oracle; Live Oracle saw
+    selector-4 bind `0x0`, selectors 14/15 `0x0`, and one marked wake. Stale
+    Oracle produced no hit in either session.
+  - Session 1 v33 (32 attempts): `calls=87649 ok=87570 cross=521 crossOk=520
+    prime=29 aftSetOk=29 stuck=0 maxFinal=224504us elapsed=2566006us`;
+    walker `tagged=0` -> no stale hit. Attempt 11's longest call was
+    `tid=0 dur=86277us kr=0xfffffecc start=-34489us end=51788us`;
+    `0xfffffecc` is `MIG_SERVER_DIED` (-308), not a stale-hit signal (no
+    `*** V33 STALE HIT ... ***` line was logged).
+  - Session 2 (after restart) v33 (32 attempts): `calls=75571 ok=75512
+    cross=562 crossOk=562 prime=32 aftSetOk=32 stuck=0 maxFinal=27417us
+    elapsed=542828us`; walker `tagged=0` -> no hit.
+- Build: Info.plist 3.4 / build 34; `build/ISRace-3.4.ipa`, SHA-256
+  `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5`;
+  release `v3.4`.
+
+### v3.5 — filterLock-gated target orchestration, RUN arg fix, autonomous deploy
+
+- Hypothesis: the per-UC filter lock (UC `+192`/`+200`, CAS owner word at
+  `+200`, slow path `0xa7e600c`) sits between the outer lookup and
+  `callExternalMethod()`'s `__ipc++` (`0xaf6c398`). Pre-saturating that lock
+  with high-QoS pressure threads, then releasing low-QoS targets, should park
+  target selector-17 calls in the uncounted pre-`__ipc` gap. Releasing mid-QoS
+  hogs freezes the targets while `IOServiceClose` and teardown proceed; after
+  the hogs stop, the targets resume and call `register`.
+- Per-attempt orchestration cycles four variants
+  `(nt,np,nh,tq,hq,warm,lead,settle)`:
+  `(12,8,8,BACKGROUND,UTILITY,1000,600,6000)`,
+  `(16,16,10,BACKGROUND,UTILITY,1500,800,8000)`,
+  `(24,12,12,BACKGROUND,UTILITY,2000,1000,10000)`,
+  `(12,16,10,UTILITY,DEFAULT,1200,500,6000)`.
+  Pressure (`USER_INITIATED`), target (low-QoS), and hog (mid-QoS) threads are
+  pre-created behind atomic start gates. Pressure runs alone for `warm` µs;
+  targets run for `lead` µs; hogs are released and `IOServiceClose(victim)` is
+  called at `USER_INTERACTIVE`; targets stay starved for `settle` µs while
+  pressure drains and the terminate/finalize/`stop`/`remove_by_owner` path
+  runs; hogs stop/join; the same 512-UC reclaim, fresh surface, bind, and
+  tag-filtered walker drain are used for hit detection.
+- Logging now records configured and measured `warm`/`lead` intervals,
+  `spawn`, and top-call roles (`role=p` pressure, `role=t` target). The
+  control server's `RUN <name> [arg]` parser was fixed to accept two-field
+  commands (`sscanf` returns 2 there).
+- First device run (v3.5 installed over Wi-Fi and launched via DVT without a
+  reboot; Sanity passed, Live Oracle passed, Stale Oracle no hit):
+  - v33 32 attempts: `calls=40498 ok=39708 cross=148 crossOk=147 fail=1
+    prime=4 aftSetOk=4 stuck=0 maxFinal=6858us elapsed=366734us`; spray
+    `repl=512 dur=8815us`; bind `512/512`; pre-walker drain `0`; walker
+    `lk=0x0 uk=0x0 tagged=0 other=0` -> no stale hit.
+  - Attempt 8 produced four late successful target calls (`prime=4`) with top
+    durations `role=t idx=20 dur=6858us`, `idx=23 dur=6844us`, and
+    `idx=19 dur=6834us`, starting about 4–19 µs before close start and
+    completing after the 6 ms settle window. This shows the orchestration can
+    hold target calls across `IOServiceClose` and the settle interval while
+    they still return `KERN_SUCCESS`, yet no stale node was observed.
+  - Attempt 20 logged `cross=5 ok=4 fail=1` (one failed cross call) with no
+    stale hit.
+  - Interpretation / next step: the held target calls may have been
+    preempted before passing the outer lookup/`CHECK()` (or parked before
+    `filterLock`), or `filterLock` contention does not persist through the
+    owner sweep (runtime `gIOUCFilterCallbacks`/filter-policy presence is still
+    unverified). VM-side tracing of the actual kernel parking point and sweep
+    order, plus narrower close timing, is needed before claiming the window.
+- Build: Info.plist 3.5 / build 35; `build/ISRace-3.5.ipa`, SHA-256
+  `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c`.
+- Autonomous tooling: `tools/israce-deploy.py` was added and verified end to
+  end (build/package option, Wi-Fi install via `israce-install.py`, automatic
+  DVT relaunch through a no-root pymobiledevice3 userspace RSD tunnel, control
+  `PING` version check, and sequential `israce-ctl.py` checks). It relaunched
+  v3.5 and observed `OK PONG version=3.5` with no reboot or manual reopen.
 
 ---
 
@@ -1039,7 +1181,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # prebuilt diagnostic IPAs (0.1 – 3.3)
+├── build/                         # prebuilt diagnostic IPAs (0.1 – 3.5)
 ├── exploit/israce/
 │   ├── Makefile
 │   ├── main.m                     # entire app + diagnostics (~83 KB)
@@ -1049,7 +1191,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.4
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.5
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
@@ -1057,6 +1199,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
     ├── monitor.c                  # fast host registry poller
     ├── israce-install.py          # Wi-Fi local-signing sideload installer
     ├── israce-ctl.py              # v3.4 remote control/log client
+    ├── israce-deploy.py           # v3.5 build/install/relaunch/check driver
     ├── libsecret_noop.c           # no-persistence libsecret shim source
     └── certs/AppleRootCA.pem      # verified Apple Root CA for GSA TLS
 ```
@@ -1066,10 +1209,11 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v3.4, including the corrected patch diff
+reverse-engineering notes through v3.5, including the corrected patch diff
 (sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
 experiments, the v3.0–v3.2 no-more-senders work, the v3.3 normal-close
-window experiment, and the v3.4 remote control/log server; this README
+window experiment, the v3.4 remote control/log server and device results, and
+the v3.5 filterLock-gated orchestration and autonomous deploy tool; this README
 summarizes the same arc.
 
 ---
@@ -1083,24 +1227,23 @@ summarizes the same arc.
    in-flight MIG calls hold send rights until their handlers return, so
    `iokit_connect_no_senders`/`clientDied`/`clientClose` cannot run while a
    selector-17 caller is still in flight. Device v3.2 confirmed this.
-2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3/v3.4, first v3.3 device run no hit).**
+2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3–v3.5, no hit yet).**
    A caller that passed the outer port lookup/retain (`0xa90b25c` vtable retain)
    and MIG size/`CHECK()` checks but has not reached `callExternalMethod()`'s
    `ldadd` (`0xaf6c398`) is invisible to phase 2's zero check. If phase 2 runs
    finalize/`remove_by_owner` before that caller resumes, its `register` lands
-   after the sweep. Need to test whether scheduler preemption, many hammer
-   threads/attempts, QoS/CPU hogs, or `filterLock` contention can hold a caller
-   there long enough. `runV33Race` (button 9) now implements the scheduling/QoS/hog
-   race with per-attempt cross/prime instrumentation and 0x66xx stale-hit detection;
-   run it after reboot and the oracle checks. v3.4 adds remote command/log access
-   (`tools/israce-ctl.py`) while the app is open so the test loop can be driven
-   from the workstation. OOL `withAddressRange` is still unusable for selector 17
-   (slow success makes dispatch reject; fast failure returns immediately);
-   `filterForTask` was disassembled — it takes per-UC `filterLock` (UC+200) and
-   walks `reserved->filterPolicies`, while kernel symbols contain
-   `iofilter_resolver`/`iofilter_applier` (sandbox evaluation via
-   `sb_evaluate_internal`). Whether a runtime filter policy exists and adds any
-   controllable delay on the victim UC needs verification.
+   after the sweep. v3.4 ran the v3.3 scheduling/QoS/hog race remotely twice
+   with no hit. v3.5 pre-saturates the per-UC `filterLock` (UC+192/+200) with
+   pressure threads before releasing low-QoS targets, then freezes them across
+   close and a 6–10 ms settle window; its first run held four target calls
+   across close+settle (`prime=4`, durations ~6.8 ms) but still produced
+   `walker tagged=0`. The target calls may have been preempted before the outer
+   lookup/`CHECK()` or before `filterLock`, or the lock contention may not last
+   through the owner sweep. Verify the actual kernel parking point and sweep
+   order on the VM (instrument/trace the async path), check whether runtime
+   `gIOUCFilterCallbacks`/filter policies are non-null, and tune the close vs.
+   target timing. OOL `withAddressRange` is still unusable for selector 17
+   (slow success makes dispatch reject; fast failure returns immediately).
 3. **Stale node survival confirmation.** Watch the owner lifecycle with
    `tools/monitor` (`wstate`, `wflags`, `wf98`, `wipcf`, `wipc`, `wstarted`) for
    a tag-`e600` node that remains after owner teardown. If one survives, reclaim
@@ -1109,15 +1252,17 @@ summarizes the same arc.
    `ref3..ref7` (five uninitialized node qwords) for kernel pointers; otherwise
    look for a controlled same-bucket (`bucket 368`) reclaim object with useful
    fields at `+0xd8`/`+0x108`/`+0x110`/`+0x118`. No kernel read/write exists yet.
-5. **Physical-device validation.** The physical iPhone 15 Pro Max is available
-   for testing; the VM remains the first choice when stable. Always reboot the
-   phone before fresh race tests to clear old registry nodes, then run
-   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, then the new **9. V33 Close
-   Window** experiment and (optionally) 5. NoSenders base as a regression check.
-   With v3.4+ and the app open, run and read the log remotely via
-   `tools/israce-ctl.py` (for example `run sanity`, `run live`, `run stale`,
-   `run v33 32`); otherwise send `israce.log`. Send a new IPA only when asking
-   for device results, and update Releases after every meaningful change.
+5. **Physical-device validation and autonomous loop.** The physical iPhone 15
+   Pro Max is available over Wi-Fi. Always run **1. Sanity → 2. Live Oracle →
+   3. Stale Oracle**, then **9. V33 Close Window**; reboot before fresh race
+   tests when practical, but app updates/relaunches no longer need a reboot or
+   manual reopen. v3.5's `tools/israce-deploy.py` handles build/package, Wi-Fi
+   install, DVT relaunch, version-checked control handshake, and sequential
+   remote checks. Example:
+   `./tools/israce-deploy.py --build --host <iphone-ip> --checks sanity,live,stale,v33`.
+   It reports logs live; no manual `israce.log` copy is needed while the app is
+   reachable. Update Releases after every meaningful build and keep commits
+   frequent.
 
 ---
 
@@ -1125,10 +1270,12 @@ summarizes the same arc.
 
 GitHub Releases (recommended downloads):
 
+- **v3.5** — https://github.com/Szymon120000/ISRace/releases/tag/v3.5
+  (`ISRace-3.5.ipa`, filterLock-gated pressure/target/hog race orchestration, `RUN` arg fix, top-call role/warm/lead logging; autonomous `tools/israce-deploy.py` build/install/relaunch/check driver; first device run no hit)
 - **v3.4** — https://github.com/Szymon120000/ISRace/releases/tag/v3.4
-  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp`; host client `tools/israce-ctl.py`)
+  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp`; host client `tools/israce-ctl.py`; two remote device runs: Sanity/Live pass, v33 no hit)
 - **v3.3** — https://github.com/Szymon120000/ISRace/releases/tag/v3.3
-  (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; run pending)
+  (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; device run no hit)
 - **v3.2** — https://github.com/Szymon120000/ISRace/releases/tag/v3.2
   (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; device run complete, no-more-senders race disproved)
 - **v3.1** — https://github.com/Szymon120000/ISRace/releases/tag/v3.1
@@ -1148,8 +1295,9 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
 | `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; device run complete (no-more-senders race disproved) |
-| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); first device run no hit |
-| `build/ISRace-3.4.ipa` | `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5` | v3.4 = v3.3 race + remote TCP control/log server (`:23230`, Bonjour `_israce._tcp`) and host client `tools/israce-ctl.py`; installed over Wi-Fi 2026-12-18 |
+| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); device run no hit |
+| `build/ISRace-3.4.ipa` | `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5` | v3.4 = v3.3 race + remote TCP control/log server (`:23230`, Bonjour `_israce._tcp`) and host client `tools/israce-ctl.py`; two remote device runs: Sanity/Live pass, v33 no hit |
+| `build/ISRace-3.5.ipa` | `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c` | v3.5 filterLock pressure/target/hog orchestration + warm/lead logging + `RUN` arg fix + autonomous `tools/israce-deploy.py`; first device run: Sanity/Live pass, v33 `prime=4` but no stale hit |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments. Release assets are the recommended

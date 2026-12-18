@@ -813,7 +813,8 @@ v3.0–v3.2 no-more-senders race model.
 - Build verified from `exploit/israce/.theos/obj/debug/ISRace.app`:
   `build/ISRace-3.3.ipa`, SHA-256
   `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
-- Status: built, published to GitHub release `v3.3`, device/VM run pending.
+- Status: built, published to GitHub release `v3.3`, no hit in the
+  physical-device v3.3/v3.4 runs; VM run not performed.
 
 
 ## 21. v3.4 — remote control and log streaming
@@ -843,4 +844,84 @@ v3.0–v3.2 no-more-senders race model.
   against a local mock server.
 - `ISRace-3.4.ipa` was signed locally and installed over Wi-Fi on the physical
   iPhone 15 Pro Max (2026-12-18); device launch/remote handshake verification
-  is the next step.
+  followed in the next session.
+
+## 22. v3.4 device results (remote control + v33 runs)
+
+- Remote handshake verified at the physical device over Wi-Fi and Bonjour
+  `_israce._tcp` (`PING`/`INFO`/`STATUS`/`RUN`/`LOG` all worked). Both remote
+  sessions passed Sanity and Live Oracle; Live Oracle saw selector-4 bind
+  `0x0`, selector 14/15 `0x0`, and 1 marked wake. Stale Oracle produced no hit.
+- Session 1 v33 (32 attempts): `calls=87649 ok=87570 cross=521 crossOk=520
+  prime=29 aftSetOk=29 stuck=0 maxFinal=224504us elapsed=2566006us`, walker
+  `tagged=0` -> no stale hit. Attempt 11 top call: `tid=0 dur=86277us
+  kr=0xfffffecc start=-34489us end=51788us`; `0xfffffecc` is `MIG_SERVER_DIED`
+  (-308) and is not a stale-hit signal.
+- Session 2 (after app restart) v33 (32 attempts): `calls=75571 ok=75512
+  cross=562 crossOk=562 prime=32 aftSetOk=32 stuck=0 maxFinal=27417us
+  elapsed=542828us`, walker `tagged=0` -> no stale hit.
+- Build: `ISRace-3.4.ipa`, Info.plist 3.4 / build 34, SHA-256
+  `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5`.
+
+## 23. v3.5 — filterLock-gated orchestration, RUN arg fix, autonomous deploy
+
+- Static basis: the per-UC filter lock at UC `+192`/`+200` (CAS owner word at
+  `+200`, slow path `0xa7e600c`) is between outer lookup/`CHECK()` and
+  `callExternalMethod()`'s `__ipc++` (`0xaf6c398`). Hypothesis: keep pressure
+  hammers (QoS `USER_INITIATED`) running on selector 17 to saturate the lock,
+  then release low-QoS targets so their calls pass lookup/`CHECK()` and park on
+  `filterLock` before `__ipc++`. Release mid-QoS hogs to freeze targets while
+  `IOServiceClose` runs at `USER_INTERACTIVE`, drain pressure, let
+  finalize/`stop`/`remove_by_owner` complete, then stop hogs so targets resume
+  and call `register`.
+- Per-attempt variants `(nt,np,nh,tq,hq,warm,lead,settle)`:
+  `(12,8,8,BACKGROUND,UTILITY,1000,600,6000)`,
+  `(16,16,10,BACKGROUND,UTILITY,1500,800,8000)`,
+  `(24,12,12,BACKGROUND,UTILITY,2000,1000,10000)`,
+  `(12,16,10,UTILITY,DEFAULT,1200,500,6000)`.
+- Implementation (`exploit/israce/main.m`, v3.5):
+  - pre-create pressure, target, and hog threads behind atomic start gates;
+  - wait until threads signal started, then release pressure alone for `warm`
+    µs, targets for `lead` µs, and hogs immediately before `IOServiceClose`;
+  - set stop after close, hold targets starved for `settle` µs, join hogs,
+    wait for hammer active count to drop;
+  - keep the 512-UC reclaim spray, fresh surface, bind, and tag-filtered
+    walker drain from v3.3/v3.4.
+- Logging adds configured/measured `warm` and `lead`, corrected `spawn`
+  (thread setup), and top-call roles (`role=p` pressure, `role=t` target). The
+  control server now accepts `RUN <name> [arg]` by checking `sscanf(...) < 1`
+  instead of `!= 1` (a two-field line returns 2).
+- First device run (installed over Wi-Fi and relaunched via DVT without a
+  reboot):
+  - Sanity passed; Live Oracle passed; Stale Oracle no hit.
+  - v33 32 attempts: `calls=40498 ok=39708 cross=148 crossOk=147 fail=1
+    prime=4 aftSetOk=4 stuck=0 maxFinal=6858us elapsed=366734us`; spray
+    `repl=512 dur=8815us`; bind `512/512`; pre-walker drain `0`; walker
+    `lk=0x0 uk=0x0 tagged=0 other=0` -> no stale hit.
+  - Attempt 8 (`cfg=3`, warm=1200 us, lead=500 us, settle=6000 us): four
+    target calls completed after settle (`prime=4`), top ones
+    `role=t idx=20 dur=6858us`, `idx=23 dur=6844us`, `idx=19 dur=6834us`,
+    with starts about 4–19 µs before close start and finishes ~6.8 ms later
+    (after the 6 ms settle window). They returned `KERN_SUCCESS`, showing the
+    orchestration can hold target calls off-CPU across close+settle, but no
+    stale registry node was detected.
+  - Attempt 20 (`cfg=3`) had `cross=5 ok=4 fail=1` (one failed cross call) and
+    no stale hit.
+  - Next analysis: confirm on the VM whether the held target calls were
+    actually past the outer lookup/`CHECK()` (vs preempted before kernel entry
+    or before `filterLock`), verify runtime `gIOUCFilterCallbacks`/filter
+    policy presence, and trace the actual sweep/finalize ordering; only then
+    claim the `filterLock` gap is closed/usable.
+- Build: `ISRace-3.5.ipa`, Info.plist 3.5 / build 35, SHA-256
+  `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c`.
+- Autonomous deploy/relaunch tooling (`tools/israce-deploy.py`):
+  - optional `--build` runs Theos `make` and packages the IPA; install is
+    delegated to `tools/israce-install.py` (credentials stay private/redacted);
+  - discovers the Splice-renamed installed bundle ID through InstallationProxy,
+    relaunches it with `pymobiledevice3 developer dvt launch --userspace` over
+    an in-process no-root RSD tunnel (auto-bootstraps pinned
+    `pymobiledevice3==11.78.1` into `~/.cache/israce-installer/` via `uv`/pip);
+  - waits for the control server `PING` to report the installed version, then
+    runs requested checks sequentially via `tools/israce-ctl.py`;
+  - verified with v3.5: installed, relaunched, observed `OK PONG version=3.5`,
+    and ran `sanity` remotely with no reboot or manual reopen.
