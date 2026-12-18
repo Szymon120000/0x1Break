@@ -77,7 +77,60 @@ The app version shown in the top-right corner is read from
 `ISRace vX.Y`. When changing versions, bump both `CFBundleShortVersionString` and
 `CFBundleVersion`.
 
-Installation on device is via SideStore/sideloading. On the VM the helper is:
+### Sideloading over Wi-Fi with local signing
+
+On Linux, `tools/israce-install.py` signs an IPA locally and installs it over
+Wi-Fi by wrapping pinned Splice CLI `v1.0.0` and netmuxd `v0.4.4`. It requires a
+paired/trusted iPhone with Wi-Fi sync enabled (pairing record in
+`/var/lib/lockdown` by default), `libimobiledevice`/`libusbmuxd`/`libplist`, a
+system CA bundle, and a C compiler once (to build a no-op libsecret shim that
+stops Splice from persisting the Apple ID/password/session token in the
+desktop keyring).
+
+Put the Apple ID email on line 1 and password on line 2 of an untracked,
+private file:
+
+```sh
+cd ~/27.0.1-jb
+read -rp 'Apple ID: ' APPLE_ID
+read -rsp 'Password: ' APPLE_PASS; echo
+umask 077
+printf '%s\n%s\n' "$APPLE_ID" "$APPLE_PASS" > login.txt
+chmod 600 login.txt
+```
+
+Then run the installer (with no IPA argument it picks the newest
+`build/ISRace-*.ipa`):
+
+```sh
+./tools/israce-install.py build/ISRace-3.3.ipa
+```
+
+The installer verifies/downloads the pinned helper binaries by SHA-256, builds
+the libsecret no-op shim, starts or reuses netmuxd in shim mode, confirms the
+device is visible over Wi-Fi, creates a CA bundle containing the system roots
+plus the verified Apple Root CA, and drives
+
+```text
+splice-cli install -i --wifi --udid <udid> <ipa>
+```
+
+The Apple ID and password are fed over a pseudo-terminal and never printed;
+when Apple asks for 2FA the installer prompts for the 6-digit code with echo
+disabled and redacts the password, Apple ID, and code from all output. Use
+`--team <TEAMID>` to skip the team picker. The default anisette server is
+`https://ani.iloader.app`; if it has a transient failure, retry with
+`--anisette-server https://ani.stikstore.app` or
+`https://ani.jkcoxson.com`. Splice state lives under
+`~/.local/state/israce-installer/sideloader` (mode `700`; `defaultAccount` is
+scrubbed from `state.json` after each run). Never commit `login.txt` (it is in
+`.gitignore`).
+
+Verified on 2026-12-18: `ISRace-3.3.ipa` signed and installed over Wi-Fi on the
+physical iPhone 15 Pro Max (iOS 27.0.1); Splice reports the app healthy with a
+7-day development profile.
+
+On the VM the helper is:
 
 ```sh
 /mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
@@ -874,6 +927,11 @@ diagnostics match device semantics.
   from `<kernel>.symbols.json`.
 - `tools/ktviews.py` — enumerate `kalloc_type_view` entries from
   `__DATA_CONST,__kalloc_type` / `__kalloc_var` in a decoded kernelcache.
+- `tools/israce-install.py` — Wi-Fi sideload installer wrapping pinned Splice
+  CLI `v1.0.0` and netmuxd `v0.4.4`; reads `login.txt`, prompts for 6-digit
+  2FA, redacts secrets, and signs/installs locally. Bundles
+  `tools/certs/AppleRootCA.pem` and uses `tools/libsecret_noop.c` (compiled at
+  runtime) to prevent keyring credential persistence.
 - `tools/guestmem.py` — host-side access to the QEMU guest RAM memfd (8 GiB):
   magic scan, page-table discovery, VA translation (16 KiB pages), list walk,
   dumps. The memfd is found via `/proc/<pid>/fd/*` with target `vphone-ram`.
@@ -942,7 +1000,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # prebuilt signed diagnostic IPAs (0.1 – 3.2)
+├── build/                         # prebuilt diagnostic IPAs (0.1 – 3.3)
 ├── exploit/israce/
 │   ├── Makefile
 │   ├── main.m                     # entire app + diagnostics (~83 KB)
@@ -957,7 +1015,10 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
     ├── vmtool.py                  # vsock RPC helper for VM tests
-    └── monitor.c                  # fast host registry poller
+    ├── monitor.c                  # fast host registry poller
+    ├── israce-install.py          # Wi-Fi local-signing sideload installer
+    ├── libsecret_noop.c           # no-persistence libsecret shim source
+    └── certs/AppleRootCA.pem      # verified Apple Root CA for GSA TLS
 ```
 
 Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
@@ -1041,7 +1102,7 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
 | `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; device run complete (no-more-senders race disproved) |
-| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); build verified, device/VM run pending |
+| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); signed over Wi-Fi and installed on device 2026-12-18, functional run pending |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments. Release assets are the recommended
