@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/0x1break-logo.png" width="240" alt="0x1Break logo">
+</p>
+
 # 0x1Break — iOS 27.0.1 security research (CVE-2026-112477 & CVE-2026-112705)
 
 0x1Break is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
@@ -6,12 +10,12 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: 0x1Break v0.1 — rebranded continuation of ISRace v3.6; no kernel read/write yet.**
+> **Status: 0x1Break v0.2 — rebranded continuation of ISRace v3.6 with the 0x1Break app icon; no kernel read/write yet.**
 > 0x1Break (pronounced *oxibreak*) is the new project identity, with the app version
-> reset to **v0.1** (build 1, bundle id `com.nottelling.israce` kept for in-place
-> upgrades). The full ISRace experiment history and released builds v0.1–v3.6
-> remain available in the git history and Releases. The top-right app label is now
-> `0x1Break v0.1`.
+> reset to **v0.1** (build 1) and **v0.2** (build 2, adds the 0x1Break app icon);
+> bundle id `com.nottelling.israce` is kept for in-place upgrades. The full ISRace
+> experiment history and released builds v0.1–v3.6 remain available in the git
+> history and Releases. The top-right app label is now `0x1Break v0.2`.
 >
 > The IOSurfaceRootUserClient line of work (CVE-2026-112477) proved the
 > notification/walker pipeline end to end and measured teardown timing, but produced
@@ -66,7 +70,7 @@ diagnostic IPAs are attached to GitHub Releases:
 
 Prebuilt signed diagnostic builds are available on the
 [Releases](https://github.com/Szymon120000/0x1Break/releases) page; the latest is
-**0x1Break v0.1** (`0x1Break-0.1.ipa`). The legacy ISRace releases through v3.6
+**0x1Break v0.2** (`0x1Break-0.2.ipa`). The legacy ISRace releases through v3.6
 remain available for the IOSurfaceRootUserClient experiments. To build from
 source, the app is a plain Theos application (`arm64`, iOS 15.0 deployment
 target) linking `UIKit`, `Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`,
@@ -119,7 +123,7 @@ Then run the installer (with no IPA argument it picks the newest
 `build/0x1Break-*.ipa`):
 
 ```sh
-./tools/0x1break-install.py build/0x1Break-0.1.ipa
+./tools/0x1break-install.py build/0x1Break-0.2.ipa
 ```
 
 The installer verifies/downloads the pinned helper binaries by SHA-256, builds
@@ -145,14 +149,15 @@ are reused automatically when present. Never commit `login.txt` (it is in
 `.gitignore`).
 
 Verified on 2026-12-18: `ISRace-3.3.ipa`, `ISRace-3.4.ipa`,
-`ISRace-3.5.ipa`, `ISRace-3.6.ipa`, and `0x1Break-0.1.ipa` were each signed and
-installed over Wi-Fi on the physical iPhone 15 Pro Max (iOS 27.0.1); Splice
-reports the app healthy with a 7-day development profile. `0x1Break-0.1.ipa`
-keeps the same bundle identifier (`com.nottelling.israce`) for an in-place
-upgrade and targets the same Splice-renamed bundle
-`com.nottelling.israce.<TEAM_ID>`. After the in-place v0.1 install, the app was
-relaunched without reboot and passed Sanity, Live Oracle, and Stale Oracle (no
-hit) in that order over the remote control server. Apple did not prompt for 2FA on the 2026-12-18 installs,
+`ISRace-3.5.ipa`, `ISRace-3.6.ipa`, `0x1Break-0.1.ipa`, and `0x1Break-0.2.ipa`
+were each signed and installed over Wi-Fi on the physical iPhone 15 Pro Max
+(iOS 27.0.1); Splice reports the app healthy with a 7-day development profile.
+`0x1Break-0.1.ipa` introduced the rebrand and `0x1Break-0.2.ipa` adds the app
+icon; both keep bundle identifier `com.nottelling.israce` for an in-place
+upgrade and target the same Splice-renamed bundle
+`com.nottelling.israce.<TEAM_ID>`. After the in-place v0.1 and v0.2 installs,
+the app was relaunched without reboot and passed Sanity, Live Oracle, and Stale
+Oracle (no hit) in that order over the remote control server. Apple did not prompt for 2FA on the 2026-12-18 installs,
 so the automated install path completed without manual input; the installer
 still supports interactive 2FA or `--twofa-fifo` when Apple requests it.
 
@@ -196,7 +201,7 @@ What it does:
 - Installer stdio is inherited, so interactive 2FA remains available when
   needed and `--twofa-fifo` is passed through for non-TTY automation.
 
-Verified on 2026-12-18 with v3.5, v3.6, and 0x1Break v0.1: the wrapper installed
+Verified on 2026-12-18 with v3.5, v3.6, 0x1Break v0.1, and 0x1Break v0.2: the wrapper installed
 the IPA over Wi-Fi, relaunched the renamed bundle via DVT, observed the expected
 `OK PONG version=...` from the control server, and ran `sanity,live,stale` (plus
 `v33` for the ISRace builds) remotely, with no reboot or manual app open.
@@ -785,7 +790,9 @@ code runs on a background queue; buttons are disabled until the current test end
 The log is streamed to the text view and written to `Documents/0x1break.log`.
 
 Version label: top-right `0x1Break vX.Y` from `Info.plist`
-(`CFBundleShortVersionString`).
+(`CFBundleShortVersionString`). The app icon set is generated from
+`assets/0x1break-logo.png` into `exploit/0x1break/Resources/Icon-*.png` and
+declared via `CFBundleIcons`/`CFBundleIcons~ipad`.
 
 | # | Title | Handler | What it does |
 |---|----|----|----|
@@ -1479,11 +1486,12 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1.ipa
+├── assets/0x1break-logo.png       # 0x1Break logo (README + source for app icon)
+├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1/0.2.ipa
 ├── exploit/0x1break/
 │   ├── Makefile                   # Theos app target 0x1Break
 │   ├── main.m                     # app, diagnostics, AVE lab probe
-│   └── Resources/Info.plist       # bundle id com.nottelling.israce, version 0.1
+│   └── Resources/                 # Info.plist + Icon-*.png app icon set (version 0.2)
 ├── inputs/public/
 │   ├── kimi-research.md           # public recipe summary
 │   ├── rust505-poc.c              # public source reference
@@ -1575,8 +1583,10 @@ v3.6 sentinel-walker diagnosis showing held calls were counted past
 
 GitHub Releases (recommended downloads):
 
+- **0x1Break v0.2** — https://github.com/Szymon120000/0x1Break/releases/tag/v0.2
+  (`0x1Break-0.2.ipa`, adds the 0x1Break logo as the iOS app icon; top-right `0x1Break v0.2`, same bundle id `com.nottelling.israce`, includes the AVE lab probe; verified in-place on device)
 - **0x1Break v0.1** — https://github.com/Szymon120000/0x1Break/releases/tag/v0.1
-  (`0x1Break-0.1.ipa`, rebranded app with dark terminal theme, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`, includes the AVE lab probe; legacy ISRace releases remain below)
+  (`0x1Break-0.1.ipa`, first rebranded release: dark terminal theme, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`, AVE lab probe)
 - **ISRace v3.6** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.6
   (`ISRace-3.6.ipa`, per-attempt live sentinel-walker diagnostic + cheap invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown to be post-`__ipc++` and finalize-deferring)
 - **v3.5** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.5
@@ -1594,7 +1604,8 @@ GitHub Releases (recommended downloads):
 
 | File | SHA-256 | Notes |
 |---|---|---|
-| `build/0x1Break-0.1.ipa` | `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716` | **0x1Break v0.1** (59,129 bytes): rebranded dark-theme app, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
+| `build/0x1Break-0.2.ipa` | `a3b00712ffd8593860c47f5d15d2ca680fb35f4cae970b699f54dda7a7b188e2` | **0x1Break v0.2** (113,748 bytes): adds the 0x1Break app icon; top-right `0x1Break v0.2`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
+| `build/0x1Break-0.1.ipa` | `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716` | **0x1Break v0.1** (59,129 bytes): first rebranded dark-theme app, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
 | `build/ISRace-0.1.ipa`–`ISRace-3.6.ipa` | see below | historical ISRace builds (v0.1–v3.6) |
 | `build/ISRace-2.0.ipa` | `634aaa4c6cad85ee43922be924e05ba347dcdbe9ada285970b5b22001c92f12d` | physical-device extra-send-right test |
 | `build/ISRace-2.4.ipa` | `aa3aff42ce596618fda5a4c90133acf9b5aa46d405a0d7e86e12ac64f87877ed` | storm timeline; VM + physical |
