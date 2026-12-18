@@ -1297,3 +1297,151 @@ Open questions / next steps:
 5. No arbitrary kernel read/write, controlled pointer/value, KASLR/CASLR leak,
    or SPTM bypass exists yet. SPTM-bypass research is tracked separately in
    `sptm/` (untracked in this repo as of this commit).
+
+## 27. 27.0.1 ConfigDLB → ConfigEUMap → TuneParam skip path; panic 4
+
+This section records offline disassembly verified against the decoded
+27.0.1 (24A446) kernelcache and a fourth device panic receipt. It supersedes
+the parity speculation in §26.2: `AVE_PSGen::Init` always executes both
+loop-2 entries, and loop 1 always runs `w11 + 1` stores (zero-extended 32-bit
+count, `b.lo`).
+
+### 27.1 Panic 4 (`HEVC_Main_5_1`, `N=16463`)
+
+Receipt: `notes/ave_panics/panic4-2026-12-18-225215.panicString.txt`
+(7,481 bytes). Timestamp 2026-12-18 22:52:15 +0100, KASLR slide
+`0x47fec000`, panic task `videocodecd`. The loop-1 fill overwrote the
+surface-pool slot-0 pointer at `client+83888` (`client+0x147b0`) with
+`(uint64)(uint32)w24`; with `HEVC_Main_5_1`, `w24=1`, so the pointer became
+`0x1`. During teardown, `AVE_Client_ConfigSurfacePool+0x7a4`
+(`0xfffffff0085df730`) called `Uninit(this=1)`, which dereferenced
+`this+0x58`, giving FAR `0x59`, `x19=1`, `x21=1`. Backtrace:
+`0x8579428 ← 0x85df730 ← 0x85e29cc (Client_Uninit+0x404) ← 0x85e36d0
+(Client_Destroy+0xa0) ← 0x8728dd8 (AppleAVE2UserClient::Destroy+0x190) ←
+0x87218f0 (IO_Close+0x654)`. This proves the loop-1 overwrite reaches live
+kernel pointers and that a nonzero `w24` converts a NULL pool pointer into a
+small non-canonical pointer used by teardown.
+
+### 27.2 `AVE_Client_ConfigDLB` (27.0.1 `0xfffffff0085dec4c`)
+
+Decoded at `/tmp/opencode/configdlb_2701.asm` and
+`/tmp/opencode/configdlb_unit_2701.asm`:
+
+- Pipeline type 2 with `[client+8032] != 0`: four units at `client+736`,
+  type 1 unit at `client+1096`, count `[client+728]=4`.
+- Pipeline type 2 with `[client+8032] == 0`: two units, types 9 then 1,
+  type 1 unit at `client+856`, count=2.
+- Pipeline type 3: two units, types 1 then 10, type 1 unit at `client+736`,
+  count=2.
+- Per unit `i`: `x1 = [client+48] + 80 + 48*i` (cfg1), `x2 =
+  client+8888 + 48*i` (cfg2). The type-1 unit calls
+  `ConfigDLB(client,x1,x2,unit)` and then `TuneParam(client,[unit+20],
+  [unit+24])`.
+- `ConfigDLB` (`0xfffffff00870a0d4`) calls
+  `AVE_Work_Enc_ConfigEUMap(client,[client+56],cfg1,cfg2,unit)`.
+
+### 27.3 `ConfigEUMap` and the TuneParam clamp bypass
+
+`AVE_Work_Enc_ConfigEUMap` (`0xfffffff008709fbc..0xfffffff00870a0d0`) is fully
+decoded:
+
+- The second argument is the kernel-populated `AVE_DevInfo *` at
+  `[client+56]`; its getter (`0xfffffff00871f85c`) returns `[DevInfo+28]`.
+- `w21 = cfg1+4` if nonzero, else `cfg2+4`.
+- `w8 = cfg1+12` if nonzero, else `cfg2+12`; if `w8 == 0`, fallback to
+  cfg1+8 / cfg2+8 with `w22=1`; otherwise `w8 = min_signed(w8,
+  DevInfo+28)` and `w22=0`.
+- If `w21 >= 0`, stores `unit+20=w21` and (when `w8 >= 1`) stores `unit+24=w8`
+  and calls `CalcEUNumInSequential(w21)`, returning with `unit+28` set. If
+  `w21 < 0`, stores `unit+20=0`, `unit+24=w8`.
+- `AVE_DevInfo::Init` (`0xfffffff00871f458`) sets `DevInfo+28` to
+  `popcount(feature bitmask)`. `AVE_RetrieveDevInfo` returns `-1008` when the
+  feature mask and popcount are both zero, so any successful real-boot init
+  guarantees `DevInfo+28 >= 1`.
+
+Exact bypass condition verified: cfg1 is the static table at
+`0xfffffff00b3fe188` whose entries default to `{+0=1,+4=0,+8=0,+12=0}` (boot
+arguments do not alter them). Choose the pInfo-controlled cfg2 entry with
+`cfg2+4=0`, `cfg2+12=1` (and cfg1+4=cfg1+12=0). Then ConfigEUMap sets
+`unit+20=0`, `unit+24=1`. `AVE_Work_Enc_ConfigDLB` calls `TuneParam` with
+`arg1=0`, `arg2=1`. At `0xfffffff008707d10`, `TuneParam` sees `arg1==0` and
+`arg2<2`, jumps to `0xfffffff008707e6c`, then to `0xfffffff0087082f4`,
+skipping the clamp at `0xfffffff008707ec4` and all setup stores. If
+`arg1=0` and `arg2>=2`, the clamp at `[client+8292]` still runs.
+
+The skip path (`0xfffffff0087082f4..0xfffffff0087083ec`):
+
+1. Calls `DecideQPModFeature`, stores its result at `[client+8324]`.
+2. Optionally, if `[client+620] == 2` (key-frame check), may write bytes at
+   `client+11822` or `x25+2150`.
+3. Tests byte `client+6977` (`pInfo+1`) bit 3 for SearchRange validation;
+   bit 10 of `[client+7992]` sets bit 4.
+4. Returns `w21=0` unless the SearchRange path returns nonzero. Setting
+   `pInfo+1` bit 3 = 0 avoids even that validation.
+
+`DecideQPModFeature` (`0xfffffff0087083f0..0xfffffff008708534`) reads
+`[client+8324]`, `[client+624]`, `[client+8036]`, transforms bit flags, logs,
+and returns; it has no failure path. Thus the ConfigEUMap-conditioned
+TuneParam skip path succeeds without writing `[client+8292]`,
+`[client+14176]`, or either SPS loop count.
+
+### 27.4 Prepare/Start call order (27.0.1)
+
+- `AVE_Client_Prepare` (`0xfffffff0085e424c`): `Verify` → `ConfigPipeline`
+  (`0xfffffff0085deadc`) → `ConfigDLB` at `0xfffffff0085e4658` → FPS updates →
+  `AVE_Client_Config` (`0xfffffff0085df98c`) → `CalcSurfaceInfo` →
+  `CreateSurfaces` → `ConfigSurfacePool` at `0xfffffff0085e4b68`.
+- `AVE_Client_Start` (`0xfffffff0085e4c88`): `InitUCInfoPool`,
+  `CopyUCInfoFromEx`, `KeyFrame::Init`, `ConfigPipeline`, `ConfigDLB` at
+  `0xfffffff0085e557c`, FPS, InitUC path (`0xfffffff008730b84`),
+  `AVE_Client_Config`, `CalcSurfaceInfo`, `ProcessCmd`, `DLB::Remap`,
+  `CreateSurfaces`, `DARTMapSurfaces`, `UpdateOutputBuf`,
+  `AVE_Pipeline::InitComponents` (`0xfffffff0086f9100`) at
+  `0xfffffff0085e5e00`, then `ConfigSurfacePool` at `0xfffffff0085e5eec`,
+  analytics, Destroy, etc.
+- `AVE_MD_SVE::InitComponents` (`0xfffffff0086e314c`) calls `PSGen::Init`
+  at `0xfffffff0086e33dc`. `AVE_Pipeline::InitComponents` is called from
+  Start at `0xfffffff0085e5e00`; the direct static call search has not yet
+  located the bridge from `AVE_Pipeline::InitComponents` to
+  `AVE_MD_SVE::InitComponents` (it may be indirect through vtable/component
+  startup).
+
+### 27.5 Negative-`w24` path and remaining obstacles
+
+- `CalcRefNum_Ext` (`0xfffffff008708538..0xfffffff00870887c`): Usage `0/20/37`
+  add `[client+8312]` when signed `[client+8292] > 1` (negative allowed);
+  final clamp is only `min_signed(w0,15)`.
+- `AVE_Work_Enc_CalcRefNum` (`0xfffffff00870887c`): special case when
+  `[client+8828]==1 && ([client+9200]&1) && [client+9204]!=0` returns
+  `[client+9204]-1`; otherwise Ext. It clamps only the upper bound with
+  `min_signed(w0,16)`, preserving negative values.
+- Hence negative `w24` is possible only through the Usage `0/20/37` add path
+  with `[client+8292] > 1` and negative `[client+8312]` (`pInfo+1336`), or by
+  bypassing the `pInfo+1316` clamp and setting those fields. The skip path
+  must be the last writer of `[client+8292]` and must not alter it.
+- `AVE_Client_CheckInfo` / CheckCommonInfo constraints verified:
+  `pInfo+1264` unsigned `< 4`; `pInfo+1336` signed `< 15` (negative allowed,
+  no lower bound found); `pInfo+5660 == 1` for the special case;
+  `pInfo+6032` bit 0 set requires `pInfo+6036` in `2..17`; no check was found
+  for `pInfo+1316`.
+
+### 27.6 `AVE_Pipeline::InitComponents` — initial decode
+
+`0xfffffff0086f9100` is a short dispatcher: it initializes a logging/IPC
+context, retrieves `AVE_DevInfo` (`0xfffffff00870cc4c`), then walks a component
+list/table stored in the pipeline object (`x19`) and calls per-component init
+routines. Direct calls to `AVE_MD_SVE::InitComponents` (`0xfffffff0086e314c`)
+are not present as an immediate `bl` in the code, consistent with a vtable or
+component descriptor callback. This is the next active decode target.
+
+### 27.7 Kernelcache mapping reference
+
+For the decoded 27.0.1 kernelcache
+(`inputs/27.0.1_24A446.kernelcache.decoded`), with `base =
+0xfffffff007004000`, file offset = vaddr - base. Segment table: `__TEXT`
+`0xfffffff007004000` size `0x8000`; `__PRELINK_TEXT` `0xfffffff00700c000` size
+`0xcd4000`; `__DATA_CONST` `0xfffffff007ce0000` size `0x5d0000`;
+`__TEXT_EXEC` `0xfffffff0082fc000` size `0x2d30000`; `__DATA`
+`0xfffffff00b284000` size `0x264000`. Read-only tables at
+`0xfffffff0072d6540`/`0xfffffff0072d6550` hold `{2,3}` and `{0,1}`
+(popcount bit-shift schedule).
