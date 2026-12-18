@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sign and install an ISRace IPA over Wi-Fi using Splice CLI.
+"""Sign and install a 0x1Break IPA over Wi-Fi using Splice CLI.
 
 The installer wraps the maintained Splice CLI fork (v1.0.0) and netmuxd
 (v0.4.4).  Apple ID credentials are read from a private two-line file
@@ -109,7 +109,7 @@ class UserAbort(Exception):
 
 
 def info(message: str) -> None:
-    print(f"[israce-install] {message}", flush=True)
+    print(f"[0x1break-install] {message}", flush=True)
 
 
 def note(message: str) -> None:
@@ -125,9 +125,19 @@ def host_arch() -> str:
     raise InstallerError(f"Unsupported Linux architecture: {machine}")
 
 
+def _prefer_legacy_dir(parent: Path, new_name: str, legacy_name: str) -> Path:
+    """Keep using pre-rebrand installer state when it already exists."""
+    new_path = parent / new_name
+    legacy_path = parent / legacy_name
+    if not new_path.exists() and legacy_path.exists():
+        return legacy_path
+    return new_path
+
+
 def cache_root() -> Path:
     base = os.environ.get("XDG_CACHE_HOME")
-    root = (Path(base).expanduser() if base else Path.home() / ".cache") / "israce-installer"
+    parent = Path(base).expanduser() if base else Path.home() / ".cache"
+    root = _prefer_legacy_dir(parent, "0x1break-installer", "israce-installer")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         os.chmod(root, 0o700)
@@ -139,9 +149,10 @@ def cache_root() -> Path:
 def runtime_dir() -> Path:
     xdg_runtime = os.environ.get("XDG_RUNTIME_DIR")
     if xdg_runtime and Path(xdg_runtime).is_dir():
-        root = Path(xdg_runtime) / "israce-installer"
+        root = _prefer_legacy_dir(Path(xdg_runtime), "0x1break-installer", "israce-installer")
     else:
-        root = Path(f"/tmp/israce-installer-{os.getuid()}")
+        root = _prefer_legacy_dir(Path("/tmp"), f"0x1break-installer-{os.getuid()}",
+                                  f"israce-installer-{os.getuid()}")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     st = os.lstat(root)
     if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
@@ -153,7 +164,8 @@ def runtime_dir() -> Path:
 
 def state_dir() -> Path:
     base = os.environ.get("XDG_STATE_HOME")
-    root = (Path(base).expanduser() if base else Path.home() / ".local" / "state") / "israce-installer"
+    parent = Path(base).expanduser() if base else Path.home() / ".local" / "state"
+    root = _prefer_legacy_dir(parent, "0x1break-installer", "israce-installer")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         os.chmod(root, 0o700)
@@ -176,7 +188,7 @@ def sha256_file(path: Path) -> str:
 
 def download(url: str, expected_sha256: str, what: str, max_bytes: int = 128 * 1024 * 1024) -> bytes:
     info(f"Downloading {what}...")
-    req = urllib.request.Request(url, headers={"User-Agent": "israce-installer/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "0x1break-installer/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=90) as response:
             data = response.read(max_bytes + 1)
@@ -398,16 +410,16 @@ def build_ca_bundle(runtime: Path) -> Path:
 
 def latest_ipa() -> Path:
     build_dir = REPO_ROOT / "build"
-    candidates = list(build_dir.glob("ISRace-*.ipa"))
+    candidates = list(build_dir.glob("0x1Break-*.ipa"))
 
     def version_key(path: Path) -> tuple[int, ...]:
-        match = re.fullmatch(r"ISRace-(\d+(?:\.\d+)*)\.ipa", path.name)
+        match = re.fullmatch(r"0x1Break-(\d+(?:\.\d+)*)\.ipa", path.name)
         if not match:
             return (-1,)
         return tuple(int(part) for part in match.group(1).split("."))
 
     if not candidates:
-        raise InstallerError(f"No ISRace-*.ipa found in {build_dir}; pass an IPA path")
+        raise InstallerError(f"No 0x1Break-*.ipa found in {build_dir}; pass an IPA path")
     return max(candidates, key=version_key)
 
 
@@ -923,7 +935,7 @@ def run_splice(
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Sign and install an ISRace IPA over Wi-Fi using Splice CLI and an Apple ID "
+            "Sign and install a 0x1Break IPA over Wi-Fi using Splice CLI and an Apple ID "
             "stored in login.txt (plus interactive 6-digit 2FA)."
         ),
         epilog=(
@@ -934,7 +946,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("ipa", nargs="?", help="IPA to install (default: newest build/ISRace-*.ipa)")
+    parser.add_argument("ipa", nargs="?", help="IPA to install (default: newest build/0x1Break-*.ipa)")
     parser.add_argument(
         "--credentials",
         default=str(DEFAULT_CREDENTIALS),
@@ -948,7 +960,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--team", help="Apple developer team ID (skips team picker)")
     parser.add_argument(
         "--anisette-server",
-        default=os.environ.get("ISRACE_ANISETTE_SERVER", DEFAULT_ANISETTE),
+        default=(
+            os.environ.get("OX1BREAK_ANISETTE_SERVER")
+            or os.environ.get("ISRACE_ANISETTE_SERVER")
+            or DEFAULT_ANISETTE
+        ),
         help=f"remote anisette server URL (default: {DEFAULT_ANISETTE})",
     )
     parser.add_argument(
@@ -984,7 +1000,7 @@ def main(argv: list[str]) -> int:
     ipa_arg = Path(args.ipa) if args.ipa else latest_ipa()
     ipa_path, _app_name, version, bundle_desc = inspect_ipa(ipa_arg)
     info(
-        f"IPA: {ipa_path.name} — ISRace {version}, {bundle_desc}, "
+        f"IPA: {ipa_path.name} — 0x1Break {version}, {bundle_desc}, "
         f"{ipa_path.stat().st_size:,} bytes"
     )
 
@@ -1076,7 +1092,7 @@ def main(argv: list[str]) -> int:
         info("Install finished successfully.")
     else:
         print(
-            f"\n[israce-install] Splice failed (exit {rc}). If the error mentions TLS/anisette, "
+            f"\n[0x1break-install] Splice failed (exit {rc}). If the error mentions TLS/anisette, "
             "retry with --anisette-server <url> from the tested list; otherwise check the "
             "messages above and the iPhone's Wi-Fi/trust pairing.",
             file=sys.stderr,
@@ -1089,8 +1105,8 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
     except InstallerError as exc:
-        print(f"[israce-install] ERROR: {exc}", file=sys.stderr)
+        print(f"[0x1break-install] ERROR: {exc}", file=sys.stderr)
         raise SystemExit(1)
     except KeyboardInterrupt:
-        print("\n[israce-install] Aborted.", file=sys.stderr)
+        print("\n[0x1break-install] Aborted.", file=sys.stderr)
         raise SystemExit(130)

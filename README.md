@@ -1,47 +1,46 @@
-# ISRace — CVE-2026-112477 (iOS 27.0.1) research & diagnostics
+# 0x1Break — iOS 27.0.1 security research (CVE-2026-112477 & CVE-2026-112705)
 
-ISRace is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
+0x1Break is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
 registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 **iPhone 15 Pro Max (iPhone16,2 / A17 Pro)**. The bug class was fixed in **iOS 27.2
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet (v3.6).**
-> ISRace currently proves the notification/walker pipeline end to end and measures
-> teardown timing, port lifetime, and registry-node lifetime under race attempts.
-> The v3.2 physical-device run disproved the v3.0/v3.1 no-more-senders race:
-> every in-flight Mach call holds a send right until its MIG handler returns, so
-> `no-senders` teardown cannot begin while selector-17 callers are still in
-> flight. The remaining candidate window is on the normal `IOServiceClose` path
-> between the outer lookup/`CHECK()` and `callExternalMethod()`'s `__ipc++`
-> (a small, uncounted pre-`__ipc` gap). v3.3 and v3.4 exercised that window on
-> the physical device (two v3.4 remote sessions both passed Sanity/Live Oracle
-> and produced no v33 stale hit). v3.5 changed the per-attempt orchestration to
-> pre-saturate the per-UC `filterLock` with pressure calls before releasing
-> low-QoS targets, then freezes the targets across close and a post-close
-> settle window; its first device run held four target calls across close+settle
-> (`prime=4`) but still produced no stale hit (`walker tagged=0`). v3.6 adds a
-> live sentinel-walker diagnostic: each attempt binds a fresh surface to the
-> victim and a helper UC, registers one sentinel node on the victim and a
-> control node on the helper, and probes the walker throughout the settle
-> window. In the first device run, attempts whose target calls crossed close
-> and stayed held throughout settle kept the victim sentinel alive for the
-> entire settle window and the sentinel vanished only after those calls
-> drained, showing the held calls were already counted past `__ipc++`
-> (finalize deferred) rather than parked in the uncounted pre-`__ipc` gap. In
-> attempts with no held target call, the sentinel was swept 86–598 µs after
-> close. v3.5 also adds `tools/israce-deploy.py` for autonomous build → Wi-Fi
-> install → relaunch verification → remote checks, so app updates and reopening
-> no longer require a host-side reboot or manual tap. It does **not** yet contain
-> a working kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
-> documents both what worked and every hypothesis that failed, so the next step
-> does not repeat dead ends.
+> **Status: 0x1Break v0.1 — rebranded continuation of ISRace v3.6; no kernel read/write yet.**
+> 0x1Break (pronounced *oxibreak*) is the new project identity, with the app version
+> reset to **v0.1** (build 1, bundle id `com.nottelling.israce` kept for in-place
+> upgrades). The full ISRace experiment history and released builds v0.1–v3.6
+> remain available in the git history and Releases. The top-right app label is now
+> `0x1Break v0.1`.
+>
+> The IOSurfaceRootUserClient line of work (CVE-2026-112477) proved the
+> notification/walker pipeline end to end and measured teardown timing, but produced
+> no stale node: target calls frozen across teardown were already past `__ipc++`, so
+> finalize deferred and the sentinel survived until they drained. The remaining
+> uncounted pre-`__ipc++` window (`filterForTask` → optional sandbox filter applier
+> → `callExternalMethod`) has no identified attacker-tunable stall yet.
+>
+> **Confirmed kernel bug — CVE-2026-112705 (AppleAVE2).** Setting HEVC
+> `NumberOfTemporalLayers` fills `client+0x4678` with `w24` using an unchecked
+> do-while loop. On iPhone 15 Pro Max / iOS 27.0.1, `N = 16463` overwrites
+> `client+0x147b0` (surface-pool slot 0) with the low dword `1`; encode-path cleanup
+> then calls `AVE_SurfacePool::Uninit(0x1)` and panics on a write to `0x59`. This was
+> reproduced twice with identical static fault sites and register fingerprints at two
+> different KASLR slides (extracted panic strings in `notes/ave_panics/` and full
+> analysis below). Original discovery/reporting credit belongs to **Calif /
+> Chollima**; this repository only reproduces and independently analyzes the bug.
+> The primitive is a **fixed-start, fixed-value (1) fill only** — not arbitrary
+> read/write, not a controlled write value, with no KASLR leak and no SPTM bypass.
+>
+> This repository does **not** yet contain a working kernel read/write primitive,
+> KASLR leak, or jailbreak payload. It documents both what worked and every
+> hypothesis that failed, so the next step does not repeat dead ends.
 
 The app was built for a personal device on iOS 27.0.1 and tested in a local
 `vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
 as well as by sideloading onto the physical iPhone 15 Pro Max. Prebuilt signed
 diagnostic IPAs are attached to GitHub Releases:
-`https://github.com/Szymon120000/ISRace/releases`.
+`https://github.com/Szymon120000/0x1Break/releases`.
 
 ---
 
@@ -52,26 +51,29 @@ diagnostic IPAs are attached to GitHub Releases:
 3. [Target, environment, and constraints](#target-environment-and-constraints)
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
-6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v3.6)](#experiment-history-v01--v36)
-8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
-9. [Repository layout](#repository-layout)
-10. [Current blockers and next steps](#current-blockers-and-next-steps)
-11. [Build hashes, releases, and artifacts](#build-hashes-releases-and-artifacts)
-12. [Scope / responsible use](#scope--responsible-use)
+6. [CVE-2026-112705 — AppleAVE2 temporal-layer OOB (confirmed)](#cve-2026-112705--appleave2-temporal-layer-oob-confirmed)
+7. [The 0x1Break app](#the-0x1break-app)
+8. [Experiment history (ISRace v0.1 → v3.6)](#experiment-history-israce-v01--v36)
+9. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
+10. [Repository layout](#repository-layout)
+11. [Current blockers and next steps](#current-blockers-and-next-steps)
+12. [Build hashes, releases, and artifacts](#build-hashes-releases-and-artifacts)
+13. [Scope / responsible use](#scope--responsible-use)
 
 ---
 
 ## Quick start / building
 
 Prebuilt signed diagnostic builds are available on the
-[Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
-`v3.6` (`ISRace-3.6.ipa`). To build from source, the app is a plain Theos
-application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
-`IOKit`, `IOSurface`, and `CoreFoundation`.
+[Releases](https://github.com/Szymon120000/0x1Break/releases) page; the latest is
+**0x1Break v0.1** (`0x1Break-0.1.ipa`). The legacy ISRace releases through v3.6
+remain available for the IOSurfaceRootUserClient experiments. To build from
+source, the app is a plain Theos application (`arm64`, iOS 15.0 deployment
+target) linking `UIKit`, `Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`,
+`VideoToolbox`, `CoreMedia`, and `CoreVideo`.
 
 ```sh
-cd exploit/israce
+cd exploit/0x1break
 make
 ```
 
@@ -81,19 +83,19 @@ To package the debug build as an IPA:
 cd ../..
 rm -rf build/ipa_stage
 mkdir -p build/ipa_stage/Payload
-cp -R exploit/israce/.theos/obj/debug/ISRace.app build/ipa_stage/Payload/ISRace.app
+cp -R exploit/0x1break/.theos/obj/debug/0x1Break.app build/ipa_stage/Payload/0x1Break.app
 cd build/ipa_stage
-zip -qry ../ISRace-X.Y.ipa Payload
+zip -qry ../0x1Break-X.Y.ipa Payload
 ```
 
 The app version shown in the top-right corner is read from
-`exploit/israce/Resources/Info.plist` (`CFBundleShortVersionString`) and rendered as
-`ISRace vX.Y`. When changing versions, bump both `CFBundleShortVersionString` and
+`exploit/0x1break/Resources/Info.plist` (`CFBundleShortVersionString`) and rendered as
+`0x1Break vX.Y`. When changing versions, bump both `CFBundleShortVersionString` and
 `CFBundleVersion`.
 
 ### Sideloading over Wi-Fi with local signing
 
-On Linux, `tools/israce-install.py` signs an IPA locally and installs it over
+On Linux, `tools/0x1break-install.py` signs an IPA locally and installs it over
 Wi-Fi by wrapping pinned Splice CLI `v1.0.0` and netmuxd `v0.4.4`. It requires a
 paired/trusted iPhone with Wi-Fi sync enabled (pairing record in
 `/var/lib/lockdown` by default), `libimobiledevice`/`libusbmuxd`/`libplist`, a
@@ -114,10 +116,10 @@ chmod 600 login.txt
 ```
 
 Then run the installer (with no IPA argument it picks the newest
-`build/ISRace-*.ipa`):
+`build/0x1Break-*.ipa`):
 
 ```sh
-./tools/israce-install.py build/ISRace-3.6.ipa
+./tools/0x1break-install.py build/0x1Break-0.1.ipa
 ```
 
 The installer verifies/downloads the pinned helper binaries by SHA-256, builds
@@ -136,36 +138,40 @@ disabled and redacts the password, Apple ID, and code from all output. Use
 `https://ani.iloader.app`; if it has a transient failure, retry with
 `--anisette-server https://ani.stikstore.app` or
 `https://ani.jkcoxson.com`. Splice state lives under
-`~/.local/state/israce-installer/sideloader` (mode `700`; `defaultAccount` is
-scrubbed from `state.json` after each run). Never commit `login.txt` (it is in
+`~/.local/state/0x1break-installer/sideloader` (mode `700`; `defaultAccount` is
+scrubbed from `state.json` after each run). Existing pre-rebrand cache/state
+directories under `israce-installer` and legacy `ISRACE_*` environment variables
+are reused automatically when present. Never commit `login.txt` (it is in
 `.gitignore`).
 
 Verified on 2026-12-18: `ISRace-3.3.ipa`, `ISRace-3.4.ipa`,
 `ISRace-3.5.ipa`, and `ISRace-3.6.ipa` were each signed and installed over Wi-Fi on the physical
 iPhone 15 Pro Max (iOS 27.0.1); Splice reports the app healthy with a 7-day
-development profile. Apple did not prompt for 2FA on the 2026-12-18 installs,
+development profile. `0x1Break-0.1.ipa` keeps the same bundle identifier
+(`com.nottelling.israce`) for an in-place upgrade and targets the same
+Splice-renamed bundle `com.nottelling.israce.<TEAM_ID>`. Apple did not prompt for 2FA on the 2026-12-18 installs,
 so the automated install path completed without manual input; the installer
 still supports interactive 2FA or `--twofa-fifo` when Apple requests it.
 
 ### Autonomous update, relaunch, and checks (v3.5+)
 
-`tools/israce-deploy.py` chains build, Wi-Fi install, automatic app relaunch,
-and remote checks without rebooting the phone or manually reopening ISRace:
+`tools/0x1break-deploy.py` chains build, Wi-Fi install, automatic app relaunch,
+and remote checks without rebooting the phone or manually reopening 0x1Break:
 
 ```sh
-./tools/israce-deploy.py --build --host <iphone-ip> \
+./tools/0x1break-deploy.py --build --host <iphone-ip> \
     --checks sanity,live,stale,v33
-./tools/israce-deploy.py --skip-install --host <iphone-ip> --checks v33=64
-./tools/israce-deploy.py --skip-install --skip-launch --checks sanity
+./tools/0x1break-deploy.py --skip-install --host <iphone-ip> --checks v33=64
+./tools/0x1break-deploy.py --skip-install --skip-launch --checks sanity
 ```
 
 What it does:
 
-- `--build` runs Theos `make` in `exploit/israce`, packages
-  `build/ISRace-<CFBundleShortVersionString>.ipa`, and prints its size/SHA-256.
-  Without `--build`, `--ipa` selects an IPA or the newest `build/ISRace-*.ipa`
+- `--build` runs Theos `make` in `exploit/0x1break`, packages
+  `build/0x1Break-<CFBundleShortVersionString>.ipa`, and prints its size/SHA-256.
+  Without `--build`, `--ipa` selects an IPA or the newest `build/0x1Break-*.ipa`
   is used.
-- Installation is delegated to `tools/israce-install.py`, so credentials stay
+- Installation is delegated to `tools/0x1break-install.py`, so credentials stay
   in the private `login.txt` file and are redacted by the installer. The
   wrapper never reads or prints credentials.
 - After install it discovers the signed app's installed bundle ID (Splice
@@ -177,11 +183,12 @@ What it does:
   reuses netmuxd); no Developer Disk Image mount is needed for DVT on iOS 17+.
 - If pymobiledevice3 is unavailable, the wrapper bootstraps pinned
   `pymobiledevice3==11.78.1` into
-  `~/.cache/israce-installer/pymobiledevice3-venv` using `uv` when present
-  (falling back to `venv`/`pip`). Override with `--pymobiledevice3` or
-  `ISRACE_PYMOBILEDEVICE3`.
-- It waits for `tools/israce-ctl.py`'s `PING` to report the installed version,
-  then runs each requested check sequentially through `israce-ctl.py`
+  `~/.cache/0x1break-installer/pymobiledevice3-venv` (reusing an existing
+  `israce-installer` cache when present) using `uv` when present (falling back
+  to `venv`/`pip`). Override with `--pymobiledevice3`,
+  `OX1BREAK_PYMOBILEDEVICE3`, or legacy `ISRACE_PYMOBILEDEVICE3`.
+- It waits for `tools/0x1break-ctl.py`'s `PING` to report the installed version,
+  then runs each requested check sequentially through `0x1break-ctl.py`
   (`name` or `name=arg`, e.g. `v33=64`) and returns nonzero if any fails.
 - Installer stdio is inherited, so interactive 2FA remains available when
   needed and `--twofa-fifo` is passed through for non-TTY automation.
@@ -194,14 +201,14 @@ remotely, with no reboot or manual app open.
 On the VM the helper is:
 
 ```sh
-/mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
+/mnt/vphone/vphone-linux/tools/install-ipa.py build/0x1Break-X.Y.ipa \
     --launch com.nottelling.israce --cid 3
 ```
 
 The app writes a full log to its Documents directory, e.g. on the VM:
 
 ```text
-/var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log
+/var/mobile/Containers/Data/Application/<UUID>/Documents/0x1break.log
 ```
 
 `UIFileSharingEnabled` is set so the log/IPA can also be retrieved through the
@@ -211,9 +218,9 @@ stale registry nodes left by earlier attempts. For the new no-more-senders
 experiment, reboot first and run **5. NoSenders base** before **4. NoSenders
 race**. For the normal-close window test, run **1. Sanity → 2. Live Oracle →
 3. Stale Oracle**, then **9. V33 Close Window** (or remotely
-`./tools/israce-ctl.py --host <iphone-ip> run v33 32`). Reboot the phone before
+`./tools/0x1break-ctl.py --host <iphone-ip> run v33 32`). Reboot the phone before
 fresh race tests when practical to clear old registry nodes, but v3.5 app
-updates/relaunches through `tools/israce-deploy.py` do not require a reboot or
+updates/relaunches through `tools/0x1break-deploy.py` do not require a reboot or
 manual reopen. On a fresh VM boot,
 run **7. Hold helpers** before starting host-side monitoring so the registry root
 and page tables can be located.
@@ -495,6 +502,57 @@ shows `id=53`, `type=150`, `ref1=MARKER`, `ref2=key`, `arg1=surface ID`.
 This ordering was the central finding that invalidated several earlier race
 designs (v0.2–v2.4): late calls existed, but cleanup ran after them.
 
+### Pre-`__ipc++` async path (post-v3.6 static analysis)
+
+XNU 12377.121.6 and the 27.0.1 kernelcache give this order for the uncounted
+part of a selector-17 call:
+
+1. `CHECK(IOUserClient, connection, client)` — outer port lookup/retain.
+2. `reference[0] = wake_port | kIOUCAsync64Flag`; OOL descriptor setup
+   (`withAddressRange`; cannot be slow for selector 17 — see §16 of the notes).
+3. `IOStatisticsClientCall()`.
+4. `client->filterForTask(current_task(), 0)` — fast path is a `casa` on the
+   per-UC `filterLock` owner word at `UC+0xc8` (200 decimal; lock struct at
+   `UC+0xc0`, slow path `0xa7e600c`); it walks
+   `reserved->filterPolicies` (`[UC+0x88]->[+8]`) comparing each entry's task.
+5. Optional `io_filter_applier(type=2, selector=17)` for async external
+   methods, called after `filterLock` is released.
+6. `client->callExternalMethod()` (`0xaf6c324`): flags byte `UC+0x9b` is `0x32`
+   (`uc2022=1`, `defaultLocking=0`, `singleThread=0`), so selector 17 uses
+   `kIPCLockNone` and does not take the UC rwlock; `ldadd w20,w8,[UC+0x9c]`
+   (`0xaf6c398`) is the `__ipc++`, async dispatch is at `0xaf6c3d4`, and
+   `ipcExit` is at `0xaf6c414`.
+
+`is_io_service_close` uses `ipcEnter(kIPCLockWrite)` and `clientClose()`, which
+is why the closer is counted in `__ipc` and why a selector-17 caller must be
+stuck between steps 1 and 6 for phase 2 to observe zero.
+
+Static decode of the filter callbacks:
+
+- `iofilter_resolver` (`0xa531bec`) resolves the task's sandbox state through a
+  helper chain (`0xa56ad24`→`0xa85af78`, `0xa56ac84`→`0xaca7e74`,
+  `0xa56acb4`→`0xa81fe8c`→`0xa85b9c0`, `0xa534048`), returns
+  `kIOReturnUnsupported` (`0xe00002c7`) when no state/policy exists, and
+  otherwise calls `sb_evaluate_internal(state, 68, ...)`. A successful result
+  fills an `IOUCFilterPolicy` with three fields (`+0`, `+8`, `+16` for types
+  1/2/3).
+- `iofilter_applier` (`0xa5319f8`) maps type 1/2/3 to sandbox operations
+  206/205/207 (type 2 uses policy field `+8`), resolves state through the same
+  helper chain, and calls `sb_evaluate_internal` via wrapper `0xa554100` /
+  context invoke `0xa5541a0`. Errors log `%s: evaluate returned error %d`
+  (`0xfffffff007a70cd4`).
+- `sb_evaluate_internal` (`0xa54c370`) starts with helpers `0xa54bc48` and
+  `0xa54af60` and dispatches the sandbox operation; op 68/205/206/207 handlers
+  and the runtime values of global slots `0xfffffff00828a800`,
+  `0xfffffff00828ab08`, and `0xfffffff00828ab48` (raw zero in the decoded
+  cache) still need to be resolved.
+
+No attacker-tunable slow point in `filterForTask`/`io_filter_applier` has been
+identified yet. The open questions are whether an ordinary sandboxed app's
+`IOSurfaceRootUserClient` gets a nonzero policy at runtime and whether the
+type-2/applier path contains shared locks, allocations, or policy work that can
+be held or contended to stretch the pre-`__ipc++` window.
+
 ---
 
 ## Exploit strategy and why it is hard
@@ -545,13 +603,185 @@ What has **not** been achieved:
 
 ---
 
-## The ISRace app
+---
 
-`exploit/israce/main.m` is a single-file UIKit app with nine buttons. All test
+## CVE-2026-112705 — AppleAVE2 temporal-layer OOB (confirmed)
+
+**Credit.** Original discovery and reporting of CVE-2026-112705 belongs to
+**Calif / Chollima**. This section is 0x1Break's independent reproduction,
+static analysis, and panic documentation on a personally owned device. 27.2
+(24B119) fixes the bug; Apple's security notes describe the impact as
+"unexpected system termination".
+
+**Target.** iPhone 15 Pro Max (`iPhone16,2`, A17 Pro), iOS 27.0.1 (24A446),
+kernel `xnu-13432.2.10~2`, AppleAVE2 `913.43.1`. Triggered from the app via
+VideoToolbox using `EncoderUsage=1`, `RCMode=20`,
+`NumberOfTemporalLayers=N`, and a 1280×720 HEVC encode. The operation is
+lab-only (`RUN ave <n>`), never auto-run.
+
+### Root cause and loop math (27.0.1)
+
+- `AVE_HEVC_CheckInfo` on 27.0.1 has no bounds check for the HEVC VPS
+  temporal-layer count before the encoder consumes it.
+- `AVE_Client_Verify` copies the user VPS blob into the client object:
+  `pInfo+6264` → `client+14168` (length 10960), so `client+14176` is
+  `pInfo+6272+8` (VPS+8). In the observed path it holds `N-1`.
+- `AVE_PSGen::Init` (`0xfffffff0086877f4`) computes `w24` (`1` in the observed
+  case) and enters a first **do-while** fill loop at
+  `0xfffffff008687a2c–0xfffffff008687a4c`:
+  - `x8 = [x23+8]` (client pointer), `x10 = x8+18040` (`client+0x4678`),
+  - `w11 = [x8+14176]` (`client+0x3760` = VPS+8),
+  - `x9` starts at 0, `x12` starts at `-1`; each iteration stores `w24` at
+    `[x10 + x9*4]`, then increments `x9` and `x12` and loops while
+    `x12 <u w11`. Therefore it writes **`w11+1` = N dwords** of `w24`: the
+    first iteration is unconditional, so `N = 16463` writes indices
+    `0..16462`.
+- Destination offset for index 16462:
+  `18040 + 4*16462 = 83888 = 0x147b0`. This is the low dword of
+  `client+0x147b0`, which `AVE_Client_ConfigSurfacePool` later treats as
+  surface-pool slot 0. With `N = 16462` the last written byte is
+  `client+0x147ac` and the teardown path survives. With `N = 16463` the
+  slot becomes `0x0000000000000001`. `N = 16464` would also set the high
+  dword (`0x0000000100000001`); it was **not** run on this device.
+- The same init function has a second fill loop at
+  `0xfffffff008687a54` using stride 7284 and `client+25128` per-entry counts
+  (`entry+8`, destination `entry+508`); that loop is not needed to explain
+  the observed crash.
+
+### Panic chain and static-address arithmetic
+
+Runtime addresses equal static addresses plus the kernelcache slide
+(`KernelCache slide` from the panic report). Both panics resolve to the exact
+same static addresses:
+
+| | Panic 1 | Panic 2 |
+|---|---|---|
+| Report timestamp | 2026-12-18 17:54:08 +0100 | 2026-12-18 18:41:41 +0100 |
+| Report file | `panic-full-2026-12-18-175408.0002.ips` | `panic-full-2026-12-18-184141.0002.ips` |
+| Boot / incident session UUID | `<BOOT_SESSION_UUID>` | `<BOOT_SESSION_UUID>` |
+| KASLR slide | `0x3c800000` | `0x37034000` |
+| CPU / panicked process | CPU 5 / `pid 492: videocodecd` | CPU 4 / `pid 489: videocodecd` |
+| Fault PC (runtime) | `0xfffffff044d79428` | `0xfffffff03f5ad428` |
+| Fault PC (static) | `0xfffffff008579428` | `0xfffffff008579428` |
+| Fault LR (runtime) | `0xfffffff044e8f364` | `0xfffffff03f6c3364` |
+| Fault LR (static) | `0xfffffff00868f364` | `0xfffffff00868f364` |
+| ESR / FAR | `0x96000046` / `0x59` | `0x96000046` / `0x59` |
+| Fingerprint registers | `x0=0x59, x19=1, x21=1, x22=0, x23=…47b0, x24=3, x26=4, x27=0x2ba60044` | same (`x23` ends `…47b0`) |
+
+`0xfffffff044d79428 − 0x3c800000 = 0xfffffff03f5ad428 − 0x37034000 =
+0xfffffff008579428`. Likewise `0xfffffff044e8f364 − 0x3c800000 =
+0xfffffff03f6c3364 − 0x37034000 = 0xfffffff00868f364`.
+
+The `x23` value in both panics is `client+0x147b0`: subtracting `0x147b0`
+from panic 1's `x23 = 0xffffffe9b29f47b0` gives page-aligned client base
+`0xffffffe9b29e0000`; panic 2's `x23 = 0xffffffe3427d47b0` gives
+`0xffffffe3427c0000`.
+
+Static backtrace (identical in both reports after slide subtraction):
+
+1. `0xfffffff008579428` — `_AVE_ComposePosStr+0xb4` (`0xfffffff008579374` base;
+   local helper entry `0xfffffff008579420`). It executes
+   `cbz x0; stp x0,x0,[x0]; str x0,[x0,#16]; str wzr,[x0,#24]`. With `x0=0x59`
+   the `stp x0,x0,[0x59]` at `+8` takes a level-2 translation write fault
+   (`ESR 0x96000046`, `FAR 0x59`).
+2. Fault LR `0xfffffff00868f364` — `AVE_SurfacePool::Uninit+0xd8`
+   (`0xfffffff00868f28c` base): `Uninit` receives `x0=1`; after its logging
+   fast path it executes `add x0,x19,#0x58` at `+0xd0` (`0xfffffff00868f35c`,
+   making `0x59`) and calls the helper at `+0xd4` (`0xfffffff00868f360`).
+3. Stack frame `0xfffffff00868f4a8` — `Uninit` wrapper at `0xfffffff00868f48c`
+   (symbolized as `AVE_SurfacePool::Uninit+0x21c`), which calls the main
+   `Uninit` and returns into the cleanup loop.
+4. Stack frame `0xfffffff0085df730` — `AVE_Client_ConfigSurfacePool+0x7a4`
+   (`0xfffffff0085def8c` base). At `0xfffffff0085df70c` it computes
+   `x8=x19+(20<<12)=client+0x14000`, `x23=x8+1968=client+0x147b0`, loops
+   three slots, loads `x21=[x23]` (=1, corrupted by PSGen), calls
+   `AVE_SurfacePool::Uninit(x21)` at `0xfffffff0085df72c`, then would log and
+   clear the slot.
+5. `0xfffffff0085df730` → `0xfffffff0085df730` caller chain:
+   `AVE_Client_Uninit+0x404` (`0xfffffff0085e29cc`, base `0xfffffff0085e25c8`)
+   ← `AVE_Client_Destroy+0xa0` (`0xfffffff0085e36d0`, base
+   `0xfffffff0085e3630`) ← `AppleAVE2UserClient::Destroy+0x190`
+   (`0xfffffff008728dd8`, base `0xfffffff008728c48`) ← `AppleAVE2UserClient::IO_Close`
+   (`+0x654`/`+0x138`, base `0xfffffff00872129c`) ← `externalMethod+0x60`
+   (`0xfffffff0087205cc`, base `0xfffffff00872056c`) ← `is_io_connect_method`/
+   MIG stack.
+6. Panic metadata: `OS version 24A446`, `xnu-13432.2.10~2`, AppleAVE2
+   `913.43.1`, SPTM `820.0.22`; Report hashes:
+   - Panic 1 full IPS SHA-256 `6b52c51c5bc9d23c74a6d8eafb77cf52375a18cbd6902ddafcd31f554372945c`;
+     extracted panicString `notes/ave_panics/panic1-2026-12-18-175408.panicString.txt`
+     count 7,390 bytes, SHA-256 `7cedd9b34a661e278bba7377c5c70b383482e031ef0eb9bf64704e74363ecc5b`.
+   - Panic 2 full IPS SHA-256 `ef24118b5f303873c542d57501a6b3a453283322d619a78156aca6e3163eb20b`;
+     extracted panicString `notes/ave_panics/panic2-2026-12-18-184141.panicString.txt`
+     count 7,370 bytes, SHA-256 `64726016a9ad51069b480c2fd6a786abf1c20f9f67d6bb8dcafad91063945dfe`.
+
+### Why it crashes and what it is not
+
+The low dword of surface-pool slot 0 becomes `1` while its high dword stays
+zero, so cleanup treats surface-pool slot 0 as the pointer `0x1`. It calls
+`AVE_SurfacePool::Uninit(0x1)`, which adds `0x58` to the first member and
+passes `0x59` into a list/queue initializer that writes at `0x59`; the kernel
+takes a data-abort translation fault and panics.
+
+This is a **deterministic constant-fill overflow** into the client object
+(write value `w24`, observed `1`, start fixed at `client+0x4678`, length
+controlled by the temporal-layer count). It is not an arbitrary write, has no
+attacker-selected value or address, leaks no KASLR slide, and does not bypass
+SPTM. On iOS 27.2 the same property is rejected/checked and no panic occurs.
+
+### VideoToolbox setter mismatch (open investigation)
+
+In the local lab app, `VTSessionSetProperty("NumberOfTemporalLayers", N)`
+returns `-12900` for `N >= 16463` and the `EncoderUsage`/`RCMode`/`RealTime`
+setters log `rc=-12900`/`0`, while `VTSessionCopyProperty` reads back `ntl=1`.
+This readback is misleading: the kernel still receives `16463` and panics
+deterministically. Why VideoToolbox reports success only for some setter
+combinations and why readback clamps to 1 is still being investigated against
+the correct 27.0.1 dyld shared cache/user-space VideoToolbox path; it is a
+separate user-space property-path question, not evidence against the kernel
+bug.
+
+### Safe reproduction commands
+
+WARNING: `RUN ave 16463` panics the kernel and reboots the phone. Use only
+on an owned test device. `N = 16462` is the verified-safe boundary; do not run
+`N >= 16464` without explicit approval.
+
+```sh
+# Safe boundary (survives: encode[0..3] status 0 and complete status 0)
+python3 tools/0x1break-ctl.py -H <DEVICE_IP> run ave 16462
+
+# Confirmed trigger (kernel panic in AppleAVE2; device reboots)
+python3 tools/0x1break-ctl.py -H <DEVICE_IP> run ave 16463
+```
+
+Observed safe sweep on the lab device: `16384`, `16460`, `16461`, `16462`
+all survived with encode status 0 and complete status 0.
+
+### 27.0.1 → 27.2 fix diff (static analysis)
+
+- `AVE_HEVC_CheckInfo` (27.0.1 `0xfffffff0085dc4c0`; 27.2
+  `0xfffffff00860e114`) adds bounded checks before the VPS is consumed:
+  `[pInfo+1296]` in `1..7`, `[pInfo+1896] < 8`, `[pInfo+6280] <= 6`,
+  `[pInfo+10232] <= 15`, `[pInfo+11280] <= 16`, `[pInfo+10228] < 63`,
+  plus byte checks.
+- 27.2 adds `AVE_HEVC_CheckVPSExtBounds` (called at 27.2 `0xfffffff00860ef08`
+  from CheckInfo, VPS base `pInfo+6272`): `[VPS+4] < 64`, extra layer checks
+  (`VPS+3960 + byte[VPS+6720] + 1` and helpers must stay `< 65`),
+  `byte[VPS+10821]`/sum `<= 64`, entries at `VPS+6139` `< 64`, and
+  nonzero rows of `byte[VPS+6720]` summing `< 65`.
+- 27.2 `AVE_PSGen::Init` (`0xfffffff0086bc838`) uses count `[client+14184]`
+  and destination `client+18048` (structure shifts by 8 bytes vs 27.0.1's
+  `14176`/`18040`); the unchecked count from user VPS is now gated by the
+  validation above. On 27.2 the same `N` produces no panic.
+
+
+## The 0x1Break app
+
+`exploit/0x1break/main.m` is a single-file UIKit app with nine buttons and a dark terminal-inspired theme. It keeps the original bundle identifier `com.nottelling.israce` so new builds upgrade the installed app in place. All test
 code runs on a background queue; buttons are disabled until the current test ends.
-The log is streamed to the text view and written to `Documents/israce.log`.
+The log is streamed to the text view and written to `Documents/0x1break.log`.
 
-Version label: top-right `ISRace vX.Y` from `Info.plist`
+Version label: top-right `0x1Break vX.Y` from `Info.plist`
 (`CFBundleShortVersionString`).
 
 | # | Title | Handler | What it does |
@@ -568,31 +798,33 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 
 ### Remote control and live log access (v3.4+)
 
-While ISRace is open in the foreground it listens on TCP port **23230**
-(`0.0.0.0`) and advertises `_israce._tcp` over Bonjour. The control protocol is
+While 0x1Break is open in the foreground it listens on TCP port **23230**
+(`0.0.0.0`) and advertises `_0x1break._tcp` over Bonjour. The control protocol is
 newline-delimited plain text; every connection runs in its own thread and no
 authentication is used, so treat the port as lab-LAN-only (do not expose it to
 an untrusted network). On first launch iOS may ask for Local Network permission;
 allow it so both Bonjour and the listener are reachable.
 
-From the workstation use `tools/israce-ctl.py` (auto-discovers the Bonjour
-service, or pass `--host <iphone-ip>` / set `ISRACE_HOST`):
+From the workstation use `tools/0x1break-ctl.py` (auto-discovers the Bonjour
+service, or pass `--host <iphone-ip>` / set `OX1BREAK_HOST`):
 
 ```sh
-./tools/israce-ctl.py --host <iphone-ip> info
-./tools/israce-ctl.py --host <iphone-ip> run sanity
-./tools/israce-ctl.py --host <iphone-ip> run live
-./tools/israce-ctl.py --host <iphone-ip> run stale
-./tools/israce-ctl.py --host <iphone-ip> run v33 32
-./tools/israce-ctl.py --host <iphone-ip> log --tail 4000
-./tools/israce-ctl.py --host <iphone-ip> watch
+./tools/0x1break-ctl.py --host <iphone-ip> info
+./tools/0x1break-ctl.py --host <iphone-ip> run sanity
+./tools/0x1break-ctl.py --host <iphone-ip> run live
+./tools/0x1break-ctl.py --host <iphone-ip> run stale
+./tools/0x1break-ctl.py --host <iphone-ip> run v33 32
+./tools/0x1break-ctl.py --host <iphone-ip> log --tail 4000
+./tools/0x1break-ctl.py --host <iphone-ip> watch
 ```
 
 `run` starts the same named check as the UI button (`sanity`, `live`, `stale`,
 `nosenders`, `nosenders-base`, `timing`, `sweep`, `hold`, `early`, `v33`/`v34`,
-`race`, `retain`, `preempt`; optional integer argument overrides
+`ave`, `race`, `retain`, `preempt`; optional integer argument overrides
 attempts/iterations), rejects a second run while one is active, and streams the
-new log bytes to stdout until the app reports idle again. v3.5 fixed the
+new log bytes to stdout until the app reports idle again. `run ave <n>` drives
+the lab-only AppleAVE2 trigger described above (safe at `n <= 16462`; panics at
+`n = 16463`). v3.5 fixed the
 `RUN <name> [arg]` parser: two-field commands return 2 from `sscanf`, so the
 server now accepts any nonzero field count instead of requiring exactly 1.
 
@@ -606,7 +838,7 @@ Raw TCP commands (usable with `nc`): `PING`, `INFO`, `STATUS`,
 `RUN <name> [arg]`, `LOG <offset> [maxbytes]`, `HELP`, `QUIT`. `LOG` replies
 with a header line `OK LOG offset=<off> total=<total> len=<len>` followed by
 the exact requested bytes. The app writes every line to
-`Documents/israce.log` and fsyncs it, so the remote log and on-device log stay
+`Documents/0x1break.log` and fsyncs it, so the remote log and on-device log stay
 identical. Commands are queued onto the main thread and executed through the
 same busy-guarded path as button presses; the log file is truncated on each app
 launch.
@@ -691,7 +923,7 @@ launch.
 
 ---
 
-## Experiment history (v0.1 → v3.6)
+## Experiment history (ISRace v0.1 → v3.6)
 
 Builds `ISRace-0.1.ipa` through `ISRace-3.3.ipa` are retained under `build/` and
 the latest diagnostic builds are attached to GitHub Releases. The milestones below
@@ -908,9 +1140,9 @@ derive the fresh boot's registry root and page tables for `tools/monitor`.
 The helper UC's nodes do not affect selector-17 lifetime semantics.
 
 Release assets: `v3.0`
-(`https://github.com/Szymon120000/ISRace/releases/tag/v3.0`, `ISRace-3.0.ipa`)
+(`https://github.com/Szymon120000/0x1Break/releases/tag/v3.0`, `ISRace-3.0.ipa`)
 and `v3.1`
-(`https://github.com/Szymon120000/ISRace/releases/tag/v3.1`, `ISRace-3.1.ipa`).
+(`https://github.com/Szymon120000/0x1Break/releases/tag/v3.1`, `ISRace-3.1.ipa`).
 A physical-device run of the no-more-senders race and a monitored VM run of
 `4. NoSenders race` are the immediate pending tests.
 
@@ -942,11 +1174,11 @@ What device success looks like (race stage, not yet a jailbreak):
    freed owner was reclaimed by a bound replacement UC; `ref3..ref7` from such a
    marker are the first leak candidates.
 4. Full exploit success would be logged kernel read/write proving access (and
-   eventually a KASLR slide/escape) with no panic; ISRace does not have that
+   eventually a KASLR slide/escape) with no panic; 0x1Break does not have that
    payload yet, so a v3.2 "win" is the stale hit/leak stage only.
 
 Release asset: `v3.2`
-(`https://github.com/Szymon120000/ISRace/releases/tag/v3.2`,
+(`https://github.com/Szymon120000/0x1Break/releases/tag/v3.2`,
 `ISRace-3.2.ipa`).
 
 **Physical-device v3.2 results (iPhone 15 Pro Max, iOS 27.0.1 24A446):**
@@ -1011,7 +1243,7 @@ while `IOServiceClose` drives phase 2/finalize/`stop`/`remove_by_owner`.
 - Build: Info.plist 3.3 / build 33; `build/ISRace-3.3.ipa`, SHA-256
   `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
   Release asset: `v3.3`
-  (`https://github.com/Szymon120000/ISRace/releases/tag/v3.3`).
+  (`https://github.com/Szymon120000/0x1Break/releases/tag/v3.3`).
 - Status: built and published; no physical-device or VM hit in the v3.3/v3.4
   runs.
 
@@ -1019,7 +1251,7 @@ while `IOServiceClose` drives phase 2/finalize/`stop`/`remove_by_owner`.
 OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
 one VM boot also hit an unrelated SEP entropy panic in `seputil`, and a later
 boot entered a `Trying to restart GPU (Undefined)` loop when the host was busy.
-None of these were panics caused by ISRace; each required a fresh VM boot.
+None of these were panics caused by 0x1Break; each required a fresh VM boot.
 
 **VM reboot note:** `system.reboot` on the TCG VM stops after
 `ApplePSCI - system reset` and never returns to vsock. Kill the QEMU process
@@ -1030,9 +1262,10 @@ page-table/root addresses.
 ### v3.4 — remote control/log server and device runs
 
 - v3.4 kept the v3.3 `runV33Race(32)` experiment unchanged and added the
-  on-device TCP control/log server (`:23230`, Bonjour `_israce._tcp.`), the
-  host client `tools/israce-ctl.py`, and the Wi-Fi local-signing installer
-  `tools/israce-install.py`.
+  on-device TCP control/log server (`:23230`, Bonjour `_israce._tcp`, rebranded
+  to `_0x1break._tcp`), the host client `tools/israce-ctl.py` (now
+  `tools/0x1break-ctl.py`), and the Wi-Fi local-signing installer
+  `tools/israce-install.py` (now `tools/0x1break-install.py`).
 - Device verification (physical iPhone 15 Pro Max, iOS 27.0.1, installed over
   Wi-Fi and driven remotely):
   - Both remote sessions passed Sanity and Live Oracle; Live Oracle saw
@@ -1099,17 +1332,17 @@ page-table/root addresses.
     order, plus narrower close timing, is needed before claiming the window.
 - Build: Info.plist 3.5 / build 35; `build/ISRace-3.5.ipa`, SHA-256
   `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c`.
-- Autonomous tooling: `tools/israce-deploy.py` was added and verified end to
-  end (build/package option, Wi-Fi install via `israce-install.py`, automatic
+- Autonomous tooling: `tools/0x1break-deploy.py` was added and verified end to
+  end (build/package option, Wi-Fi install via `0x1break-install.py`, automatic
   DVT relaunch through a no-root pymobiledevice3 userspace RSD tunnel, control
-  `PING` version check, and sequential `israce-ctl.py` checks). It relaunched
+  `PING` version check, and sequential `0x1break-ctl.py` checks). It relaunched
   v3.5 and observed `OK PONG version=3.5` with no reboot or manual reopen.
 
 ### v3.6 — real-time sentinel-walker diagnostic (device run, no hit)
 
 - Purpose: settle the v3.5 ambiguity — were the cross-close target calls
   pre-`__ipc++` (uncounted) or post-`__ipc++` (counted, deferring finalize)?
-- Changes (`exploit/israce/main.m`):
+- Changes (`exploit/0x1break/main.m`):
   - pressure hammers now call an invalid selector (`0x7fff`), keeping the same
     pre-`__ipc++` `CHECK`/`filterForTask` path without growing registry nodes
     or taking the root registry lock;
@@ -1170,7 +1403,7 @@ diagnostics match device semantics.
   from `<kernel>.symbols.json`.
 - `tools/ktviews.py` — enumerate `kalloc_type_view` entries from
   `__DATA_CONST,__kalloc_type` / `__kalloc_var` in a decoded kernelcache.
-- `tools/israce-install.py` — Wi-Fi sideload installer wrapping pinned Splice
+- `tools/0x1break-install.py` — Wi-Fi sideload installer wrapping pinned Splice
   CLI `v1.0.0` and netmuxd `v0.4.4`; reads `login.txt`, prompts for 6-digit
   2FA, redacts secrets, and signs/installs locally. Bundles
   `tools/certs/AppleRootCA.pem` and uses `tools/libsecret_noop.c` (compiled at
@@ -1210,7 +1443,7 @@ diagnostics match device semantics.
 ```sh
 # fresh boot: unlock, install, launch
 python3 tools/vmtool.py rpc screen.unlock '{}'
-/mnt/vphone/vphone-linux/tools/install-ipa.py build/ISRace-X.Y.ipa \
+/mnt/vphone/vphone-linux/tools/install-ipa.py build/0x1Break-X.Y.ipa \
     --launch com.nottelling.israce --cid 3
 
 # tap 7. Hold helpers so tools/guestmem.py can find the registry root/page tables
@@ -1224,7 +1457,7 @@ python3 tools/guestmem.py save     # writes /tmp/opencode/scan_state.json
     20000 1000 0xe600 > /tmp/opencode/mon.txt 2>&1 &
 python3 tools/vmtool.py tap 215 210
 python3 tools/vmtool.py read \
-    /var/mobile/Containers/Data/Application/<UUID>/Documents/israce.log
+    /var/mobile/Containers/Data/Application/<UUID>/Documents/0x1break.log
 ```
 
 Button centers at the 430×932 logical resolution used by the helper: button 1
@@ -1243,30 +1476,31 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
-├── build/                         # prebuilt diagnostic IPAs (0.1 – 3.6)
-├── exploit/israce/
-│   ├── Makefile
-│   ├── main.m                     # entire app + diagnostics (~83 KB)
-│   └── Resources/Info.plist       # bundle id com.nottelling.israce, version
+├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1.ipa
+├── exploit/0x1break/
+│   ├── Makefile                   # Theos app target 0x1Break
+│   ├── main.m                     # app, diagnostics, AVE lab probe
+│   └── Resources/Info.plist       # bundle id com.nottelling.israce, version 0.1
 ├── inputs/public/
 │   ├── kimi-research.md           # public recipe summary
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.6
+│   ├── iosurface_112477_patchdiff.md  # lab notebook: IOSurface + AVE
+│   └── ave_panics/                  # extracted 2026-12-18 AVE panic strings
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
     ├── vmtool.py                  # vsock RPC helper for VM tests
     ├── monitor.c                  # fast host registry poller
-    ├── israce-install.py          # Wi-Fi local-signing sideload installer
-    ├── israce-ctl.py              # v3.4 remote control/log client
-    ├── israce-deploy.py           # v3.5+ build/install/relaunch/check driver
+    ├── 0x1break-install.py        # Wi-Fi local-signing sideload installer
+    ├── 0x1break-ctl.py            # remote control/log client
+    ├── 0x1break-deploy.py         # build/install/relaunch/check driver
     ├── libsecret_noop.c           # no-persistence libsecret shim source
     └── certs/AppleRootCA.pem      # verified Apple Root CA for GSA TLS
 ```
 
-Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
+Excluded by `.gitignore`: `exploit/0x1break/.theos/`, `build/ipa_stage/`,
 `tools/__pycache__/`, `tools/monitor` binary, decoded kernelcaches and symbol
 maps, and local VM logs.
 
@@ -1324,11 +1558,11 @@ v3.6 sentinel-walker diagnosis showing held calls were counted past
    Pro Max is available over Wi-Fi. Always run **1. Sanity → 2. Live Oracle →
    3. Stale Oracle**, then **9. V33 Close Window**; reboot before fresh race
    tests when practical, but app updates/relaunches no longer need a reboot or
-   manual reopen. v3.5+ `tools/israce-deploy.py` handles build/package, Wi-Fi
+   manual reopen. v3.5+ `tools/0x1break-deploy.py` handles build/package, Wi-Fi
    install, DVT relaunch, version-checked control handshake, and sequential
    remote checks. Example:
-   `./tools/israce-deploy.py --build --host <iphone-ip> --checks sanity,live,stale,v33`.
-   It reports logs live; no manual `israce.log` copy is needed while the app is
+   `./tools/0x1break-deploy.py --build --host <iphone-ip> --checks sanity,live,stale,v33`.
+   It reports logs live; no manual `0x1break.log` copy is needed while the app is
    reachable. Update Releases after every meaningful build and keep commits
    frequent.
 
@@ -1338,23 +1572,27 @@ v3.6 sentinel-walker diagnosis showing held calls were counted past
 
 GitHub Releases (recommended downloads):
 
-- **v3.6** — https://github.com/Szymon120000/ISRace/releases/tag/v3.6
+- **0x1Break v0.1** — https://github.com/Szymon120000/0x1Break/releases/tag/v0.1
+  (`0x1Break-0.1.ipa`, rebranded app with dark terminal theme, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`, includes the AVE lab probe; legacy ISRace releases remain below)
+- **ISRace v3.6** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.6
   (`ISRace-3.6.ipa`, per-attempt live sentinel-walker diagnostic + cheap invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown to be post-`__ipc++` and finalize-deferring)
-- **v3.5** — https://github.com/Szymon120000/ISRace/releases/tag/v3.5
-  (`ISRace-3.5.ipa`, filterLock-gated pressure/target/hog race orchestration, `RUN` arg fix, top-call role/warm/lead logging; autonomous `tools/israce-deploy.py` build/install/relaunch/check driver; first device run no hit)
-- **v3.4** — https://github.com/Szymon120000/ISRace/releases/tag/v3.4
-  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp`; host client `tools/israce-ctl.py`; two remote device runs: Sanity/Live pass, v33 no hit)
-- **v3.3** — https://github.com/Szymon120000/ISRace/releases/tag/v3.3
+- **v3.5** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.5
+  (`ISRace-3.5.ipa`, filterLock-gated pressure/target/hog race orchestration, `RUN` arg fix, top-call role/warm/lead logging; autonomous `tools/israce-deploy.py` (now `tools/0x1break-deploy.py`) build/install/relaunch/check driver; first device run no hit)
+- **v3.4** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.4
+  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp` (now `_0x1break._tcp`); host client `tools/israce-ctl.py` (now `tools/0x1break-ctl.py`); two remote device runs: Sanity/Live pass, v33 no hit)
+- **v3.3** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.3
   (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; device run no hit)
-- **v3.2** — https://github.com/Szymon120000/ISRace/releases/tag/v3.2
+- **v3.2** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.2
   (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; device run complete, no-more-senders race disproved)
-- **v3.1** — https://github.com/Szymon120000/ISRace/releases/tag/v3.1
+- **v3.1** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.1
   (`ISRace-3.1.ipa`, no-more-senders trigger + persistent helper for VM root discovery)
-- **v3.0** — https://github.com/Szymon120000/ISRace/releases/tag/v3.0
+- **v3.0** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.0
   (`ISRace-3.0.ipa`, no-more-senders trigger + baseline; VM baseline verified)
 
 | File | SHA-256 | Notes |
 |---|---|---|
+| `build/0x1Break-0.1.ipa` | `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716` | **0x1Break v0.1** (59,129 bytes): rebranded dark-theme app, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
+| `build/ISRace-0.1.ipa`–`ISRace-3.6.ipa` | see below | historical ISRace builds (v0.1–v3.6) |
 | `build/ISRace-2.0.ipa` | `634aaa4c6cad85ee43922be924e05ba347dcdbe9ada285970b5b22001c92f12d` | physical-device extra-send-right test |
 | `build/ISRace-2.4.ipa` | `aa3aff42ce596618fda5a4c90133acf9b5aa46d405a0d7e86e12ac64f87877ed` | storm timeline; VM + physical |
 | `build/ISRace-2.5.ipa` | `6ce7aeb3bbc67d59b8a050e86c5c24bb375cb17251b48055a04e06b3bf4cae4c` | VM retain-port `mod_refs` test |
@@ -1366,8 +1604,8 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
 | `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; device run complete (no-more-senders race disproved) |
 | `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); device run no hit |
-| `build/ISRace-3.4.ipa` | `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5` | v3.4 = v3.3 race + remote TCP control/log server (`:23230`, Bonjour `_israce._tcp`) and host client `tools/israce-ctl.py`; two remote device runs: Sanity/Live pass, v33 no hit |
-| `build/ISRace-3.5.ipa` | `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c` | v3.5 filterLock pressure/target/hog orchestration + warm/lead logging + `RUN` arg fix + autonomous `tools/israce-deploy.py`; first device run: Sanity/Live pass, v33 `prime=4` but no stale hit |
+| `build/ISRace-3.4.ipa` | `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5` | v3.4 = v3.3 race + remote TCP control/log server (`:23230`, Bonjour `_israce._tcp`, now `_0x1break._tcp`) and host client `tools/israce-ctl.py` (now `tools/0x1break-ctl.py`); two remote device runs: Sanity/Live pass, v33 no hit |
+| `build/ISRace-3.5.ipa` | `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c` | v3.5 filterLock pressure/target/hog orchestration + warm/lead logging + `RUN` arg fix + autonomous `tools/israce-deploy.py` (now `tools/0x1break-deploy.py`); first device run: Sanity/Live pass, v33 `prime=4` but no stale hit |
 | `build/ISRace-3.6.ipa` | `c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912` | v3.6 per-attempt sentinel-walker diagnostic + invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown counted (post-`__ipc++`) |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for

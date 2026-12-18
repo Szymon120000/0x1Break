@@ -175,7 +175,7 @@ Raw fn pointer low32 + fileset base `0xfffffff007004000`.
   first kernel pointer leak candidate for KASLR/heap layout. ref2 is attacker key.
 - No kernel r/w yet.
 
-## 6. v0.2 oracle app (`exploit/israce/main.m`)
+## 6. v0.2 oracle app (`exploit/0x1break/main.m`)
 
 - `2. Live Oracle`: creates surface, opens UC, selector 4 bind, selector 17 async register
   with `in={ORACLE_MAGIC, key, 0xEF01}`, selector 14 lock + selector 15 unlock, drains wake
@@ -773,7 +773,7 @@ v3.0–v3.2 no-more-senders race model.
 
 ### Tooling fix and next test
 
-- Fixed `relUsFrom()` in `exploit/israce/main.m` to compute signed differences,
+- Fixed `relUsFrom()` in `exploit/0x1break/main.m` to compute signed differences,
   so pre-base timestamps log negative microseconds instead of underflow (v3.2
   device had logged `post_dealloc_ok start=768614336404560346us`).
 - Next: implement v3.3 experiment around the normal-close lookup/`CHECK()` →
@@ -820,12 +820,12 @@ v3.0–v3.2 no-more-senders race model.
 ## 21. v3.4 — remote control and log streaming
 
 - The first physical-device v3.3 run (`ISRace-3.3.ipa` installed over Wi-Fi on
-  2026-12-18) produced **no hit**. Because manual copy/paste of `israce.log` is
-  slow for iterating the narrow normal-close window, v3.4 keeps the v3.3
+  2026-12-18) produced **no hit**. Because manual copy/paste of `israce.log` (now
+  `0x1break.log`) is slow for iterating the narrow normal-close window, v3.4 keeps the v3.3
   `runV33Race(32)` experiment unchanged and adds an in-app remote control and
   log server (`ISRace-3.4.ipa`, Info.plist 3.4 / build 34).
 - While the app is foregrounded it listens on TCP `0.0.0.0:23230` and
-  advertises Bonjour `_israce._tcp.`; Info.plist declares
+  advertises Bonjour `_israce._tcp.` (rebranded `_0x1break._tcp.`); Info.plist declares
   `NSLocalNetworkUsageDescription` and `NSBonjourServices`. The listener and
   per-connection handler threads are plain POSIX sockets; commands are
   dispatched to the main queue and go through the same `runNamed:block:`
@@ -833,11 +833,11 @@ v3.0–v3.2 no-more-senders race model.
 - Line protocol: `PING`, `INFO`, `STATUS`, `RUN <name> [arg]`, `LOG <offset>
   [maxbytes]`, `HELP`, `QUIT`. `LOG` returns a header line
   `OK LOG offset=<off> total=<total> len=<len>` followed by the exact bytes
-  read from `Documents/israce.log` (fsynced by `appendLog`). `RUN` names map to
+  read from `Documents/israce.log` (now `0x1break.log`; fsynced by `appendLog`). `RUN` names map to
   `sanity`, `live`, `stale`, `nosenders`, `nosenders-base`, `timing`, `sweep`,
   `hold`, `early`, `v33`/`v34`, `race`, `retain`, `preempt`; a second run is
   rejected with `ERR BUSY`.
-- Host client `tools/israce-ctl.py` supports Bonjour discovery via
+- Host client `tools/israce-ctl.py` (now `tools/0x1break-ctl.py`) supports Bonjour discovery via
   `avahi-browse` or `--host`, `info`/`status`/`ping`, `run <name> [arg]` (polls
   the log from the pre-run offset and prints new bytes live until idle),
   `log [--tail N]`, `watch`, and `raw`. Protocol/parser behavior was verified
@@ -849,7 +849,7 @@ v3.0–v3.2 no-more-senders race model.
 ## 22. v3.4 device results (remote control + v33 runs)
 
 - Remote handshake verified at the physical device over Wi-Fi and Bonjour
-  `_israce._tcp` (`PING`/`INFO`/`STATUS`/`RUN`/`LOG` all worked). Both remote
+  `_israce._tcp` (now `_0x1break._tcp`) (`PING`/`INFO`/`STATUS`/`RUN`/`LOG` all worked). Both remote
   sessions passed Sanity and Live Oracle; Live Oracle saw selector-4 bind
   `0x0`, selector 14/15 `0x0`, and 1 marked wake. Stale Oracle produced no hit.
 - Session 1 v33 (32 attempts): `calls=87649 ok=87570 cross=521 crossOk=520
@@ -879,7 +879,7 @@ v3.0–v3.2 no-more-senders race model.
   `(16,16,10,BACKGROUND,UTILITY,1500,800,8000)`,
   `(24,12,12,BACKGROUND,UTILITY,2000,1000,10000)`,
   `(12,16,10,UTILITY,DEFAULT,1200,500,6000)`.
-- Implementation (`exploit/israce/main.m`, v3.5):
+- Implementation (`exploit/0x1break/main.m`, v3.5):
   - pre-create pressure, target, and hog threads behind atomic start gates;
   - wait until threads signal started, then release pressure alone for `warm`
     µs, targets for `lead` µs, and hogs immediately before `IOServiceClose`;
@@ -914,15 +914,19 @@ v3.0–v3.2 no-more-senders race model.
     claim the `filterLock` gap is closed/usable.
 - Build: `ISRace-3.5.ipa`, Info.plist 3.5 / build 35, SHA-256
   `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c`.
-- Autonomous deploy/relaunch tooling (`tools/israce-deploy.py`):
+- Autonomous deploy/relaunch tooling (`tools/israce-deploy.py`, now
+  `tools/0x1break-deploy.py`):
   - optional `--build` runs Theos `make` and packages the IPA; install is
-    delegated to `tools/israce-install.py` (credentials stay private/redacted);
+    delegated to `tools/israce-install.py` (now `tools/0x1break-install.py`;
+    credentials stay private/redacted);
   - discovers the Splice-renamed installed bundle ID through InstallationProxy,
     relaunches it with `pymobiledevice3 developer dvt launch --userspace` over
     an in-process no-root RSD tunnel (auto-bootstraps pinned
-    `pymobiledevice3==11.78.1` into `~/.cache/israce-installer/` via `uv`/pip);
+    `pymobiledevice3==11.78.1` into `~/.cache/israce-installer/`, now
+    `~/.cache/0x1break-installer/` via `uv`/pip);
   - waits for the control server `PING` to report the installed version, then
-    runs requested checks sequentially via `tools/israce-ctl.py`;
+    runs requested checks sequentially via `tools/israce-ctl.py` (now
+    `tools/0x1break-ctl.py`);
   - verified with v3.5: installed, relaunched, observed `OK PONG version=3.5`,
     and ran `sanity` remotely with no reboot or manual reopen.
 
@@ -935,7 +939,7 @@ and sweep the victim's nodes while they are starved; if they were counted past
 `__ipc++`, finalize would defer and the nodes would survive until those calls
 exited.
 
-Implementation (`exploit/israce/main.m`, Info.plist 3.6 / build 36):
+Implementation (`exploit/0x1break/main.m`, Info.plist 3.6 / build 36):
 
 - Pressure hammers now use an invalid selector (`0x7fff`) instead of selector
   17, keeping the same `CHECK`/`filterForTask`/`ipcEnter` path without growing
@@ -992,3 +996,92 @@ Next:
 
 Build: `ISRace-3.6.ipa`, 56,370 bytes, SHA-256
 `c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912`.
+
+## 25. AppleAVE2 temporal-layer OOB (CVE-2026-112705) — device-confirmed
+
+Credit for original discovery/reporting: **Calif / Chollima** (public
+AVETemporalPoC and tracker). This section documents 0x1Break's independent
+reproduction and analysis on iPhone16,2 / iOS 27.0.1 (24A446); iOS 27.2
+(24B119) fixes the bug. The lab trigger is control-server only:
+`RUN ave [n]` (default 16463). Source: `exploit/0x1break/main.m`
+(`runAveTrigger`). No original-discovery claim is made.
+
+- Mechanism: `AVE_HEVC_CheckInfo` on 27.0.1 does not validate the HEVC VPS
+  temporal-layer count. `AVE_Client_Verify` copies `pInfo+6264` to
+  `client+14168` (10960 bytes), so `client+14176` (VPS+8) reaches
+  `AVE_PSGen::Init` (`0xfffffff0086877f4`). In the observed path
+  `[client+14176] = N-1`. The first fill loop at `0xfffffff008687a2c` is a
+  **do-while**: `x10=client+18040`, `w11=[client+14176]`, `x9=0`,
+  `x12=-1`; it stores `w24` (`1` here) at `[x10+x9*4]`, increments both,
+  and loops while `x12 <u w11`. Thus it writes `w11+1 = N` dwords of `w24`.
+- At `N=16462`, last dword index 16461 lands at
+  `18040 + 4*16461 = 0x147ac` and the encode/teardown path survives.
+  At `N=16463`, index 16462 lands at `18040 + 4*16462 = 0x147b0`, the low
+  dword of surface-pool slot 0, setting the 64-bit slot to `0x1`.
+  `N=16464` would also set the high dword (`0x100000001`) and was NOT run.
+- A second fill loop at `0xfffffff008687a54` uses base `client+25128`,
+  stride 7284, per-entry count `[entry+8]`, and destination `entry+508`.
+- Panic 1: report timestamp 2026-12-18 17:54:08 +0100, incident/session
+  `<BOOT_SESSION_UUID>`, CPU 5, pid 492 `videocodecd`,
+  slide `0x3c800000`, runtime PC `0xfffffff044d79428` → static
+  `0xfffffff008579428` (`_AVE_ComposePosStr+0xb4`), runtime LR
+  `0xfffffff044e8f364` → static `0xfffffff00868f364`
+  (`AVE_SurfacePool::Uninit+0xd8`), FAR `0x59`, ESR `0x96000046`.
+  Registers `x0=0x59, x19=1, x21=1, x22=0, x23=0xffffffe9b29f47b0,
+  x24=3, x26=4, x27=0x2ba60044`. Full panic report SHA-256
+  `6b52c51c5bc9d23c74a6d8eafb77cf52375a18cbd6902ddafcd31f554372945c`;
+  extracted `notes/ave_panics/panic1-2026-12-18-175408.panicString.txt`
+  (7390 bytes) SHA-256
+  `7cedd9b34a661e278bba7377c5c70b383482e031ef0eb9bf64704e74363ecc5b`.
+- Panic 2: report timestamp 2026-12-18 18:41:41 +0100, incident/session
+  `<BOOT_SESSION_UUID>`, CPU 4, pid 489 `videocodecd`,
+  slide `0x37034000`, runtime PC `0xfffffff03f5ad428` → static
+  `0xfffffff008579428`, runtime LR `0xfffffff03f6c3364` → static
+  `0xfffffff00868f364`, FAR `0x59`, ESR `0x96000046`. Same register
+  fingerprint (`x23=0xffffffe3427d47b0`). Full report SHA-256
+  `ef24118b5f303873c542d57501a6b3a453283322d619a78156aca6e3163eb20b`;
+  extracted `notes/ave_panics/panic2-2026-12-18-184141.panicString.txt`
+  (7370 bytes) SHA-256
+  `64726016a9ad51069b480c2fd6a786abf1c20f9f67d6bb8dcafad91063945dfe`.
+- Slide arithmetic: both PCs resolve to static `0xfffffff008579428`;
+  both LRs resolve to static `0xfffffff00868f364`. Both `x23` values end in
+  `0x47b0`; `x23-0x147b0` is the page-aligned client base (P1
+  `0xffffffe9b29e0000`, P2 `0xffffffe3427c0000`).
+- Crash chain (static): faulting `stp x0,x0,[x0]` at
+  `_AVE_ComposePosStr+0xb4` (helper at `0xfffffff008579420`) with `x0=0x59`,
+  LR `AVE_SurfacePool::Uninit+0xd8` (`add x0,x19,#0x58` at
+  `0xfffffff00868f35c`, call at `0xfffffff00868f360`; main Uninit at
+  `0xfffffff00868f28c`, wrapper at `0xfffffff00868f48c`). Caller
+  `AVE_Client_ConfigSurfacePool+0x7a4` (`0xfffffff0085df730`, base
+  `0xfffffff0085def8c`) computes `x8=x19+(20<<12)=client+0x14000`,
+  `x23=x8+1968=client+0x147b0`, loads `x21=[x23]=1`, and calls
+  `AVE_SurfacePool::Uninit(x21)` at `0xfffffff0085df72c`. Upstream:
+  `AVE_Client_Uninit+0x404` (`0xfffffff0085e29cc`, base
+  `0xfffffff0085e25c8`) ← `AVE_Client_Destroy+0xa0` (`0xfffffff0085e36d0`,
+  base `0xfffffff0085e3630`) ← `AppleAVE2UserClient::Destroy+0x190`
+  (`0xfffffff008728dd8`, base `0xfffffff008728c48`) ←
+  `AppleAVE2UserClient::IO_Close+0x654/0x138` (base
+  `0xfffffff00872129c`) ← `externalMethod+0x60` (`0xfffffff0087205cc`,
+  base `0xfffffff00872056c`).
+- Safe sweep on device: `RUN ave 16384/16460/16461/16462` all survived
+  with encode[0..3] status 0, complete status 0. `RUN ave 16463` executed
+  twice; both runs panicked with identical static fingerprints above.
+- 27.2 fix: `AVE_HEVC_CheckInfo` (`0xfffffff00860e114`) adds validation
+  (`[pInfo+1296]` 1..7, `[pInfo+1896] < 8`, `[pInfo+6280] <= 6`,
+  `[pInfo+10232] <= 15`, `[pInfo+11280] <= 16`, `[pInfo+10228] < 63`,
+  byte checks) and calls `AVE_HEVC_CheckVPSExtBounds` (VPS base
+  `pInfo+6272`, call at `0xfffffff00860ef08`; `[VPS+4] < 64`,
+  `VPS+3960+byte[VPS+6720]+1` and related layer limits `< 65`,
+  `byte[VPS+10821]` sums `<= 64`, entries at `VPS+6139` `< 64`,
+  nonzero rows of `byte[VPS+6720]` sums `< 65`). 27.2
+  `AVE_PSGen::Init` (`0xfffffff0086bc838`) uses `[client+14184]` and
+  destination `client+18048`.
+- Limitations: fixed-start, fixed-value (`w24`, observed `1`) fill inside
+  the AppleAVE2 client object; deterministic DoS only. No arbitrary R/W,
+  no controlled write value, no KASLR leak, no SPTM bypass.
+- Open user-space question: `VTSessionSetProperty(NumberOfTemporalLayers,N)`
+  returns `-12900` for `N>=16463` and readback returns `ntl=1` even though
+  the kernel receives 16463 and panics; likely a VideoToolbox property path
+  quirk, pending a usable 27.0.1 dyld shared cache.
+- Build: `build/0x1Break-0.1.ipa`, 59,129 bytes, SHA-256
+  `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716`.

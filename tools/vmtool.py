@@ -72,7 +72,7 @@ def main():
     elif cmd == "path":
         print(app_data())
     elif cmd == "log":
-        print(app_data() + "/Documents/israce.log")
+        print(app_data() + "/Documents/0x1break.log")
     elif cmd == "rpc":
         print(json.dumps(rpc(sys.argv[2], json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}), indent=1))
     else:

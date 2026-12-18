@@ -1,6 +1,6 @@
-/* No-op libsecret shim for ISRace installer. Prevents Apple ID password persistence. */
+/* No-op libsecret shim for 0x1Break installer. Prevents Apple ID password persistence. */
 #include <stdint.h>
-static long israce_dummy_schema = 1;
+static long ox1break_dummy_schema = 1;
 long secret_attributes_build(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
 long secret_attributes_buildv(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
 long secret_backend_get(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
@@ -122,8 +122,8 @@ long secret_retrievable_retrieve_secret_finish(long a, long b, long c, long d, l
 long secret_retrievable_retrieve_secret_sync(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
 long secret_schema_attribute_get_type(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
 long secret_schema_get_type(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
-long secret_schema_new(long a, long b, long c, long d){ return (long)&israce_dummy_schema; }
-long secret_schema_newv(long a, long b, long c){ return (long)&israce_dummy_schema; }
+long secret_schema_new(long a, long b, long c, long d){ return (long)&ox1break_dummy_schema; }
+long secret_schema_newv(long a, long b, long c){ return (long)&ox1break_dummy_schema; }
 long secret_schema_ref(long a, long b, long c, long d){ return a; }
 long secret_schema_unref(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }
 long secret_service_clear(long a, long b, long c, long d, long e, long f, long g, long h){ return 0; }

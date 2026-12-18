@@ -1,0 +1,130 @@
+panic(cpu 4 caller 0xfffffff04204d098): Kernel data abort. at pc 0xfffffff03f5ad428, lr 0xfffffff03f6c3364 (saved state: 0xffffffe95941b0a0)
+	  x0:  0x0000000000000059 x1:  0x0000000000000006  x2:  0xffffffdd3776de40  x3:  0x00000000000000c0
+	  x4:  0xffffffdd3776dec0 x5:  0x000000000000658c  x6:  0x0000000000000000  x7:  0xfffffff03ed29000
+	  x8:  0x0000000000000006 x9:  0x0000000000000005  x10: 0x0000000000013968  x11: 0xffffffe54ffe1970
+	  x12: 0x00000000ff74dddb x13: 0x0000000000013968  x14: 0xfffffff042350180  x15: 0xffffffdfe61bd488
+	  x16: 0x0000000000000000 x17: 0xfffffff04235a540  x18: 0x0000000000000000  x19: 0x0000000000000001
+	  x20: 0xfffffff03ee5f3f0 x21: 0x0000000000000001  x22: 0x0000000000000000  x23: 0xffffffe3427d47b0
+	  x24: 0x0000000000000003 x25: 0x0000000000000000  x26: 0x0000000000000004  x27: 0x000000002ba60044
+	  x28: 0x0000000000000020 fp:  0xffffffe95941b460  lr:  0xfffffff03f6c3364  sp:  0xffffffe95941b3f0
+	  pc:  0xfffffff03f5ad428 cpsr: 0x20401208         esr: 0x0000000096000046  far: 0x0000000000000059
+
+Debugger message: panic
+Memory ID: 0x1
+OS release type: User
+OS version: 24A446
+Kernel version: Darwin Kernel Version 27.0.0: Thu Aug 13 21:40:21 PDT 2026; root:xnu-13432.2.10~2/RELEASE_ARM64_T8122
+Fileset Kernelcache UUID: 4060C06449CFCA7A653B8AE3B2524400
+Kernel UUID: 0FC41696-47D6-3A58-8C01-FF693B9B546B
+Boot session UUID: <BOOT_SESSION_UUID>
+iBoot version: mBoot-20457.2.37
+secure boot?: YES
+roots installed: 0
+Paniclog version: 16
+Debug Header address: 0xfffffff01e12d000
+Debug Header entry count: 3
+TXM load address: 0xfffffff02e038000
+TXM UUID: 9F80F5EC-09C8-3E9F-A196-13A6250C04E0
+Debug Header kernelcache load address: 0xfffffff03e038000
+Debug Header kernelcache UUID: 4060C064-49CF-CA7A-653B-8AE3B2524400
+SPTM version: SPTM-820.0.22|2026-08-08:13:24:32.076410|
+SPTM load address: 0xfffffff01e038000
+SPTM UUID: ECD42FC1-59A0-3594-ABD1-9755A0A5D2DA
+KernelCache slide: 0x0000000037034000
+KernelCache base:  0xfffffff03e038000
+Kernel slide:      0x000000003703c000
+Kernel text base:  0xfffffff03e040000
+Kernel text exec slide: 0x000000003a7bc000
+Kernel text exec base:  0xfffffff0417c0000
+mach_absolute_time: 0xfe9aa8c05
+Epoch Time:        sec       usec
+  Boot    : 0x6b256527 0x00097bef
+  Sleep   : 0x00000000 0x00000000
+  Wake    : 0x00000000 0x00000000
+  Calendar: 0x6b257040 0x0000b020
+
+Zone info:
+  Zone map: 0xffffffdc0010c000 - 0xffffffe20010c000
+  . VM    : 0xffffffdc0010c000 - 0xffffffdce6770000
+  . RO    : 0xffffffdce8000000 - 0xffffffdd36000000
+  . GEN0  : 0xffffffdd36000000 - 0xffffffde1be30000
+  . GEN1  : 0xffffffde1be30000 - 0xffffffdf01c64000
+  . GEN2  : 0xffffffdf01c64000 - 0xffffffdfe7a98000
+  . GEN3  : 0xffffffdfe7a98000 - 0xffffffe0cd8cc000
+  . DATA  : 0xffffffe0cd8cc000 - 0xffffffe20010c000
+  Metadata: 0xffffffe54fb04000 - 0xffffffe551304000
+  Bitmaps : 0xffffffe551304000 - 0xffffffe552908000
+  Extra   : 0 - 0
+
+CORE 0 [EACC0] recently retired instr at 0xfffffff04198cfa0
+CORE 1 [EACC0] recently retired instr at 0xfffffff04198cfa0
+CORE 2 [EACC0] recently retired instr at 0xfffffff04198cfa0
+CORE 3 [EACC0] recently retired instr at 0xfffffff01e0cf5f4
+CORE 4 [PACC1] recently retired instr at 0xfffffff04198b7dc
+CORE 5 [PACC1] recently retired instr at 0xfffffff04198cfa0
+TPIDRx_ELy = {1: 0xffffffdf0438b870  0: 0x0000000000001004  0ro: 0x00000001045870e0 }
+TNBLE18 : 0x0800000028000000
+CORE 0: PC=0x000000022c64d088, LR=0x000000022c647b48, FP=0x0000000101886ca0
+CORE 1: PC=0xfffffff04181ab18, LR=0xfffffff040077d20, FP=0xffffffe959cdbc00
+CORE 2: PC=0xfffffff0417c3164, LR=0x000000023a88dbac, FP=0xffffffe959b1bf20
+CORE 3: PC=0xfffffff042034e7c, LR=0xfffffff042034e68, FP=0xffffffe95997bd20
+CORE 4 is the one that panicked. Check the full backtrace for details.
+CORE 5: PC=0xfffffff04197e0bc, LR=0xfffffff041987590, FP=0xffffffe959133e50
+Compressor Info: 9% of compressed pages limit (OK) and 9% of segments limit (OK) with 0 swapfiles and OK swap space
+Panicked task 0xffffffde1d0dd668: 1053 pages, 6 threads: pid 489: videocodecd
+Panicked thread: 0xffffffdf0438b870, backtrace: 0xffffffe95941a680, tid: 25996
+		  lr: 0xfffffff041804300  fp: 0xffffffe95941a700
+		  lr: 0xfffffff0419843c8  fp: 0xffffffe95941a770
+		  lr: 0xfffffff04198271c  fp: 0xffffffe95941a840
+		  lr: 0xfffffff0417c3104  fp: 0xffffffe95941a850
+		  lr: 0xfffffff04180440c  fp: 0xffffffe95941ad60
+		  lr: 0xfffffff04203e19c  fp: 0xffffffe95941ad80
+		  lr: 0xfffffff04204d098  fp: 0xffffffe95941af00
+		  lr: 0xfffffff041984280  fp: 0xffffffe95941afb0
+		  lr: 0xfffffff0419829bc  fp: 0xffffffe95941b080
+		  lr: 0xfffffff0417c3104  fp: 0xffffffe95941b090
+		  lr: 0xfffffff03f5ad428  fp: 0xffffffe95941b460
+		  lr: 0xfffffff03f6c34a8  fp: 0xffffffe95941b480
+		  lr: 0xfffffff03f613730  fp: 0xffffffe95941b4f0
+		  lr: 0xfffffff03f6169cc  fp: 0xffffffe95941b570
+		  lr: 0xfffffff03f6176d0  fp: 0xffffffe95941b5e0
+		  lr: 0xfffffff03f75cdd8  fp: 0xffffffe95941b680
+		  lr: 0xfffffff03f7558f0  fp: 0xffffffe95941b730
+		  lr: 0xfffffff03f7553d4  fp: 0xffffffe95941b800
+		  lr: 0xfffffff03f7545cc  fp: 0xffffffe95941b880
+		  lr: 0xfffffff041fa03f4  fp: 0xffffffe95941b8b0
+		  lr: 0xfffffff041fa069c  fp: 0xffffffe95941ba40
+		  lr: 0xfffffff04194256c  fp: 0xffffffe95941bb60
+		  lr: 0xfffffff04180b694  fp: 0xffffffe95941bc00
+		  lr: 0xfffffff0417df874  fp: 0xffffffe95941bc60
+		  lr: 0xfffffff0417f576c  fp: 0xffffffe95941bd90
+		  lr: 0xfffffff04197cfc4  fp: 0xffffffe95941be40
+		  lr: 0xfffffff041982c28  fp: 0xffffffe95941bf10
+		  lr: 0xfffffff0417c3104  fp: 0xffffffe95941bf20
+		  lr: 0x000000023a888cd4  fp: 0x0000000000000000
+      Kernel Extensions in backtrace:
+         com.apple.driver.AppleAVE2(913.43.1)[7DDF4355-8A90-38FB-A585-6D8F3CF4428F]@0xfffffff03f59f9b0->0xfffffff03f770187
+            dependency: com.apple.driver.AppleARMPlatform(1.0.2)[05F0FC29-FC47-3FA5-83B3-742ABC5949BC]@0xfffffff03f4d94f0->0xfffffff03f530d5b
+            dependency: com.apple.driver.FairPlayIOKit(72.19.0)[3A87B599-E258-3F00-80E2-55D1D7F972C7]@0xfffffff0409246a0->0xfffffff040b5d8bb
+            dependency: com.apple.iokit.CoreAnalyticsFamily(1)[E9350889-3C4F-3A8A-B71F-1CAA419C424F]@0xfffffff0408db8c0->0xfffffff0408e450b
+            dependency: com.apple.iokit.IOSurface(402.8)[E97FA303-AD9E-3266-86CB-C690F105334F]@0xfffffff041038a90->0xfffffff04106d9eb
+
+
+last started kext at 620761657: com.apple.driver.AppleIDAMInterface	1 (addr 0xfffffff03e552290, size 3279)
+Post-boot loaded kexts:
+com.apple.driver.AppleIDAMInterface [loaded at 0x6b25653a]
+com.apple.iokit.IOAccessoryPortUSB [loaded at 0x6b25653a]
+com.apple.driver.AppleUSBDeviceMux [loaded at 0x6b25653a]
+com.apple.driver.AppleUSBDeviceNCM [loaded at 0x6b25653a]
+com.apple.driver.AppleUSBMike [loaded at 0x6b25653a]
+com.apple.driver.AppleUSBEthernetDevice [loaded at 0x6b25653a]
+com.apple.driver.DiskImages.ReadWriteDiskImage [loaded at 0x6b256534]
+com.apple.driver.DiskImages.UDIFDiskImage [loaded at 0x6b256534]
+com.apple.driver.DiskImages.RAMBackingStore [loaded at 0x6b256534]
+com.apple.driver.DiskImages.FileBackingStore [loaded at 0x6b256534]
+com.apple.driver.AppleUSBDeviceAudioController [loaded at 0x6b25653a]
+com.apple.driver.AppleUSBAudio [loaded at 0x6b25653a]
+com.apple.driver.usb.networking [loaded at 0x6b25653a]
+com.apple.driver.DiskImages.KernelBacked [loaded at 0x6b256534]
+com.apple.driver.AppleMultitouchDriver [loaded at 0x6b256531]
+

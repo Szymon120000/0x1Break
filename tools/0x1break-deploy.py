@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Autonomous build, Wi-Fi install, relaunch, and remote-check driver for ISRace.
+"""Autonomous build, Wi-Fi install, relaunch, and remote-check driver for 0x1Break.
 
 The driver chains the existing pieces into one unattended loop:
 
   1. optional Theos rebuild and IPA packaging (``--build``)
-  2. local signing + Wi-Fi installation through ``tools/israce-install.py``
+  2. local signing + Wi-Fi installation through ``tools/0x1break-install.py``
   3. launch/relaunch through pymobiledevice3's DVT process control over an
      in-process userspace RSD tunnel (no reboot or manual reopen required)
   4. wait for the app's TCP control server and verify the running version
-  5. optional sequential remote checks through ``tools/israce-ctl.py``
+  5. optional sequential remote checks through ``tools/0x1break-ctl.py``
 
 The Apple ID and password remain in the private file used by
-``tools/israce-install.py`` (``login.txt`` by default) and are never handled,
+``tools/0x1break-install.py`` (``login.txt`` by default) and are never handled,
 read, or printed by this driver.  Installation output still goes through the
 installer's redacting PTY, and interactive 2FA stays available on stdin when
 Apple asks for it.
 
 Examples:
-    ./tools/israce-deploy.py --build --host <DEVICE_IP> \\
+    ./tools/0x1break-deploy.py --build --host <DEVICE_IP> \\
         --checks sanity,live,stale,v33
 
-    ./tools/israce-deploy.py --skip-install --host <DEVICE_IP> \\
+    ./tools/0x1break-deploy.py --skip-install --host <DEVICE_IP> \\
         --checks sanity
 
-    ./tools/israce-deploy.py --skip-install --skip-launch --checks v33=64
+    ./tools/0x1break-deploy.py --skip-install --skip-launch --checks v33=64
 """
 
 from __future__ import annotations
@@ -45,15 +45,25 @@ import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-INSTALLER = REPO_ROOT / "tools" / "israce-install.py"
-CTL = REPO_ROOT / "tools" / "israce-ctl.py"
-APP_DIR = REPO_ROOT / "exploit" / "israce"
+INSTALLER = REPO_ROOT / "tools" / "0x1break-install.py"
+CTL = REPO_ROOT / "tools" / "0x1break-ctl.py"
+APP_DIR = REPO_ROOT / "exploit" / "0x1break"
 RESOURCE_PLIST = APP_DIR / "Resources" / "Info.plist"
 BUILD_DIR = REPO_ROOT / "build"
-DEFAULT_UDID = os.environ.get("ISRACE_UDID", "<DEVICE_UDID>")
-DEFAULT_PORT = int(os.environ.get("ISRACE_PORT", "23230"))
-DEFAULT_PMD3_SPEC = os.environ.get(
-    "ISRACE_PYMOBILEDEVICE3_SPEC", "pymobiledevice3==11.78.1"
+DEFAULT_UDID = (
+    os.environ.get("OX1BREAK_UDID")
+    or os.environ.get("ISRACE_UDID")
+    or "<DEVICE_UDID>"
+)
+DEFAULT_PORT = int(
+    os.environ.get("OX1BREAK_PORT")
+    or os.environ.get("ISRACE_PORT")
+    or "23230"
+)
+DEFAULT_PMD3_SPEC = (
+    os.environ.get("OX1BREAK_PYMOBILEDEVICE3_SPEC")
+    or os.environ.get("ISRACE_PYMOBILEDEVICE3_SPEC")
+    or "pymobiledevice3==11.78.1"
 )
 
 
@@ -62,11 +72,11 @@ class DeployError(RuntimeError):
 
 
 def info(message: str) -> None:
-    print(f"[israce-deploy] {message}", flush=True)
+    print(f"[0x1break-deploy] {message}", flush=True)
 
 
 def warn(message: str) -> None:
-    print(f"[israce-deploy] warning: {message}", file=sys.stderr, flush=True)
+    print(f"[0x1break-deploy] warning: {message}", file=sys.stderr, flush=True)
 
 
 def sha256_file(path: Path) -> str:
@@ -77,9 +87,19 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _prefer_legacy_dir(parent: Path, new_name: str, legacy_name: str) -> Path:
+    """Match the installer's legacy-state fallback so tooling shares its files."""
+    new_path = parent / new_name
+    legacy_path = parent / legacy_name
+    if not new_path.exists() and legacy_path.exists():
+        return legacy_path
+    return new_path
+
+
 def cache_root() -> Path:
     base = os.environ.get("XDG_CACHE_HOME")
-    root = (Path(base).expanduser() if base else Path.home() / ".cache") / "israce-installer"
+    parent = Path(base).expanduser() if base else Path.home() / ".cache"
+    root = _prefer_legacy_dir(parent, "0x1break-installer", "israce-installer")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         os.chmod(root, 0o700)
@@ -91,8 +111,9 @@ def cache_root() -> Path:
 def runtime_dir() -> Path:
     xdg_runtime = os.environ.get("XDG_RUNTIME_DIR")
     if xdg_runtime and Path(xdg_runtime).is_dir():
-        return Path(xdg_runtime) / "israce-installer"
-    return Path(f"/tmp/israce-installer-{os.getuid()}")
+        return _prefer_legacy_dir(Path(xdg_runtime), "0x1break-installer", "israce-installer")
+    return _prefer_legacy_dir(Path("/tmp"), f"0x1break-installer-{os.getuid()}",
+                              f"israce-installer-{os.getuid()}")
 
 
 def netmuxd_socket() -> Path:
@@ -134,24 +155,24 @@ def read_version_from_ipa(ipa: Path) -> dict[str, str]:
 
 
 def latest_ipa() -> Path:
-    candidates = list(BUILD_DIR.glob("ISRace-*.ipa"))
+    candidates = list(BUILD_DIR.glob("0x1Break-*.ipa"))
     if not candidates:
-        raise DeployError(f"No ISRace-*.ipa found in {BUILD_DIR}; run with --build or pass --ipa")
+        raise DeployError(f"No 0x1Break-*.ipa found in {BUILD_DIR}; run with --build or pass --ipa")
 
     def version_key(path: Path) -> tuple[int, ...]:
-        match = re.fullmatch(r"ISRace-(\d+(?:\.\d+)*)\.ipa", path.name)
+        match = re.fullmatch(r"0x1Break-(\d+(?:\.\d+)*)\.ipa", path.name)
         if not match:
             return ()
         return tuple(int(part) for part in match.group(1).split("."))
 
     candidates = [p for p in candidates if version_key(p)]
     if not candidates:
-        raise DeployError(f"No versioned ISRace-X.Y.ipa found in {BUILD_DIR}")
+        raise DeployError(f"No versioned 0x1Break-X.Y.ipa found in {BUILD_DIR}")
     return max(candidates, key=version_key)
 
 
 def build_and_package() -> Path:
-    """Run the Theos build and package build/ISRace-<version>.ipa."""
+    """Run the Theos build and package build/0x1Break-<version>.ipa."""
     meta = read_version_from_plist(RESOURCE_PLIST)
     theos = os.environ.get("THEOS")
     if not theos:
@@ -162,12 +183,12 @@ def build_and_package() -> Path:
     if theos:
         env["THEOS"] = theos
         env["PATH"] = f"{theos}/bin:" + env.get("PATH", "")
-    info(f"Building ISRace {meta['version']} (build {meta['build']}) with Theos...")
+    info(f"Building 0x1Break {meta['version']} (build {meta['build']}) with Theos...")
     proc = subprocess.run(["make"], cwd=APP_DIR, env=env)
     if proc.returncode != 0:
         raise DeployError(f"Theos make failed with exit code {proc.returncode}")
 
-    built_app = APP_DIR / ".theos" / "obj" / "debug" / "ISRace.app"
+    built_app = APP_DIR / ".theos" / "obj" / "debug" / "0x1Break.app"
     if not built_app.is_dir():
         raise DeployError(f"Built app not found: {built_app}")
     stage = BUILD_DIR / "ipa_stage"
@@ -175,9 +196,9 @@ def build_and_package() -> Path:
         shutil.rmtree(stage)
     payload = stage / "Payload"
     payload.mkdir(parents=True)
-    shutil.copytree(built_app, payload / "ISRace.app")
+    shutil.copytree(built_app, payload / "0x1Break.app")
 
-    ipa = BUILD_DIR / f"ISRace-{meta['version']}.ipa"
+    ipa = BUILD_DIR / f"0x1Break-{meta['version']}.ipa"
     if ipa.exists():
         ipa.unlink()
     zip_bin = shutil.which("zip")
@@ -198,11 +219,11 @@ def resolve_pymobiledevice3(explicit: str | None) -> Path:
         if not path.is_file():
             raise DeployError(f"pymobiledevice3 not found: {path}")
         return path
-    env_path = os.environ.get("ISRACE_PYMOBILEDEVICE3")
+    env_path = os.environ.get("OX1BREAK_PYMOBILEDEVICE3") or os.environ.get("ISRACE_PYMOBILEDEVICE3")
     if env_path:
         path = Path(env_path).expanduser()
         if not path.is_file():
-            raise DeployError(f"ISRACE_PYMOBILEDEVICE3 not found: {path}")
+            raise DeployError(f"OX1BREAK_PYMOBILEDEVICE3/ISRACE_PYMOBILEDEVICE3 not found: {path}")
         return path
 
     cache = cache_root()
@@ -308,7 +329,7 @@ def choose_device(pmd3: Path, sock: Path, requested: str | None) -> str:
     raise DeployError("no device visible through netmuxd")
 
 
-def find_israce_app(pmd3: Path, sock: Path, udid: str, base_bundle: str) -> tuple[str, str]:
+def find_break_app(pmd3: Path, sock: Path, udid: str, base_bundle: str) -> tuple[str, str]:
     last_error: Exception | None = None
     proc: subprocess.CompletedProcess[str] | None = None
     for _ in range(3):
@@ -350,13 +371,13 @@ def find_israce_app(pmd3: Path, sock: Path, udid: str, base_bundle: str) -> tupl
             f"installed app not found (looked for {base_bundle} or {base_bundle}.*)"
         )
     # Prefer the team-suffixed install when Splice renamed the bundle, else exact.
-    candidates.sort(key=lambda item: (item[0] != base_bundle and "ISRace" not in str(item[1].get("CFBundleDisplayName", "")), len(item[0])))
+    candidates.sort(key=lambda item: (item[0] != base_bundle and "0x1Break" not in str(item[1].get("CFBundleDisplayName", "")), len(item[0])))
     bundle_id, meta = candidates[0]
     version = str(meta.get("CFBundleShortVersionString", "") or "")
     return bundle_id, version
 
 
-def launch_israce(pmd3: Path, sock: Path, udid: str, bundle_id: str) -> None:
+def launch_break(pmd3: Path, sock: Path, udid: str, bundle_id: str) -> None:
     cmd = [
         str(pmd3), "--no-color", "developer", "dvt", "launch",
         "--udid", udid, "--usbmux", str(sock), "--userspace", bundle_id,
@@ -368,7 +389,7 @@ def launch_israce(pmd3: Path, sock: Path, udid: str, bundle_id: str) -> None:
 
 
 def load_ctl_module():
-    spec = importlib.util.spec_from_file_location("israce_ctl", CTL)
+    spec = importlib.util.spec_from_file_location("ox1break_ctl", CTL)
     if spec is None or spec.loader is None:
         raise DeployError(f"could not load {CTL}")
     module = importlib.util.module_from_spec(spec)
@@ -380,7 +401,7 @@ def discover_host(port: int, timeout: float) -> tuple[str, int]:
     ctl = load_ctl_module()
     found = ctl.discover(timeout)
     if not found:
-        raise DeployError("no ISRace control service found; pass --host <iphone-ip>")
+        raise DeployError("no 0x1Break control service found; pass --host <iphone-ip>")
     host, found_port = found
     return host, found_port or port
 
@@ -414,7 +435,7 @@ def wait_for_control(host: str, port: int, expected: str, timeout: float) -> str
         except (OSError, DeployError) as exc:
             last = str(exc)
         time.sleep(0.4)
-    raise DeployError(f"ISRace control server did not become ready at {host}:{port}: {last}")
+    raise DeployError(f"0x1Break control server did not become ready at {host}:{port}: {last}")
 
 
 def parse_checks(spec: str) -> list[tuple[str, int | None]]:
@@ -469,34 +490,34 @@ def run_checks(checks: list[tuple[str, int | None]], host: str, port: int,
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Build, sign, install over Wi-Fi, relaunch ISRace without manual "
+            "Build, sign, install over Wi-Fi, relaunch 0x1Break without manual "
             "interaction, and optionally run remote checks."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  ./tools/israce-deploy.py --build --host <DEVICE_IP> --checks sanity,live,stale,v33\n"
-            "  ./tools/israce-deploy.py --skip-install --host <DEVICE_IP> --checks v33=64\n"
-            "  ./tools/israce-deploy.py --skip-install --skip-launch --checks sanity\n\n"
-            "Credentials are read only by tools/israce-install.py from login.txt "
+            "  ./tools/0x1break-deploy.py --build --host <DEVICE_IP> --checks sanity,live,stale,v33\n"
+            "  ./tools/0x1break-deploy.py --skip-install --host <DEVICE_IP> --checks v33=64\n"
+            "  ./tools/0x1break-deploy.py --skip-install --skip-launch --checks sanity\n\n"
+            "Credentials are read only by tools/0x1break-install.py from login.txt "
             "(or --credentials) and are never touched by this wrapper."
         ),
     )
-    parser.add_argument("--ipa", help="IPA to deploy (default: newest build/ISRace-*.ipa)")
+    parser.add_argument("--ipa", help="IPA to deploy (default: newest build/0x1Break-*.ipa)")
     parser.add_argument("--build", action="store_true", help="rebuild with Theos and repackage the IPA first")
-    parser.add_argument("--credentials", help="passed to israce-install.py (default: login.txt)")
+    parser.add_argument("--credentials", help="passed to 0x1break-install.py (default: login.txt)")
     parser.add_argument("--udid", default=DEFAULT_UDID, help=f"device UDID (default: {DEFAULT_UDID})")
-    parser.add_argument("--host", default=os.environ.get("ISRACE_HOST"), help="iPhone IP/hostname for the control server (default: $ISRACE_HOST or Bonjour)")
+    parser.add_argument("--host", default=os.environ.get("OX1BREAK_HOST"), help="iPhone IP/hostname for the control server (default: $OX1BREAK_HOST or Bonjour)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"control port (default: {DEFAULT_PORT})")
-    parser.add_argument("--team", help="passed to israce-install.py (skips team picker)")
-    parser.add_argument("--anisette-server", help="passed to israce-install.py")
-    parser.add_argument("--twofa-fifo", help="passed to israce-install.py for non-interactive 2FA")
-    parser.add_argument("--singlethread", action="store_true", help="passed to israce-install.py")
+    parser.add_argument("--team", help="passed to 0x1break-install.py (skips team picker)")
+    parser.add_argument("--anisette-server", help="passed to 0x1break-install.py")
+    parser.add_argument("--twofa-fifo", help="passed to 0x1break-install.py for non-interactive 2FA")
+    parser.add_argument("--singlethread", action="store_true", help="passed to 0x1break-install.py")
     parser.add_argument("--pymobiledevice3", help="use a specific pymobiledevice3 binary")
     parser.add_argument("--skip-install", action="store_true", help="do not install/resign; relaunch what is already on the device")
     parser.add_argument("--skip-launch", action="store_true", help="do not launch/relaunch the app")
     parser.add_argument("--checks", default="", help="comma-separated checks to run after relaunch, e.g. sanity,live,stale,v33=64")
-    parser.add_argument("--run-timeout", type=float, default=600.0, help="per-check timeout passed to israce-ctl.py (default: 600)")
+    parser.add_argument("--run-timeout", type=float, default=600.0, help="per-check timeout passed to 0x1break-ctl.py (default: 600)")
     parser.add_argument("--wait", type=float, default=30.0, help="seconds to wait for the control server after launch (default: 30)")
     return parser.parse_args(argv)
 
@@ -517,7 +538,7 @@ def main(argv: list[str]) -> int:
             raise DeployError(f"IPA not found: {ipa}")
         ipa_meta = read_version_from_ipa(ipa)
         info(
-            f"IPA: {ipa.name} — ISRace {ipa_meta['version']} (build {ipa_meta['build']}), "
+            f"IPA: {ipa.name} — 0x1Break {ipa_meta['version']} (build {ipa_meta['build']}), "
             f"{ipa_meta['bundle_id']}, {ipa.stat().st_size:,} bytes, sha256 {sha256_file(ipa)}"
         )
 
@@ -525,7 +546,7 @@ def main(argv: list[str]) -> int:
         if ipa is None:
             ipa = latest_ipa()
             ipa_meta = read_version_from_ipa(ipa)
-        info(f"Installing {ipa.name} over Wi-Fi through tools/israce-install.py...")
+        info(f"Installing {ipa.name} over Wi-Fi through tools/0x1break-install.py...")
         cmd = [sys.executable, str(INSTALLER), str(ipa)]
         if args.udid:
             cmd += ["--udid", args.udid]
@@ -541,7 +562,7 @@ def main(argv: list[str]) -> int:
             cmd.append("--singlethread")
         rc = subprocess.run(cmd).returncode
         if rc != 0:
-            raise DeployError(f"israce-install.py failed with exit code {rc}")
+            raise DeployError(f"0x1break-install.py failed with exit code {rc}")
         info("Install finished.")
     elif ipa is None:
         # Needed to know which bundle/version to look for after relaunch.
@@ -555,7 +576,7 @@ def main(argv: list[str]) -> int:
     sock = netmuxd_socket()
     if not sock.exists():
         raise DeployError(
-            f"netmuxd socket not found: {sock}; run tools/israce-install.py once "
+            f"netmuxd socket not found: {sock}; run tools/0x1break-install.py once "
             "or omit --skip-install so the installer starts netmuxd"
         )
 
@@ -564,7 +585,7 @@ def main(argv: list[str]) -> int:
     info(f"Device: {udid} via {sock}")
 
     base_bundle = ipa_meta["bundle_id"] if ipa_meta else "com.nottelling.israce"
-    bundle_id, installed_version = find_israce_app(pmd3, sock, udid, base_bundle)
+    bundle_id, installed_version = find_break_app(pmd3, sock, udid, base_bundle)
     info(f"Installed bundle: {bundle_id} version={installed_version or '?'}")
     if (
         not args.skip_install
@@ -578,8 +599,8 @@ def main(argv: list[str]) -> int:
 
     launched = False
     if not args.skip_launch:
-        info("Launching/relaunching ISRace via pymobiledevice3 DVT...")
-        launch_israce(pmd3, sock, udid, bundle_id)
+        info("Launching/relaunching 0x1Break via pymobiledevice3 DVT...")
+        launch_break(pmd3, sock, udid, bundle_id)
         launched = True
 
     host: str
@@ -626,7 +647,7 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main(sys.argv[1:]))
     except DeployError as exc:
-        print(f"[israce-deploy] error: {exc}", file=sys.stderr)
+        print(f"[0x1break-deploy] error: {exc}", file=sys.stderr)
         raise SystemExit(1)
     except KeyboardInterrupt:
         raise SystemExit(130)

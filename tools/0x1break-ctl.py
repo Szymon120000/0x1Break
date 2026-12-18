@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Remote control and log client for ISRace v3.4+.
+"""Remote control and log client for 0x1Break.
 
 The app listens on TCP port 23230 while it is open in the foreground and
-advertises ``_israce._tcp`` over Bonjour.  This client can run any of the
+advertises ``_0x1break._tcp`` over Bonjour.  This client can run any of the
 built-in checks and stream the app's log back to the workstation without
 manual copy/paste.
 
 Examples:
-    ./tools/israce-ctl.py --host <iphone-ip> info
-    ./tools/israce-ctl.py --host <iphone-ip> run sanity
-    ./tools/israce-ctl.py --host <iphone-ip> run live
-    ./tools/israce-ctl.py --host <iphone-ip> run stale
-    ./tools/israce-ctl.py --host <iphone-ip> run v33 32
-    ./tools/israce-ctl.py --host <iphone-ip> log --tail 2000
+    ./tools/0x1break-ctl.py --host <iphone-ip> info
+    ./tools/0x1break-ctl.py --host <iphone-ip> run sanity
+    ./tools/0x1break-ctl.py --host <iphone-ip> run live
+    ./tools/0x1break-ctl.py --host <iphone-ip> run stale
+    ./tools/0x1break-ctl.py --host <iphone-ip> run v33 32
+    ./tools/0x1break-ctl.py --host <iphone-ip> log --tail 2000
 
-Without --host the client tries Bonjour/avahi discovery of _israce._tcp and
-then $ISRACE_HOST.
+Without --host the client tries Bonjour/avahi discovery of _0x1break._tcp
+(falling back to legacy _israce._tcp) and then $OX1BREAK_HOST (or $ISRACE_HOST).
 """
 
 from __future__ import annotations
@@ -42,67 +42,70 @@ def log_size_from(host: str, port: int, timeout: float) -> int:
 
 
 def discover(timeout: float = 4.0) -> tuple[str, int] | None:
-    """Resolve the first advertised _israce._tcp service via avahi-browse."""
+    """Resolve the first advertised _0x1break._tcp (or legacy _israce._tcp) service."""
     exe = shutil.which("avahi-browse")
     if not exe:
         return None
-    try:
-        proc = subprocess.run(
-            [exe, "-rt", "_israce._tcp"],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    records: list[dict[str, str]] = []
-    cur: dict[str, str] = {}
-    for raw in proc.stdout.splitlines():
-        line = raw.strip()
-        if line.startswith("="):
-            if cur:
-                records.append(cur)
-            cur = {}
-            continue
-        m = re.match(r"address = \[([^\]]+)\]", line)
-        if m:
-            cur["address"] = m.group(1)
-            continue
-        m = re.match(r"port = \[([^\]]+)\]", line)
-        if m:
-            cur["port"] = m.group(1)
-            continue
-        m = re.match(r"hostname = \[([^\]]+)\]", line)
-        if m:
-            cur["hostname"] = m.group(1)
-    if cur:
-        records.append(cur)
-    if not records:
-        return None
-    # Prefer IPv4 when both A and AAAA records were returned.
-    records.sort(key=lambda r: 1 if ":" in r.get("address", "") else 0)
-    for rec in records:
-        addr = rec.get("address")
-        if not addr:
-            continue
+    for service in ("_0x1break._tcp", "_israce._tcp"):
         try:
-            port = int(rec.get("port", DEFAULT_PORT))
-        except ValueError:
-            port = DEFAULT_PORT
-        return addr, port
+            proc = subprocess.run(
+                [exe, "-rt", service],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        records: list[dict[str, str]] = []
+        cur: dict[str, str] = {}
+        for raw in proc.stdout.splitlines():
+            line = raw.strip()
+            if line.startswith("="):
+                if cur:
+                    records.append(cur)
+                cur = {}
+                continue
+            m = re.match(r"address = \[([^\]]+)\]", line)
+            if m:
+                cur["address"] = m.group(1)
+                continue
+            m = re.match(r"port = \[([^\]]+)\]", line)
+            if m:
+                cur["port"] = m.group(1)
+                continue
+            m = re.match(r"hostname = \[([^\]]+)\]", line)
+            if m:
+                cur["hostname"] = m.group(1)
+        if cur:
+            records.append(cur)
+        if not records:
+            continue
+        # Prefer IPv4 when both A and AAAA records were returned.
+        records.sort(key=lambda r: 1 if ":" in r.get("address", "") else 0)
+        for rec in records:
+            addr = rec.get("address")
+            if not addr:
+                continue
+            try:
+                port = int(rec.get("port", DEFAULT_PORT))
+            except ValueError:
+                port = DEFAULT_PORT
+            return addr, port
     return None
 
 
 def resolve_target(args: argparse.Namespace) -> tuple[str, int]:
-    host = args.host or os.environ.get("ISRACE_HOST")
-    port = args.port or int(os.environ.get("ISRACE_PORT", str(DEFAULT_PORT)))
+    host = args.host or os.environ.get("OX1BREAK_HOST") or os.environ.get("ISRACE_HOST")
+    port = args.port or int(
+        os.environ.get("OX1BREAK_PORT") or os.environ.get("ISRACE_PORT") or DEFAULT_PORT
+    )
     if host:
         return host, port
     found = discover()
     if found:
         return found
     raise CtlError(
-        "no ISRace control server found; pass --host <iphone-ip> or set ISRACE_HOST"
+        "no 0x1Break control server found; pass --host <iphone-ip> or set OX1BREAK_HOST"
     )
 
 
@@ -115,7 +118,7 @@ def open_socket(host: str, port: int, timeout: float, retries: int = 0) -> socke
             last = exc
             if attempt < retries:
                 time.sleep(0.4)
-    raise CtlError(f"cannot connect to ISRace at {host}:{port}: {last}")
+    raise CtlError(f"cannot connect to 0x1Break at {host}:{port}: {last}")
 
 
 def read_all(sock: socket.socket) -> bytes:
@@ -287,7 +290,7 @@ def cmd_run(args: argparse.Namespace, host: str, port: int) -> int:
     offset = int(initial.get("log_size", "0"))
     if initial.get("busy") == "1":
         print(
-            f"[israce-ctl] run already active: {initial.get('running', '?')} "
+            f"[0x1break-ctl] run already active: {initial.get('running', '?')} "
             f"({initial.get('elapsed_ms', '?')} ms); not starting another",
             file=sys.stderr,
         )
@@ -297,9 +300,9 @@ def cmd_run(args: argparse.Namespace, host: str, port: int) -> int:
         command += f" {args.arg}"
     resp = request_text(command, host, port, args.timeout, args.retries).strip()
     if not resp.startswith("OK STARTED"):
-        print(f"[israce-ctl] {resp}", file=sys.stderr)
+        print(f"[0x1break-ctl] {resp}", file=sys.stderr)
         return 1
-    print(f"[israce-ctl] {resp}", file=sys.stderr, flush=True)
+    print(f"[0x1break-ctl] {resp}", file=sys.stderr, flush=True)
 
     started = time.monotonic()
     deadline = started + args.run_timeout
@@ -318,10 +321,10 @@ def cmd_run(args: argparse.Namespace, host: str, port: int) -> int:
             break
         time.sleep(args.interval)
     if not idle_seen:
-        print(f"[israce-ctl] timed out after {args.run_timeout:.0f}s waiting for {args.name}", file=sys.stderr)
+        print(f"[0x1break-ctl] timed out after {args.run_timeout:.0f}s waiting for {args.name}", file=sys.stderr)
         return 2
     elapsed = time.monotonic() - started
-    print(f"[israce-ctl] {args.name} finished after {elapsed:.2f}s (log offset={offset})", file=sys.stderr)
+    print(f"[0x1break-ctl] {args.name} finished after {elapsed:.2f}s (log offset={offset})", file=sys.stderr)
     return 0
 
 
@@ -343,7 +346,7 @@ def cmd_watch(args: argparse.Namespace, host: str, port: int) -> int:
         offset = args.offset
     else:
         offset = int(info(host, port, args.timeout, args.retries).get("log_size", "0"))
-    print(f"[israce-ctl] following log from offset {offset} (Ctrl-C to stop)", file=sys.stderr)
+    print(f"[0x1break-ctl] following log from offset {offset} (Ctrl-C to stop)", file=sys.stderr)
     try:
         while True:
             offset, _ = drain_log(offset, host, port, timeout=args.timeout, retries=args.retries)
@@ -358,8 +361,8 @@ def cmd_raw(args: argparse.Namespace, host: str, port: int) -> int:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="ISRace v3.4 remote control/log client")
-    parser.add_argument("-H", "--host", default=None, help="iPhone IPv4/hostname (default: Bonjour discover or $ISRACE_HOST)")
+    parser = argparse.ArgumentParser(description="0x1Break remote control/log client")
+    parser.add_argument("-H", "--host", default=None, help="iPhone IPv4/hostname (default: Bonjour discover or $OX1BREAK_HOST / legacy $ISRACE_HOST)")
     parser.add_argument("-p", "--port", type=int, default=None, help=f"control port (default {DEFAULT_PORT})")
     parser.add_argument("--timeout", type=float, default=15.0, help="per-request network timeout in seconds (default 15)")
     parser.add_argument("--run-timeout", type=float, default=600.0, help="maximum seconds for 'run' to finish (default 600)")
@@ -371,7 +374,7 @@ def main(argv: list[str]) -> int:
     sub.add_parser("status", help="show busy/running state")
 
     p_run = sub.add_parser("run", help="start a check and stream its log until idle")
-    p_run.add_argument("name", help="sanity, live, stale, nosenders, nosenders-base, timing, sweep, hold, early, v33, race, retain, preempt")
+    p_run.add_argument("name", help="sanity, live, stale, nosenders, nosenders-base, timing, sweep, hold, early, v33, ave, race, retain, preempt")
     p_run.add_argument("arg", nargs="?", type=int, default=None, help="optional integer argument (attempts/iterations)")
     p_run.add_argument("--interval", type=float, default=0.15, help="poll interval in seconds")
 
@@ -403,7 +406,7 @@ def main(argv: list[str]) -> int:
         }
         return handlers[args.command](args, host, port)
     except CtlError as exc:
-        print(f"[israce-ctl] error: {exc}", file=sys.stderr)
+        print(f"[0x1break-ctl] error: {exc}", file=sys.stderr)
         return 1
     except BrokenPipeError:
         return 0
