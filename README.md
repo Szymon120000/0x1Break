@@ -145,11 +145,14 @@ are reused automatically when present. Never commit `login.txt` (it is in
 `.gitignore`).
 
 Verified on 2026-12-18: `ISRace-3.3.ipa`, `ISRace-3.4.ipa`,
-`ISRace-3.5.ipa`, and `ISRace-3.6.ipa` were each signed and installed over Wi-Fi on the physical
-iPhone 15 Pro Max (iOS 27.0.1); Splice reports the app healthy with a 7-day
-development profile. `0x1Break-0.1.ipa` keeps the same bundle identifier
-(`com.nottelling.israce`) for an in-place upgrade and targets the same
-Splice-renamed bundle `com.nottelling.israce.<TEAM_ID>`. Apple did not prompt for 2FA on the 2026-12-18 installs,
+`ISRace-3.5.ipa`, `ISRace-3.6.ipa`, and `0x1Break-0.1.ipa` were each signed and
+installed over Wi-Fi on the physical iPhone 15 Pro Max (iOS 27.0.1); Splice
+reports the app healthy with a 7-day development profile. `0x1Break-0.1.ipa`
+keeps the same bundle identifier (`com.nottelling.israce`) for an in-place
+upgrade and targets the same Splice-renamed bundle
+`com.nottelling.israce.<TEAM_ID>`. After the in-place v0.1 install, the app was
+relaunched without reboot and passed Sanity, Live Oracle, and Stale Oracle (no
+hit) in that order over the remote control server. Apple did not prompt for 2FA on the 2026-12-18 installs,
 so the automated install path completed without manual input; the installer
 still supports interactive 2FA or `--twofa-fifo` when Apple requests it.
 
@@ -193,10 +196,10 @@ What it does:
 - Installer stdio is inherited, so interactive 2FA remains available when
   needed and `--twofa-fifo` is passed through for non-TTY automation.
 
-Verified on 2026-12-18 with v3.5 and v3.6: the wrapper installed the IPA over
-Wi-Fi, relaunched the renamed bundle via DVT, observed the expected
-`OK PONG version=...` from the control server, and ran `sanity,live,stale,v33`
-remotely, with no reboot or manual app open.
+Verified on 2026-12-18 with v3.5, v3.6, and 0x1Break v0.1: the wrapper installed
+the IPA over Wi-Fi, relaunched the renamed bundle via DVT, observed the expected
+`OK PONG version=...` from the control server, and ran `sanity,live,stale` (plus
+`v33` for the ISRace builds) remotely, with no reboot or manual app open.
 
 On the VM the helper is:
 
