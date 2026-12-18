@@ -925,3 +925,70 @@ v3.0–v3.2 no-more-senders race model.
     runs requested checks sequentially via `tools/israce-ctl.py`;
   - verified with v3.5: installed, relaunched, observed `OK PONG version=3.5`,
     and ran `sanity` remotely with no reboot or manual reopen.
+
+## 24. v3.6 — per-attempt sentinel-walker diagnostic (physical device)
+
+Goal: resolve the v3.5 ambiguity by directly observing when the victim's
+registry nodes are swept relative to the settle window and the held target
+calls. If held target calls were pre-`__ipc++` (uncounted), finalize could run
+and sweep the victim's nodes while they are starved; if they were counted past
+`__ipc++`, finalize would defer and the nodes would survive until those calls
+exited.
+
+Implementation (`exploit/israce/main.m`, Info.plist 3.6 / build 36):
+
+- Pressure hammers now use an invalid selector (`0x7fff`) instead of selector
+  17, keeping the same `CHECK`/`filterForTask`/`ipcEnter` path without growing
+  registry nodes or taking the root registry lock.
+- Per attempt, before spawning hammers: create a fresh surface, open a helper
+  UC, bind that surface ID to both victim and helper, register a victim-owned
+  sentinel node (`V33_SENT_TAG`) and a helper-owned control node (`V33_CTRL_TAG`)
+  with per-attempt keys.
+- During the settle window, repeatedly run the selector-14 lock / selector-15
+  unlock walker on the helper and classify wake notifications. Sentinel
+  presence marks the victim node as not yet swept; control presence proves the
+  walker/notification path is alive.
+- After hogs stop and target calls drain, take up to six more walker probes.
+- The post-run 512-UC reclaim spray, fresh-surface bind, and tag-filtered
+  `0x66xx` walker hit check are unchanged.
+
+Physical-device run (v3.6 installed over Wi-Fi, DVT relaunched, Sanity passed,
+Live Oracle passed, Stale Oracle no hit in 1 attempt):
+
+- v33 32 attempts: `calls=67734 ok=6121 cross=97 crossOk=48 prime=11
+  aftSetOk=11 stuck=0 maxFinal=6652us elapsed=376868us`; post-run walker
+  `lk=0x0 uk=0x0 tagged=0 other=0` -> no stale hit.
+- Attempt 4 (`cfg=3`, 12 targets, 10 hogs): `cross=12(p0 t12) ok=12 fail=0
+  prime=8`. Sentinel seen in all 43/43 settle probes (last at +6055us); post
+  probes `[1/1, 0/1, 0/1, 0/1, 0/1, 0/1]` show it was swept only after the held
+  calls finished (~6.4–6.65 ms). Attempt 5 (`cfg=0`, 4 targets, 8 hogs):
+  `cross=4(p0 t4) ok=4 prime=3`, sentinel 30/30 through settle (last at
+  +6054us), post `[0/1,...]` already swept right after drain.
+- In attempts without held target calls, the sentinel disappeared at probe
+  #2–#4, i.e. 86–598 us after close (usually ~200–300 us), matching the
+  asynchronous phase-2/phase-3 finalize/`stop`/`remove_by_owner` completion.
+- 8 of 32 attempts logged `v33 diag #n: unavailable`; the exact failing step
+  (surface creation, helper open, bind, initial probe) was not logged.
+
+Conclusion: the target calls that were frozen across settle in v3.5/v3.6 were
+already counted in `__ipc` (post-`__ipc++`), so `finalizeUserReferences` saw
+`__ipc != 0`, set `__ipcFinal=1`, and deferred `stop`/`remove_by_owner` until
+the calls exited. The orchestration did not capture a selector-17 caller in the
+uncounted pre-`__ipc++` gap, and no stale node survived.
+
+Next:
+
+1. Log the exact reason for `diag unavailable` and keep the diagnostic active
+   on every attempt.
+2. Determine which pre-`__ipc++` step is guaranteed to stall a target: outer
+   lookup/`CHECK` (0xa90b25c vtable retain), `filterForTask` slow path/lock,
+   optional `io_filter_applier`, or OOL descriptor setup. OOL still cannot be
+   used with selector 17's fixed 24-byte input check, so focus on creating a
+   reliably long `filterLock` wait (or another pre-`__ipc++` blocking point)
+   while keeping target calls' `__ipc` count at zero through the sweep.
+3. For the next run, verify whether any target call's measured final-call window
+   overlaps the sentinel disappearance time. A win requires sentinel swept
+   and that call still in flight, then `register` after the sweep.
+
+Build: `ISRace-3.6.ipa`, 56,370 bytes, SHA-256
+`c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912`.
