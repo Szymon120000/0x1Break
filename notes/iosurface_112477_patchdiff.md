@@ -814,3 +814,33 @@ v3.0–v3.2 no-more-senders race model.
   `build/ISRace-3.3.ipa`, SHA-256
   `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
 - Status: built, published to GitHub release `v3.3`, device/VM run pending.
+
+
+## 21. v3.4 — remote control and log streaming
+
+- The first physical-device v3.3 run (`ISRace-3.3.ipa` installed over Wi-Fi on
+  2026-12-18) produced **no hit**. Because manual copy/paste of `israce.log` is
+  slow for iterating the narrow normal-close window, v3.4 keeps the v3.3
+  `runV33Race(32)` experiment unchanged and adds an in-app remote control and
+  log server (`ISRace-3.4.ipa`, Info.plist 3.4 / build 34).
+- While the app is foregrounded it listens on TCP `0.0.0.0:23230` and
+  advertises Bonjour `_israce._tcp.`; Info.plist declares
+  `NSLocalNetworkUsageDescription` and `NSBonjourServices`. The listener and
+  per-connection handler threads are plain POSIX sockets; commands are
+  dispatched to the main queue and go through the same `runNamed:block:`
+  busy-guarded execution path as the UI buttons.
+- Line protocol: `PING`, `INFO`, `STATUS`, `RUN <name> [arg]`, `LOG <offset>
+  [maxbytes]`, `HELP`, `QUIT`. `LOG` returns a header line
+  `OK LOG offset=<off> total=<total> len=<len>` followed by the exact bytes
+  read from `Documents/israce.log` (fsynced by `appendLog`). `RUN` names map to
+  `sanity`, `live`, `stale`, `nosenders`, `nosenders-base`, `timing`, `sweep`,
+  `hold`, `early`, `v33`/`v34`, `race`, `retain`, `preempt`; a second run is
+  rejected with `ERR BUSY`.
+- Host client `tools/israce-ctl.py` supports Bonjour discovery via
+  `avahi-browse` or `--host`, `info`/`status`/`ping`, `run <name> [arg]` (polls
+  the log from the pre-run offset and prints new bytes live until idle),
+  `log [--tail N]`, `watch`, and `raw`. Protocol/parser behavior was verified
+  against a local mock server.
+- `ISRace-3.4.ipa` was signed locally and installed over Wi-Fi on the physical
+  iPhone 15 Pro Max (2026-12-18); device launch/remote handshake verification
+  is the next step.

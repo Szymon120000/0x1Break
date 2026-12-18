@@ -6,7 +6,7 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet (v3.3).**
+> **Status: work in progress — no kernel read/write yet (v3.4).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
 > The v3.2 physical-device run disproved the v3.0/v3.1 no-more-senders race:
@@ -17,9 +17,11 @@ and rejecting later `register` calls for that owner under the same root lock.
 > (a small, uncounted pre-`__ipc` gap); v3.2 timing instrumentation measured
 > that path and confirmed no stale node. v3.3 adds a dedicated normal-close
 > scheduling race experiment (`9. V33 Close Window`) around that window, with
-> per-attempt QoS pressure/hog orchestration and stale-hit detection; it is built
-> and awaiting device/VM results. It does **not** yet contain a working
-> kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
+> per-attempt QoS pressure/hog orchestration and stale-hit detection. The first
+> physical-device v3.3 run produced no hit; v3.4 keeps the same experiment and
+> adds an on-device TCP control/log server plus a host client so checks can be
+> run and logs read remotely while the app is open. It does **not** yet contain
+> a working kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
 > documents both what worked and every hypothesis that failed, so the next step
 > does not repeat dead ends.
 
@@ -39,7 +41,7 @@ diagnostic IPAs are attached to GitHub Releases:
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
 6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v3.3)](#experiment-history-v01--v33)
+7. [Experiment history (v0.1 → v3.4)](#experiment-history-v01--v34)
 8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 9. [Repository layout](#repository-layout)
 10. [Current blockers and next steps](#current-blockers-and-next-steps)
@@ -52,7 +54,7 @@ diagnostic IPAs are attached to GitHub Releases:
 
 Prebuilt signed diagnostic builds are available on the
 [Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
-`v3.3` (`ISRace-3.3.ipa`). To build from source, the app is a plain Theos
+`v3.4` (`ISRace-3.4.ipa`). To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
 `IOKit`, `IOSurface`, and `CoreFoundation`.
 
@@ -502,6 +504,43 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 | 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
 | 9 | `9. V33 Close Window` | `runV33Race(32)` | v3.3 normal-close lookup/`CHECK()` → `__ipc++` window race. Per attempt (32, cycling 4 QoS/hog variants): open a victim, run low-QoS selector-17 target hammer(s) while quiet, then make `USER_INITIATED` pressure hammers and mid-QoS CPU hogs runnable, close the victim at `USER_INTERACTIVE`, hold the target(s) off-CPU for a 3–5 ms settle window while pressure calls drain and the kernel finalize/`stop`/`remove_by_owner` sweep runs, release hogs, record cross-close/final-call timings, then after the loop spray 512 replacement UCs, create a fresh surface, bind it, trigger the selector-14/15 walker, and drain notifications for this run's tag range (`0x66xx`) looking for a stale hit. |
 
+### Remote control and live log access (v3.4+)
+
+While ISRace is open in the foreground it listens on TCP port **23230**
+(`0.0.0.0`) and advertises `_israce._tcp` over Bonjour. The control protocol is
+newline-delimited plain text; every connection runs in its own thread and no
+authentication is used, so treat the port as lab-LAN-only (do not expose it to
+an untrusted network). On first launch iOS may ask for Local Network permission;
+allow it so both Bonjour and the listener are reachable.
+
+From the workstation use `tools/israce-ctl.py` (auto-discovers the Bonjour
+service, or pass `--host <iphone-ip>` / set `ISRACE_HOST`):
+
+```sh
+./tools/israce-ctl.py --host <iphone-ip> info
+./tools/israce-ctl.py --host <iphone-ip> run sanity
+./tools/israce-ctl.py --host <iphone-ip> run live
+./tools/israce-ctl.py --host <iphone-ip> run stale
+./tools/israce-ctl.py --host <iphone-ip> run v33 32
+./tools/israce-ctl.py --host <iphone-ip> log --tail 4000
+./tools/israce-ctl.py --host <iphone-ip> watch
+```
+
+`run` starts the same named check as the UI button (`sanity`, `live`, `stale`,
+`nosenders`, `nosenders-base`, `timing`, `sweep`, `hold`, `early`, `v33`/`v34`,
+`race`, `retain`, `preempt`; optional integer argument overrides
+attempts/iterations), rejects a second run while one is active, and streams the
+new log bytes to stdout until the app reports idle again.
+
+Raw TCP commands (usable with `nc`): `PING`, `INFO`, `STATUS`,
+`RUN <name> [arg]`, `LOG <offset> [maxbytes]`, `HELP`, `QUIT`. `LOG` replies
+with a header line `OK LOG offset=<off> total=<total> len=<len>` followed by
+the exact requested bytes. The app writes every line to
+`Documents/israce.log` and fsyncs it, so the remote log and on-device log stay
+identical. Commands are queued onto the main thread and executed through the
+same busy-guarded path as button presses; the log file is truncated on each app
+launch.
+
 ### Reading output
 
 - `helperpre=16384/16384 (...us)` — helper registry filled; each selector-17
@@ -573,7 +612,7 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 
 ---
 
-## Experiment history (v0.1 → v3.3)
+## Experiment history (v0.1 → v3.4)
 
 Builds `ISRace-0.1.ipa` through `ISRace-3.3.ipa` are retained under `build/` and
 the latest diagnostic builds are attached to GitHub Releases. The milestones below
@@ -1010,13 +1049,14 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.3
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.4
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
     ├── vmtool.py                  # vsock RPC helper for VM tests
     ├── monitor.c                  # fast host registry poller
     ├── israce-install.py          # Wi-Fi local-signing sideload installer
+    ├── israce-ctl.py              # v3.4 remote control/log client
     ├── libsecret_noop.c           # no-persistence libsecret shim source
     └── certs/AppleRootCA.pem      # verified Apple Root CA for GSA TLS
 ```
@@ -1026,11 +1066,11 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v3.3, including the corrected patch diff
+reverse-engineering notes through v3.4, including the corrected patch diff
 (sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
-experiments, the v3.0–v3.2 no-more-senders work, and the v3.3 normal-close
-window experiment; this README summarizes the
-same arc.
+experiments, the v3.0–v3.2 no-more-senders work, the v3.3 normal-close
+window experiment, and the v3.4 remote control/log server; this README
+summarizes the same arc.
 
 ---
 
@@ -1043,7 +1083,7 @@ same arc.
    in-flight MIG calls hold send rights until their handlers return, so
    `iokit_connect_no_senders`/`clientDied`/`clientClose` cannot run while a
    selector-17 caller is still in flight. Device v3.2 confirmed this.
-2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3, built, untested).**
+2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3/v3.4, first v3.3 device run no hit).**
    A caller that passed the outer port lookup/retain (`0xa90b25c` vtable retain)
    and MIG size/`CHECK()` checks but has not reached `callExternalMethod()`'s
    `ldadd` (`0xaf6c398`) is invisible to phase 2's zero check. If phase 2 runs
@@ -1052,7 +1092,9 @@ same arc.
    threads/attempts, QoS/CPU hogs, or `filterLock` contention can hold a caller
    there long enough. `runV33Race` (button 9) now implements the scheduling/QoS/hog
    race with per-attempt cross/prime instrumentation and 0x66xx stale-hit detection;
-   run it after reboot and the oracle checks. OOL `withAddressRange` is still unusable for selector 17
+   run it after reboot and the oracle checks. v3.4 adds remote command/log access
+   (`tools/israce-ctl.py`) while the app is open so the test loop can be driven
+   from the workstation. OOL `withAddressRange` is still unusable for selector 17
    (slow success makes dispatch reject; fast failure returns immediately);
    `filterForTask` was disassembled — it takes per-UC `filterLock` (UC+200) and
    walks `reserved->filterPolicies`, while kernel symbols contain
@@ -1071,9 +1113,11 @@ same arc.
    for testing; the VM remains the first choice when stable. Always reboot the
    phone before fresh race tests to clear old registry nodes, then run
    **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, then the new **9. V33 Close
-   Window** experiment and (optionally) 5. NoSenders base as a regression check; send back
-   `israce.log`. Send a new IPA only when asking for device results, and update
-   Releases after every meaningful change.
+   Window** experiment and (optionally) 5. NoSenders base as a regression check.
+   With v3.4+ and the app open, run and read the log remotely via
+   `tools/israce-ctl.py` (for example `run sanity`, `run live`, `run stale`,
+   `run v33 32`); otherwise send `israce.log`. Send a new IPA only when asking
+   for device results, and update Releases after every meaningful change.
 
 ---
 
@@ -1081,6 +1125,8 @@ same arc.
 
 GitHub Releases (recommended downloads):
 
+- **v3.4** — https://github.com/Szymon120000/ISRace/releases/tag/v3.4
+  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp`; host client `tools/israce-ctl.py`)
 - **v3.3** — https://github.com/Szymon120000/ISRace/releases/tag/v3.3
   (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; run pending)
 - **v3.2** — https://github.com/Szymon120000/ISRace/releases/tag/v3.2
@@ -1102,7 +1148,8 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
 | `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; device run complete (no-more-senders race disproved) |
-| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); signed over Wi-Fi and installed on device 2026-12-18, functional run pending |
+| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); first device run no hit |
+| `build/ISRace-3.4.ipa` | `0b724d0593b697cdae1c42cbcdc10c7e083e22771817d676f6fa7a465bf6ccd5` | v3.4 = v3.3 race + remote TCP control/log server (`:23230`, Bonjour `_israce._tcp`) and host client `tools/israce-ctl.py`; installed over Wi-Fi 2026-12-18 |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments. Release assets are the recommended
