@@ -6,7 +6,7 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: work in progress — no kernel read/write yet (v3.2).**
+> **Status: work in progress — no kernel read/write yet (v3.3).**
 > ISRace currently proves the notification/walker pipeline end to end and measures
 > teardown timing, port lifetime, and registry-node lifetime under race attempts.
 > The v3.2 physical-device run disproved the v3.0/v3.1 no-more-senders race:
@@ -14,8 +14,11 @@ and rejecting later `register` calls for that owner under the same root lock.
 > `no-senders` teardown cannot begin while selector-17 callers are still in
 > flight. The remaining candidate window is on the normal `IOServiceClose` path
 > between the outer lookup/`CHECK()` and `callExternalMethod()`'s `__ipc++`
-> (a small, uncounted pre-`__ipc` gap); v3.2 timing instrumentation also measured
-> that gap and confirmed no stale node yet. It does **not** yet contain a working
+> (a small, uncounted pre-`__ipc` gap); v3.2 timing instrumentation measured
+> that path and confirmed no stale node. v3.3 adds a dedicated normal-close
+> scheduling race experiment (`9. V33 Close Window`) around that window, with
+> per-attempt QoS pressure/hog orchestration and stale-hit detection; it is built
+> and awaiting device/VM results. It does **not** yet contain a working
 > kernel read/write primitive, KASLR leak, or jailbreak payload. The repo
 > documents both what worked and every hypothesis that failed, so the next step
 > does not repeat dead ends.
@@ -36,7 +39,7 @@ diagnostic IPAs are attached to GitHub Releases:
 4. [Kernel internals](#kernel-internals)
 5. [Exploit strategy and why it is hard](#exploit-strategy-and-why-it-is-hard)
 6. [The ISRace app](#the-israce-app)
-7. [Experiment history (v0.1 → v3.2)](#experiment-history-v01--v32)
+7. [Experiment history (v0.1 → v3.3)](#experiment-history-v01--v33)
 8. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 9. [Repository layout](#repository-layout)
 10. [Current blockers and next steps](#current-blockers-and-next-steps)
@@ -49,7 +52,7 @@ diagnostic IPAs are attached to GitHub Releases:
 
 Prebuilt signed diagnostic builds are available on the
 [Releases](https://github.com/Szymon120000/ISRace/releases) page; the latest is
-`v3.2` (`ISRace-3.2.ipa`). To build from source, the app is a plain Theos
+`v3.3` (`ISRace-3.3.ipa`). To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`, `Foundation`,
 `IOKit`, `IOSurface`, and `CoreFoundation`.
 
@@ -64,7 +67,7 @@ To package the debug build as an IPA:
 cd ../..
 rm -rf build/ipa_stage
 mkdir -p build/ipa_stage/Payload
-cp -R exploit/israce/.theos/_/Applications/ISRace.app build/ipa_stage/Payload/ISRace.app
+cp -R exploit/israce/.theos/obj/debug/ISRace.app build/ipa_stage/Payload/ISRace.app
 cd build/ipa_stage
 zip -qry ../ISRace-X.Y.ipa Payload
 ```
@@ -92,8 +95,11 @@ Files app. On a fresh test session, run **1. Sanity**, then **2. Live Oracle**,
 then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ race tests to clear
 stale registry nodes left by earlier attempts. For the new no-more-senders
 experiment, reboot first and run **5. NoSenders base** before **4. NoSenders
-race**. On a fresh VM boot, run **7. Hold helpers** before starting host-side
-monitoring so the registry root and page tables can be located.
+race**. For the v3.3 normal-close window test, reboot first, run **1. Sanity →
+2. Live Oracle → 3. Stale Oracle**, then **9. V33 Close Window** (optionally
+followed by **5. NoSenders base** as a regression check). On a fresh VM boot,
+run **7. Hold helpers** before starting host-side monitoring so the registry root
+and page tables can be located.
 
 ---
 
@@ -424,7 +430,7 @@ What has **not** been achieved:
 
 ## The ISRace app
 
-`exploit/israce/main.m` is a single-file UIKit app with eight buttons. All test
+`exploit/israce/main.m` is a single-file UIKit app with nine buttons. All test
 code runs on a background queue; buttons are disabled until the current test ends.
 The log is streamed to the text view and written to `Documents/israce.log`.
 
@@ -441,6 +447,7 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
 | 6 | `6. Teardown timing` | `runTeardownTiming` | Measures selector-17 scan latency as a probe for how long the registry list is and when `remove_by_owner` shortens it after close. |
 | 7 | `7. Hold helpers` | `runHoldHelpers` | v3.1: opens one persistent helper UC and registers 256 sequential-key nodes (tag `0x7777`) so host tools can locate the VM registry root/page tables on a fresh boot. The older `runSweep` source remains compiled but this button no longer calls it. |
 | 8 | `8. Storm timeline` | `runEarlyWalker` | The main timeline instrument. Prefills a helper UC with 16,384 nodes, opens a victim, hammers selector 17 from 64 threads, closes victim, starts an 896-UC reclaim storm at the end of waiter drain, creates a fresh surface before the storm, binds all 896 replacements, triggers walker, and reports drain/reclaim/bind/walker timings and any marked hits. Intentionally leaks UCs; relaunching the app clears them. |
+| 9 | `9. V33 Close Window` | `runV33Race(32)` | v3.3 normal-close lookup/`CHECK()` → `__ipc++` window race. Per attempt (32, cycling 4 QoS/hog variants): open a victim, run low-QoS selector-17 target hammer(s) while quiet, then make `USER_INITIATED` pressure hammers and mid-QoS CPU hogs runnable, close the victim at `USER_INTERACTIVE`, hold the target(s) off-CPU for a 3–5 ms settle window while pressure calls drain and the kernel finalize/`stop`/`remove_by_owner` sweep runs, release hogs, record cross-close/final-call timings, then after the loop spray 512 replacement UCs, create a fresh surface, bind it, trigger the selector-14/15 walker, and drain notifications for this run's tag range (`0x66xx`) looking for a stale hit. |
 
 ### Reading output
 
@@ -491,12 +498,31 @@ Version label: top-right `ISRace vX.Y` from `Info.plist`
   trigger surface).
 - `hold: uc=... reg=256/256 tag=7777 open_dur=... reg_dur=... total=...` —
   v3.1 persistent helper setup with v3.2 timings.
+- `v33 #n/32 cfg=<idx>(t<targets> q<targetQoS> p<pressure> h<hogs> hq<hogQoS>
+  settle=<us>us) open=... warm=... spawn=... close=<us>(0x<kr>)
+  calls=... ok=... avg=... max=... cross=... ok=... fail=... prime=...
+  aftSetOk=... stuck=... drain=...` — per-attempt v3.3 summary. `cross`
+  counts hammer calls overlapping `IOServiceClose` (`start < closeStart &&
+  end > closeEnd`); `crossOk` are successful cross calls; `prime` are
+  successful calls that also completed after the settle timestamp (late
+  registrations); `aftSetOk` counts any successful call completing after the
+  settle timestamp; `stuck` means the 200 ms drain timeout expired. Top-3
+  longest final calls are logged (`v33 topN: ... start=...us end=...us`) when
+  `prime>0`, `crossFail>0`, or a final call exceeded 1 ms.
+- `v33 loop: done=... calls=... cross=... crossOk=... prime=... stuck=...
+  maxFinal=... elapsed=...` — aggregate across attempts; `v33 spray:`,
+  `v33 bind:`, `v33 walker: lk=... uk=... tagged=... other=...` follow.
+- `*** V33 STALE HIT tag=0x... seq=0x... attempt=#n ***` plus
+  `*** STALE HIT refs: <5 qwords> ***` is the v3.3 race-stage success signal
+  (a tag in this run's `0x66xx` range returned by the post-cleanup walker,
+  proving a node registered after the sweep and its owner was reclaimed by a
+  bound replacement UC).
 
 ---
 
-## Experiment history (v0.1 → v3.2)
+## Experiment history (v0.1 → v3.3)
 
-Builds `ISRace-0.1.ipa` through `ISRace-3.2.ipa` are retained under `build/` and
+Builds `ISRace-0.1.ipa` through `ISRace-3.3.ipa` are retained under `build/` and
 the latest diagnostic builds are attached to GitHub Releases. The milestones below
 are the documented iterations.
 
@@ -781,6 +807,42 @@ v3.0–v3.2 results — teardown timing out until all callers exited, no stale h
 are exactly what the send-right ordering predicts. v3.3 moves to the normal
 `IOServiceClose` lookup/`CHECK()` → `callExternalMethod()` `__ipc++` gap.
 
+### v3.3 — normal-close lookup/`CHECK()` → `__ipc++` window race
+
+v3.3 is the first experiment targeting the genuine remaining normal-close
+window. It keeps the victim registry empty (no prefill) so any teardown sweep
+completes quickly, and tries to freeze a selector-17 caller after the outer
+lookup/`CHECK()` retain and before `callExternalMethod()`'s `__ipc++` ldadd
+while `IOServiceClose` drives phase 2/finalize/`stop`/`remove_by_owner`.
+
+- `runV33Race(32)` (button **9. V33 Close Window**) runs 32 attempts cycling 4
+  scheduler variants (`nt`, `np`, `nh`, target QoS, hog QoS, settle µs):
+  `(1,16,6,BACKGROUND,UTILITY,3000)`, `(1,24,8,BACKGROUND,UTILITY,5000)`,
+  `(2,16,6,BACKGROUND,UTILITY,3000)`, `(1,16,6,UTILITY,DEFAULT,3000)`.
+- Per attempt: open a fresh victim UC; run low-QoS selector-17 target hammer(s)
+  with a unique `0x66xx` tag while quiet for ~600 µs; create `USER_INITIATED`
+  pressure selector-17 hammers plus mid-QoS busy-loop hogs so the target can be
+  preempted at an arbitrary instruction; call `IOServiceClose` at
+  `USER_INTERACTIVE`; set stop; starve the target(s) with the hogs for the
+  3–5 ms settle window while pressure hammers drain and the kernel terminate
+  worker finalizes/`stop`s and sweeps the registry; stop/join hogs; wait up to
+  200 ms for hammer threads to exit.
+- Per attempt logs `cfg`, open/warm/spawn/close/drain durations, call/ok counts,
+  avg/max selector-17 latency, `cross`/`crossOk`/`crossFail` (calls spanning
+  close), `prime` (successful calls finishing after the settle timestamp),
+  `aftSetOk`, `stuck`, and top-3 longest final calls with relative start/end
+  timestamps when interesting.
+- After all attempts: drain wake port, spray 512 replacement UCs, create one
+  fresh surface, bind it to every replacement, trigger the selector-14/15
+  walker, and drain notifications counting tags in this run's `0x66xx` range.
+  Success is `*** V33 STALE HIT tag=0x... seq=... attempt=#n ***` plus five
+  leaked qwords from `ref3..ref7`, logged as `*** STALE HIT refs: ... ***`.
+- Build: Info.plist 3.3 / build 33; `build/ISRace-3.3.ipa`, SHA-256
+  `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
+  Release asset: `v3.3`
+  (`https://github.com/Szymon120000/ISRace/releases/tag/v3.3`).
+- Status: built and published; physical-device and VM run pending.
+
 **VM instability notes:** host memory pressure killed one VM instance via the
 OOM killer (relaunch now sets `oom_score_adj=-1000` and an 8 GiB host swapfile);
 one VM boot also hit an unrelated SEP entropy panic in `seputil`, and a later
@@ -890,7 +952,7 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
-│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.2
+│   └── iosurface_112477_patchdiff.md  # lab notebook through v3.3
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
@@ -903,9 +965,10 @@ Excluded by `.gitignore`: `exploit/israce/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v3.2, including the corrected patch diff
+reverse-engineering notes through v3.3, including the corrected patch diff
 (sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
-experiments, and the v3.0–v3.2 no-more-senders work; this README summarizes the
+experiments, the v3.0–v3.2 no-more-senders work, and the v3.3 normal-close
+window experiment; this README summarizes the
 same arc.
 
 ---
@@ -919,14 +982,16 @@ same arc.
    in-flight MIG calls hold send rights until their handlers return, so
    `iokit_connect_no_senders`/`clientDied`/`clientClose` cannot run while a
    selector-17 caller is still in flight. Device v3.2 confirmed this.
-2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3).**
+2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3, built, untested).**
    A caller that passed the outer port lookup/retain (`0xa90b25c` vtable retain)
    and MIG size/`CHECK()` checks but has not reached `callExternalMethod()`'s
    `ldadd` (`0xaf6c398`) is invisible to phase 2's zero check. If phase 2 runs
    finalize/`remove_by_owner` before that caller resumes, its `register` lands
    after the sweep. Need to test whether scheduler preemption, many hammer
    threads/attempts, QoS/CPU hogs, or `filterLock` contention can hold a caller
-   there long enough. OOL `withAddressRange` is still unusable for selector 17
+   there long enough. `runV33Race` (button 9) now implements the scheduling/QoS/hog
+   race with per-attempt cross/prime instrumentation and 0x66xx stale-hit detection;
+   run it after reboot and the oracle checks. OOL `withAddressRange` is still unusable for selector 17
    (slow success makes dispatch reject; fast failure returns immediately);
    `filterForTask` was disassembled — it takes per-UC `filterLock` (UC+200) and
    walks `reserved->filterPolicies`, while kernel symbols contain
@@ -944,8 +1009,8 @@ same arc.
 5. **Physical-device validation.** The physical iPhone 15 Pro Max is available
    for testing; the VM remains the first choice when stable. Always reboot the
    phone before fresh race tests to clear old registry nodes, then run
-   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, then the new v3.3 normal-close
-   experiment and (optionally) 5. NoSenders base as a regression check; send back
+   **1. Sanity → 2. Live Oracle → 3. Stale Oracle**, then the new **9. V33 Close
+   Window** experiment and (optionally) 5. NoSenders base as a regression check; send back
    `israce.log`. Send a new IPA only when asking for device results, and update
    Releases after every meaningful change.
 
@@ -955,8 +1020,10 @@ same arc.
 
 GitHub Releases (recommended downloads):
 
+- **v3.3** — https://github.com/Szymon120000/ISRace/releases/tag/v3.3
+  (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; run pending)
 - **v3.2** — https://github.com/Szymon120000/ISRace/releases/tag/v3.2
-  (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; pending device run)
+  (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; device run complete, no-more-senders race disproved)
 - **v3.1** — https://github.com/Szymon120000/ISRace/releases/tag/v3.1
   (`ISRace-3.1.ipa`, no-more-senders trigger + persistent helper for VM root discovery)
 - **v3.0** — https://github.com/Szymon120000/ISRace/releases/tag/v3.0
@@ -973,7 +1040,8 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-2.9.ipa` | `285afe4b6628e9b7250ca8995b84d966ce586df7321670dd7fa117d646ec6f33` | VM preempt race + hogs released after close; tested |
 | `build/ISRace-3.0.ipa` | `fa73f8292f01f8f55a3e34b7f9b6fed670faabe0945a0a90caf19ff0b4db3830` | v3.0 no-more-senders trigger + baseline; VM baseline tested |
 | `build/ISRace-3.1.ipa` | `16e0ef7311512af0a685ee5fccd8b1a575fa68dd2ceb2957de792df8abaf66f8` | v3.1 no-more-senders + persistent helper (`Hold helpers`); VM/device race pending |
-| `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; build verified, device/VM run pending |
+| `build/ISRace-3.2.ipa` | `5a8639df3e2e199fb190c20ab14c91a619d2a64dc762bc89fe77a53ab5dd3886` | v3.2 no-more-senders race/base with full microsecond timing instrumentation; device run complete (no-more-senders race disproved) |
+| `build/ISRace-3.3.ipa` | `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855` | v3.3 normal-close lookup/CHECK → `__ipc++` window race (32 attempts, QoS/hogs, 512-UC reclaim, 0x66xx stale-hit detection); build verified, device/VM run pending |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
 reproducibility of earlier experiments. Release assets are the recommended

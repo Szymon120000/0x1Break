@@ -780,3 +780,37 @@ v3.0–v3.2 no-more-senders race model.
   `__ipc++` gap (many hammer threads/repeated attempts, scheduler preemption via
   QoS/CPU hogs, optional filterLock contention), record whether any call executed
   `register` after close+finalize, and look for `*** STALE HIT ***`.
+
+
+## 20. v3.3 — normal-close lookup/`CHECK()` → `__ipc++` window experiment
+
+- Implemented `runV33Race(32)` behind a new button `9. V33 Close Window`
+  (`ISRace-3.3.ipa`, Info.plist 3.3 / build 33).
+- Drops the v3.2 prefill entirely: the victim registry starts empty so a
+  teardown `remove_by_owner` sweep is fast, and the race is purely about
+  delaying a selector-17 caller between the outer lookup/`CHECK()` retain and
+  `callExternalMethod()`'s `__ipc++`.
+- Per attempt cycles four variants of target hammer count/QoS, pressure hammer
+  count (`USER_INITIATED`), and mid-QoS busy hogs, with a 3–5 ms post-close
+  settle window during which target(s) are starved while pressure calls drain
+  and the kernel terminate worker runs finalize/`stop`/`remove_by_owner`.
+  Then hogs stop, all hammer threads are joined (200 ms timeout), and the
+  attempt logs:
+  - `cfg`, `open`, `warm`, `spawn`, `close` (and close return), `calls`, `ok`,
+    `avg`, `max`, `drain`;
+  - `cross`/`crossOk`/`crossFail`: hammer final calls overlapping
+    `IOServiceClose`;
+  - `prime`: successful final calls that also completed after the settle
+    timestamp; `aftSetOk`: all successful final calls after settle; `stuck`:
+    join timeout.
+  - Top-3 longest final calls with `start`/`end` relative to close.
+- After the 32 attempts, one 512-UC reclaim spray, fresh surface create, bind
+  all replacements, selector-14/15 walker trigger, and wake drain filtered to
+  the run's unique tag range `tagBase..tagBase+attempts` (base `0x6600` or
+  `0x6700` etc. per run). A hit logs `*** V33 STALE HIT tag=... seq=...
+  attempt=#n ***` and `*** STALE HIT refs: ... ***` with five qwords from
+  `ref3..ref7`.
+- Build verified from `exploit/israce/.theos/obj/debug/ISRace.app`:
+  `build/ISRace-3.3.ipa`, SHA-256
+  `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
+- Status: built, published to GitHub release `v3.3`, device/VM run pending.
