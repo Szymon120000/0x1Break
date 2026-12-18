@@ -10,12 +10,13 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: 0x1Break v0.2 — rebranded continuation of ISRace v3.6 with the 0x1Break app icon; no kernel read/write yet.**
-> 0x1Break (pronounced *oxibreak*) is the new project identity, with the app version
-> reset to **v0.1** (build 1) and **v0.2** (build 2, adds the 0x1Break app icon);
-> bundle id `com.nottelling.israce` is kept for in-place upgrades. The full ISRace
-> experiment history and released builds v0.1–v3.6 remain available in the git
-> history and Releases. The top-right app label is now `0x1Break v0.2`.
+> **Status: 0x1Break v0.2.2 (build 5) — no kernel read/write yet.**
+> 0x1Break (pronounced *oxibreak*) is the new project identity. The app version
+> history is **v0.1** (build 1, rebrand), **v0.2** (build 2, app icon),
+> **v0.2.1** (build 4, AVE probe opt-in) and **v0.2.2** (build 5, single-button
+> AVE UI). Bundle id `com.nottelling.israce` is kept for in-place upgrades.
+> GitHub Releases/tags were removed; earlier builds remain in the git history
+> and tracked `build/` directory. The top-right app label is now `0x1Break v0.2.2`.
 >
 > The IOSurfaceRootUserClient line of work (CVE-2026-112477) proved the
 > notification/walker pipeline end to end and measured teardown timing, but produced
@@ -25,16 +26,20 @@ and rejecting later `register` calls for that owner under the same root lock.
 > → `callExternalMethod`) has no identified attacker-tunable stall yet.
 >
 > **Confirmed kernel bug — CVE-2026-112705 (AppleAVE2).** Setting HEVC
-> `NumberOfTemporalLayers` fills `client+0x4678` with `w24` using an unchecked
-> do-while loop. On iPhone 15 Pro Max / iOS 27.0.1, `N = 16463` overwrites
-> `client+0x147b0` (surface-pool slot 0) with the low dword `1`; encode-path cleanup
-> then calls `AVE_SurfacePool::Uninit(0x1)` and panics on a write to `0x59`. This was
-> reproduced twice with identical static fault sites and register fingerprints at two
-> different KASLR slides (extracted panic strings in `notes/ave_panics/` and full
-> analysis below). Original discovery/reporting credit belongs to **Calif /
-> Chollima**; this repository only reproduces and independently analyzes the bug.
-> The primitive is a **fixed-start, fixed-value (1) fill only** — not arbitrary
-> read/write, not a controlled write value, with no KASLR leak and no SPTM bypass.
+> `NumberOfTemporalLayers` drives an unchecked `AVE_PSGen::Init` fill loop that
+> writes `N` dwords of the small computed value `w24` starting at `client+0x4678`.
+> `w24` depends on profile/DPB settings: the initial trigger profile produced
+> `w24 = 1`, and `HEVC_MainStill_4_0` produces `w24 = 0`. With `w24 = 1`,
+> `N = 16463` overwrites `client+0x147b0` (surface-pool slot 0) with `1`;
+> encode-path cleanup then calls `AVE_SurfacePool::Uninit(0x1)` and panics on a
+> write to `0x59` (reproduced twice with identical static fault sites at two
+> different KASLR slides; extracted panic strings are in `notes/ave_panics/`).
+> A second 2-entry fill loop writes `w24` into the 7284-byte SPS entries, and
+> `N = 20067` faults at the mapped limit `client+0x18000`. Original
+> discovery/reporting credit belongs to **Calif / Chollima**; this repository only
+> reproduces and independently analyzes the bug. The primitive is a
+> **fixed-start, small-constant fill** — not arbitrary read/write, with no
+> controlled pointer/value write, no KASLR leak and no SPTM bypass yet.
 >
 > This repository does **not** yet contain a working kernel read/write primitive,
 > KASLR leak, or jailbreak payload. It documents both what worked and every
@@ -43,8 +48,8 @@ and rejecting later `register` calls for that owner under the same root lock.
 The app was built for a personal device on iOS 27.0.1 and tested in a local
 `vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
 as well as by sideloading onto the physical iPhone 15 Pro Max. Prebuilt signed
-diagnostic IPAs are attached to GitHub Releases:
-`https://github.com/Szymon120000/0x1Break/releases`.
+diagnostic IPAs are tracked under `build/`; GitHub Releases and tags are no
+longer published.
 
 ---
 
@@ -61,20 +66,20 @@ diagnostic IPAs are attached to GitHub Releases:
 9. [VM testing and host-side tooling](#vm-testing-and-host-side-tooling)
 10. [Repository layout](#repository-layout)
 11. [Current blockers and next steps](#current-blockers-and-next-steps)
-12. [Build hashes, releases, and artifacts](#build-hashes-releases-and-artifacts)
+12. [Build hashes and artifacts](#build-hashes-and-artifacts)
 13. [Scope / responsible use](#scope--responsible-use)
 
 ---
 
 ## Quick start / building
 
-Prebuilt signed diagnostic builds are available on the
-[Releases](https://github.com/Szymon120000/0x1Break/releases) page; the latest is
-**0x1Break v0.2** (`0x1Break-0.2.ipa`). The legacy ISRace releases through v3.6
-remain available for the IOSurfaceRootUserClient experiments. To build from
-source, the app is a plain Theos application (`arm64`, iOS 15.0 deployment
-target) linking `UIKit`, `Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`,
-`VideoToolbox`, `CoreMedia`, and `CoreVideo`.
+Prebuilt signed diagnostic builds are tracked under `build/`; the latest is
+**0x1Break v0.2.2** (`build/0x1Break-0.2.2.ipa`). GitHub Releases and tags have
+been removed, so `build/` and git history are the source of truth for earlier
+ISRace and 0x1Break builds. To build from source, the app is a plain Theos
+application (`arm64`, iOS 15.0 deployment target) linking `UIKit`,
+`Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`, `VideoToolbox`,
+`CoreMedia`, and `CoreVideo`.
 
 ```sh
 cd exploit/0x1break
@@ -123,7 +128,7 @@ Then run the installer (with no IPA argument it picks the newest
 `build/0x1Break-*.ipa`):
 
 ```sh
-./tools/0x1break-install.py build/0x1Break-0.2.ipa
+./tools/0x1break-install.py build/0x1Break-0.2.2.ipa
 ```
 
 The installer verifies/downloads the pinned helper binaries by SHA-256, builds
@@ -149,17 +154,23 @@ are reused automatically when present. Never commit `login.txt` (it is in
 `.gitignore`).
 
 Verified on 2026-12-18: `ISRace-3.3.ipa`, `ISRace-3.4.ipa`,
-`ISRace-3.5.ipa`, `ISRace-3.6.ipa`, `0x1Break-0.1.ipa`, and `0x1Break-0.2.ipa`
-were each signed and installed over Wi-Fi on the physical iPhone 15 Pro Max
-(iOS 27.0.1); Splice reports the app healthy with a 7-day development profile.
-`0x1Break-0.1.ipa` introduced the rebrand and `0x1Break-0.2.ipa` adds the app
-icon; both keep bundle identifier `com.nottelling.israce` for an in-place
-upgrade and target the same Splice-renamed bundle
-`com.nottelling.israce.<TEAM_ID>`. After the in-place v0.1 and v0.2 installs,
-the app was relaunched without reboot and passed Sanity, Live Oracle, and Stale
-Oracle (no hit) in that order over the remote control server. Apple did not prompt for 2FA on the 2026-12-18 installs,
-so the automated install path completed without manual input; the installer
-still supports interactive 2FA or `--twofa-fifo` when Apple requests it.
+`ISRace-3.5.ipa`, `ISRace-3.6.ipa`, `0x1Break-0.1.ipa`, `0x1Break-0.2.ipa`,
+`0x1Break-0.2.1.ipa`, and `0x1Break-0.2.2.ipa` were each signed and installed
+over Wi-Fi on the physical iPhone 15 Pro Max (iOS 27.0.1); Splice reports the
+app healthy with a 7-day development profile. `0x1Break-0.1.ipa` introduced the
+rebrand, `0x1Break-0.2.ipa` added the app icon, `0x1Break-0.2.1.ipa` added the
+opt-in AVE launch behaviour, and `0x1Break-0.2.2.ipa` trims the UI to a single
+`Run AVE (N=16463)` button. All keep bundle identifier
+`com.nottelling.israce` for an in-place upgrade and target the same
+Splice-renamed bundle `com.nottelling.israce.<TEAM_ID>`. After the in-place
+v0.1 and v0.2 installs, the app was relaunched without reboot and passed Sanity,
+Live Oracle, and Stale Oracle (no hit) in that order over the remote control
+server. The v0.2.1 and v0.2.2 installs were also verified in place without a
+reboot: v0.2.2 launched cleanly and the control server reported
+`version=0.2.2`, `busy=0`, `running=-`. Apple did not prompt for 2FA on the
+2026-12-18 installs, so the automated install path completed without manual
+input; the installer still supports interactive 2FA or `--twofa-fifo` when
+Apple requests it.
 
 ### Autonomous update, relaunch, and checks (v3.5+)
 
@@ -220,17 +231,19 @@ The app writes a full log to its Documents directory, e.g. on the VM:
 ```
 
 `UIFileSharingEnabled` is set so the log/IPA can also be retrieved through the
-Files app. On a fresh test session, run **1. Sanity**, then **2. Live Oracle**,
-then **3. Stale Oracle**. Reboot the phone before fresh v0.4+ race tests to clear
-stale registry nodes left by earlier attempts. For the new no-more-senders
-experiment, reboot first and run **5. NoSenders base** before **4. NoSenders
-race**. For the normal-close window test, run **1. Sanity → 2. Live Oracle →
-3. Stale Oracle**, then **9. V33 Close Window** (or remotely
-`./tools/0x1break-ctl.py --host <iphone-ip> run v33 32`). Reboot the phone before
-fresh race tests when practical to clear old registry nodes, but v3.5 app
-updates/relaunches through `tools/0x1break-deploy.py` do not require a reboot or
-manual reopen. On a fresh VM boot,
-run **7. Hold helpers** before starting host-side monitoring so the registry root
+Files app. In **0x1Break v0.2.2** the UI exposes only the red
+`Run AVE (N=16463)` button; a normal launch never triggers the AVE bug. The
+older IOSurface race routines are still compiled into the source and remain
+reachable through the control server (`run sanity`, `run live`, `run stale`,
+`run v33 ...`, etc.), but their buttons are hidden. On a fresh session using the
+control server, the historical order is Sanity → Live Oracle → Stale Oracle;
+for the normal-close window test use Sanity → Live Oracle → Stale Oracle →
+`v33 32`. Reboot the phone before fresh race tests when practical to clear old
+registry nodes. AVE tests are separate: `run ave <n> [profile]` (or the UI
+button) explicitly starts the AppleAVE2 trigger and can panic the kernel.
+Updates/relaunches through `tools/0x1break-deploy.py` do not require a reboot or
+manual reopen. On a fresh VM boot with the older builds, `run hold` populates
+the persistent helper before starting host-side monitoring so the registry root
 and page tables can be located.
 
 ---
@@ -622,177 +635,264 @@ static analysis, and panic documentation on a personally owned device. 27.2
 "unexpected system termination".
 
 **Target.** iPhone 15 Pro Max (`iPhone16,2`, A17 Pro), iOS 27.0.1 (24A446),
-kernel `xnu-13432.2.10~2`, AppleAVE2 `913.43.1`. Triggered from the app via
-VideoToolbox using `EncoderUsage=1`, `RCMode=20`,
-`NumberOfTemporalLayers=N`, and a 1280×720 HEVC encode. The operation is
-lab-only (`RUN ave <n>`), never auto-run.
+kernel `xnu-13432.2.10~2`, AppleAVE2 `913.43.1`, SPTM `820.0.22`. Triggered
+from the app via VideoToolbox using `EncoderUsage=1`, `RCMode=20`,
+`NumberOfTemporalLayers=N`, a 1280×720 HEVC encode, and an optional profile
+(`HEVC_MainStill_4_0` in the current safe sweeps). The operation is lab-only:
+normal app launch never runs it; it requires the UI button, `RUN ave`, or
+explicit `--ave-autorun`/`OX1BREAK_AVE_AUTORUN=1`.
 
-### Root cause and loop math (27.0.1)
+**Current status.** A deterministic kernel panic and a controlled
+small-constant overwrite inside the AVE client object are confirmed. There is
+still **no arbitrary kernel read/write, no controlled pointer/value write, no
+KASLR leak, and no SPTM bypass**.
 
-- `AVE_HEVC_CheckInfo` on 27.0.1 has no bounds check for the HEVC VPS
-  temporal-layer count before the encoder consumes it.
-- `AVE_Client_Verify` copies the user VPS blob into the client object:
-  `pInfo+6264` → `client+14168` (length 10960), so `client+14176` is
-  `pInfo+6272+8` (VPS+8). In the observed path it holds `N-1`.
-- `AVE_PSGen::Init` (`0xfffffff0086877f4`) computes `w24` (`1` in the observed
-  case) and enters a first **do-while** fill loop at
-  `0xfffffff008687a2c–0xfffffff008687a4c`:
-  - `x8 = [x23+8]` (client pointer), `x10 = x8+18040` (`client+0x4678`),
-  - `w11 = [x8+14176]` (`client+0x3760` = VPS+8),
-  - `x9` starts at 0, `x12` starts at `-1`; each iteration stores `w24` at
-    `[x10 + x9*4]`, then increments `x9` and `x12` and loops while
-    `x12 <u w11`. Therefore it writes **`w11+1` = N dwords** of `w24`: the
-    first iteration is unconditional, so `N = 16463` writes indices
-    `0..16462`.
-- Destination offset for index 16462:
-  `18040 + 4*16462 = 83888 = 0x147b0`. This is the low dword of
-  `client+0x147b0`, which `AVE_Client_ConfigSurfacePool` later treats as
-  surface-pool slot 0. With `N = 16462` the last written byte is
-  `client+0x147ac` and the teardown path survives. With `N = 16463` the
-  slot becomes `0x0000000000000001`. `N = 16464` would also set the high
-  dword (`0x0000000100000001`); it was **not** run on this device.
-- The same init function has a second fill loop at
-  `0xfffffff008687a54` using stride 7284 and `client+25128` per-entry counts
-  (`entry+8`, destination `entry+508`); that loop is not needed to explain
-  the observed crash.
+### Client settings copy and 27.0.1 fill loops
 
-### Panic chain and static-address arithmetic
+`AVE_HEVC_CheckInfo` on 27.0.1 has no bounds check for the HEVC VPS
+temporal-layer count before the encoder consumes it. `AVE_Client_Verify` copies
+the user session-settings blob (`pInfo`) into the AVE client object. The 27.0.1
+layout relevant to the overwrite is:
 
-Runtime addresses equal static addresses plus the kernelcache slide
-(`KernelCache slide` from the panic report). Both panics resolve to the exact
-same static addresses:
-
-| | Panic 1 | Panic 2 |
+| Source `pInfo` | Destination `client` | Size / meaning |
 |---|---|---|
-| Report timestamp | 2026-12-18 17:54:08 +0100 | 2026-12-18 18:41:41 +0100 |
-| Report file | `panic-full-2026-12-18-175408.0002.ips` | `panic-full-2026-12-18-184141.0002.ips` |
-| Boot / incident session UUID | `<BOOT_SESSION_UUID>` | `<BOOT_SESSION_UUID>` |
-| KASLR slide | `0x3c800000` | `0x37034000` |
-| CPU / panicked process | CPU 5 / `pid 492: videocodecd` | CPU 4 / `pid 489: videocodecd` |
-| Fault PC (runtime) | `0xfffffff044d79428` | `0xfffffff03f5ad428` |
-| Fault PC (static) | `0xfffffff008579428` | `0xfffffff008579428` |
-| Fault LR (runtime) | `0xfffffff044e8f364` | `0xfffffff03f6c3364` |
-| Fault LR (static) | `0xfffffff00868f364` | `0xfffffff00868f364` |
-| ESR / FAR | `0x96000046` / `0x59` | `0x96000046` / `0x59` |
-| Fingerprint registers | `x0=0x59, x19=1, x21=1, x22=0, x23=…47b0, x24=3, x26=4, x27=0x2ba60044` | same (`x23` ends `…47b0`) |
+| `+0..1471` | `+6976..8447` | 1,472-byte region |
+| `+1472..5279` | `+3160..6967` | 3,808-byte region |
+| `+5280..5555` | `+8448..8723` | 276-byte region |
+| `+5556..6263` | `+8724..9431` | 708-byte region |
+| `+6264..17223` | `+14168..25127` | 10,960-byte VPS-like blob |
+| `+17224..31791` | `+25128..39695` | two 7,284-byte HEVC SPS entries (stride 7,284) |
+| `+31792..48943` | `+39696..56847` | two 8,576-byte blobs (stride 8,576) |
+| `+48944..51959` | `+56848..59863` | 3,016-byte blob |
+| `+51960..75983` | `+59864..83887` | 24,024-byte blob |
+| — | `+83888..83911` (`+0x147b0..0x147c7`) | three 8-byte surface-pool slots (end of client at `+0x147c8`) |
 
-`0xfffffff044d79428 − 0x3c800000 = 0xfffffff03f5ad428 − 0x37034000 =
-0xfffffff008579428`. Likewise `0xfffffff044e8f364 − 0x3c800000 =
-0xfffffff03f6c3364 − 0x37034000 = 0xfffffff00868f364`.
+`AVE_PSGen::Init` (`0xfffffff0086877f4`) computes `w25` from
+`AVE_Work_Enc_CalcRefNum(...)` (16-capped) and then
 
-The `x23` value in both panics is `client+0x147b0`: subtracting `0x147b0`
-from panic 1's `x23 = 0xffffffe9b29f47b0` gives page-aligned client base
-`0xffffffe9b29e0000`; panic 2's `x23 = 0xffffffe3427d47b0` gives
-`0xffffffe3427c0000`.
+```text
+w24 = min(w25, max(HEVC_CalcMaxDpbSize(profile, level, ...), 1) - 1)
+```
 
-Static backtrace (identical in both reports after slide subtraction):
+with `HEVC_CalcMaxDpbSize` at `0xfffffff0087325ac`. The initial crashing run
+produced `w24 = 1`; `HEVC_MainStill_4_0` produces `w24 = 0`. The fill value is
+therefore a small profile/DPB-dependent constant (bounded 0..15), not an
+arbitrary value and not always `1`.
 
-1. `0xfffffff008579428` — `_AVE_ComposePosStr+0xb4` (`0xfffffff008579374` base;
-   local helper entry `0xfffffff008579420`). It executes
+Two fill loops then write `w24`:
+
+1. **Loop 1** (`0xfffffff008687a2c..0xfffffff008687a4c`) starts at
+   `client+0x4678` (18,040) and is a **do-while**. It loads
+   `w11 = [client+14176]` (`client+0x3760`, VPS+8), which is `N-1` in the
+   observed path, and stores `w24` at consecutive dwords while `x12 <u w11`.
+   Thus it writes exactly `w11+1 = N` dwords. In the initial trigger profile
+   (`w24=1`), `N=16463` writes indices `0..16462`, the last landing at
+   `18040 + 4*16462 = 83888 = 0x147b0`, the low dword of surface-pool slot 0.
+2. **Loop 2** (`0xfffffff008687a54..0xfffffff008687a98`) is an unrolled
+   **two-entry sequence**, each entry with stride 7,284:
+   - Entry 0 at `client+25128` (`0x6228`): count `[entry0+8] = client+0x6230`;
+     destination `entry0+508 = client+0x6424`.
+   - Entry 1 at `client+32412` (`0x7e9c`): count `[entry1+8] = client+0x7ea4`;
+     destination `entry1+508 = client+0x8098`.
+   - Each entry writes `count+1` dwords of `w24`. Entry 1 executes only when
+     the loop-1 count `w11 = N` is odd (`tbnz w11, #0`); the second iteration
+     clears the entry index so it runs once.
+
+Key overwrite thresholds on the loop-1 path (all writes start at `client+0x4678`):
+
+| `N` | First new field reached |
+|---|---|
+| 1,775 | `entry0+8` (`client+0x6230`, entry-0 loop-2 count) |
+| 3,596 | `entry1+8` (`client+0x7ea4`, entry-1 loop-2 count) |
+| 5,415 | first 8,576-byte blob start (`client+0x9b10`) |
+| 7,559 | second 8,576-byte blob start (`client+0xbc90`) |
+| 9,703 | 3,016-byte blob start (`client+0xde10`) |
+| 10,457 | 24,024-byte blob start (`client+0xe9d8`) |
+| 16,463 | surface-pool slot 0 low dword (`client+0x147b0`) |
+| 20,066 | last dword inside the mapped client region (`client+0x17ffc`) |
+| 20,067 | first dword past the mapped region (`client+0x18000`) — panic |
+
+Loop 2 entry 0's `count+1` dwords reach `entry1+8` when the entry-0 count is
+at least 1,696. The 27.2 checks on the SPS and 8,576-byte entries (below) are
+the validation that those counts/fields never received in 27.0.1.
+
+### Panic receipts
+
+Runtime addresses equal static AppleAVE2 addresses plus the kernelcache slide.
+The initial profile (`w24=1`) produced two identical panics at `N=16463`; a
+later run at `N=20067` hit the mapped boundary.
+
+| | Panic 1 | Panic 2 | Panic 3 |
+|---|---|---|---|
+| Report timestamp (local) | 2026-12-18 17:54:08 | 2026-12-18 18:41:41 | 2026-12-18 20:57:33 |
+| Boot session UUID | `<BOOT_SESSION_UUID>` | `<BOOT_SESSION_UUID>` | `<BOOT_SESSION_UUID>` |
+| KASLR slide | `0x3c800000` | `0x37034000` | `0x318bc000` |
+| CPU / process | CPU 5 / pid 492 `videocodecd` | CPU 4 / pid 489 `videocodecd` | CPU 3 / pid 527 `videocodecd` |
+| Trigger | `N=16463`, `w24=1` | `N=16463`, `w24=1` | `N=20067` |
+| Fault PC (runtime) | `0xfffffff044d79428` | `0xfffffff03f5ad428` | `0xfffffff039f43a3c` |
+| Fault PC (static) | `0xfffffff008579428` | `0xfffffff008579428` | `0xfffffff008687a3c` |
+| ESR / FAR | `0x96000046` / `0x59` | `0x96000046` / `0x59` | `0x96000047` / `0xffffffea97978000` |
+| Fingerprint | `x0=0x59, x19=1, x21=1, x23=…47b0` | same static fingerprint | `x8=x27=0xffffffea97960000, x9=x11=0x4e62, x10=0xffffffea97964678, x12=0x4e61` |
+
+Panic 1 and 2 static backtrace:
+
+1. `0xfffffff008579428` — helper at `0xfffffff008579420`
+   (`_AVE_ComposePosStr+0xb4` in the symbol table) executes
    `cbz x0; stp x0,x0,[x0]; str x0,[x0,#16]; str wzr,[x0,#24]`. With `x0=0x59`
-   the `stp x0,x0,[0x59]` at `+8` takes a level-2 translation write fault
-   (`ESR 0x96000046`, `FAR 0x59`).
-2. Fault LR `0xfffffff00868f364` — `AVE_SurfacePool::Uninit+0xd8`
-   (`0xfffffff00868f28c` base): `Uninit` receives `x0=1`; after its logging
-   fast path it executes `add x0,x19,#0x58` at `+0xd0` (`0xfffffff00868f35c`,
-   making `0x59`) and calls the helper at `+0xd4` (`0xfffffff00868f360`).
-3. Stack frame `0xfffffff00868f4a8` — `Uninit` wrapper at `0xfffffff00868f48c`
-   (symbolized as `AVE_SurfacePool::Uninit+0x21c`), which calls the main
-   `Uninit` and returns into the cleanup loop.
-4. Stack frame `0xfffffff0085df730` — `AVE_Client_ConfigSurfacePool+0x7a4`
-   (`0xfffffff0085def8c` base). At `0xfffffff0085df70c` it computes
-   `x8=x19+(20<<12)=client+0x14000`, `x23=x8+1968=client+0x147b0`, loops
-   three slots, loads `x21=[x23]` (=1, corrupted by PSGen), calls
-   `AVE_SurfacePool::Uninit(x21)` at `0xfffffff0085df72c`, then would log and
-   clear the slot.
-5. `0xfffffff0085df730` → `0xfffffff0085df730` caller chain:
-   `AVE_Client_Uninit+0x404` (`0xfffffff0085e29cc`, base `0xfffffff0085e25c8`)
-   ← `AVE_Client_Destroy+0xa0` (`0xfffffff0085e36d0`, base
-   `0xfffffff0085e3630`) ← `AppleAVE2UserClient::Destroy+0x190`
-   (`0xfffffff008728dd8`, base `0xfffffff008728c48`) ← `AppleAVE2UserClient::IO_Close`
-   (`+0x654`/`+0x138`, base `0xfffffff00872129c`) ← `externalMethod+0x60`
-   (`0xfffffff0087205cc`, base `0xfffffff00872056c`) ← `is_io_connect_method`/
-   MIG stack.
-6. Panic metadata: `OS version 24A446`, `xnu-13432.2.10~2`, AppleAVE2
-   `913.43.1`, SPTM `820.0.22`; Report hashes:
-   - Panic 1 full IPS SHA-256 `6b52c51c5bc9d23c74a6d8eafb77cf52375a18cbd6902ddafcd31f554372945c`;
-     extracted panicString `notes/ave_panics/panic1-2026-12-18-175408.panicString.txt`
-     count 7,390 bytes, SHA-256 `7cedd9b34a661e278bba7377c5c70b383482e031ef0eb9bf64704e74363ecc5b`.
-   - Panic 2 full IPS SHA-256 `ef24118b5f303873c542d57501a6b3a453283322d619a78156aca6e3163eb20b`;
-     extracted panicString `notes/ave_panics/panic2-2026-12-18-184141.panicString.txt`
-     count 7,370 bytes, SHA-256 `64726016a9ad51069b480c2fd6a786abf1c20f9f67d6bb8dcafad91063945dfe`.
+   the `stp` writes to `0x59` and takes a level-2 translation write fault.
+2. Fault LR `0xfffffff00868f364` — `AVE_SurfacePool::Uninit+0xd8` (base
+   `0xfffffff00868f28c`) received `x0=1`, adds `0x58` and calls the helper at
+   `0xfffffff008579420` with `0x59`.
+3. `0xfffffff00868f4a8` — wrapper at `0xfffffff00868f48c` calls `Uninit` and
+   returns into the cleanup loop.
+4. `0xfffffff0085df730` — `AVE_Client_ConfigSurfacePool+0x7a4` (base
+   `0xfffffff0085def8c`). It computes `x23 = client+0x147b0`, loops over the
+   three surface-pool slots, loads `x21 = [x23] = 1`, and calls
+   `AVE_SurfacePool::Uninit(x21)` at `0xfffffff0085df72c`.
+5. Caller chain: `AVE_Client_Uninit+0x404` (`0xfffffff0085e29cc`, base
+   `0xfffffff0085e25c8`) ← `AVE_Client_Destroy+0xa0` (`0xfffffff0085e36d0`,
+   base `0xfffffff0085e3630`) ← `AppleAVE2UserClient::Destroy+0x190`
+   (`0xfffffff008728dd8`, base `0xfffffff008728c48`) ←
+   `AppleAVE2UserClient::IO_Close+0x654/0x138` (base `0xfffffff00872129c`) ←
+   `externalMethod+0x60` (`0xfffffff0087205cc`, base `0xfffffff00872056c`).
+
+Panic 3: static `0xfffffff008687a3c` is the loop-1 store
+`str w24, [x10, x9, lsl #2]`; `x10 = client+0x4678`, `x27 = x8 = client base =
+0xffffffea97960000`, `x9 = w11 = 0x4e62` (20,066), `x12 = 0x4e61`, and FAR is
+`client+0x18000`. With `N=20067`, loop 1 tried to write index 20,066 at the
+first unmapped address. The extracted receipts are:
+
+- `notes/ave_panics/panic1-2026-12-18-175408.panicString.txt` — 7,390 bytes,
+  SHA-256 `7cedd9b34a661e278bba7377c5c70b383482e031ef0eb9bf64704e74363ecc5b`
+  (full IPS SHA-256 `6b52c51c5bc9d23c74a6d8eafb77cf52375a18cbd6902ddafcd31f554372945c`).
+- `notes/ave_panics/panic2-2026-12-18-184141.panicString.txt` — 7,370 bytes,
+  SHA-256 `64726016a9ad51069b480c2fd6a786abf1c20f9f67d6bb8dcafad91063945dfe`
+  (full IPS SHA-256 `ef24118b5f303873c542d57501a6b3a453283322d619a78156aca6e3163eb20b`).
+- `notes/ave_panics/panic3-2026-12-18-205733.panicString.txt` — 7,246 bytes,
+  SHA-256 `8cea686b2bd780095aab7d77a24c9b0c40c1112c59d80614d28faa31edd86405`.
 
 ### Why it crashes and what it is not
 
-The low dword of surface-pool slot 0 becomes `1` while its high dword stays
-zero, so cleanup treats surface-pool slot 0 as the pointer `0x1`. It calls
-`AVE_SurfacePool::Uninit(0x1)`, which adds `0x58` to the first member and
-passes `0x59` into a list/queue initializer that writes at `0x59`; the kernel
-takes a data-abort translation fault and panics.
+With `w24=1`, the low dword of surface-pool slot 0 becomes `1` while the high
+dword stays zero, so cleanup treats the slot as the pointer `0x1`.
+`AVE_SurfacePool::Uninit(0x1)` adds `0x58` and calls the list/queue helper with
+`0x59`, which panics on the write. With `w24=0`, loop 1 zeroes instead of
+setting `1`; the surface-pool slots are already NULL at `PSGen::Init` time, so
+that part of the write is idempotent. `N=16463` with `w24=0` has not been run
+yet and should not be assumed harmless without a test.
 
-This is a **deterministic constant-fill overflow** into the client object
-(write value `w24`, observed `1`, start fixed at `client+0x4678`, length
-controlled by the temporal-layer count). It is not an arbitrary write, has no
-attacker-selected value or address, leaks no KASLR slide, and does not bypass
-SPTM. On iOS 27.2 the same property is rejected/checked and no panic occurs.
+This is a **fixed-start, small-constant overwrite** into the client object
+(start fixed at `client+0x4678`, length controlled by `NumberOfTemporalLayers`,
+value `w24` in 0..15). It is not an arbitrary write, has no attacker-selected
+pointer or address, leaks no kernel pointer or KASLR slide, and does not bypass
+SPTM. The open research question is whether zeroing or setting `w24` in the
+copied VPS/SPS/8,576-byte blob fields, or in the loop-2 counts, reaches a
+consumer that turns the corruption into an out-of-bounds access or disclosure.
+On iOS 27.2 the property is rejected/checked and the same `N` does not panic.
 
-### VideoToolbox setter mismatch (open investigation)
+### Live device receipts and safe commands
 
-In the local lab app, `VTSessionSetProperty("NumberOfTemporalLayers", N)`
-returns `-12900` for `N >= 16463` and the `EncoderUsage`/`RCMode`/`RealTime`
-setters log `rc=-12900`/`0`, while `VTSessionCopyProperty` reads back `ntl=1`.
-This readback is misleading: the kernel still receives `16463` and panics
-deterministically. Why VideoToolbox reports success only for some setter
-combinations and why readback clamps to 1 is still being investigated against
-the correct 27.0.1 dyld shared cache/user-space VideoToolbox path; it is a
-separate user-space property-path question, not evidence against the kernel
-bug.
+Device: iPhone 15 Pro Max, iOS 27.0.1, bundle id `com.nottelling.israce`
+(installed signed suffix `.<TEAM_ID>`), control port `23230`.
 
-### Safe reproduction commands
+- Initial profile (`w24=1`): `N=16384`, `16460`, `16461`, `16462` survived
+  with encode status 0 and complete status 0; `N=16463` panicked twice
+  (panic 1 and panic 2).
+- `HEVC_MainStill_4_0` (`w24=0`): `N=8`, `9`, `1775`, `3595`, `3596` all
+  survived with encode status 0 and no panic.
+- `N=20067` panicked at loop 1, `client+0x18000` (panic 3).
+- v0.2.2 live control check: `version=0.2.2`, `busy=0`, `running=-`,
+  `elapsed_ms=0`, `log_size=332` after a clean launch with no autorun.
 
-WARNING: `RUN ave 16463` panics the kernel and reboots the phone. Use only
-on an owned test device. `N = 16462` is the verified-safe boundary; do not run
-`N >= 16464` without explicit approval.
+WARNING: `RUN ave 16463` remained panic-capable with the initial profile, and
+`N >= 20067` faults at the mapped boundary. Treat the AVE command as
+panic-capable unless the profile/`w24` and `N` have been validated for that run:
 
 ```sh
-# Safe boundary (survives: encode[0..3] status 0 and complete status 0)
-python3 tools/0x1break-ctl.py -H <DEVICE_IP> run ave 16462
+# Safe sweeps observed with HEVC_MainStill_4_0 (no panic)
+python3 tools/0x1break-ctl.py -H <DEVICE_IP> run ave 1775 HEVC_MainStill_4_0
 
-# Confirmed trigger (kernel panic in AppleAVE2; device reboots)
+# Initial-profile panic receipt (w24=1) — do not run casually
 python3 tools/0x1break-ctl.py -H <DEVICE_IP> run ave 16463
 ```
 
-Observed safe sweep on the lab device: `16384`, `16460`, `16461`, `16462`
-all survived with encode status 0 and complete status 0.
-
 ### 27.0.1 → 27.2 fix diff (static analysis)
 
-- `AVE_HEVC_CheckInfo` (27.0.1 `0xfffffff0085dc4c0`; 27.2
-  `0xfffffff00860e114`) adds bounded checks before the VPS is consumed:
-  `[pInfo+1296]` in `1..7`, `[pInfo+1896] < 8`, `[pInfo+6280] <= 6`,
-  `[pInfo+10232] <= 15`, `[pInfo+11280] <= 16`, `[pInfo+10228] < 63`,
-  plus byte checks.
-- 27.2 adds `AVE_HEVC_CheckVPSExtBounds` (called at 27.2 `0xfffffff00860ef08`
-  from CheckInfo, VPS base `pInfo+6272`): `[VPS+4] < 64`, extra layer checks
-  (`VPS+3960 + byte[VPS+6720] + 1` and helpers must stay `< 65`),
-  `byte[VPS+10821]`/sum `<= 64`, entries at `VPS+6139` `< 64`, and
-  nonzero rows of `byte[VPS+6720]` summing `< 65`.
-- 27.2 `AVE_PSGen::Init` (`0xfffffff0086bc838`) uses count `[client+14184]`
-  and destination `client+18048` (structure shifts by 8 bytes vs 27.0.1's
-  `14176`/`18040`); the unchecked count from user VPS is now gated by the
-  validation above. On 27.2 the same `N` produces no panic.
+`AVE_HEVC_CheckInfo` (27.0.1 `0xfffffff0085dc4c0`; 27.2
+`0xfffffff00860e114`) added checks on the user settings block before the VPS is
+consumed. 27.2 `pInfo` offsets at and after the copied VPS blob (`>= 6264`)
+shift by +8 from 27.0.1 for the same fields (for example 27.0.1 `pInfo+6272` /
+`client+14176` is 27.2 `pInfo+6280`; 27.0.1 `pInfo+17224` SPS entries are 27.2
+`pInfo+17232`). `pInfo+104` / `client+7080` is the SPS-allocation loop count in
+both layouts:
 
+- `[pInfo+100]` in 1..2 and `[pInfo+104]` in 1..2 (SPS-entry count / loop
+  count; 27.0.1 used the unvalidated `client+7080` count to allocate 8,576-byte
+  objects);
+- `[pInfo+1272] == 1`; `[pInfo+1296]` in 1..7; `[pInfo+1896] < 8`;
+  `[pInfo+5244] < 3`;
+- `[pInfo+6280] <= 6` (the VPS temporal-layer count that drives loop 1 on
+  27.0.1);
+- `[pInfo+10232] <= 15`; `[pInfo+11280] <= 16`; `[pInfo+10228] < 63`;
+  byte `[pInfo+12992] < 65`; byte `[pInfo+17095] <= 1`;
+- `[pInfo+73728] <= 64`; sum of the words at `pInfo+75564` `< 17`;
+- 7,284-byte SPS entries (27.2 base `pInfo+17232`; 27.0.1 base
+  `pInfo+17224`): `[entry+8] <= 6`, helper check on `[entry+448]`,
+  `[entry+452] == 0`, `[entry+500] < 13`, `[entry+6956] <= 16`;
+- 8,576-byte entries (27.2 base `pInfo+31800`; 27.0.1 base `pInfo+31792`):
+  `[entry+12] == 0`, `[entry+104] <= 256`, `[entry+108] <= 256`,
+  `[entry+8508] <= 5`.
+
+27.2 also adds `AVE_HEVC_CheckVPSExtBounds` (called at 27.2
+`0xfffffff00860ef08`; VPS base `pInfo+6272`), with `[VPS+4] < 64`, layer
+extent checks (`VPS+3960+byte[VPS+6720]+1` and helpers `< 65`),
+`byte[VPS+10821]` sums `<= 64`, entries at `VPS+6139` `< 64`, and nonzero rows
+of `byte[VPS+6720]` summing `< 65`; it adds separate
+`AVE_Client_CheckGGMInfo`, `AVE_Client_CheckMCTFInfo`, and
+`AVE_Client_CheckLRMEInfo` helpers and expands `AVE_Client_CheckDMVInfo` and
+`AVE_HEVC_CheckInfo`. 27.2 `AVE_PSGen::Init` (`0xfffffff0086bc838`) uses
+`[client+14184]` and destination `client+18048` (shift +8 from 27.0.1). On
+27.2 the same `N` is rejected or fails validation and produces no panic.
+
+Known open questions for 27.0.1: which kernel consumers read the corrupted
+`client+0x4678..+0x147af` VPS/SPS/8,576-byte/3,016-byte/24,024-byte fields
+(especially the fields listed in the 27.2 checks); whether
+`pSettings+24516` (entry-1 SPS id/count) or the entry fields are reachable from
+user-space VideoToolbox properties; and whether a profile/DPB choice can
+produce a larger or more useful `w24`. The 27.0.1 `VideoEncoder` user-space
+binary is not available locally, so property reachability is being traced from
+the 27.2.1 binary and live readbacks.
 
 ## The 0x1Break app
 
-`exploit/0x1break/main.m` is a single-file UIKit app with nine buttons and a dark terminal-inspired theme. It keeps the original bundle identifier `com.nottelling.israce` so new builds upgrade the installed app in place. All test
-code runs on a background queue; buttons are disabled until the current test ends.
-The log is streamed to the text view and written to `Documents/0x1break.log`.
+`exploit/0x1break/main.m` is a single-file UIKit app with a dark
+terminal-inspired theme. It keeps the original bundle identifier
+`com.nottelling.israce` so new builds upgrade the installed app in place. Test
+code runs on a background queue and the log is streamed to the text view and
+written to `Documents/0x1break.log`.
 
 Version label: top-right `0x1Break vX.Y` from `Info.plist`
-(`CFBundleShortVersionString`). The app icon set is generated from
-`assets/0x1break-logo.png` into `exploit/0x1break/Resources/Icon-*.png` and
-declared via `CFBundleIcons`/`CFBundleIcons~ipad`.
+(`CFBundleShortVersionString`; v0.2.2/build 5 is current). The app icon set is
+generated from `assets/0x1break-logo.png` into
+`exploit/0x1break/Resources/Icon-*.png` and declared via
+`CFBundleIcons`/`CFBundleIcons~ipad`.
+
+**v0.2.2 UI (current).** The screen is deliberately minimal: the version label,
+one red `Run AVE (N=16463)` button, and a large log view. All obsolete race
+buttons and dead tap handlers were removed. A normal launch never triggers the
+AVE bug. The AVE trigger is intentionally limited to the button, the control
+server `run ave <n> [profile]` command, or an explicit opt-in
+`--ave-autorun` launch argument / `OX1BREAK_AVE_AUTORUN=1` environment
+variable.
+
+| Control | Handler | What it does |
+|---|---|---|
+| `Run AVE (N=16463)` | `tapAve → runAvePanicSequence → runAveTrigger(16463, nil)` | Creates a 1280×720 HEVC `VTCompressionSession`, sets `EncoderUsage=1`, `RCMode=20`, `RealTime=false`, `NumberOfTemporalLayers=16463`, submits four frames and completes. This is the lab-only CVE-2026-112705 trigger; with the initial profile (`w24=1`) it panics the kernel. `runAveTrigger` is also the path for the optional `--ave-autorun` launch mode. |
+| Control `RUN ave <n> [profile]` | `ctlStartRun("ave", n, profile)` → `runAveTrigger(n, profile)` | Same probe with an explicit `N` and optional `ProfileLevel` string (for example `HEVC_MainStill_4_0`, which yields `w24=0`). Used for the bounded live sweeps documented above. |
+
+The following historical IOSurface test routines remain compiled in `main.m`
+and are reachable from the control server for reproducibility, but v0.2.2 no
+longer displays buttons for them:
 
 | # | Title | Handler | What it does |
 |---|----|----|----|
@@ -820,6 +920,7 @@ service, or pass `--host <iphone-ip>` / set `OX1BREAK_HOST`):
 
 ```sh
 ./tools/0x1break-ctl.py --host <iphone-ip> info
+./tools/0x1break-ctl.py --host <iphone-ip> run ave 1775 HEVC_MainStill_4_0
 ./tools/0x1break-ctl.py --host <iphone-ip> run sanity
 ./tools/0x1break-ctl.py --host <iphone-ip> run live
 ./tools/0x1break-ctl.py --host <iphone-ip> run stale
@@ -828,24 +929,31 @@ service, or pass `--host <iphone-ip>` / set `OX1BREAK_HOST`):
 ./tools/0x1break-ctl.py --host <iphone-ip> watch
 ```
 
-`run` starts the same named check as the UI button (`sanity`, `live`, `stale`,
-`nosenders`, `nosenders-base`, `timing`, `sweep`, `hold`, `early`, `v33`/`v34`,
-`ave`, `race`, `retain`, `preempt`; optional integer argument overrides
+`run` starts the named check (`sanity`, `live`, `stale`, `nosenders`,
+`nosenders-base`, `timing`, `sweep`, `hold`, `early`, `v33`/`v34`, `ave`,
+`race`, `retain`, `preempt`; optional integer argument overrides
 attempts/iterations), rejects a second run while one is active, and streams the
-new log bytes to stdout until the app reports idle again. `run ave <n>` drives
-the lab-only AppleAVE2 trigger described above (safe at `n <= 16462`; panics at
-`n = 16463`). v3.5 fixed the
-`RUN <name> [arg]` parser: two-field commands return 2 from `sscanf`, so the
-server now accepts any nonzero field count instead of requiring exactly 1.
+new log bytes to stdout until the app reports idle again. In v0.2.2 these are
+control-server-only except for `ave`, which also has the single UI button.
+`run ave <n> [profile]` drives the lab-only AppleAVE2 trigger with optional
+`ProfileLevel` (for example `HEVC_MainStill_4_0`); it is **always
+panic-capable**: the initial profile (`w24=1`) panicked at `n=16463`, and
+`n=20067` faults at the mapped boundary. The profile-dependent `w24=0` MainStill
+sweeps survived at `n=8/9/1775/3595/3596`. v3.5 fixed the `RUN <name> [arg]`
+parser: two-field commands return 2 from `sscanf`, so the server now accepts
+any nonzero field count instead of requiring exactly 1; v0.2.2 adds the
+optional third `profile` token for `ave`.
 
 Verified remotely over Wi-Fi on the physical device with v3.4, v3.5, and v3.6:
 `PING`, `INFO`, `STATUS`, `RUN sanity`, `RUN live`, `RUN stale`, `RUN v33`,
 `LOG`, and Bonjour discovery all worked. Each v3.4/v3.5 session passed Sanity
 and Live Oracle and produced no Stale Oracle hit and no v33 stale hit
-(see the experiment history for counts).
+(see the experiment history for counts). The v0.2.2 install was verified with
+`info`/`status`/`log` after a clean launch and with `run ave` profile sweeps
+(see the CVE receipts above).
 
 Raw TCP commands (usable with `nc`): `PING`, `INFO`, `STATUS`,
-`RUN <name> [arg]`, `LOG <offset> [maxbytes]`, `HELP`, `QUIT`. `LOG` replies
+`RUN <name> [arg] [profile]`, `LOG <offset> [maxbytes]`, `HELP`, `QUIT`. `LOG` replies
 with a header line `OK LOG offset=<off> total=<total> len=<len>` followed by
 the exact requested bytes. The app writes every line to
 `Documents/0x1break.log` and fsyncs it, so the remote log and on-device log stay
@@ -855,6 +963,11 @@ launch.
 
 ### Reading output
 
+- AVE probe: `ave(N): start profile=...`, `set ProfileLevel=... status=...`,
+  `readback ProfileLevel=...`, `usage=... rc=... realtime=... ntl=...`,
+  `readback ntl=...`, `encode[i] status=... flags=...`,
+  `complete status=...`, `survived encode path`, `complete`. A kernel panic
+  interrupts the log before the later lines.
 - `helperpre=16384/16384 (...us)` — helper registry filled; each selector-17
   registration performs an O(N) duplicate scan.
 - `close=...us` — `IOServiceClose` duration.
@@ -935,9 +1048,10 @@ launch.
 
 ## Experiment history (ISRace v0.1 → v3.6)
 
-Builds `ISRace-0.1.ipa` through `ISRace-3.3.ipa` are retained under `build/` and
-the latest diagnostic builds are attached to GitHub Releases. The milestones below
-are the documented iterations.
+Builds `ISRace-0.1.ipa` through `ISRace-3.6.ipa` are retained under `build/` (as
+are `0x1Break-0.1.ipa`, `0.2`, `0.2.1`, and `0.2.2`). GitHub Releases and tags
+referenced in historical notes below have been deleted; use `build/` and the
+git history. The milestones below are the documented iterations.
 
 ### v0.1–v0.2 — harness and oracle
 
@@ -1149,7 +1263,7 @@ sequential-key nodes (tag `0x7777`), and leaves it open so host tools can
 derive the fresh boot's registry root and page tables for `tools/monitor`.
 The helper UC's nodes do not affect selector-17 lifetime semantics.
 
-Release assets: `v3.0`
+Historical release (tag now deleted): `v3.0`
 (`https://github.com/Szymon120000/0x1Break/releases/tag/v3.0`, `ISRace-3.0.ipa`)
 and `v3.1`
 (`https://github.com/Szymon120000/0x1Break/releases/tag/v3.1`, `ISRace-3.1.ipa`).
@@ -1187,7 +1301,7 @@ What device success looks like (race stage, not yet a jailbreak):
    eventually a KASLR slide/escape) with no panic; 0x1Break does not have that
    payload yet, so a v3.2 "win" is the stale hit/leak stage only.
 
-Release asset: `v3.2`
+Historical release (tag now deleted): `v3.2`
 (`https://github.com/Szymon120000/0x1Break/releases/tag/v3.2`,
 `ISRace-3.2.ipa`).
 
@@ -1252,7 +1366,7 @@ while `IOServiceClose` drives phase 2/finalize/`stop`/`remove_by_owner`.
   leaked qwords from `ref3..ref7`, logged as `*** STALE HIT refs: ... ***`.
 - Build: Info.plist 3.3 / build 33; `build/ISRace-3.3.ipa`, SHA-256
   `263c285397f07af1fbcdb5d390ee5ef29bea039e593f4946eeadb9ca45af3855`.
-  Release asset: `v3.3`
+  Historical release (tag now deleted): `v3.3`
   (`https://github.com/Szymon120000/0x1Break/releases/tag/v3.3`).
 - Status: built and published; no physical-device or VM hit in the v3.3/v3.4
   runs.
@@ -1487,18 +1601,18 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 ├── README.md
 ├── .gitignore
 ├── assets/0x1break-logo.png       # 0x1Break logo (README + source for app icon)
-├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1/0.2.ipa
+├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1/0.2/0.2.1/0.2.2.ipa
 ├── exploit/0x1break/
 │   ├── Makefile                   # Theos app target 0x1Break
-│   ├── main.m                     # app, diagnostics, AVE lab probe
-│   └── Resources/                 # Info.plist + Icon-*.png app icon set (version 0.2)
+│   ├── main.m                     # app, historical diagnostics, AVE lab probe
+│   └── Resources/                 # Info.plist + Icon-*.png app icon set (version 0.2.2)
 ├── inputs/public/
 │   ├── kimi-research.md           # public recipe summary
 │   ├── rust505-poc.c              # public source reference
 │   └── rust505-readme.md
 ├── notes/
 │   ├── iosurface_112477_patchdiff.md  # lab notebook: IOSurface + AVE
-│   └── ave_panics/                  # extracted 2026-12-18 AVE panic strings
+│   └── ave_panics/                  # extracted 2026-12-18 AVE panic strings (1, 2, 3)
 └── tools/
     ├── ann.py, disasm.py, kern.py, ktviews.py
     ├── guestmem.py                # host VM RAM/PT/registry inspection
@@ -1516,94 +1630,100 @@ Excluded by `.gitignore`: `exploit/0x1break/.theos/`, `build/ipa_stage/`,
 maps, and local VM logs.
 
 `notes/iosurface_112477_patchdiff.md` contains the detailed byte-level
-reverse-engineering notes through v3.6, including the corrected patch diff
+reverse-engineering notes through v3.6 and the AppleAVE2 CVE-2026-112705 work
+(section 25 and later updates), including the corrected IOSurface patch diff
 (sticky flag on the owner UC at `+0xf1`), lifecycle ordering, preemption
-experiments, the v3.0–v3.2 no-more-senders work, the v3.3 normal-close
-window experiment, the v3.4 remote control/log server and device results,
-the v3.5 filterLock-gated orchestration and autonomous deploy tool, and the
-v3.6 sentinel-walker diagnosis showing held calls were counted past
-`__ipc++`; this README summarizes the same arc.
+experiments, the v3.0–v3.2 no-more-senders work, the v3.3 normal-close window
+experiment, the v3.4 remote control/log server and device results, the v3.5
+filterLock-gated orchestration and autonomous deploy tool, the v3.6
+sentinel-walker diagnosis, and the 27.0.1 AVE loop geometry, loop-2 SPS
+overwrites, panic receipts, and 27.2 validation diff; this README summarizes
+the same arc.
 
 ---
 
 ## Current blockers and next steps
 
-1. **Dead end confirmed — no-more-senders teardown (v3.0–v3.2).** The normal
-   `IOServiceClose` path runs `ipcEnter(kIPCLockWrite)`, so the closer is counted
-   in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every counted selector-17
-   caller before `remove_by_owner`. Dropping the last send right does not help:
-   in-flight MIG calls hold send rights until their handlers return, so
+1. **Active lead — AppleAVE2 CVE-2026-112705 (no KRW yet).** The 27.0.1
+   `AVE_PSGen::Init` fill gives a fixed-start, small-constant (`w24` in 0..15,
+   controlled by profile/DPB) overwrite of the client's copied VPS/SPS/8,576 /
+   3,016 / 24,024-byte fields and the two SPS-entry loop-2 counts. `w24=1` at
+   `N=16463` explains the two surface-pool panics; `HEVC_MainStill_4_0` gives
+   `w24=0`, which survived `N=8/9/1775/3595/3596`; `N=20067` faults at the
+   mapped limit `client+0x18000`. The 27.2 diff now identifies exactly which
+   fields were unvalidated in 27.0.1 (see the CVE section). Next: trace the
+   27.0.1 consumers of those fields in `HEVC_SPS::Generate`,
+   `Write_seq_parameter_set_rbsp`, PSGen object construction, and the encoder
+   pipeline; determine whether the loop-2 SPS counts/`entry+8`, the VPS/SPS
+   fields, or the 8,576-byte blob fields at `+12/+104/+108/+8508` feed a length,
+   index, count, or pointer without a remaining bounds check; and find whether
+   a user-space VideoToolbox property can set them. The 27.0.1 user-space
+   `VideoEncoder` binary is not available locally, so the 27.2.1 binary and live
+   readbacks are being used as proxies. Bounded `w24=0` sweeps at higher safe
+   thresholds can be run once a candidate consumer is identified.
+2. **IOSurface dead end confirmed — no-more-senders teardown (v3.0–v3.2).** The
+   normal `IOServiceClose` path runs `ipcEnter(kIPCLockWrite)`, so the closer is
+   counted in `__ipc` and phase 2 sets `__ipcFinal=1`, draining every counted
+   selector-17 caller before `remove_by_owner`. Dropping the last send right does
+   not help: in-flight MIG calls hold send rights until their handlers return, so
    `iokit_connect_no_senders`/`clientDied`/`clientClose` cannot run while a
    selector-17 caller is still in flight. Device v3.2 confirmed this.
-2. **Current lead — normal-close lookup/`CHECK()` → `__ipc++` gap (v3.3–v3.6, no hit yet).**
-   A caller that passed the outer port lookup/retain (`0xa90b25c` vtable retain)
-   and MIG size/`CHECK()` checks but has not reached `callExternalMethod()`'s
-   `ldadd` (`0xaf6c398`) is invisible to phase 2's zero check. If phase 2 runs
-   finalize/`remove_by_owner` before that caller resumes, its `register` lands
-   after the sweep. v3.4 ran the v3.3 scheduling/QoS/hog race remotely twice
-   with no hit. v3.5 pre-saturates the per-UC `filterLock` (UC+192/+200) with
-   pressure threads before releasing low-QoS targets, then freezes them across
-   close and a 6–10 ms settle window; its first run held four target calls
-   across close+settle (`prime=4`, durations ~6.8 ms) but still produced
-   `walker tagged=0`. v3.6 added a per-attempt live sentinel-walker diagnostic:
-   in attempts where calls stayed held across settle, the victim sentinel
-   survived the entire settle window and vanished only after those calls
-   drained, proving the held calls were counted past `__ipc++` (post-`__ipc++`)
-   rather than parked in the uncounted gap. With no held call, the sentinel
-   was swept ~86–598 µs after close. Next: park a target strictly before
-   `__ipc++` (which is only the outer lookup/`CHECK`, `filterLock` /
-   optional filter callback, or OOL descriptor setup), log the exact sentinel
-   init failure reason in `v33 diag ... unavailable` attempts, and retune the
-   close/target/hog schedule. OOL `withAddressRange` is still unusable for
-   selector 17 (slow success makes dispatch reject; fast failure returns
-   immediately).
-3. **Stale node survival confirmation.** Watch the owner lifecycle with
+3. **IOSurface remaining lead — normal-close lookup/`CHECK()` → `__ipc++` gap
+   (v3.3–v3.6, no hit yet).** A caller that passed the outer port lookup/retain
+   (`0xa90b25c` vtable retain) and MIG size/`CHECK()` checks but has not reached
+   `callExternalMethod()`'s `ldadd` (`0xaf6c398`) is invisible to phase 2's zero
+   check. If phase 2 runs finalize/`remove_by_owner` before that caller resumes,
+   its `register` lands after the sweep. v3.4 ran the v3.3 scheduling/QoS/hog
+   race remotely twice with no hit. v3.5 pre-saturates the per-UC `filterLock`
+   (UC+192/+200) with pressure threads before releasing low-QoS targets, then
+   freezes them across close and a 6–10 ms settle window; its first run held
+   four target calls across close+settle (`prime=4`, durations ~6.8 ms) but
+   still produced `walker tagged=0`. v3.6 added a per-attempt live
+   sentinel-walker diagnostic: in attempts where calls stayed held across
+   settle, the victim sentinel survived the entire settle window and vanished
+   only after those calls drained, proving the held calls were counted past
+   `__ipc++` (post-`__ipc++`) rather than parked in the uncounted gap. With no
+   held call, the sentinel was swept ~86–598 µs after close. Next: park a target
+   strictly before `__ipc++` (which is only the outer lookup/`CHECK`,
+   `filterLock` / optional filter callback, or OOL descriptor setup), log the
+   exact sentinel init failure reason in `v33 diag ... unavailable` attempts,
+   and retune the close/target/hog schedule. OOL `withAddressRange` is still
+   unusable for selector 17 (slow success makes dispatch reject; fast failure
+   returns immediately).
+4. **Stale node survival confirmation / leak.** Watch the owner lifecycle with
    `tools/monitor` (`wstate`, `wflags`, `wf98`, `wipcf`, `wipc`, `wstarted`) for
    a tag-`e600` node that remains after owner teardown. If one survives, reclaim
-   the freed owner slot with same-type UCs bound to the trigger surface.
-4. **Leak/KASLR and primitive.** If a stale notification fires, read
+   the freed owner slot with same-type UCs bound to the trigger surface and read
    `ref3..ref7` (five uninitialized node qwords) for kernel pointers; otherwise
    look for a controlled same-bucket (`bucket 368`) reclaim object with useful
    fields at `+0xd8`/`+0x108`/`+0x110`/`+0x118`. No kernel read/write exists yet.
 5. **Physical-device validation and autonomous loop.** The physical iPhone 15
-   Pro Max is available over Wi-Fi. Always run **1. Sanity → 2. Live Oracle →
-   3. Stale Oracle**, then **9. V33 Close Window**; reboot before fresh race
-   tests when practical, but app updates/relaunches no longer need a reboot or
-   manual reopen. v3.5+ `tools/0x1break-deploy.py` handles build/package, Wi-Fi
-   install, DVT relaunch, version-checked control handshake, and sequential
-   remote checks. Example:
-   `./tools/0x1break-deploy.py --build --host <iphone-ip> --checks sanity,live,stale,v33`.
-   It reports logs live; no manual `0x1break.log` copy is needed while the app is
-   reachable. Update Releases after every meaningful build and keep commits
-   frequent.
+   Pro Max is available over Wi-Fi. v0.2.2's UI only exposes the AVE button;
+   use `tools/0x1break-ctl.py` (`run sanity`, `run live`, `run stale`,
+   `run v33 32`, `run ave <n> [profile]`, `log`, `watch`) for everything else.
+   Reboot before fresh IOSurface race tests when practical; app
+   updates/relaunches through `tools/0x1break-deploy.py` do not require a reboot
+   or manual reopen. Example:
+   `./tools/0x1break-deploy.py --build --host <iphone-ip> --checks ave=1775` is
+   supported for safe AVE sweeps, while `sanity,live,stale,v33` remain the
+   historical IOSurface sequence. AVE commands are panic-capable: capture a
+   panic receipt before running anything that crosses a known boundary, and do
+   not run casual large `N` tests. It reports logs live; no manual
+   `0x1break.log` copy is needed while the app is reachable. GitHub Releases and
+   tags must not be restored; commit meaningful updates to the repo and keep
+   `login.txt` ignored/private.
 
 ---
 
-## Build hashes, releases, and artifacts
+## Build hashes and artifacts
 
-GitHub Releases (recommended downloads):
-
-- **0x1Break v0.2** — https://github.com/Szymon120000/0x1Break/releases/tag/v0.2
-  (`0x1Break-0.2.ipa`, adds the 0x1Break logo as the iOS app icon; top-right `0x1Break v0.2`, same bundle id `com.nottelling.israce`, includes the AVE lab probe; verified in-place on device)
-- **0x1Break v0.1** — https://github.com/Szymon120000/0x1Break/releases/tag/v0.1
-  (`0x1Break-0.1.ipa`, first rebranded release: dark terminal theme, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`, AVE lab probe)
-- **ISRace v3.6** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.6
-  (`ISRace-3.6.ipa`, per-attempt live sentinel-walker diagnostic + cheap invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown to be post-`__ipc++` and finalize-deferring)
-- **v3.5** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.5
-  (`ISRace-3.5.ipa`, filterLock-gated pressure/target/hog race orchestration, `RUN` arg fix, top-call role/warm/lead logging; autonomous `tools/israce-deploy.py` (now `tools/0x1break-deploy.py`) build/install/relaunch/check driver; first device run no hit)
-- **v3.4** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.4
-  (`ISRace-3.4.ipa`, v3.3 normal-close window race + TCP control/log server `:23230` and Bonjour `_israce._tcp` (now `_0x1break._tcp`); host client `tools/israce-ctl.py` (now `tools/0x1break-ctl.py`); two remote device runs: Sanity/Live pass, v33 no hit)
-- **v3.3** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.3
-  (`ISRace-3.3.ipa`, normal-close lookup/CHECK → `__ipc++` QoS/hog window race + 0x66xx stale-hit detection; device run no hit)
-- **v3.2** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.2
-  (`ISRace-3.2.ipa`, v3.0 no-more-senders race + full stage/call timing; device run complete, no-more-senders race disproved)
-- **v3.1** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.1
-  (`ISRace-3.1.ipa`, no-more-senders trigger + persistent helper for VM root discovery)
-- **v3.0** — https://github.com/Szymon120000/0x1Break/releases/tag/v3.0
-  (`ISRace-3.0.ipa`, no-more-senders trigger + baseline; VM baseline verified)
+GitHub Releases and tags have been removed; earlier release/tag links in this
+repository's history are dead. All retained builds live under `build/`.
 
 | File | SHA-256 | Notes |
 |---|---|---|
+| `build/0x1Break-0.2.2.ipa` | `ee0dc3f8239302561a5b0d1e51d406f2d8e7607d0badcf9f7a32ffd3d7e7325c` | **0x1Break v0.2.2** (111,899 bytes, build 5): single `Run AVE (N=16463)` button, larger log view, obsolete race buttons and dead tap handlers removed; normal launch never auto-triggers; opt-in `--ave-autorun`/`OX1BREAK_AVE_AUTORUN=1`; installed and verified in place on device |
+| `build/0x1Break-0.2.1.ipa` | `dee904eb2e594415f41b4889ed3d8d8f3c18d085c76704a987b45bcb0c3bf218` | **0x1Break v0.2.1** (115,936 bytes, build 4): legacy nine race buttons plus opt-in AVE probe; installed in place on device |
 | `build/0x1Break-0.2.ipa` | `a3b00712ffd8593860c47f5d15d2ca680fb35f4cae970b699f54dda7a7b188e2` | **0x1Break v0.2** (113,748 bytes): adds the 0x1Break app icon; top-right `0x1Break v0.2`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
 | `build/0x1Break-0.1.ipa` | `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716` | **0x1Break v0.1** (59,129 bytes): first rebranded dark-theme app, top-right `0x1Break v0.1`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
 | `build/ISRace-0.1.ipa`–`ISRace-3.6.ipa` | see below | historical ISRace builds (v0.1–v3.6) |
@@ -1623,8 +1743,8 @@ GitHub Releases (recommended downloads):
 | `build/ISRace-3.6.ipa` | `c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912` | v3.6 per-attempt sentinel-walker diagnostic + invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown counted (post-`__ipc++`) |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
-reproducibility of earlier experiments. Release assets are the recommended
-download for physical-device testing.
+reproducibility of earlier experiments. GitHub Releases/tags are intentionally
+absent; the tracked `build/` IPAs and git history are the reference artifacts.
 
 ---
 

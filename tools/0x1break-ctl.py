@@ -298,6 +298,8 @@ def cmd_run(args: argparse.Namespace, host: str, port: int) -> int:
     command = f"RUN {args.name}"
     if args.arg is not None:
         command += f" {args.arg}"
+    if getattr(args, "profile", None):
+        command += f" {args.profile}"
     resp = request_text(command, host, port, args.timeout, args.retries).strip()
     if not resp.startswith("OK STARTED"):
         print(f"[0x1break-ctl] {resp}", file=sys.stderr)
@@ -376,6 +378,7 @@ def main(argv: list[str]) -> int:
     p_run = sub.add_parser("run", help="start a check and stream its log until idle")
     p_run.add_argument("name", help="sanity, live, stale, nosenders, nosenders-base, timing, sweep, hold, early, v33, ave, race, retain, preempt")
     p_run.add_argument("arg", nargs="?", type=int, default=None, help="optional integer argument (attempts/iterations)")
+    p_run.add_argument("profile", nargs="?", default=None, help="optional profile string for 'run ave'")
     p_run.add_argument("--interval", type=float, default=0.15, help="poll interval in seconds")
 
     p_log = sub.add_parser("log", help="print log (all, from offset, or tail bytes)")

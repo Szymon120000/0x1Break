@@ -1076,12 +1076,224 @@ reproduction and analysis on iPhone16,2 / iOS 27.0.1 (24A446); iOS 27.2
   nonzero rows of `byte[VPS+6720]` sums `< 65`). 27.2
   `AVE_PSGen::Init` (`0xfffffff0086bc838`) uses `[client+14184]` and
   destination `client+18048`.
-- Limitations: fixed-start, fixed-value (`w24`, observed `1`) fill inside
-  the AppleAVE2 client object; deterministic DoS only. No arbitrary R/W,
-  no controlled write value, no KASLR leak, no SPTM bypass.
+- Initial limitation (expanded in section 26): the initial profile produced a
+  fixed-start fill with `w24 = 1` and deterministic DoS. Later analysis found
+  `w24` is profile/DPB-dependent (`HEVC_MainStill_4_0` gives 0) and decoded a
+  second two-entry SPS fill loop. Still no arbitrary R/W, no controlled
+  pointer/value write, no KASLR leak, no SPTM bypass.
 - Open user-space question: `VTSessionSetProperty(NumberOfTemporalLayers,N)`
   returns `-12900` for `N>=16463` and readback returns `ntl=1` even though
   the kernel receives 16463 and panics; likely a VideoToolbox property path
   quirk, pending a usable 27.0.1 dyld shared cache.
 - Build: `build/0x1Break-0.1.ipa`, 59,129 bytes, SHA-256
   `fc8ab1395cdf972756db1561f071818253fdb4f349b6ef2732d1e3fdee629716`.
+
+---
+
+## 26. AppleAVE2 geometry, loop-2, `w24` and 27.2 checks — update
+
+This section updates section 25 with the later 27.0.1 analysis (2026-12-18
+evening) and the additional live receipts. Section 25's panic 1/2 receipts and
+backtrace arithmetic remain valid. Its statement that the write value was
+"fixed-value (1)" and "deterministic DoS only" describes only the initial
+profile; the value is actually the computed `w24` described below, and the
+open research question is whether corruption of the copied VPS/SPS/blob fields
+can be turned into a usable primitive.
+
+### 26.1 `w24` is profile/DPB-dependent
+
+At `AVE_PSGen::Init` (`0xfffffff0086877f4`):
+
+- `0xfffffff008687990`: `bl AVE_Work_Enc_CalcRefNum` (helper
+  `0xfffffff00870887c`); result is `w25`, capped at 16 in the helper.
+- `0xfffffff008687a08`: `bl HEVC_CalcMaxDpbSize` (helper base
+  `0xfffffff0087325ac`), using the client fields at `+7036`, `+7040`,
+  `client+24576+576` (`pInfo` profile/level inputs).
+- `0xfffffff008687a14..0xfffffff008687a24` computes
+  `w24 = min(w25, max(HEVC_CalcMaxDpbSize(...), 1) - 1)`.
+- `0xfffffff008687afc..0xfffffff008687b00` stores `w24` as a byte at
+  `client+8464` (`0x2110`).
+
+The initial overlapping profile yielded `w24 = 1`, which is why panic 1/2 wrote
+the value `1`. `HEVC_MainStill_4_0` yields `w24 = 0`. The write value is thus a
+small constant in 0..15, not arbitrary and not always 1. A profile-varying
+`w24` is one axis still to explore for field control, but any nonzero value
+also fills every preceding byte in the loop-1 range.
+
+### 26.2 Loop 2 is an unrolled two-entry SPS fill
+
+`AVE_PSGen::Init` executes a second fill immediately after loop 1 at
+`0xfffffff008687a50..0xfffffff008687a98`:
+
+- Entry 0 base is `client+25128` (`client+0x6228`, first 7284-byte SPS entry).
+  Its count is `[entry0+8] = client+0x6230`; it writes `count+1` dwords of
+  `w24` starting at `entry0+508` (`client+0x6424`).
+- Entry 1 base is `client+32412` (`client+0x7e9c`, second 7284-byte SPS entry).
+  Its count is `[entry1+8] = client+0x7ea4`; it writes `count+1` dwords of
+  `w24` starting at `entry1+508` (`client+0x8098`).
+- Loop 2 is unrolled into two blocks with stride 7284 (`0x1c74`). Entry 0
+  always runs. At `0xfffffff008687a9c`, `tbnz w11, #0` branches back for entry
+  1 only when the loop-1 count `w11 = N` is odd; after entry 0 the code sets
+  `w14 = 0`, and entry 1's loop resets `w11` to 0, so the sequence runs at most
+  once per entry.
+- Sequence after both entries: `mov w9,#8464; add x8,x8,x9; strb w24,[x8]`
+  (`client+8464`).
+
+Loop-1 overwrites the counts used by loop 2 at these exact thresholds:
+
+- `N >= 1775`: loop-1 index 1774 lands at `client+0x6230` (entry0+8).
+- `N >= 3596`: loop-1 index 3595 lands at `client+0x7ea4` (entry1+8).
+- Loop-2 entry 0's own `count+1` dwords reach `entry1+8` when its count is
+  `>= 1696` (`client+0x7ea4 - client+0x6424 = 0x1a80 = 1696` dwords).
+- For `N = 1775..3595`, loop 1 has already set entry0's count to `w24`, while
+  entry1's count is still the user settings value from
+  `pSettings+24516`; loop 2 writes `w24` for entry 1 only when `N` is odd.
+  For `N >= 3596`, loop 1 has overwritten entry1's count with `w24` too.
+
+### 26.3 Client copy layout and loop-1 boundaries (27.0.1)
+
+`AVE_Client_Verify` copies the user settings blob into the client:
+
+| Source `pInfo` | Destination `client` | Size / meaning |
+|---|---|---|
+| `+0..1471` | `+6976..8447` | first copied region |
+| `+1472..5279` | `+3160..6967` | second copied region |
+| `+5280..5555` | `+8448..8723` | third copied region |
+| `+5556..6263` | `+8724..9431` | fourth copied region |
+| `+6264..17223` | `+14168..25127` (`0x3758..0x6227`) | 10,960-byte VPS-like blob |
+| `+17224..31791` | `+25128..39695` (`0x6228..0x9b0f`) | two 7,284-byte SPS entries |
+| `+31792..48943` | `+39696..56847` (`0x9b10..0xde0f`) | two 8,576-byte blobs |
+| `+48944..51959` | `+56848..59863` (`0xde10..0xe9d7`) | 3,016-byte blob |
+| `+51960..75983` | `+59864..83887` (`0xe9d8..0x147af`) | 24,024-byte blob |
+| — | `+83888..83911` (`0x147b0..0x147c7`) | three 8-byte surface-pool slots |
+
+`client+0x4678` (18,040) is inside the VPS-like blob (`pInfo+10136`). Loop 1
+writes `N` dwords from there:
+
+| `N` | First new field reached |
+|---|---|
+| 1,775 | `entry0+8` (`client+0x6230`) |
+| 3,596 | `entry1+8` (`client+0x7ea4`) |
+| 5,415 | first 8,576-byte blob (`client+0x9b10`) |
+| 7,559 | second 8,576-byte blob (`client+0xbc90`) |
+| 9,703 | 3,016-byte blob (`client+0xde10`) |
+| 10,457 | 24,024-byte blob (`client+0xe9d8`) |
+| 16,463 | surface-pool slot 0 low dword (`client+0x147b0`) |
+| 20,066 | last dword inside mapped client region (`client+0x17ffc`) |
+| 20,067 | first unmapped address (`client+0x18000`) — panic 3 |
+
+The allocation request is `0x147c8` with flags `0x04000180`
+(`KMEM_ZERO|KMEM_KOBJECT|KMEM_KASAN_GUARD`); the sizeclass is `0x20000` with 8
+slots/chunk, `KMEM_NUM_GUARDS=2`, `KMEM_NUM_QUARANTINE=2`, stride `0x20000`.
+Panic 3 proves the accessible mapping ends at `client+0x18000`; the exact
+`kmem_alloc_guard_internal` guard-page accounting is still noted as pending
+validation.
+
+### 26.4 Panic 3 (`N=20067`) and loop-1 boundary
+
+Extracted receipt: `notes/ave_panics/panic3-2026-12-18-205733.panicString.txt`
+(7,246 bytes, SHA-256
+`8cea686b2bd780095aab7d77a24c9b0c40c1112c59d80614d28faa31edd86405`).
+
+- CPU 3, pid 527 `videocodecd`, boot session
+  `<BOOT_SESSION_UUID>`, KASLR slide `0x318bc000`.
+- Runtime PC `0xfffffff039f43a3c` - slide = static `0xfffffff008687a3c`
+  (`str w24, [x10, x9, lsl #2]` at loop 1), ESR `0x96000047`, FAR
+  `0xffffffea97978000`.
+- Registers: `x8 = x27 = 0xffffffea97960000` (client base),
+  `x10 = 0xffffffea97964678 = client+0x4678`, `x9 = w11 = 0x4e62` (20,066),
+  `x12 = 0x4e61` (20,065). FAR = `client+0x18000`; with `N = 20067` the loop
+  tries to store index 20,066 and faults on the first unmapped dword.
+- `N = 20066` would be the last in-mapping index (`client+0x17ffc`) and has not
+  been run.
+
+### 26.5 Live receipt update (HEVC_MainStill_4_0, `w24=0`)
+
+With the `run ave <n> <profile>` control path added in v0.2.2:
+
+- `ave(8)`, `ave(9)`, `ave(1775)`, `ave(3595)`, `ave(3596)` with
+  `HEVC_MainStill_4_0` all returned encode status 0 / complete status 0 with
+  no panic. These exercise loop 1 across entry0+8 (`N>=1775`) and entry1+8
+  (`N>=3596`), and loop 2's odd-`N` entry 1 path.
+- The initial trigger profile (`w24=1`) panicked twice at `N=16463` (panic 1/2);
+  `N=16463` with `HEVC_MainStill_4_0` (`w24=0`) remains **untested**. Since the
+  surface-pool slots are NULL at `PSGen::Init` time, zeroing slot 0 with
+  `w24=0` should be idempotent, but this needs a live test rather than
+  assumption.
+- Higher `N` thresholds that first overwrite the copied 8,576 / 3,016 / 24,024
+  byte blobs (`5415`, `7559`, `9703`, `10457`) have not been tested yet with
+  `w24=0`.
+
+### 26.6 27.2 added validation (consolidated list)
+
+`AVE_HEVC_CheckInfo` (27.2 `0xfffffff00860e114`, 27.0.1
+`0xfffffff0085dc4c0`) gained:
+
+- `[pInfo+100]` in `1..2`, `[pInfo+104]` in `1..2` (`pInfo+104` = `client+7080`
+  in 27.0.1, the SPS/8,576-object allocation loop count);
+- `[pInfo+1272] == 1`; `[pInfo+1296]` in `1..7`; `[pInfo+1896] < 8`;
+  `[pInfo+5244] < 3`;
+- `[pInfo+6280] <= 6` (27.0.1 `pInfo+6272` = `client+14176`, loop-1 count);
+- `[pInfo+10232] <= 15`; `[pInfo+11280] <= 16`; `[pInfo+10228] < 63`;
+  byte `[pInfo+12992] < 65`; byte `[pInfo+17095] <= 1`;
+- `[pInfo+73728] <= 64`; sum of words at `pInfo+75564` `< 17`;
+- SPS entries (27.2 base `pInfo+17232`; 27.0.1 `pInfo+17224`, stride 7284):
+  `[entry+8] <= 6`, helper check on `[entry+448]`, `[entry+452] == 0`,
+  `[entry+500] < 13`, `[entry+6956] <= 16`;
+- 8,576-byte blobs (27.2 base `pInfo+31800`; 27.0.1 `pInfo+31792`):
+  `[blob+12] == 0`, `[blob+104] <= 256`, `[blob+108] <= 256`,
+  `[blob+8508] <= 5`.
+
+27.2 also adds `AVE_HEVC_CheckVPSExtBounds` (called at 27.2
+`0xfffffff00860ef08`; VPS base `pInfo+6272`): `[VPS+4] < 64`,
+`VPS+3960+byte[VPS+6720]+1` and related layer limits `< 65`,
+`byte[VPS+10821]` sums `<= 64`, entries at `VPS+6139` `< 64`, and nonzero rows
+of `byte[VPS+6720]` summing `< 65`. Separate 27.2 helpers
+`AVE_Client_CheckGGMInfo`, `AVE_Client_CheckMCTFInfo`, and
+`AVE_Client_CheckLRMEInfo` were added, and `AVE_Client_CheckDMVInfo` plus
+`AVE_HEVC_CheckInfo` were expanded. 27.2 `AVE_PSGen::Init`
+(`0xfffffff0086bc838`) uses `[client+14184]` and destination `client+18048`
+(+8 shift).
+
+27.2-checked fields fall inside the loop-1 overwrite window at client offsets
+that are first reached at `N >= 24` (`client+0x46D4`), `N >= 25`
+(`client+0x46D8`), `N >= 287` (`client+0x4AF0`), `N >= 715` (`client+0x51A0`),
+byte `client+0x61AB` at `N >= 1741`, SPS entry fields at `N >= 1885..3512`,
+and the 8,576-byte blob fields later. Confirming which 27.2 check corresponds
+to which 27.0.1 client offset and locating the actual consuming instruction in
+each case is the current active analysis task.
+
+### 26.7 Build receipts and current open questions
+
+- `build/0x1Break-0.2.2.ipa`: 111,899 bytes, build 5, version 0.2.2,
+  SHA-256 `ee0dc3f8239302561a5b0d1e51d406f2d8e7607d0badcf9f7a32ffd3d7e7325c`.
+  Single red `Run AVE (N=16463)` button, larger log view; obsolete race
+  buttons/dead tap handlers removed; normal launch never triggers; explicit
+  `--ave-autorun` / `OX1BREAK_AVE_AUTORUN=1` opt-in retained. Installed and
+  verified in place: `info` reports `version=0.2.2`, `busy=0`, `running=-`,
+  `log_size=332`.
+- `build/0x1Break-0.2.1.ipa`: 115,936 bytes, build 4, version 0.2.1,
+  SHA-256 `dee904eb2e594415f41b4889ed3d8d8f3c18d085c76704a987b45bcb0c3bf218`.
+  Still had the legacy nine race buttons plus the opt-in AVE probe.
+- `build/0x1Break-0.2.ipa`: 113,748 bytes, version 0.2/build 2, SHA-256
+  `a3b00712ffd8593860c47f5d15d2ca680fb35f4cae970b699f54dda7a7b188e2`
+  (published v0.2 asset restored from HEAD and not modified).
+- GitHub Releases/tags remain deleted; do not restore them.
+
+Open questions / next steps:
+
+1. Trace the 27.0.1 consumers of the 27.2-checked fields: `client+0x46D4`,
+   `client+0x46D8`, `client+0x4AF0`, `client+0x51A0`, byte `client+0x61AB`,
+   the 27.0.1 clients of `pInfo+1272`/`+1296`/`+1896`/`+5244`, and the
+   `pInfo+73728`/`+75564` fields (which land in the 24,024-byte blob region).
+2. Decode the 8,576-byte object layout/consumers and the SPS-entry fields
+   (`+448`, `+452`, `+500`, `+6956`) outside `Write_seq_parameter_set_rbsp`.
+3. Determine user-space controllability (VideoToolbox / VideoEncoder) of
+   `pSettings+24516` (entry1+8 SPS id/count) and whether loop2 entry1 can be
+   made to spill beyond its 7,284-byte entry, plus what sets `w24` beyond 0/1.
+4. Use the 27.2.1 VideoEncoder user-space binary as a proxy for property
+   setters and live readback probes; the 27.0.1 user-space binary is not
+   available locally.
+5. No arbitrary kernel read/write, controlled pointer/value, KASLR/CASLR leak,
+   or SPTM bypass exists yet. SPTM-bypass research is tracked separately in
+   `sptm/` (untracked in this repo as of this commit).
