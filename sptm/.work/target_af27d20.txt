@@ -1,0 +1,154 @@
+fffffff00af27d20: pacibsp
+fffffff00af27d24: sub sp, sp, #0x60
+fffffff00af27d28: stp x26, x25, [sp, #16]
+fffffff00af27d2c: stp x24, x23, [sp, #32]
+fffffff00af27d30: stp x22, x21, [sp, #48]
+fffffff00af27d34: stp x20, x19, [sp, #64]
+fffffff00af27d38: stp x29, x30, [sp, #80]
+fffffff00af27d3c: add x29, sp, #0x50
+fffffff00af27d40: mov x23, x7
+fffffff00af27d44: mov x19, x6
+fffffff00af27d48: mov x20, x5
+fffffff00af27d4c: mov x21, x4
+fffffff00af27d50: mov x22, x3
+fffffff00af27d54: mov x24, x2
+fffffff00af27d58: mov x25, x1
+fffffff00af27d5c: mov x26, x0
+fffffff00af27d60: adrp x0, 0xfffffff00b366000            ; page @0xfffffff00b366000
+fffffff00af27d64: add x0, x0, #0xeb8                     ; ADDR @0xfffffff00b366eb8
+fffffff00af27d68: ldr x16, [x0]                          ; MEM @0xfffffff00b366eb8 = 0x0
+fffffff00af27d6c: mov x17, x0
+fffffff00af27d70: movk x17, #0xcda1, lsl #48
+fffffff00af27d74: autda x16, x17
+fffffff00af27d78: ldr x8, [x16, #104]!
+fffffff00af27d7c: movk x16, #0x1601, lsl #48
+fffffff00af27d80: blraa x8, x16
+fffffff00af27d84: cbz x0, 0xfffffff00af27df8             ; IODMACommand::IODMACommand+0x638
+fffffff00af27d88: ldr x16, [x0]                          ; MEM @0xfffffff00b366eb8 = 0x0
+fffffff00af27d8c: mov x17, x0
+fffffff00af27d90: movk x17, #0xcda1, lsl #48
+fffffff00af27d94: autda x16, x17
+fffffff00af27d98: ldr x8, [x16, #128]!
+fffffff00af27d9c: str x23, [sp]
+fffffff00af27da0: mov x23, x0
+fffffff00af27da4: mov x1, x26
+fffffff00af27da8: mov x2, x25
+fffffff00af27dac: mov x3, x24
+fffffff00af27db0: mov x4, x22
+fffffff00af27db4: mov x5, x21
+fffffff00af27db8: mov x6, x20
+fffffff00af27dbc: mov x7, x19
+fffffff00af27dc0: movk x16, #0x1be2, lsl #48
+fffffff00af27dc4: blraa x8, x16
+fffffff00af27dc8: tbz w0, #0, 0xfffffff00af27dd4
+fffffff00af27dcc: mov x0, x23
+fffffff00af27dd0: b 0xfffffff00af27df8                   ; IODMACommand::IODMACommand+0x638
+fffffff00af27dd4: mov x0, x23
+fffffff00af27dd8: mov x8, x23
+fffffff00af27ddc: movk x8, #0xcda1, lsl #48
+fffffff00af27de0: ldr x16, [x23]                         ; MEM @0xfffffff00b366eb8 = 0x0
+fffffff00af27de4: autda x16, x8
+fffffff00af27de8: ldr x8, [x16, #40]!
+fffffff00af27dec: movk x16, #0x3a87, lsl #48
+fffffff00af27df0: blraa x8, x16
+fffffff00af27df4: mov x0, #0x0
+fffffff00af27df8: ldp x29, x30, [sp, #80]
+fffffff00af27dfc: ldp x20, x19, [sp, #64]
+fffffff00af27e00: ldp x22, x21, [sp, #48]
+fffffff00af27e04: ldp x24, x23, [sp, #32]
+fffffff00af27e08: ldp x26, x25, [sp, #16]
+fffffff00af27e0c: add sp, sp, #0x60
+fffffff00af27e10: retab
+fffffff00af27e14: pacibsp
+fffffff00af27e18: stp x20, x19, [sp, #-32]!
+fffffff00af27e1c: stp x29, x30, [sp, #16]
+fffffff00af27e20: add x29, sp, #0x10
+fffffff00af27e24: ldr x8, [x0, #112]
+fffffff00af27e28: ldr x19, [x8, #176]
+fffffff00af27e2c: cbnz x19, 0xfffffff00af27e38           ; IODMACommand::IODMACommand+0x678
+fffffff00af27e30: ldr x19, [x0, #72]
+fffffff00af27e34: cbz x19, 0xfffffff00af27e78            ; IODMACommand::IODMACommand+0x6b8
+fffffff00af27e38: ldr x16, [x19]
+fffffff00af27e3c: mov x17, x19
+fffffff00af27e40: movk x17, #0xcda1, lsl #48
+fffffff00af27e44: autda x16, x17
+fffffff00af27e48: ldr x8, [x16, #32]!
+fffffff00af27e4c: mov x0, x19
+fffffff00af27e50: movk x16, #0x2e4a, lsl #48
+fffffff00af27e54: blraa x8, x16
+fffffff00af27e58: ldr x16, [x19]
+fffffff00af27e5c: mov x17, x19
+fffffff00af27e60: movk x17, #0xcda1, lsl #48
+fffffff00af27e64: autda x16, x17
+fffffff00af27e68: ldr x8, [x16, #40]!
+fffffff00af27e6c: mov x0, x19
+fffffff00af27e70: movk x16, #0x3a87, lsl #48
+fffffff00af27e74: blraa x8, x16
+fffffff00af27e78: mov x0, x19
+fffffff00af27e7c: ldp x29, x30, [sp, #16]
+fffffff00af27e80: ldp x20, x19, [sp], #32
+fffffff00af27e84: retab
+fffffff00af27e88: bti c
+fffffff00af27e8c: ldrb w0, [x0, #92]
+fffffff00af27e90: ret
+fffffff00af27e94: bti c
+fffffff00af27e98: ldr w8, [x0, #88]
+fffffff00af27e9c: add w0, w8, #0x1
+fffffff00af27ea0: ret
+fffffff00af27ea4: bti c
+fffffff00af27ea8: ldr w8, [x0, #56]
+fffffff00af27eac: add w0, w8, #0x1
+fffffff00af27eb0: ret
+fffffff00af27eb4: bti c
+fffffff00af27eb8: ldr w8, [x0, #60]
+fffffff00af27ebc: add w0, w8, #0x1
+fffffff00af27ec0: ret
+fffffff00af27ec4: bti c
+fffffff00af27ec8: mov x4, x3
+fffffff00af27ecc: mov x3, x2
+fffffff00af27ed0: mov x2, x1
+fffffff00af27ed4: ldr x16, [x0]
+fffffff00af27ed8: mov x17, x0
+fffffff00af27edc: movk x17, #0xcda1, lsl #48
+fffffff00af27ee0: autda x16, x17
+fffffff00af27ee4: ldr x8, [x16, #192]!
+fffffff00af27ee8: mov x5, x16
+fffffff00af27eec: mov x16, x8
+fffffff00af27ef0: mov w1, #0x1
+fffffff00af27ef4: mov x17, x5
+fffffff00af27ef8: movk x17, #0xd929, lsl #48
+fffffff00af27efc: braa x16, x17
+fffffff00af27f00: bti c
+fffffff00af27f04: mov x4, x3
+fffffff00af27f08: mov x3, x2
+fffffff00af27f0c: mov x2, x1
+fffffff00af27f10: ldr x16, [x0]
+fffffff00af27f14: mov x17, x0
+fffffff00af27f18: movk x17, #0xcda1, lsl #48
+fffffff00af27f1c: autda x16, x17
+fffffff00af27f20: ldr x8, [x16, #192]!
+fffffff00af27f24: mov x5, x16
+fffffff00af27f28: mov x16, x8
+fffffff00af27f2c: mov w1, #0x2
+fffffff00af27f30: mov x17, x5
+fffffff00af27f34: movk x17, #0xd929, lsl #48
+fffffff00af27f38: braa x16, x17
+fffffff00af27f3c: bti c
+fffffff00af27f40: mov x6, x4
+fffffff00af27f44: mov x5, x3
+fffffff00af27f48: mov x4, x2
+fffffff00af27f4c: cbz x1, 0xfffffff00af27f68             ; IODMACommand::IODMACommand+0x7a8
+fffffff00af27f50: mov x16, x1
+fffffff00af27f54: mov x17, #0xb692
+fffffff00af27f58: autia x16, x17
+fffffff00af27f5c: paciza x16
+fffffff00af27f60: mov x3, x16
+fffffff00af27f64: b 0xfffffff00af27f6c                   ; IODMACommand::IODMACommand+0x7ac
+fffffff00af27f68: mov x3, #0x0
+fffffff00af27f6c: adrp x16, 0xfffffff00af25000           ; page @0xfffffff00af25000
+fffffff00af27f70: add x16, x16, #0x888                   ; ADDR @0xfffffff00af25888
+fffffff00af27f74: mov x17, #0xd9aa
+fffffff00af27f78: pacia x16, x17
+fffffff00af27f7c: mov x2, x16
+fffffff00af27f80: mov w1, #0x80
+fffffff00af27f84: b 0xfffffff00af250e4                   ; __ZN12IODMACommand15genIOVMSegmentsEjPFiPvPS_NS_9Segment64ES0_jES0_PyS0_Pj

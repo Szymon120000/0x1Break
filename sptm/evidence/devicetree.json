@@ -1,0 +1,3931 @@
+{
+  "notes": [
+    "Parsed directly from D84AP DeviceTree payloads; all values are static firmware properties.",
+    "Static topology shows dart-sio compatible with dart,t8110 and sio/admac-sio iommu-parent phandles resolving to mapper-sio/mapper-admac; this does not prove runtime registration.",
+    "The GMMU/TLBI verification properties gated in 27.2.1 SPTM code are absent from both D84AP DeviceTrees; this is absence in firmware data, not a measured runtime value."
+  ],
+  "property_difference_count": 4,
+  "property_differences": [
+    {
+      "a": {
+        "is_string": false,
+        "length": 31,
+        "raw_len_field": "0x1f",
+        "value_hex": "456d62656464656444657669636554726565732d31323636312e322e323000"
+      },
+      "b": {
+        "is_string": false,
+        "length": 31,
+        "raw_len_field": "0x1f",
+        "value_hex": "456d62656464656444657669636554726565732d31323636312e34322e3300"
+      },
+      "kind": "changed",
+      "name": "device-tree-tag",
+      "path": "/device-tree"
+    },
+    {
+      "a": {
+        "is_string": false,
+        "length": 29,
+        "raw_len_field": "0x1d",
+        "value_hex": "536174205365702032362030373a30343a313820504454203230323600"
+      },
+      "b": {
+        "is_string": false,
+        "length": 29,
+        "raw_len_field": "0x1d",
+        "value_hex": "547565204f63742031332032303a35383a353220504454203230323600"
+      },
+      "kind": "changed",
+      "name": "time-stamp",
+      "path": "/device-tree"
+    },
+    {
+      "a": {
+        "is_string": false,
+        "length": 4,
+        "raw_len_field": "0x4",
+        "value_hex": "19000000"
+      },
+      "b": {
+        "is_string": false,
+        "length": 4,
+        "raw_len_field": "0x4",
+        "value_hex": "1a000000"
+      },
+      "kind": "changed",
+      "name": "imeisv",
+      "path": "/device-tree/baseband"
+    },
+    {
+      "a": {
+        "is_string": false,
+        "length": 4,
+        "raw_len_field": "0x4",
+        "value_hex": "01000000"
+      },
+      "kind": "a_only",
+      "name": "has-virtualization",
+      "path": "/device-tree/product"
+    }
+  ],
+  "schema": "sptm.devicetree.v1",
+  "scope": {
+    "kaslr_leak_available": false,
+    "kernel_rw_primitive_available": false,
+    "live_device_validation": false,
+    "no_runtime_value_is_asserted": true,
+    "runtime_values": "unknown; see docs/fill.md",
+    "static_analysis_only": true
+  },
+  "target": {
+    "apple_model": "iPhone16,2",
+    "appleave2_version": "913.43.1",
+    "board": "D84AP",
+    "device": "iPhone 15 Pro Max",
+    "ios": "27.0.1 (24A446)",
+    "mte": false,
+    "soc": "A17 Pro (H15.h)",
+    "sptm_version": "820.0.22"
+  },
+  "versions": {
+    "27.0.1": {
+      "gmmu_properties": {
+        "gmmu-tlbi-verification-bit": [],
+        "gmmu-tlbi-verification-reg": [],
+        "issue-gmmu-tlbis-at-retype": [
+          {
+            "is_string": false,
+            "length": 4,
+            "path": "/device-tree/arm-io/sgx",
+            "raw_len_field": "0x4",
+            "value_hex": "01000000"
+          }
+        ],
+        "verify-gmmu-tlbis-at-sync": []
+      },
+      "identity": {
+        "product.fdr-product-type": "iPhone16,2",
+        "product.product-description": "iPhone 15 Pro Max",
+        "product.product-name": "iPhone 15 Pro Max",
+        "product.sub-product-type": "iPhone16,2",
+        "product.unique-model": "D84AP",
+        "root.compatible": "D84AP",
+        "root.model": "iPhone16,2",
+        "root.target-sub-type": "D84AP",
+        "root.target-type": "D84"
+      },
+      "iommu_parent_resolution": [
+        {
+          "node": "/device-tree/arm-io/sio",
+          "phandle": "0x6b",
+          "property": "iommu-parent",
+          "resolved_node": "/device-tree/arm-io/dart-sio/mapper-sio",
+          "value_hex": "6b000000"
+        },
+        {
+          "node": "/device-tree/arm-io/admac-sio",
+          "phandle": "0x6d",
+          "property": "iommu-parent",
+          "resolved_node": "/device-tree/arm-io/dart-sio/mapper-admac",
+          "value_hex": "6d000000"
+        }
+      ],
+      "node_count": 379,
+      "nodes": {
+        "/device-tree": {
+          "nchildren": 24,
+          "nprops": 23,
+          "offset": "0x0",
+          "properties": {
+            "#address-cells": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "#size-cells": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "clock-frequency": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 26,
+              "raw_len_field": "0x1a",
+              "value_hex": "4438344150006950686f6e6531362c32004170706c6541524d00"
+            },
+            "config-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f434647232f307834302c7a65726f65732f3078343000"
+            },
+            "country-of-origin": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f436f6f7200"
+            },
+            "device-tree-tag": {
+              "is_string": false,
+              "length": 31,
+              "raw_len_field": "0x1f",
+              "value_hex": "456d62656464656444657669636554726565732d31323636312e322e323000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "626f6f74726f6d00"
+            },
+            "manufacturer": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "4170706c6520496e632e00"
+            },
+            "mlb-serial-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f4d4c42232f307832302c7a65726f65732f3078323000"
+            },
+            "model": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "model-config": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4d646c4300"
+            },
+            "model-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f4d6f64232f307832302c7a65726f65732f3078323000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "6465766963652d7472656500"
+            },
+            "platform-name": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "region-info": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f5265676e2f307832302c7a65726f65732f3078323000"
+            },
+            "regulatory-model-number": {
+              "is_string": true,
+              "length": 17,
+              "raw_len_field": "0x80000011",
+              "value_hex": "7379736366672f524d64232f3078323000"
+            },
+            "secure-root-prefix": {
+              "is_string": false,
+              "length": 3,
+              "raw_len_field": "0x3",
+              "value_hex": "6d6400"
+            },
+            "serial-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f53724e6d2f307832302c7a65726f65732f3078323000"
+            },
+            "target-sub-type": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "443834415000"
+            },
+            "target-type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "44383400"
+            },
+            "time-stamp": {
+              "is_string": false,
+              "length": 29,
+              "raw_len_field": "0x1d",
+              "value_hex": "536174205365702032362030373a30343a313820504454203230323600"
+            }
+          }
+        },
+        "/device-tree/arm-io/admac-sio": {
+          "nchildren": 0,
+          "nprops": 17,
+          "offset": "0x35730",
+          "properties": {
+            "#dma-channels": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0c000000"
+            },
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "ef000000"
+            },
+            "channel-buffer-allocation": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0040000000000000"
+            },
+            "channels-offset": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "51000000aa010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "8701000050010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "61646d61632c743831333000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "61646d616300"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6f030000"
+            },
+            "iommu-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6d000000"
+            },
+            "irq-destination-index": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "irq-destinations": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "555043532043494144534e554b4c4353"
+            },
+            "name": {
+              "is_string": false,
+              "length": 10,
+              "raw_len_field": "0xa",
+              "value_hex": "61646d61632d73696f00"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "51000000aa010000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000209700000000004003000000000000802ad4000000000800000000000000"
+            },
+            "role": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "204f4953"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio": {
+          "nchildren": 3,
+          "nprops": 16,
+          "offset": "0x1f948",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6a000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "646172742c743831313000"
+            },
+            "dart-options": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "25000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "6461727400"
+            },
+            "error-reflector": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "000090c702000000"
+            },
+            "flush-by-dva": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "instance": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "54524144000000004441525400000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "7c030000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "646172742d73696f00"
+            },
+            "page-size": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00400000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "00400095000000000040000000000000"
+            },
+            "sid": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "000000000100000002000000"
+            },
+            "sid-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10000000"
+            },
+            "vm-base": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0000000000010000"
+            },
+            "vm-size": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0000000000030000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-admac": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fe30",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6d000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "6d61707065722d61646d616300"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-aes": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fd20",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6c000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6d61707065722d61657300"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-sio": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fc10",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6b000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6d61707065722d73696f00"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sgx": {
+          "nchildren": 0,
+          "nprops": 65,
+          "offset": "0x341e0",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "e9000000"
+            },
+            "agx-address-space-mgmt-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5501000056010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "5f010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 10,
+              "raw_len_field": "0xa",
+              "value_hex": "6770752c743831333000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73677800"
+            },
+            "function-mcc_dataset": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "290000005344244d"
+            },
+            "gfx-qos": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0100000001000000"
+            },
+            "gpu-avg-power-filter-tc-ms": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "f8000000"
+            },
+            "gpu-avg-power-ki-only": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000f041"
+            },
+            "gpu-avg-power-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66668640"
+            },
+            "gpu-avg-power-min-duty-cycle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "gpu-avg-power-target-filter-tc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "gpu-device-max-power": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28140000"
+            },
+            "gpu-fast-die0-alarm-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "58000000"
+            },
+            "gpu-fast-die0-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00801244"
+            },
+            "gpu-fast-die0-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "52b8a241"
+            },
+            "gpu-fast-die0-sensor-mask": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "gpu-fast-die0-target": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "58000000"
+            },
+            "gpu-num-perf-states": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "gpu-perf-boost-ce-step": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "22000000"
+            },
+            "gpu-perf-boost-min-util": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "gpu-perf-filter-drop-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-perf-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "05000000"
+            },
+            "gpu-perf-filter-time-constant2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "7d000000"
+            },
+            "gpu-perf-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "713d0a40"
+            },
+            "gpu-perf-integral-gain2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "713d0a40"
+            },
+            "gpu-perf-integral-min-clamp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-perf-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66666640"
+            },
+            "gpu-perf-proportional-gain2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66666640"
+            },
+            "gpu-perf-tgt-utilization": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "55000000"
+            },
+            "gpu-power-sample-period": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "08000000"
+            },
+            "gpu-ppm-filter-time-constant-ms": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10000000"
+            },
+            "gpu-ppm-ki": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000c843"
+            },
+            "gpu-ppm-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000003f"
+            },
+            "gpu-pwr-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "39010000"
+            },
+            "gpu-pwr-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "8695a53c"
+            },
+            "gpu-pwr-integral-min-clamp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-pwr-min-duty-cycle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "gpu-pwr-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "db0fa940"
+            },
+            "gpu-se-engagement-criteria": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0d020000"
+            },
+            "gpu-se-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "09000000"
+            },
+            "gpu-se-filter-time-constant-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "gpu-se-inactive-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "c4090000"
+            },
+            "gpu-se-ki": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "000048c2"
+            },
+            "gpu-se-ki-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000c8c2"
+            },
+            "gpu-se-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000a0c0"
+            },
+            "gpu-se-kp-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000a0c0"
+            },
+            "gpu-se-reset-criteria": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "32000000"
+            },
+            "gpu-se-tgt": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "78050000"
+            },
+            "gpu-sochot-temp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6c000000"
+            },
+            "has-kf": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 28,
+              "raw_len_field": "0x1c",
+              "value_hex": "0a0300000b0300000c0300000d0300001f0300002103000019030000"
+            },
+            "interrupts-valid": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "5f000000"
+            },
+            "issue-gmmu-tlbis-at-retype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "meta-sw-interrupt": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "484001d102000000484201d10200000000400000"
+            },
+            "metal-standard": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00010000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73677800"
+            },
+            "opengl-standard": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00030000"
+            },
+            "perf-state-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "perf-states": {
+              "is_string": false,
+              "length": 128,
+              "raw_len_field": "0x80",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5501000056010000"
+            },
+            "procedural-antialiasing": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "000000800000000000000004000000000000d0800000000000c0120000000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio": {
+          "nchildren": 1,
+          "nprops": 16,
+          "offset": "0x1f420",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "67000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "890100008701000088010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 15,
+              "raw_len_field": "0xf",
+              "value_hex": "696f702c617363777261702d763600"
+            },
+            "device-type": {
+              "is_string": false,
+              "length": 36,
+              "raw_len_field": "0x24",
+              "value_hex": "49505364040000000000000052415564060000000000000041504464050000000c000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73696f00"
+            },
+            "dmashim": {
+              "is_string": false,
+              "length": 108,
+              "raw_len_field": "0x6c",
+              "value_hex": "49505353000010a50200000000001000000000000d0000000e0000000f0000000040000052415553000020a50200000000001000000000000100000002000000030000000040000044554153000030a70200000000001000000000001e0000001f0000002000000000400000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "83030000820300008503000084030000"
+            },
+            "iommu-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6b000000"
+            },
+            "iop-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "map-range": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "4353494d000000a5020000000040000000000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73696f00"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0010000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000c0950000000000c006000000000000008595000000000040000000000000"
+            },
+            "role": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "53494f00"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio/iop-sio-nub": {
+          "nchildren": 1,
+          "nprops": 6,
+          "offset": "0x1f77c",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "68000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 19,
+              "raw_len_field": "0x13",
+              "value_hex": "696f702d6e75622c727462756464792d763200"
+            },
+            "coredump-enable": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "40000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "696f702d73696f2d6e756200"
+            },
+            "no-firmware-service": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "user-power-managed": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio/iop-sio-nub/sio-dma": {
+          "nchildren": 0,
+          "nprops": 4,
+          "offset": "0x1f888",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "69000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 19,
+              "raw_len_field": "0x13",
+              "value_hex": "73696f2d646d612d636f6e74726f6c6c657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "73696f2d646d6100"
+            },
+            "name": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "73696f2d646d6100"
+            }
+          }
+        },
+        "/device-tree/baseband": {
+          "nchildren": 0,
+          "nprops": 32,
+          "offset": "0x3f710",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "2d010000"
+            },
+            "backpowering-alias-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "backpowering-alias0": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "66756e6374696f6e2d636f726564756d7000"
+            },
+            "backpowering-pin-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "baseband-heb": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0000000"
+            },
+            "baseband-idc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a8000000"
+            },
+            "class": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "6261736562616e642c6e343100"
+            },
+            "config": {
+              "is_string": false,
+              "length": 40,
+              "raw_len_field": "0x28",
+              "value_hex": "fa000000f401000000000000e8030000640000006400000000000000000000000000000064000000"
+            },
+            "default-options": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "04000000"
+            },
+            "device-imei": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "6261736562616e6400"
+            },
+            "function-bb_on": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034574b706530506700008000"
+            },
+            "function-bb_warm_reset": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "730000005779656b736c7062"
+            },
+            "function-coredump": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "280000004f4950478600000001010000"
+            },
+            "function-jasper-sac": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "3001000043434153476d6163"
+            },
+            "function-pcie_port_control": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "0b010000437472500f010000"
+            },
+            "function-pmu_exton": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034524b703630506700000002"
+            },
+            "function-pmu_exton_config": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034574b703630506700000007"
+            },
+            "function-reset_det": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "580000004f4950471900000000000000"
+            },
+            "function-sac": {
+              "is_string": false,
+              "length": 88,
+              "raw_len_field": "0x58",
+              "value_hex": "2f010000434341533064636c3164636c306d6163316d6163326d6163336d6163346d6163356d6163366d6163376d6163386d6163396d6163416d6163426d6163436d6163446d6163456d6163466d6163476d6163786f7270"
+            },
+            "imeisv": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "19000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5800000073000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "19000000040000050d000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "6261736562616e6400"
+            },
+            "ppm-idle-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0a000000"
+            },
+            "ppm-low-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ppm-max-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10270000"
+            },
+            "region-sku": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f52534b552f307834302c7a65726f65732f3078343000"
+            },
+            "smc-thermal-report-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "supports-cpms-via-spmi": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "wlan-idc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a7000000"
+            }
+          }
+        },
+        "/device-tree/product": {
+          "nchildren": 6,
+          "nprops": 99,
+          "offset": "0x40dac",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "32010000"
+            },
+            "RF-exposure-separation-distance": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "05000000"
+            },
+            "activation-protocol-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "alisha": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "allow-32bit-apps": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "app-macho-architecture": {
+              "is_string": false,
+              "length": 7,
+              "raw_len_field": "0x7",
+              "value_hex": "61726d36346500"
+            },
+            "artwork-device-idiom": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "70686f6e6500"
+            },
+            "artwork-device-subtype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "ec0a0000"
+            },
+            "artwork-display-gamut": {
+              "is_string": false,
+              "length": 3,
+              "raw_len_field": "0x3",
+              "value_hex": "503300"
+            },
+            "artwork-dynamic-displaymode": {
+              "is_string": false,
+              "length": 2,
+              "raw_len_field": "0x2",
+              "value_hex": "3000"
+            },
+            "artwork-scale-factor": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "assistant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "baseband-chipset": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "6d6176323300"
+            },
+            "bluetooth-le": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "bluetooth-lea2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "bmu-board-id": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "34280000"
+            },
+            "bmu-chip-id": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01e10000"
+            },
+            "builtin-mics": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "04000000"
+            },
+            "car-integration": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "carplay-2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "chrome-identifier": {
+              "is_string": false,
+              "length": 37,
+              "raw_len_field": "0x25",
+              "value_hex": "636f6d2e6170706c652e64742e6465766963656b69742e6368726f6d652e70686f6e653800"
+            },
+            "collision-sos": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible-app-variant": {
+              "is_string": false,
+              "length": 2,
+              "raw_len_field": "0x2",
+              "value_hex": "3000"
+            },
+            "compatible-device-fallback": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531352c3300"
+            },
+            "cover-glass": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4347537000"
+            },
+            "device-color-policy": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "device-colors": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f44436c7200"
+            },
+            "device-perf-memory-class": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "08000000"
+            },
+            "dictation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "display-backlight-compensation": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4442436c00"
+            },
+            "display-corner-radius": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "3700000001000000"
+            },
+            "display-mirroring": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "display-temp-compensation": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4454436c00"
+            },
+            "ephemeral-data-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "exclaves-enabled": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "external-hdr": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "fdr-product-type": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "find-my": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "framebuffer-identifier": {
+              "is_string": false,
+              "length": 37,
+              "raw_len_field": "0x25",
+              "value_hex": "33353637334137372d393546302d343142462d413645452d42413543374434433843393800"
+            },
+            "front-cam-offset-from-center": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "411a0100ad1c00003d140000e803000000000000"
+            },
+            "gps-capable": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "graphics-featureset-class": {
+              "is_string": false,
+              "length": 7,
+              "raw_len_field": "0x7",
+              "value_hex": "4150504c453900"
+            },
+            "graphics-featureset-fallbacks": {
+              "is_string": false,
+              "length": 73,
+              "raw_len_field": "0x49",
+              "value_hex": "4150504c45383a4150504c45373a4150504c45363a4150504c45353a4150504c45343a4150504c45333a4150504c453376313a4150504c45323a4150504c45313a474c4553322c3000"
+            },
+            "has-applelpm": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "has-boot-chime": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "has-exclaves": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "has-virtualization": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hearingaid-audio-equalization": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hearingaid-low-energy-audio": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "high-bandwidth-radio": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hme-in-arkit": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hme-refresh-rate": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "55000000"
+            },
+            "iap2-protocol-supported": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "island-notch-location": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "90000000"
+            },
+            "itunes-min-ver": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00020b00"
+            },
+            "large-format-phone": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "location-reminders": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "lockdown-certtype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "low-power-express": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "low-power-wallet-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "mobiledevice-min-ver": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "3138353300"
+            },
+            "name": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "70726f6475637400"
+            },
+            "nfc-express": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "offline-dictation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "oled-display": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "partition-style": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "694f5300"
+            },
+            "personal-hotspot": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "primary-calibration-matrix": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4450436c00"
+            },
+            "product-description": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "6950686f6e652031352050726f204d617800"
+            },
+            "product-id": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "a67ab8192d314e67ef1b21f79aab0d9e45ee6dd1"
+            },
+            "product-name": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "6950686f6e652031352050726f204d617800"
+            },
+            "ptp-large-files": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "public-key-accelerator": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "rear-cam-offset-from-center": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "bcb50000875e0000a8090000e803000000000000"
+            },
+            "ringer-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c170004f3030040ec000010270000"
+            },
+            "sandman-support": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "side-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c170024d0060040b3020010270000"
+            },
+            "single-stage-boot": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "siri-gesture": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "sub-product-type": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "supports-avatars": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-burnin-mitigation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-lotx": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-maps-optical-heading": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-pearl-motion-detection": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-personal-translator": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-recoveryos": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "thin-bezel": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "udid-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "ui-background-quality": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "ui-pip": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ui-reachability": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ui-weather-quality": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "unique-model": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "443834415000"
+            },
+            "usb-c-smc-pwr": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "volume-down-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c17006aca070080b5010010270000"
+            },
+            "volume-up-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c1700ba9f050080b5010010270000"
+            },
+            "watch-companion": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "wifi-chipset": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "3433383800"
+            }
+          }
+        }
+      },
+      "path": "inputs/d84ap/v2701/DeviceTree.d84ap.bin",
+      "property_count": 4703,
+      "raw_length_field_sum": "0x2f8001d2a6",
+      "selected_phandles": {
+        "0x67": "/device-tree/arm-io/sio",
+        "0x68": "/device-tree/arm-io/sio/iop-sio-nub",
+        "0x69": "/device-tree/arm-io/sio/iop-sio-nub/sio-dma",
+        "0x6a": "/device-tree/arm-io/dart-sio",
+        "0x6b": "/device-tree/arm-io/dart-sio/mapper-sio",
+        "0x6c": "/device-tree/arm-io/dart-sio/mapper-aes",
+        "0x6d": "/device-tree/arm-io/dart-sio/mapper-admac",
+        "0xef": "/device-tree/arm-io/admac-sio"
+      },
+      "sha256": "684df728dd257c2e9a11c422277b1066c26b066b89aa8e539b06abcd5d17168b",
+      "size": 293568,
+      "string_flagged_property_count": 95
+    },
+    "27.2.1": {
+      "gmmu_properties": {
+        "gmmu-tlbi-verification-bit": [],
+        "gmmu-tlbi-verification-reg": [],
+        "issue-gmmu-tlbis-at-retype": [
+          {
+            "is_string": false,
+            "length": 4,
+            "path": "/device-tree/arm-io/sgx",
+            "raw_len_field": "0x4",
+            "value_hex": "01000000"
+          }
+        ],
+        "verify-gmmu-tlbis-at-sync": []
+      },
+      "identity": {
+        "product.fdr-product-type": "iPhone16,2",
+        "product.product-description": "iPhone 15 Pro Max",
+        "product.product-name": "iPhone 15 Pro Max",
+        "product.sub-product-type": "iPhone16,2",
+        "product.unique-model": "D84AP",
+        "root.compatible": "D84AP",
+        "root.model": "iPhone16,2",
+        "root.target-sub-type": "D84AP",
+        "root.target-type": "D84"
+      },
+      "iommu_parent_resolution": [
+        {
+          "node": "/device-tree/arm-io/sio",
+          "phandle": "0x6b",
+          "property": "iommu-parent",
+          "resolved_node": "/device-tree/arm-io/dart-sio/mapper-sio",
+          "value_hex": "6b000000"
+        },
+        {
+          "node": "/device-tree/arm-io/admac-sio",
+          "phandle": "0x6d",
+          "property": "iommu-parent",
+          "resolved_node": "/device-tree/arm-io/dart-sio/mapper-admac",
+          "value_hex": "6d000000"
+        }
+      ],
+      "node_count": 379,
+      "nodes": {
+        "/device-tree": {
+          "nchildren": 24,
+          "nprops": 23,
+          "offset": "0x0",
+          "properties": {
+            "#address-cells": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "#size-cells": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "clock-frequency": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 26,
+              "raw_len_field": "0x1a",
+              "value_hex": "4438344150006950686f6e6531362c32004170706c6541524d00"
+            },
+            "config-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f434647232f307834302c7a65726f65732f3078343000"
+            },
+            "country-of-origin": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f436f6f7200"
+            },
+            "device-tree-tag": {
+              "is_string": false,
+              "length": 31,
+              "raw_len_field": "0x1f",
+              "value_hex": "456d62656464656444657669636554726565732d31323636312e34322e3300"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "626f6f74726f6d00"
+            },
+            "manufacturer": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "4170706c6520496e632e00"
+            },
+            "mlb-serial-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f4d4c42232f307832302c7a65726f65732f3078323000"
+            },
+            "model": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "model-config": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4d646c4300"
+            },
+            "model-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f4d6f64232f307832302c7a65726f65732f3078323000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "6465766963652d7472656500"
+            },
+            "platform-name": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "region-info": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f5265676e2f307832302c7a65726f65732f3078323000"
+            },
+            "regulatory-model-number": {
+              "is_string": true,
+              "length": 17,
+              "raw_len_field": "0x80000011",
+              "value_hex": "7379736366672f524d64232f3078323000"
+            },
+            "secure-root-prefix": {
+              "is_string": false,
+              "length": 3,
+              "raw_len_field": "0x3",
+              "value_hex": "6d6400"
+            },
+            "serial-number": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f53724e6d2f307832302c7a65726f65732f3078323000"
+            },
+            "target-sub-type": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "443834415000"
+            },
+            "target-type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "44383400"
+            },
+            "time-stamp": {
+              "is_string": false,
+              "length": 29,
+              "raw_len_field": "0x1d",
+              "value_hex": "547565204f63742031332032303a35383a353220504454203230323600"
+            }
+          }
+        },
+        "/device-tree/arm-io/admac-sio": {
+          "nchildren": 0,
+          "nprops": 17,
+          "offset": "0x35730",
+          "properties": {
+            "#dma-channels": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0c000000"
+            },
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "ef000000"
+            },
+            "channel-buffer-allocation": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0040000000000000"
+            },
+            "channels-offset": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "51000000aa010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "8701000050010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "61646d61632c743831333000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "61646d616300"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6f030000"
+            },
+            "iommu-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6d000000"
+            },
+            "irq-destination-index": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "irq-destinations": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "555043532043494144534e554b4c4353"
+            },
+            "name": {
+              "is_string": false,
+              "length": 10,
+              "raw_len_field": "0xa",
+              "value_hex": "61646d61632d73696f00"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "51000000aa010000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000209700000000004003000000000000802ad4000000000800000000000000"
+            },
+            "role": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "204f4953"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio": {
+          "nchildren": 3,
+          "nprops": 16,
+          "offset": "0x1f948",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6a000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "646172742c743831313000"
+            },
+            "dart-options": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "25000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "6461727400"
+            },
+            "error-reflector": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "000090c702000000"
+            },
+            "flush-by-dva": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "instance": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "54524144000000004441525400000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "7c030000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "646172742d73696f00"
+            },
+            "page-size": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00400000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "00400095000000000040000000000000"
+            },
+            "sid": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "000000000100000002000000"
+            },
+            "sid-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10000000"
+            },
+            "vm-base": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0000000000010000"
+            },
+            "vm-size": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0000000000030000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-admac": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fe30",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6d000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "6d61707065722d61646d616300"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-aes": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fd20",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6c000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6d61707065722d61657300"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/dart-sio/mapper-sio": {
+          "nchildren": 0,
+          "nprops": 6,
+          "offset": "0x1fc10",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6b000000"
+            },
+            "allow-subpage-mapping": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "696f6d6d752d6d617070657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "646172742d6d617070657200"
+            },
+            "name": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6d61707065722d73696f00"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sgx": {
+          "nchildren": 0,
+          "nprops": 65,
+          "offset": "0x341e0",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "e9000000"
+            },
+            "agx-address-space-mgmt-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5501000056010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "5f010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 10,
+              "raw_len_field": "0xa",
+              "value_hex": "6770752c743831333000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73677800"
+            },
+            "function-mcc_dataset": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "290000005344244d"
+            },
+            "gfx-qos": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "0100000001000000"
+            },
+            "gpu-avg-power-filter-tc-ms": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "f8000000"
+            },
+            "gpu-avg-power-ki-only": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000f041"
+            },
+            "gpu-avg-power-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66668640"
+            },
+            "gpu-avg-power-min-duty-cycle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "gpu-avg-power-target-filter-tc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "gpu-device-max-power": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28140000"
+            },
+            "gpu-fast-die0-alarm-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "58000000"
+            },
+            "gpu-fast-die0-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00801244"
+            },
+            "gpu-fast-die0-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "52b8a241"
+            },
+            "gpu-fast-die0-sensor-mask": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "gpu-fast-die0-target": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "58000000"
+            },
+            "gpu-num-perf-states": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "gpu-perf-boost-ce-step": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "22000000"
+            },
+            "gpu-perf-boost-min-util": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "gpu-perf-filter-drop-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-perf-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "05000000"
+            },
+            "gpu-perf-filter-time-constant2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "7d000000"
+            },
+            "gpu-perf-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "713d0a40"
+            },
+            "gpu-perf-integral-gain2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "713d0a40"
+            },
+            "gpu-perf-integral-min-clamp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-perf-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66666640"
+            },
+            "gpu-perf-proportional-gain2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "66666640"
+            },
+            "gpu-perf-tgt-utilization": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "55000000"
+            },
+            "gpu-power-sample-period": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "08000000"
+            },
+            "gpu-ppm-filter-time-constant-ms": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10000000"
+            },
+            "gpu-ppm-ki": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000c843"
+            },
+            "gpu-ppm-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000003f"
+            },
+            "gpu-pwr-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "39010000"
+            },
+            "gpu-pwr-integral-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "8695a53c"
+            },
+            "gpu-pwr-integral-min-clamp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "gpu-pwr-min-duty-cycle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "28000000"
+            },
+            "gpu-pwr-proportional-gain": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "db0fa940"
+            },
+            "gpu-se-engagement-criteria": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0d020000"
+            },
+            "gpu-se-filter-time-constant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "09000000"
+            },
+            "gpu-se-filter-time-constant-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "gpu-se-inactive-threshold": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "c4090000"
+            },
+            "gpu-se-ki": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "000048c2"
+            },
+            "gpu-se-ki-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000c8c2"
+            },
+            "gpu-se-kp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000a0c0"
+            },
+            "gpu-se-kp-1": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0000a0c0"
+            },
+            "gpu-se-reset-criteria": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "32000000"
+            },
+            "gpu-se-tgt": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "78050000"
+            },
+            "gpu-sochot-temp": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6c000000"
+            },
+            "has-kf": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 28,
+              "raw_len_field": "0x1c",
+              "value_hex": "0a0300000b0300000c0300000d0300001f0300002103000019030000"
+            },
+            "interrupts-valid": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "5f000000"
+            },
+            "issue-gmmu-tlbis-at-retype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "meta-sw-interrupt": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "484001d102000000484201d10200000000400000"
+            },
+            "metal-standard": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00010000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73677800"
+            },
+            "opengl-standard": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00030000"
+            },
+            "perf-state-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "perf-states": {
+              "is_string": false,
+              "length": 128,
+              "raw_len_field": "0x80",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5501000056010000"
+            },
+            "procedural-antialiasing": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "000000800000000000000004000000000000d0800000000000c0120000000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio": {
+          "nchildren": 1,
+          "nprops": 16,
+          "offset": "0x1f420",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "67000000"
+            },
+            "clock-gates": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0010000"
+            },
+            "clock-ids": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "890100008701000088010000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 15,
+              "raw_len_field": "0xf",
+              "value_hex": "696f702c617363777261702d763600"
+            },
+            "device-type": {
+              "is_string": false,
+              "length": 36,
+              "raw_len_field": "0x24",
+              "value_hex": "49505364040000000000000052415564060000000000000041504464050000000c000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73696f00"
+            },
+            "dmashim": {
+              "is_string": false,
+              "length": 108,
+              "raw_len_field": "0x6c",
+              "value_hex": "49505353000010a50200000000001000000000000d0000000e0000000f0000000040000052415553000020a50200000000001000000000000100000002000000030000000040000044554153000030a70200000000001000000000001e0000001f0000002000000000400000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "20000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "83030000820300008503000084030000"
+            },
+            "iommu-parent": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "6b000000"
+            },
+            "iop-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "map-range": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "4353494d000000a5020000000040000000000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "73696f00"
+            },
+            "power-gates": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0010000"
+            },
+            "reg": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000c0950000000000c006000000000000008595000000000040000000000000"
+            },
+            "role": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "53494f00"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio/iop-sio-nub": {
+          "nchildren": 1,
+          "nprops": 6,
+          "offset": "0x1f77c",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "68000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 19,
+              "raw_len_field": "0x13",
+              "value_hex": "696f702d6e75622c727462756464792d763200"
+            },
+            "coredump-enable": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "40000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "696f702d73696f2d6e756200"
+            },
+            "no-firmware-service": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "user-power-managed": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            }
+          }
+        },
+        "/device-tree/arm-io/sio/iop-sio-nub/sio-dma": {
+          "nchildren": 0,
+          "nprops": 4,
+          "offset": "0x1f888",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "69000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 19,
+              "raw_len_field": "0x13",
+              "value_hex": "73696f2d646d612d636f6e74726f6c6c657200"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "73696f2d646d6100"
+            },
+            "name": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "73696f2d646d6100"
+            }
+          }
+        },
+        "/device-tree/baseband": {
+          "nchildren": 0,
+          "nprops": 32,
+          "offset": "0x3f710",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "2d010000"
+            },
+            "backpowering-alias-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "backpowering-alias0": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "66756e6374696f6e2d636f726564756d7000"
+            },
+            "backpowering-pin-count": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "baseband-heb": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a0000000"
+            },
+            "baseband-idc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a8000000"
+            },
+            "class": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "compatible": {
+              "is_string": false,
+              "length": 13,
+              "raw_len_field": "0xd",
+              "value_hex": "6261736562616e642c6e343100"
+            },
+            "config": {
+              "is_string": false,
+              "length": 40,
+              "raw_len_field": "0x28",
+              "value_hex": "fa000000f401000000000000e8030000640000006400000000000000000000000000000064000000"
+            },
+            "default-options": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "04000000"
+            },
+            "device-imei": {
+              "is_string": false,
+              "length": 32,
+              "raw_len_field": "0x20",
+              "value_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "device_type": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "6261736562616e6400"
+            },
+            "function-bb_on": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034574b706530506700008000"
+            },
+            "function-bb_warm_reset": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "730000005779656b736c7062"
+            },
+            "function-coredump": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "280000004f4950478600000001010000"
+            },
+            "function-jasper-sac": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "3001000043434153476d6163"
+            },
+            "function-pcie_port_control": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "0b010000437472500f010000"
+            },
+            "function-pmu_exton": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034524b703630506700000002"
+            },
+            "function-pmu_exton_config": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "7300000034574b703630506700000007"
+            },
+            "function-reset_det": {
+              "is_string": false,
+              "length": 16,
+              "raw_len_field": "0x10",
+              "value_hex": "580000004f4950471900000000000000"
+            },
+            "function-sac": {
+              "is_string": false,
+              "length": 88,
+              "raw_len_field": "0x58",
+              "value_hex": "2f010000434341533064636c3164636c306d6163316d6163326d6163336d6163346d6163356d6163366d6163376d6163386d6163396d6163416d6163426d6163436d6163446d6163456d6163466d6163476d6163786f7270"
+            },
+            "imeisv": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "1a000000"
+            },
+            "interrupt-parent": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "5800000073000000"
+            },
+            "interrupts": {
+              "is_string": false,
+              "length": 12,
+              "raw_len_field": "0xc",
+              "value_hex": "19000000040000050d000000"
+            },
+            "name": {
+              "is_string": false,
+              "length": 9,
+              "raw_len_field": "0x9",
+              "value_hex": "6261736562616e6400"
+            },
+            "ppm-idle-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "0a000000"
+            },
+            "ppm-low-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ppm-max-budget": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "10270000"
+            },
+            "region-sku": {
+              "is_string": true,
+              "length": 29,
+              "raw_len_field": "0x8000001d",
+              "value_hex": "7379736366672f52534b552f307834302c7a65726f65732f3078343000"
+            },
+            "smc-thermal-report-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "supports-cpms-via-spmi": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "wlan-idc": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "a7000000"
+            }
+          }
+        },
+        "/device-tree/product": {
+          "nchildren": 6,
+          "nprops": 98,
+          "offset": "0x40dac",
+          "properties": {
+            "AAPL,phandle": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "32010000"
+            },
+            "RF-exposure-separation-distance": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "05000000"
+            },
+            "activation-protocol-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "alisha": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "allow-32bit-apps": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "app-macho-architecture": {
+              "is_string": false,
+              "length": 7,
+              "raw_len_field": "0x7",
+              "value_hex": "61726d36346500"
+            },
+            "artwork-device-idiom": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "70686f6e6500"
+            },
+            "artwork-device-subtype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "ec0a0000"
+            },
+            "artwork-display-gamut": {
+              "is_string": false,
+              "length": 3,
+              "raw_len_field": "0x3",
+              "value_hex": "503300"
+            },
+            "artwork-dynamic-displaymode": {
+              "is_string": false,
+              "length": 2,
+              "raw_len_field": "0x2",
+              "value_hex": "3000"
+            },
+            "artwork-scale-factor": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "03000000"
+            },
+            "assistant": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "baseband-chipset": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "6d6176323300"
+            },
+            "bluetooth-le": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "bluetooth-lea2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "bmu-board-id": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "34280000"
+            },
+            "bmu-chip-id": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01e10000"
+            },
+            "builtin-mics": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "04000000"
+            },
+            "car-integration": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "carplay-2": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "chrome-identifier": {
+              "is_string": false,
+              "length": 37,
+              "raw_len_field": "0x25",
+              "value_hex": "636f6d2e6170706c652e64742e6465766963656b69742e6368726f6d652e70686f6e653800"
+            },
+            "collision-sos": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "compatible-app-variant": {
+              "is_string": false,
+              "length": 2,
+              "raw_len_field": "0x2",
+              "value_hex": "3000"
+            },
+            "compatible-device-fallback": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531352c3300"
+            },
+            "cover-glass": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4347537000"
+            },
+            "device-color-policy": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "device-colors": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f44436c7200"
+            },
+            "device-perf-memory-class": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "08000000"
+            },
+            "dictation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "display-backlight-compensation": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4442436c00"
+            },
+            "display-corner-radius": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "3700000001000000"
+            },
+            "display-mirroring": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "display-temp-compensation": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4454436c00"
+            },
+            "ephemeral-data-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "exclaves-enabled": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "external-hdr": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "fdr-product-type": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "find-my": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "framebuffer-identifier": {
+              "is_string": false,
+              "length": 37,
+              "raw_len_field": "0x25",
+              "value_hex": "33353637334137372d393546302d343142462d413645452d42413543374434433843393800"
+            },
+            "front-cam-offset-from-center": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "411a0100ad1c00003d140000e803000000000000"
+            },
+            "gps-capable": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "graphics-featureset-class": {
+              "is_string": false,
+              "length": 7,
+              "raw_len_field": "0x7",
+              "value_hex": "4150504c453900"
+            },
+            "graphics-featureset-fallbacks": {
+              "is_string": false,
+              "length": 73,
+              "raw_len_field": "0x49",
+              "value_hex": "4150504c45383a4150504c45373a4150504c45363a4150504c45353a4150504c45343a4150504c45333a4150504c453376313a4150504c45323a4150504c45313a474c4553322c3000"
+            },
+            "has-applelpm": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "has-boot-chime": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "has-exclaves": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00000000"
+            },
+            "hearingaid-audio-equalization": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hearingaid-low-energy-audio": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "high-bandwidth-radio": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hme-in-arkit": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "hme-refresh-rate": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "55000000"
+            },
+            "iap2-protocol-supported": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "island-notch-location": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "90000000"
+            },
+            "itunes-min-ver": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "00020b00"
+            },
+            "large-format-phone": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "location-reminders": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "lockdown-certtype": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "low-power-express": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "low-power-wallet-mode": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "mobiledevice-min-ver": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "3138353300"
+            },
+            "name": {
+              "is_string": false,
+              "length": 8,
+              "raw_len_field": "0x8",
+              "value_hex": "70726f6475637400"
+            },
+            "nfc-express": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "offline-dictation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "oled-display": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "partition-style": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "694f5300"
+            },
+            "personal-hotspot": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "primary-calibration-matrix": {
+              "is_string": true,
+              "length": 12,
+              "raw_len_field": "0x8000000c",
+              "value_hex": "7379736366672f4450436c00"
+            },
+            "product-description": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "6950686f6e652031352050726f204d617800"
+            },
+            "product-id": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "a67ab8192d314e67ef1b21f79aab0d9e45ee6dd1"
+            },
+            "product-name": {
+              "is_string": false,
+              "length": 18,
+              "raw_len_field": "0x12",
+              "value_hex": "6950686f6e652031352050726f204d617800"
+            },
+            "ptp-large-files": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "public-key-accelerator": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "rear-cam-offset-from-center": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "bcb50000875e0000a8090000e803000000000000"
+            },
+            "ringer-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c170004f3030040ec000010270000"
+            },
+            "sandman-support": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "side-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c170024d0060040b3020010270000"
+            },
+            "single-stage-boot": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "siri-gesture": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "sub-product-type": {
+              "is_string": false,
+              "length": 11,
+              "raw_len_field": "0xb",
+              "value_hex": "6950686f6e6531362c3200"
+            },
+            "supports-avatars": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-burnin-mitigation": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-lotx": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-maps-optical-heading": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-pearl-motion-detection": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "supports-personal-translator": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "supports-recoveryos": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "thin-bezel": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "udid-version": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "02000000"
+            },
+            "ui-background-quality": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "ui-pip": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ui-reachability": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "ui-weather-quality": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "64000000"
+            },
+            "unique-model": {
+              "is_string": false,
+              "length": 6,
+              "raw_len_field": "0x6",
+              "value_hex": "443834415000"
+            },
+            "usb-c-smc-pwr": {
+              "is_string": false,
+              "length": 0,
+              "raw_len_field": "0x0",
+              "value_hex": ""
+            },
+            "volume-down-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c17006aca070080b5010010270000"
+            },
+            "volume-up-button-location": {
+              "is_string": false,
+              "length": 20,
+              "raw_len_field": "0x14",
+              "value_hex": "94b60a00e88c1700ba9f050080b5010010270000"
+            },
+            "watch-companion": {
+              "is_string": false,
+              "length": 4,
+              "raw_len_field": "0x4",
+              "value_hex": "01000000"
+            },
+            "wifi-chipset": {
+              "is_string": false,
+              "length": 5,
+              "raw_len_field": "0x5",
+              "value_hex": "3433383800"
+            }
+          }
+        }
+      },
+      "path": "inputs/d84ap/v2721/DeviceTree.d84ap.bin",
+      "property_count": 4702,
+      "raw_length_field_sum": "0x2f8001d2a2",
+      "selected_phandles": {
+        "0x67": "/device-tree/arm-io/sio",
+        "0x68": "/device-tree/arm-io/sio/iop-sio-nub",
+        "0x69": "/device-tree/arm-io/sio/iop-sio-nub/sio-dma",
+        "0x6a": "/device-tree/arm-io/dart-sio",
+        "0x6b": "/device-tree/arm-io/dart-sio/mapper-sio",
+        "0x6c": "/device-tree/arm-io/dart-sio/mapper-aes",
+        "0x6d": "/device-tree/arm-io/dart-sio/mapper-admac",
+        "0xef": "/device-tree/arm-io/admac-sio"
+      },
+      "sha256": "567a4398cb92946f5597b998926ceb5d42afd459acebb7d588c1aa4fca2999d4",
+      "size": 293528,
+      "string_flagged_property_count": 95
+    }
+  }
+}

@@ -1,0 +1,1644 @@
+# AppleAVE2 (CVE-2026-112705) → KRW research log
+
+This file is the durable, continuously updated record required for this project.
+It records confirmed observations, disassembly references, experiments, failed
+attempts, hypotheses, and the current path toward kernel read/write (KRW).
+
+## 0. Session initialization — 2026-12-19
+
+`all.md` was absent when this session started. This entry initializes it from
+the committed project notes (`notes/iosurface_112477_patchdiff.md` §§25–27) and
+the current repo state. Going forward every meaningful discovery or failed
+experiment is appended here in the same session it occurs.
+
+- Target: iPhone 15 Pro Max (`iPhone16,2`), iOS 27.0.1 (24A446).
+- Bug family: AppleAVE2 temporal-layer OOB (CVE-2026-112705), plus the related
+  pre-fix AppleAVE2 count/validation bugs fixed in 27.2 (112466/112468/112469/
+  112470/112689, advisory 149230).
+- Original CVE-2026-112705 discovery credit: **Calif / Chollima**. This project
+  only claims independent analysis/reproduction and does not alter published
+  v0.2.2 assets.
+- Work repo: `~/27.0.1-jb`. Uncommitted at session start:
+  `exploit/0x1break/main.m`, `exploit/0x1break/Resources/Info.plist`,
+  `tools/0x1break-ctl.py`, untracked `build/0x1Break-0.3.ipa`, `sptm/`.
+  `sptm/` and `login.txt` are never committed.
+- Latest commit at start: `118fb86 Document 27.0.1 ConfigDLB/TuneParam skip path
+  and panic 4 receipt`.
+
+### 0.1 Established local results (from `notes/iosurface_112477_patchdiff.md`)
+
+- `AVE_PSGen::Init` at 27.0.1 `0xfffffff0086877f4` writes `N` dwords of `w24`
+  starting at `client+18040` (`client+0x4678`); `N = [client+14176] + 1 =
+  pSettings+6272 + 1`, where `pSettings+6272` is VPS+8
+  (`vps_max_sub_layers_minus1`). `NumberOfTemporalLayers = N` via VideoToolbox
+  reaches this field on device.
+- A second unrolled loop writes `count+1` dwords of `w24` at SPS entry 0
+  (`client+0x6228`, count at `+8`, data at `+0x1fc`) and optionally entry 1
+  (`client+0x7e9c`) when `N` is odd.
+- `w24 = min(CalcRefNum, max(CalcMaxDpbSize,1)-1)`; observed 0 for
+  `HEVC_MainStill_4_0` and 1 for `HEVC_Main_5_1`. Negative value is possible
+  only through the unvalidated DPB/usage path using `pInfo+1336`; not yet
+  achieved via VideoToolbox.
+- Loop-1 boundaries in the 0x20000 kalloc bucket: `N=16463` reaches the first
+  surface-pool slot at `client+0x147b0`; with `w24=1` teardown dereferences
+  `0x1` and panics. `N=20066` is the last mapped dword; `N=20067` faults at
+  `client+0x18000`.
+- `AVE_Client_Verify` copies `pSettings+0..5555` into `client+6976..9431` and
+  `pSettings+6264..75983` into `client+14168..83887`; the pInfo/pSettings
+  region offsets are recorded in §26.3 of the notes.
+- `AVE_Client_CheckInfo`/`CheckCommonInfo` do not bound many fields; 27.2 adds
+  `AVE_Client_CheckMCTFInfo`, `CheckLRMEInfo`, `AVE_HEVC_CheckVPSExtBounds`, and
+  many bounds listed in notes §26.6.
+- Live type sweep (v0.3 lab app): `IOServiceOpen(AppleAVE2Driver, type)` fails
+  with `0xe00002e2` for low nibble 1..5 (`1..5`, `0x11..0x15`, `0x10000001`,
+  `0x80000001`) at the MACF `mpo_iokit_check_open_service` gate;
+  types `0,0x10,0x800,0xffffffff` pass the gate and fail later in
+  `AppleAVE2UserClient::Create`/entitlement (`0xe00002bd`). Type `0x801` fails
+  entitlement without `aocp-client`.
+- Confirmed `is_io_service_open_extended` calls
+  `mac_iokit_check_open_service(kauth_cred_get(), service, connect_type)`
+  before `newUserClient`; sandbox callback is at
+  `0xfffffff00a53e56c`, op 69 (`sb_evaluate_internal`).
+- `AVE_PSGen::Init` consumer path: `AVE_MD_SVE::InitComponents`
+  (`0xfffffff0086e314c`) calls it; bridge from `AVE_Pipeline::InitComponents`
+  is still unterminated.
+- No arbitrary kernel read/write, controlled pointer/value write, KASLR/CASLR
+  leak, or SPTM bypass exists yet.
+
+### 0.2 External research reviewed (unverified until matched locally)
+
+- `Ping-2o/duper-cves` 27.0 vs 27.2 AVE findings (`/tmp/opencode/duper_ave_findings.md`):
+  maps the AVE fix wave and reports pre-fix primitives: 112470 VPS-ext
+  layer-set fill, 112469 temporal-layer index writes, 112466 VPS serialization
+  OOB read, 112689 MCTF/LRME config fields. All claims require local 27.0.1
+  verification.
+- Public `AVE27`/`cinder27` claim 112705 alone is DoS-only (fixed offset/value).
+  Treated as a hypothesis, not a conclusion; the loop-2/SPS-entry corruption
+  path is still open locally.
+- `AzozzALFiras/iOS-Research` claims a separate CoreMedia sandbox escape and
+  argues VT clamps block AVE; the clamp statement is contradicted by our live
+  panics, so the rest is unverified.
+
+### 0.4 Post-compaction recovery pass — 2026-12-19
+
+Completed the mandatory recovery pass: reopened and read the complete
+`all.md`, re-read the latest handoff (README tail) and
+`notes/iosurface_112477_patchdiff.md` §§25–27, and compared them with the
+pre-compaction conversation state. The following details were missing from
+the initial `all.md` and are restored here:
+
+- Current objective/request: turn CVE-2026-112705 and the related pre-fix
+  AppleAVE2 bugs into controlled kernel read/write on the physical iPhone 15
+  Pro Max running iOS 27.0.1 (24A446). The user specifically asked to put more
+  effort into finding a KRW primitive and raised whether a sandbox escape could
+  enable the right value/write path.
+- Device state at recovery: phone is back at `<DEVICE_IP>:23230`; the signed
+  `0x1Break` v0.3 app is installed (bundle ID `com.nottelling.israce`, installed
+  suffix `.<TEAM_ID>`) and open; the control server is responsive.
+- v0.3 build facts: `exploit/0x1break/Resources/Info.plist` version `0.3`,
+  build `6`; `build/0x1Break-0.3.ipa` is 132,278 bytes, SHA-256
+  `cb191e87aa0c716558ce5b55d2c3eadb64d668097721b598f65721b4bc5612bf`.
+  v0.3 adds the lab harness (named buffers/IO handles/VT sessions; control
+  commands `PROBE`, `SERVICES`, `BUF`, `SCRIPT`, `RUN script|lab`; second UI
+  button), while keeping legacy `RUN ave`/`runAveTrigger`/`ISRACE_*`
+  compatibility. Published v0.2.2 IPA/source remains untouched.
+- Live v3 smoke test: all 19 scripted lines completed (buffer ops returned
+  `0102aabb05060708ccccccccaaaaaaaa`, `vt.create vt0 1280 720 hevc`,
+  ProfileLevel/EncoderUsage/RealTime setters, encode[0..3]/complete/invalidate/
+  release succeeded; `RCMode` on 1280x720 returned `status=-12900`).
+- Live V3 type sweep (36 lines): exact results were type `0,0x10,0x800,0x801,
+  0xffffffff -> 0xe00002bd`; types `1..5,0x11..0x15,0x10000001,0x80000001 ->
+  0xe00002e2`. `AVE_Entitlement_Check` checks the `aocp-client` entitlement
+  only when bit 11 (`0x800`) is set; type `0x801` therefore passes the MACF gate
+  and fails entitlement lookup with `0xe00002bd`.
+- `AppleAVE2UserClient::Create` validates `(type & 0xf) - 1 < 5`; high bits
+  masked into `w27`; type 0/0x10/0x800 pass the MACF gate but fail Create with
+  `0xe00002bd`. The MACF gate error is `kIOReturnNotPermitted = 0xe00002e2`.
+- MACF/sandbox callback facts: `mpo_iokit_check_open_service_t(cred, service,
+  user_client_type)` in `mac_policy.h`; XNU `IOUserClient.cpp:4404` matches.
+  `is_io_service_open_extended` calls `mac_iokit_check_open_service` at
+  `0xfffffff00af6a3f4` before properties/newUserClient. The sandbox callback is
+  at `0xfffffff00a53e56c` (op 69; args cred at `sp+88`, service at `sp+304`,
+  connect_type at `sp+328`); sibling hook at `0xfffffff00a53e6d8` uses ops
+  33/89. Sandbox policy conf is `0xfffffff008287d48`, ops table
+  `0xfffffff0082872d0`, slot `+0x648` = `mpo_iokit_check_open_service`.
+  AMFI init ops table `0xfffffff007fdb2b0` has runtime-filled slots at offsets
+  1256,2456,1512,288,2592,..., but not `+0x648`; no complete policy enumeration
+  yet.
+- Live control receipts: `PROBE AppleAVE2` found=0; `SERVICES AVE` returned
+  `dart-ave(AppleARMIODevice)`, `ave(AppleARMIODevice)`,
+  `mapper-ave(IODARTMapperNub)`, `AppleAVE2Driver(AppleAVE2Driver)`. VT
+  `NumberOfTemporalLayers=N` stores/fires while readback reports `1`; `vt0`
+  encode reaches AppleAVE2.
+- Corrected selector numbering (all analysis): 1=IO_Open, 2=IO_Close,
+  3=IO_Config, 4=IO_Prepare, 5=IO_Start, 6=Start, 7=IO_Process, 8=Process,
+  9=IO_Flush, 10=IO_Reset.
+- Outstanding source bug: `runAveTrigger` has an apparent double
+  `CFRelease(pixel)` near its end; fix before relying on repeated runs.
+
+#### Recovery-stage hypotheses added (not yet verified)
+
+- **Loop-1 overlaps the HEVC VPS structure from VPS+3872 onward.** Since
+  `client+14168` is the start of the copied VPS region and loop 1 starts at
+  `client+18040`, loop-1 index 0 equals `VPS+0xF20` (3872). If `N >= 306` and
+  `w24` is odd (e.g. 1 under `HEVC_Main_5_1`), index 305 writes `w24` to
+  `VPS+5092`, whose bit 0 is the `vps_extension_flag`; this may enable the
+  previously unmodelled `HEVC_VPS::vps_extension()` consumer path while also
+  filling `VPS+3956` (`vps_max_layer_id`), `VPS+3960`
+  (`vps_num_layer_sets_minus1`), row bits, and ordering fields with the same
+  small value. Must verify against local 27.0.1 disassembly and test whether
+  this reaches the public CVE-2026-112470 write site or another useful
+  consumer.
+- The local 27.2.1 IPSW is complete at `~/Downloads/
+  iPhone16,2_27.2.1_24B156_Restore.ipsw`; the 27.0.1 IPSW URL is known
+  (`https://updates.cdn-apple.com/2026FallFCS/531d0d56-6e43-4fb9-b4ee-abb5aab5c04f/iPhone16,2_27.0.1_24A446_Restore.ipsw`).
+  `ipsw extract --files --ranged --pattern <regex> <URL>` supports extracting
+  files from remote APFS DMGs using byte ranges, which may allow retrieving
+  the exact 27.0.1 `ave.videoencoder`/VideoToolbox binaries without another
+  full IPSW download.
+
+### 0.6 Post-compaction integrity report — 2026-12-19
+
+1. **Sources checked:** complete local `all.md`; repository
+   `notes/iosurface_112477_patchdiff.md` §§25–27 and README handoff/build
+   tables; local files under `/tmp/opencode`; remote
+   `Ping-2o/duper-cves` `10_video_codec_kexts/FINDINGS.md`.
+2. **Information restored and provenance:**
+   - `REPOSITORY`: v0.2.2 build/hash rules, AVE offsets/fills, selection
+     numbering, panic receipts, 27.2 check list, regression constraints.
+   - `CONVERSATION`: v0.3 build facts, live smoke/type-sweep counters and
+     results, exact MACF/entitlement findings, phone reachability state, and
+     the user's current KRW/sandbox-escape request. The original raw control
+     transcripts were not stored in the repository; those exact live results
+     remain conversation-provenance until re-verified.
+   - `DEVICE` (through repository panic receipts/notes): panic 1–4 and the
+     safe/unsafe N thresholds documented in notes §§25–27.
+   - `EXTERNAL` (unverified locally): `duper-cves` CVE-to-site mapping and
+     claimed primitives for 112466/112468/112469/112470/112689; public AVE27/
+     cinder27 "DoS only" assessment; AzozzALFiras sandbox-escape claims.
+   - `INFERENCE` (unverified): the loop-1/VPS+3872 overlap and
+     `vps_extension` gating hypothesis in §0.4.
+3. **Unrecoverable information:** raw live smoke/type-sweep console output and
+   exact timestamps were not retained as files in this repo before compaction;
+   they are restored only from conversation provenance. No known repository
+   source or receipt is missing.
+4. **Corrections/limitations:** the claim that the 27.2.1 system cryptex
+   listing was suitable for locating `ave.videoencoder` was not confirmed;
+   `7z` listed only a partial set of files, and a ranged `sys` extraction with
+   pattern `.*ave\.videoencoder.*` found no file. A ranged `fs` pattern
+   `.*VideoToolbox.*` did extract `VideoToolbox.framework` files before the
+   timeout, so the plugin/plumbing location is still under investigation. No
+   previous technical conclusion has been overturned.
+
+### 0.7 Current top hypotheses / next steps
+
+1. Verify locally on 27.0.1 whether VideoToolbox properties can control the
+   related pre-fix AVE fields (especially DPBRequirements walk, MCTF/LRME
+   fields, and VPS extension counts), and what exact `AVE_Prop_HEVC_*` setters
+   feed into the copied blob.
+2. Decode post-`PSGen::Init` consumers of corrupted fields (SPS entry count,
+   VPS layer counts, 8,576-byte blobs, surface-pool slots) for a controlled
+   read/write or leak primitive.
+3. Resolve the MACF/sandbox predicate for `connect_type` 1..5 and evaluate
+   whether another process or a sandbox escape can open a raw AVE user client.
+4. Extract/inspect 27.0.1 userspace `ave.videoencoder` and VideoToolbox
+   property plumbing if obtainable; 27.2.1 system cryptex is already local at
+   `~/.cache/ipsw2721/dec/141-08696-235.dmg`.
+
+## 28. Post-compaction recovery and SPTM T8110 DART GAPF workstream — 2026-12-19T10:33Z
+
+### 28.1 Mandatory recovery/verification pass
+
+Completed the post-compaction recovery pass required by the `all.md` policy:
+
+- Reopened and read the complete `all.md` (173 lines / 10,495 bytes before this
+  append).
+- Re-read the latest project handoff in `README.md` ("Current blockers and next
+  steps", repository layout, build hashes) and the latest lab notes in
+  `notes/iosurface_112477_patchdiff.md` §§25–27.7.
+- Read the SPTM handoff summary `sptm/.work/pending_analysis_summary.txt` and
+  compared it with the compacted conversation record.
+- Found that `all.md` contained the AppleAVE2/IOSurface research arc but **no
+  SPTM workstream details** beyond noting that SPTM research was tracked
+  separately in untracked `sptm/`. This section restores the missing SPTM
+  discoveries, decisions, tests, failures, corrections, blockers, and next
+  steps. Previous sections are preserved unchanged.
+
+### 28.2 SPTM scope and hard boundaries
+
+- Target: physical iPhone 15 Pro Max (`iPhone16,2`, `D84AP`, A17 Pro),
+  iOS 27.0.1 build `24A446`, SPTM `820.0.22`. Comparison: D84AP iOS 27.2.1
+  build `24B119` (research inputs include 27.2.1 `24B119`; a local IPSW named
+  `24B156` is noted separately in §0.4 and was not used for SPTM validation).
+- A18 Pro / `iPhone17,2` is secondary-only; no such binaries are available
+  locally and no extrapolation is claimed.
+- Entire SPTM workstream lives under `sptm/` (untracked) and remains
+  uncommitted. No parent 0x1Break source was modified; pre-existing parent
+  dirty/untracked files remain `exploit/0x1break/Resources/Info.plist`,
+  `exploit/0x1break/main.m`, `tools/0x1break-ctl.py`, and
+  `build/0x1Break-0.3.ipa`.
+- No live kernel read/write/call primitive, no live SPTM KASLR slide, no
+  runtime state/heap pointer, and no device-side run exists. A future
+  integration may assume only an abstract `kread64`/`kwrite64`/`kcall`
+  boundary after independent validation; the repository's 0x1Break adapter is
+  a fail-closed `SPTM_NOT_IMPLEMENTED` placeholder.
+
+### 28.3 SPTM static findings and research outputs (already validated before this session)
+
+- Primary statically supported lead: T8110 DART unganged-GAPF race in
+  27.0.1. The per-state lock `state+0xbf7` does not protect shared
+  `dart_gapf_ungang_map` entries reached through global slot
+  `0xfffffff027101380`. In 27.0.1, enable stores `old+1` before the max check
+  and disable wraps `0 -> 0xffff` without a zero check. Exploitability,
+  external triggerability, and protection impact remain unproven.
+- 27.2.1 adds a per-entry lock at `entry+0x10` (entry stride `0x18` vs
+  `0x10`), checks `old >= limit` before storing, checks/fatals on zero active
+  count, and has class `6` / index `40` mapped in static resolver/string-table
+  evidence to `VIOLATION_T8110_DART_UNGANG_GAPF_RACE`. Descriptor flag bytes
+  are zero in both file images, so runtime dispatch is unresolved.
+- Static map/state layout: state gate `+0xc10` bit0, lifecycle `+0xbf8`,
+  map index `+0xc16`, entry max u16 `+0xc`, active u16 `+0xe`, entry key u64
+  `+0x0`, match u32 (`w11`) `+0x8`; global static offsets from image base
+  `0xfffffff027004000`: map slot `+0xfd380`, gate byte `+0xfd369`,
+  completion byte `+0xfd379`, CAS lock byte `+0xfd378`. All runtime values
+  remain `FILL:`.
+- Authentication gates/preconditions observed statically: enable/disable
+  require global gate bit0 and state gate bit0; completion byte `1` selects an
+  alternate path and is rejected for the normal GAPF map path; lifecycle
+  `0/1/2/3` transitions are recorded (`3` normal, `2` alternate/fast-path),
+  and both lock sequences use `casab`/`caslb` with token
+  `(1 | (byte << 1))` from `S3_6_C15_C11_1+0x14b8`.
+- Static map-init/bootstrap/violation findings: `SecureDT` pointer slot
+  `0xfffffff027090600`; supplied D84AP DeviceTrees lack GAPF/clock-protection
+  properties but runtime presence/value is unresolved; map-init writes
+  globals at `0xfffffff027101368..0x101380`; bootstrap-instance
+  `0xfffffff0270cd018` has one normal return; big bootstrap
+  `0xfffffff0270d9968..0xfffffff0270dcca0`; class-init callback
+  `0xfffffff0270e236c`; resolver `0xfffffff0270f46b0`. Known 27.0.1 noreturn
+  targets include `0xfffffff0270f448c`, `f46b0`, `f47b4`, `f47d4`, `f47e4`,
+  `f47f4`; fatal paths are negative results for TBP-1.
+- SmartIO boundary: `SmartIOFirmware_ASCv6.bin` is RTKit firmware, not the
+  kernel driver; D84AP static topology links `sio`/`admac-sio` to
+  `dart,t8110` mapper phandles and kernel SmartIO methods contain direct calls
+  to T8110 setup helpers, but runtime driver binding/DMA reachability is
+  unresolved.
+- Deterministic evidence bundle: 10 verified inputs, 9 generated files plus
+  manifest, **14,995 independent verifier checks** passing. Host GAPF model:
+  **346 checks normal + 346 checks sanitizer** passing. Host model is a
+  deterministic cooperative simulation, not hardware concurrency.
+
+Detailed static evidence, anchors, extracts, FILL derivations, and limits are
+in `sptm/docs/static-analysis.md`, `sptm/docs/exploit-model.md`,
+`sptm/docs/theoretical-bypass.md`, `sptm/docs/fill.md`, and
+`sptm/.work/pending_analysis_summary.txt`.
+
+### 28.4 Implemented device-side controlled exploit driver (host-tested only)
+
+The latest user request was to write real exploit-layer code that a future
+validated 0x1Break `kread64`/`kwrite64`/`kcall` primitive can drive. Completed
+inside `sptm/device/`:
+
+- `include/sptm_exploit.h` + `src/sptm_exploit.c`: 27.0.1-only controlled
+  baseline/race orchestrator. It rejects copied/27.2.1 profiles before reads,
+  validates `SPTM_FILL_MASK_EXPLOIT` and callback contracts, and performs only
+  abstract `kread64`-backed reads; it never calls `kwrite64`, `kcall`, or
+  non-atomic `sptm_write8/16/32`/`sptm_kwrite_bytes`.
+- Six new FILL IDs in `include/sptm_fill.h` / `src/sptm_fill.c` and
+  `SPTM_FILL_MASK_EXPLOIT`: `PEER_STATE_VA`, `PEER_MAP_INDEX`,
+  `GLOBAL_GATE_BYTE`, `GLOBAL_COMPLETION_BYTE`, `TARGET_STATE_GATE`,
+  `PEER_STATE_GATE`. They are strict expected-value bindings cross-checked
+  against live reads; missing/invalid/synthetic fields fail closed before any
+  backend read. Descriptor string corrected to state the `S3_6_C15_C11_1+0x14b8`
+  byte is used in the lock-value derivation (not only 27.2.1).
+- Snapshot capture performs exactly 15 reads: map global pointer; target/peer
+  `state+0xc16` index bytes; target/peer lifecycle/lock/gate bytes (6); global
+  gate/completion (2); shared entry key/match/max/active (4). It derives and
+  cross-checks both entry VAs (must be identical), requires `max != 0`,
+  `index < max`, `active <= max`, and exact FILL bindings.
+- Preflight additionally requires distinct target/peer state VAs, global gate
+  bit0 set, completion `!= 1`, both state gates bit0 set, both lifecycle bytes
+  `3`, and both lock bytes `0`, returning `SPTM_UNSUPPORTED` for readable
+  falsifier configurations.
+- Explicit trigger boundary (`sptm_exploit_trigger_ops`, contract version 1):
+  `validate` must report nonempty mechanism name, `supports_single`,
+  `max_calls >= 1`, and for races `supports_concurrent_pair`,
+  `supports_distinct_cpus`, `max_calls >= 2`; `invoke` must execute real state
+  operations through an independently validated mechanism and report
+  started/completed masks, CPU IDs, overlap, and fatal/noreturn status. Driver
+  never assumes raw kernel `kcall` can invoke internal SPTM VAs.
+- `sptm_exploit_run` performs bounded attempts `1..8` with action headroom
+  (`enable`: `active + 2 <= max`; `disable`: `active >= 2`), baseline
+  sequential target+peer calls or a concurrent two-call pair, post-snapshot
+  invariant checks, and delta classification (`+2` enable / `-2` disable).
+  Outcomes: `BASELINE_MATCHED/MISMATCH`, `RACE_ANOMALY`, `RACE_NO_ANOMALY`,
+  `RACE_NO_OVERLAP`, `FATAL_OBSERVED`, `TRIGGER_INCOMPLETE`, `ABORTED`.
+  Fatal trigger reports return `SPTM_FAULT` with no post-fatal snapshot read;
+  incomplete non-fatal masks return `SPTM_FAULT` with
+  `TRIGGER_INCOMPLETE`.
+- Added 5 exploit test sections (fixture/fake trigger only) and cleanups:
+  removed unused helper/variable; fixed a 3-check test failure
+  (`test_sptm_device.c:3168,3171,3172`) caused by a newly inserted baseline
+  incomplete-mask case leaving `config.experiment == BASELINE` before the
+  same-CPU-overlap test, so the fake trigger reported non-concurrent overlap
+  and the driver accepted it; fixture config is now explicitly reset to
+  `CONCURRENT_RACE` for that test. Added cases for incomplete/out-of-range
+  masks, single-call overlap claim, repeated disable-attempt precondition
+  refusal, and NULL-argument ordering.
+- Current device test result after cleanup:
+  `make -C sptm/device clean test` -> **2,781 checks passed** (strict C11
+  `-Wall -Wextra -Werror -pedantic -O2`). Section counts: profiles 60, adapter
+  27, fill_gating 311, address 58, probe_2701 185, probe_2721 40, wide_rmw 85,
+  read_helpers/fake_kcall 57, exploit_fill_validation 523, exploit_preflight
+  556, exploit_trigger_contract 245, exploit_baseline_and_race 348,
+  exploit_trigger_errors_and_drift 286. This supersedes stale doc mentions of
+  2,715 checks and 238/247 counts; the original 751 probe/FILL assertions
+  remain preserved and the FILL loop expanded for the new fields.
+
+### 28.5 Documentation reconciliation and current verification state
+
+Updated to reflect the exploit layer and correct counts while preserving all
+non-claims and FILL derivations:
+
+- `sptm/device/README.md`: exploit API/trigger boundary/integration outline,
+  2,781 checks, corrected section counts, lock-value description.
+- `sptm/docs/fill.md`: six exploit FILL rows, `SPTM_FILL_MASK_EXPLOIT`,
+  validation order, future workflow, 12-field device implementation note.
+- `sptm/docs/theoretical-bypass.md`: controlled exploit orchestrator paragraph,
+  2,781 device checks, trigger-boundary caveat in live protocol.
+- `sptm/docs/validation.md`: 2,781 device check table and exploit-test limits.
+- `sptm/README.md` and `sptm/docs/README.md`: driver status, device directory
+  scope, trigger-boundary non-claims.
+- `sptm/device/include/sptm_exploit.h`: clarified post-validation result
+  zeroing/diagnostic behavior.
+
+Still pending at this point in the session: update
+`sptm/.work/pending_analysis_summary.txt` counts/exploit status; run the full
+root `make validate` (evidence regenerate/verify + host normal/sanitizer +
+device); run determinism/path-token/Markdown-link audits; verify parent tree
+changes untouched; append final verification results to `all.md`.
+
+### 28.6 Current blockers, non-claims, and next tasks
+
+- No live primitive or SPTM KASLR slide exists; no device validation has been
+  done. The exploit driver is real orchestration code only until a future
+  validated 0x1Break KRW adapter and independently validated SPTM trigger
+  boundary exist.
+- Whether the GAPF race is externally triggerable on A17 Pro, which mechanism
+  can invoke SPTM enable/disable through the available primitive, and whether
+  counter corruption changes a real T8110 DART protection outcome (TBP-1
+  C2–C5) remain unproven. A fake-trigger `RACE_ANOMALY` is not a jailbreak or
+  protection-bypass claim.
+- Runtime unknowns remain `FILL:` for state/gate/lifecycle/lock fields, global
+  gate/completion/map/counters, shared map entry contents, SecureDT properties,
+  bootstrap-stage word, descriptor runtime state, CPU-private tokens, runtime
+  scheduling/triggerability, and protection effect. File zeros are not runtime
+  values.
+- Primary project objective (validated KRW) remains unmet. SPTM work provides
+  a host-tested integration target for a future primitive; it does not
+  substitute for validating KRW or finding a userspace/kernel reachability
+  path for the trigger.
+- Next tasks: finish pending summary/doc reconciliation; run root
+  `make validate` and audits; preserve parent-tree untouched check; then
+  pursue a validated live KRW/trigger path without assuming raw kernel `kcall`
+  can execute SPTM internal VAs.
+
+### 28.7 Final validation/audit receipts and provenance integrity report — 2026-12-19T10:34Z
+
+#### Validation and audit receipts (host-side only)
+
+- Full `make validate` from `sptm/` passed: evidence generator wrote 9
+  generated files plus manifest; independent verifier **14,995 checks passed**;
+  host model **346 normal + 346 ASan/UBSan checks passed**; device skeleton
+  **2,781 checks passed** (13 sections: 8 original + 5 exploit).
+- Determinism rerun while hashing `evidence/*.json`,
+  `.work/smartio_trace.json`, and `.work/smartio_trace.md`: all 11 generated
+  files were byte-identical across two consecutive generator runs.
+- Path-token scan of generated evidence and SmartIO trace found none of
+  `/home/`, `/tmp/`, `nottelling`, `/Users/`, `/private/`, `/var/`, `/opt/`.
+- Markdown link audit: 50 relative links across 12 Markdown files (`sptm/`
+  docs plus `all.md`) all resolve to existing local targets.
+- Source audit: no `TODO`/`FIXME`/`XXX`/`stub` markers in
+  `sptm/device/include`, `sptm/device/src`, `sptm/device/tests`, `sptm/docs`,
+  `sptm/README.md`, or `sptm/device/README.md`. `sptm_exploit.c` contains no
+  direct `sptm_write8/16/32`, `sptm_kwrite*`, `kwrite64`, or `kcall` usage.
+- Parent tree status: `git status --short` shows only the known pre-existing
+  parent modifications (`exploit/0x1break/Resources/Info.plist`,
+  `exploit/0x1break/main.m`, `tools/0x1break-ctl.py`), pre-existing untracked
+  `build/0x1Break-0.3.ipa`, mandated `all.md`, and untracked `sptm/`.
+  `git diff --name-only` lists only those three pre-existing tracked files. No
+  parent 0x1Break code was edited by this session; `all.md` was updated only
+  because the user made its maintenance mandatory.
+- `sptm/.work/pending_analysis_summary.txt` was updated to record the
+  host-tested exploit driver, 2,781 device checks / 13 sections, and the
+  superseded 2,715/238/247 counts.
+
+#### Provenance and compaction integrity report
+
+1. **Sources checked:** complete `all.md` (read before this append); project
+   handoff in `README.md` ("Current blockers and next steps", recent sections,
+   repository layout); latest lab notes in
+   `notes/iosurface_112477_patchdiff.md` (headings and §§25–27.7); complete
+   `sptm/.work/pending_analysis_summary.txt`; current `sptm/` source, docs,
+   tests, generated evidence/verifier output, and `git status`/`git diff`.
+2. **Information restored and origins:**
+   - **[REPOSITORY]** SPTM static findings/addresses/offsets/gates/map-init/
+     bootstrap/violation/SmartIO boundary facts were restored from
+     `sptm/evidence/*.json` (`sptm_gapf.json`, `patchdiff_*`,
+     `sptm_violation.json`, `devicetree.json`, `smartio_firmware.json`,
+     `smartio_dma.json`), `sptm/.work` disassembly extracts,
+     `sptm/docs/static-analysis.md`, `sptm/docs/fill.md`, and
+     `sptm/docs/theoretical-bypass.md`. They were re-verified by rerunning
+     `make validate`; they are static analysis, not DEVICE or VM results.
+   - **[REPOSITORY]** Host model and device exploit-driver implementation,
+     API, FILL fields, trigger contract, outcomes, test cases, and check
+     counts were restored from `sptm/device/include/sptm_exploit.h`,
+     `sptm/device/src/sptm_exploit.c`, `sptm/device/include/sptm_fill.h`,
+     `sptm/device/src/sptm_fill.c`, `sptm/device/tests/test_sptm_device.c`,
+     `sptm/device/README.md`, and this session's reproducible test output.
+   - **[CONVERSATION]** The pre-compaction request to build real exploit-layer
+     code ready for a future 0x1Break primitive, plus design constraints
+     (explicit trigger boundary, no assumed raw `kcall` into SPTM VAs, no
+     direct writes/non-atomic helpers, fail-closed FILL handling), was restored
+     from the compacted context. Those requirements are now also encoded in
+     repository code/docs; no live validation is implied by their origin.
+   - **[INFERENCE]** TBP-1 causal-chain interpretations (shared-entry
+     reachability, triggerability, protection impact) remain hypotheses and
+     were not promoted. No new SPTM **[DEVICE]**, **[VM]**, **[EXTERNAL]**, or
+     **[INFERENCE]** result was recorded as validated evidence.
+   - Existing AVE/IOSurface sections in §§0–27 were left unchanged; their
+     prior provenance (including DEVICE/VM/EXTERNAL records) was not altered.
+3. **Unrecoverable or limited information:**
+   - Full pre-compaction terminal transcript and exact timestamps for earlier
+     SPTM analysis commands are not recoverable from the compacted summary.
+     The resulting static facts were re-derived/verified from repository
+     evidence and tests; transient command history remains unavailable.
+   - Byte-level pre-session hashes for the parent repository's already-dirty
+     tracked files were not captured in this session; only their names/status
+     were verified unchanged relative to `git status`/`git diff --name-only`.
+   - Only the latest AVE lab-note sections were re-read for this recovery;
+     earlier AVE sections were not re-audited and are preserved as-is.
+4. **Previous conclusions/corrections:**
+   - Stale SPTM documentation claiming 2,715 device checks, 238/247 trigger
+     test counts, six exploit sections, only four implemented FILL fields, or
+     751 device checks was superseded by the verified **2,781 checks / 13
+     sections** and **12 device FILL fields (4 base, 2 lock-write-only, 6
+     exploit-only)**.
+   - `sptm_fill.c` / device README wording attributed the
+     `S3_6_C15_C11_1+0x14b8` byte only to the 27.2.1 derivation; corrected to
+     the lock-value derivation for both builds.
+   - `sptm_exploit.h` previously said `*result` remains zero on failure;
+     clarified that it stays zero only before trigger validation and preserves
+     diagnostics/outcome on later failures.
+   - `sptm/.work/pending_analysis_summary.txt` previously said device tests
+     were 751 checks with no code changes; updated to the exploit-driver
+     implementation and counts.
+   - The three failed checks observed at `test_sptm_device.c:3168,3171,3172`
+     were a test-order bug (baseline incomplete-mask case left config in
+     BASELINE before the same-CPU-overlap case), not a driver bug; the fixture
+     config is now reset to `CONCURRENT_RACE`, and all checks pass.
+   - No TBP-1 status was upgraded: there is still no live KRW primitive, no
+     validated trigger, no SPTM KASLR disclosure, no device run, and no
+     demonstrated counter anomaly/protection bypass/jailbreak.
+   - `all.md` was verified saved after this append; next research tasks remain
+     the unresolved KRW/primitive validation and live trigger/reachability
+     work, with the P1 KRW objective still the primary objective.
+
+## 29. Post-compaction recovery report and global public-intelligence sweep — 2026-12-19T11:34Z
+
+### 29.1 Mandatory post-compaction recovery/integrity report
+
+1. **Sources checked before this append:**
+   - complete `all.md` (504 lines, §§0–28.7) re-read post-compaction; no
+     truncated/replaced/reorganized prior text; §§0–28 left unchanged by this
+     append.
+   - `~/27.0.1-jb/README.md` (scope, build, blockers);
+     `notes/iosurface_112477_patchdiff.md`; complete
+     `sptm/.work/pending_analysis_summary.txt`; `sptm/docs/static-analysis.md`,
+     `validation.md`, `README.md` and `sptm/evidence`/validation receipts
+     referenced in §28.7.
+   - all 11 deliverables in `research/global-intelligence/`
+     (`MASTER_INDEX.md` plus 10 topic files) and saved parsed advisories in
+     `/tmp/opencode/global-intel/sources/` (`apple-27.json`, `apple-27.2.json`,
+     `apple-27.2.1.json`, `apple-27.3.json`, `apple-26.7.2.json`), plus 70
+     cloned repositories under `/tmp/opencode/global-intel/`.
+   - `git status --short` / parent tree status (no parent tracked file changed
+     by these sessions; only pre-existing modifications plus untracked
+     `all.md`, `build/0x1Break-0.3.ipa`, `sptm/`, `work/`, `research/`).
+
+2. **Information restored and its origin:**
+   - `[DEVICE]` exact-target AVE receipts (`N=16463` panic with far `0x59`,
+     `x19=0x1`; `N=20067` fault at `client+0x18000`; no KRW/KASLR/PAC/SPTM
+     bypass) restored from §§0–28 of this archive.
+   - `[REPOSITORY]` SPTM D84AP static facts (GAPF enable/disable ranges, map
+     stride `0x10`→`0x18`, per-entry lock `entry+0x10`, violation class 6/index
+     40 `VIOLATION_T8110_DART_UNGANG_GAPF_RACE`, SmartIO trace) and host/device
+     validation counts (14,995 verifier checks; 346 normal + 346 sanitizer host
+     checks; 2,781 device-skeleton checks / 13 sections) restored from
+     `sptm/` and §28.
+   - `[CONVERSATION]` pre-compaction instructions/context restored from the
+     summary; no unavailable value was invented.
+   - `[EXTERNAL]`/`[REPOSITORY]` sweep findings restored from the cloned repos
+     and parsed advisories listed in
+     `research/global-intelligence/SOURCE_REGISTER.md`.
+
+3. **Unrecoverable or limited information:**
+   - exact transient terminal history/timestamps from pre-compaction turns are
+     not stored; only their persisted file outputs/results remain.
+   - primary X/Twitter posts remain login-walled; onejailbreak.com
+     Cloudflare-blocked; calif.io is JS-shell only; Telegram/Discord, paid
+     talks and private repos were not accessed. All such facts are recorded as
+     secondary/press-reported.
+   - no third-party IPA was installed/tested and no exploit code was executed
+     during this sweep.
+
+4. **Corrections / contradictions recorded (prior §§ untouched):**
+   - **SPTM build-label precision:** `sptm/inputs/d84ap/v2721/` is historically
+     labelled `v2721`/`24B119`, but the SPTM binary
+     `sptm.t8122.release.bin` is SHA-verified as the **iOS 27.2.1 `24B156`**
+     image (`SPTM-820.40.24|2026-10-03:14:50:35`, UUID
+     `1A61BD1C-B182-305B-AF5B-7BF1DF6A584C`), while the kernelcache context
+     used `27.2_24B119` (UUID `527E5CB5-555D-8E6C-5355-296208968DE6`). Phase-0
+     27.0.1 is `SPTM-820.0.22` (UUID `ECD42FC1-...`). The 27.2.1 binary, not
+     the 27.2 kernelcache, carries the claimed SPTM delta. No prior text
+     edited; this note supersedes the imprecise folder label.
+   - **27.2.1 advisory scope:** advisory 149715 has 9 entries/9 CVEs (AirPlay,
+     App Intents, Bluetooth, **brotli CVE-2026-111497**, CoreUtils ×2,
+     Messages ×2, rapportd), not “brotli only”. Kernelcache comparison
+     `27.2 24B119` vs `27.2.1 24B156` (local JSON; corroborated by
+     flyingsquirrel0419): both **73,351,168 bytes**, **1,920 differing
+     bytes**, 264 kexts, 3,108 file-backed sections, 1 changed section
+     (`AppleFSCompression` cstring), zero code changes. Therefore 27.2.1 has
+     no kernel code change vs 27.2; SPTM did change.
+   - **27.2 advisory count discrepancy:** our saved parse finds **174 entries /
+     206 unique CVEs**; PalanBanana’s tracker reported 162 and press 163.
+     Recorded as unresolved methodology/page-timing discrepancy; do not cite a
+     single official count.
+   - **Kimi-2011 attribution:** wiyw’s docs report upstream retraction of the
+     112477 kernel-panic attribution (bundle-ID sharing by another harness;
+     no single-process stale-node proof); Kimi repo’s latest commit
+     (`601f146`, 2026-11-06) attributes the UAF to CVE-2026-112477. Recorded
+     as a contradiction, confidence lowered.
+   - **Device-identity contradictions:** AzozzALFiras root README says
+     `iPhone17,2` A18 Pro-class while subdocs say A17 Pro/D94AP; AstraSaw’s
+     wrapper claims iPhone15 Pro Max/A17 Pro but its actual `log.log` says
+     `iPhone17,2`/`D94AP` and `trigger=true, reclaim=false, kread=0,
+     kwrite=0`. Neither is exact-target evidence.
+   - **AVE NTL acceptance discrepancy preserved (not flattened):** iPhone16,2
+     target accepts large NTL (16463 panic; 20067 fault); SKVLENT on iPhone18,1
+     reports last accepted 20066 (20067 writes one dword at
+     `object+0x18000`); MchinaMd57764/Frollir on iPhone18,1: 16462 survives,
+     16463 panics, 16464 gives `0x100000059`; remontsuri on iPhone14/A15 sees
+     out-of-range NTL panic (`x0=0x59`) while layer-ID arrays are rejected;
+     wiyw on iPhone17,3 VM accepts only NTL 1 and 7 and refuses >7 with
+     `-12900`. Real device/configuration/userland-path difference; cause
+     unresolved.
+   - **MASTER_INDEX amended** with a §9 addendum covering the expansion from
+     25 to 70 repos and same-SoC `iPhone16,1` evidence; no third-party claim
+     upgraded to CONFIRMED on exact `iPhone16,2`.
+
+5. **Do prior conclusions remain valid?** **Yes.**
+   - No public, independently reproducible controlled KRW/KASLR leak/SPTM/PAC
+     bypass or jailbreak for iPhone16,2 / A17 Pro / iOS 27.0.1 was found.
+   - Our own exact-target confirmed evidence remains AVE crash receipts only;
+     SPTM D84AP analysis remains static/host-only (no live trigger/anomaly).
+   - iOS 27.0.1 has no published CVE advisory; fixes in 27.2/27.2.1/27.3 are
+     absent by version timing. No new device run or exploit occurred.
+
+### 29.2 Sweep scope, queries and access limits
+
+- **70 git repositories cloned and statically reviewed** (list with commits
+  and URLs in `research/global-intelligence/SOURCE_REGISTER.md`); 25 earlier +
+  45 additional. Advisory pages parsed: 27.0 (149034), 27.2 (149230), 27.2.1
+  (149715), 27.3 (150141), 26.7.2 (149227); parsed JSON counts: 157/163,
+  174/206, 9/9, 126/137, 127/155 entries/unique CVEs respectively.
+- **GitHub API queries (unauthenticated):** `ios 27 jailbreak` 62,
+  `27.0.1 jailbreak` 7, `iOS 27.0.1` 59, `hotd0g` 49, `CVE-2026-112705` 3,
+  `CVE-2026-112477`, `iOS 27 security research`, `A17 Pro iOS 27`,
+  `iOS 27.2 jailbreak`, `iOS 27 kernel exploit` (reviewed/truncated);
+  **`Terminus Revealer kernel` 0, `Slopamine jailbreak` 0,
+  `CVE-2026-145426` 0.**
+- **Blocked/limited:** X/Twitter login wall; onejailbreak.com Cloudflare;
+  calif.io JS shell/Substack; Telegram/Discord/Slack/private repos; paid
+  talks; non-English forums; unauthenticated GitHub search is non-exhaustive;
+  no dynamic verification. Details in `SEARCH_COVERAGE.md`.
+
+### 29.3 New sweep findings (author-reported unless marked)
+
+1. **Same-SoC-A17 evidence (iPhone16,1/T8122):**
+   - **[REPOSITORY]** `flyingsquirrel0419/ios27-surface-audit` (27.2
+     `24B119`, iPhone15 Pro): 115 IOKit dispatch tables / 1,506 handlers /
+     66 kexts; no exploitable kernel info leak/LPE across sandbox-reachable
+     surfaces; public 112477 selector-17 “dup” PoC **debunked on 27.2**
+     (`0xE00002C9` = `kIOReturnStillOpen`, normal re-registration; 400 raced
+     registrations no UAF); IOMobileFramebuffer local DoS from selector with
+     size 0 (`MemDescRelay.cpp:202`, `IOMobileGraphicsFamily-DCP 343.0`)
+     reproduced 3 reboots, unreported/unpatched at writing; A17 Pro has
+     PAC/SPTM/TXM but **MIE/EMTE not available**. Useful negative for fixed
+     27.2, not proof for 27.0.1.
+   - **[REPOSITORY]** `Neural-type/kexproofv5` (latest v5.0.176,
+     2026-12-10; iPhone16,1, **27.0.1 `24A446`**, XNU
+     `13432.2.10~2/RELEASE_ARM64_T8122`): 176 telemetry reports from a
+     sideloaded container app (`uid=501`): IOSurfaceRoot/IOMobileFramebuffer/
+     AppleM2ScalerCSCDriver/AppleJPEGDriver open `0x0`; AppleAVE2Driver
+     `0xe00002bd`; AGX/IOGPU reachable; IOMFB main display/Swap works;
+     revisiond XPC observed; **Stage 3 KRW 0%**, no KASLR/read/write,
+     sandbox_check unreliable flag noted. Best public surface map on A17
+     Pro/27.0.1.
+   - **[REPOSITORY]** `toamcuatien/ios27-a17pro-{israce,f1probe,f1oob-poc}`
+     (2026-12-17): direct iPhone16,2/27.0.1 probe harnesses
+     (ISRace/Tims-Cooked oracle; F1 IOSurface slice-wrap acceptance test;
+     F1 GPU OOB PoC evidence on iPhone14,7/T8110 only). No result logs posted;
+     static review only; do not run blind.
+   - **[REPOSITORY]** `lixue1228321-cmyk/AstraSaw-iOS27` (uploaded
+     2026-11-23; logs 2026-11-15→21): claimed Stages 0–5 but actual log
+     device `iPhone17,2`/D94AP (A18 Pro-class), `trigger=true`,
+     `reclaimed=false`, `kread=0`, `kwrite=0`, KASLR “DEAD”, kWRITE
+     “PARTIAL” with no reclaim; sandbox escape via CVE-2026-112706 works in
+     log. Not a target KRW/jailbreak.
+   - **[REPOSITORY]** `AzozzALFiras/iOS-Research` latest `476c91a`
+     (2026-12-08): remains single-author unverified; kread claim
+     (`inner+0x098/+0x058`), four trigger variants, SmartIO/SilentIO claims;
+     device mismatch and contradicted by flyingsquirrel/Rust505; LOW.
+
+2. **AVE-family evidence (most relevant bug class):**
+   - **[REPOSITORY]** `MchinaMd57764/AVETemporalPoC-CVE-2026-112705` (and
+     identical fork `Frollir`, commit `ace18d2`, 2026-10-30): iPhone18,1/
+     A19 Pro iOS 27.0.1 panics: NTL 16462 survives; 16463 panics (`PC` in
+     AppleAVE2 `+0xDA78`, far `0x59`, `x19=0x1`); 16464 yields
+     `0x100000059`/`0x100000001`; 27.2 returns `-12900`; crashing task
+     `videocodecd`; explicitly **no read/write primitive**.
+   - **[REPOSITORY]** `Lak453/CVE-2026-112705-poc` (2026-10-30): crash-only
+     H.264 32768×16384 BGRA repro claimed on iPhone18,4 iOS 26.0
+     (`2/2` `dart-ave` PTE-invalid write panic), guard 16384×16384; not
+     target/27.0.1, no R/W.
+   - **[REPOSITORY]** `zkennedy137/ave-ntl-oob` (2026-12-10): iPhone16e/A18,
+     27.0.1; AVE NTL OOB loop sink near `+0x11c08c` and teardown
+     `+0xDA78`; crash/harness only.
+   - **[REPOSITORY]** `SKVLENT/iOS27-Research-Exploits`: iPhone18,1/A19 Pro
+     27.0.1; NTL 20066 last accepted; 20067 writes one dword at
+     `object+0x18000` (`AppleAVE2+0x11C08C`, `w24=1`), deterministic panic;
+     27.2 plugin rejects outside 1..7; CoreGraphics shading crash (no code
+     exec); 112706 read; 112515/112688/113910 probes; **no controlled
+     KRW**.
+   - **[REPOSITORY]** `Ping-2o/panicIDK` + `duper-cves` (AI-generated;
+     IC 27.0 RC `24A435`; not clearly target): claims three linear fill loop
+     bases `+0x4678/+0x6424/+0x8098`, `w24∈{1,9}`, count `prop−1`, claimed
+     16463 clean / 16464 partial pool / 16465 full u64, “kernel-write
+     primitive”; unverified, AI-generated; useful only as static hypothesis
+     to check against our D84AP disassembly.
+   - **[REPOSITORY]** `Mac-XK/iOS27-Kernel-Primitives`: `ave_oob`,
+     `iosurface_race`, `spec_race`, `ane_oob` PoCs; README admits **none
+     device-tested**; asks for A13+ testers.
+   - **[REPOSITORY]** `lqvp/cider27_fixed` (Cinder27), `wiyw/jb-research`
+     Cinder27 validation: 112705 DoS-only result, 112507 reachability
+     retracted (0/12,288 armed on VM), 112688 ABI false positive corrected,
+     112611/112621 in-process crashes only, AVE NTL >7 refused on iPhone17,3
+     VM (`-12900`), 113910 no pointers, 112706 read-only.
+   - **[REPOSITORY]** `7331/27-soon-tm`: iPhone19,2/27.0.1 CoreMedia HEVC
+     parameter-set count 3→18,432 accepted and negative SPS dims (−82×−120);
+     27.2 adds count validation; userland/parser gap, not kernel R/W.
+
+3. **iOS 27.3 advisory new CVEs (released 2026-12-14; no public PoCs):**
+   - **CVE-2026-145426** AVEVideoEncoder OOB write, impact “unexpected
+     system termination or **write kernel memory**”; credit Anna Groza
+     (@pwnlambda) of Calif.io, Franco Belman (Blackwing Intelligence) — the
+     strongest new AVE lead, same subsystem as our confirmed crash family.
+   - **CVE-2026-145396** Secure Exclaves (Stefan Esser, Calif): “attacker
+     that has already achieved kernel code execution may be able to bypass
+     kernel memory protections” (integer overflow) — post-KRW.
+   - **CVE-2026-145402** Secure Exclaves post-kernel memory-protection
+     bypass (Apple); **145421** Secure Exclaves privilege elevation.
+   - **CVE-2026-113926** Kernel PAC bypass (“app with arbitrary kernel read
+     and write capability”), Team PAC/BoB 15th et al. — post-KRW.
+   - **CVE-2026-132409** Kernel root-privilege UAF (Paweł Płatek/Trail of
+     Bits); **CVE-2026-132508** Logging race/kread (Stefan Esser); plus AVE
+     132490, APFS 113928, ANE 113923/132465, Compression 132470, CoreIO
+     132539, IOSurfaceAccelerator 132377/145423, CoreMedia 132418/145400/
+     132531, WebKit/other entries (126 rows/137 CVEs parsed).
+   - Sandbox-escape pair cited by `jaycetheog081-ux/ios27-sbx-chain`:
+     CVE-2026-132466 (FaceTime OOB) / CVE-2026-132413 (TCC race). Repo is a
+     theoretical chain spec (no trigger/PoC); its AMFI CVE-2026-132369
+     mention is not in our 27.3 parse and needs verification.
+   - None of 145426/145396/145402/145421/113926/132409/132508 has a public
+     PoC as of 2026-12-19; GitHub `CVE-2026-145426` search = 0.
+
+4. **Release/patch/SPTM cross-checks:**
+   - **[REPOSITORY]** `reyyanbereka2010-dotcom/sptm-dart-diff` (2026-10-21):
+     T8110 `t8110dart_verify_bypass` static diff 27.0.1 `820.0.22` → 27.2
+     `820.40.23`; generic refcount vs `iommu_read_refcnt`, async GMMU TLBI,
+     absent per-entry lock and Dekker gate in 27.0.1; structural match to our
+     T8122 GAPF findings.
+   - **[REPOSITORY]** `IvanIVGrozny/iOS27.0.1-SPTM-Research` (2026-10-21):
+     T8150 27.0.1/27.2b1 `820.40.18` byte-identical → 27.2b3 `820.40.23`
+     (+3,320 B `__text`) adds per-CPU gate/barriers/GMMU TLBI verification;
+     no exploit.
+   - **[REPOSITORY]** `lqvp/cider27_fixed` / `Arch087146/...` (T8160):
+     27.0.1 `820.0.22` (1,261,600 B) → 27.2 `820.40.24` (1,327,136 B,
+     +65,536), `__DATA_SPTM` kernel segment identical, TXM build-only,
+     exclavecore +229,376 B; 27.2 adds IOMMU/DART refcount parity, GMMU TLBI
+     verification, hibernation handoff bound; 27.3 beta SPTM `820.60.12`
+     (per summary); MIE/EMTE A19/A20-only.
+   - **[REPOSITORY]** `lostfnm/hotd0g` (published 2026-12-11, reported
+     2026-07-24): userspace sandbox escape iOS 15.0–27.3 RC via `siriactionsd`
+     bookmark auth + `PhotosFileProvider` path traversal; R/W
+     `/private/var/mobile/{Containers,Media,Library}`, excludes Keychain,
+     TCC, live Health; no kernel primitive; author says unfixed in 27.3.
+     `worse_query` (forcequitOS) patched 27.3 beta 2 per press/repos;
+     `bad_query` old partDomain path patched 27.2; custom apps Samae,
+     Swiss Knife v1.2, TweakLab, Filza-27, WQFiles are userspace
+     file/customization tools, not jailbreaks (TweakLab: MCM class-7/
+     part-directory symlink partial sandbox escape only).
+   - **[REPOSITORY]** `Rust505/CVE-2026-112477`: comments say iOS 27.0.x
+     selector-18 dereg removes entry and stale read is dead; no KASLR leak;
+     limited kernel write claimed to come via AVE 112705 path.
+     `sparticle62ops/israce-probe` (unsigned 112477 race probe): wiyw reports
+     5,711 cases, no panic. `remontsuri/ios27-surface-audit` (A15 27.0.1):
+     112477 DoS-only, 112706 read-only, AVE array rejection, requests
+     24A446↔24B156 diff (now known kernel-identical).
+   - **[REPOSITORY]** `murk-sus/natsuk1`, `F1OOB-PoC`; `toamcuatien/f1oob-poc`:
+     IOSurface F1 32-bit slice/size wrap → 64 KiB alloc with 4 GiB+64 KiB
+     declared plane, GPU-local OOB write across Metal buffers on A15/27.2;
+     no kernel R/W; no Apple CVE located; target applicability unverified.
+   - Other small/low findings: `MchinaMd57764/...112706...` CoreMedia
+     bytestream XPC live-fd leak PoC (sandbox data access; fixed 27.2);
+     `Xplo8E/...112621...` HEIC LinkPresentation delivery PoC (in-process
+     crash on VM; no kernel); `Ping-2o/...112611...` CoreGraphics shading
+     crash oracle; `3j27/...86974...` JSC JS→Wasm partial `x9` register
+     control only; `speedyfriend433/CVE-2026-84636-PoC` Wi-Fi SSID/router-MAC
+     leak fixed before 27.0.1 (wiyw still saw partial exposure unresolved);
+     `jaycetheog081-ux/ios27-sbx-chain` theoretical chain; `SmartIO`/`SPTM`
+     claims by Azozz remain unverified.
+   - Claim-only/unsupported: `cobradagoat/CH3CKMAT3` README-only “a14–a18
+     27.2.1 jailbreak”; `Kingexplosion707/hurr1c4ne` scaffold/TODOs;
+     `rett1sm/PhoenixJB` UI beta; `TypeHi/Corilzon-Jailbreak-IOS` web/JS
+     claim; `lorepelle13/Dopamine-demo-Sileo-demo` UI demo only;
+     `SpiwalObsessed/iOS-AI-PoC-Collection` self-flagged AI slop;
+     `LuckyLivio/iOS27-Security-Research`, `xxmauro22/kcache`,
+     `Guigui357/ios27-exploit` (JIT shellcode executor), `f9czm8s4k7-star/
+     IOS-web-exp` — no kernel exploit.
+   - Incompatible/historical: `Xplo8E/Liter8`/
+     `Mac-XK/ios27-jb-kit` (A12/A13 SecureROM tethered, iPhone 11 only;
+     tested through 27.3b1 per README; not A17), `BashSQ/Bad-Kernel`
+     (A12/A13), `alfiecg24/Trigon` (A9–A16 iOS 13–16.5.1, CVE-2023-32434),
+     `dawgyg/AppleResearch` (macOS UDF/HFS PoCs).
+
+5. **Unreleased leads remain unreleased as of 2026-12-19:**
+   - **Calif.io/pwnlambda:** Hexacon demo (iPhone 18 Pro/A20 Pro, 27.0.1,
+     untethered, MIE/EMTE bypass) press-reported 2026-10-16; pwnlambda X post
+     2026-11-03 promised exploit + write-up “within next week”, delayed
+     11-13 with no ETA; **no public publication as of sweep**;
+     `califio/publications` and `pwnlambda/talks` contain no iOS 27 content.
+     Apple 27.3 credit CVE-2026-145426 corroborates ongoing AVE work.
+   - **Revealer Terminus/Slopamine:** Terminus demo 2026-12-14, corrected
+     range 27.0–27.2.1, @0xjohnny confirmed 27.0.1, tested iPhone 11–Duo;
+     KRW-only; Slopamine full jailbreak **A12/A13 only**, A14+ no public SPTM
+     bypass. No repo/IPA/source found (GitHub `Terminus Revealer kernel` = 0,
+     `Slopamine jailbreak` = 0); exact iPhone16,2 support unstated.
+   - `hotd0g` publication (12-11) and 27.3 release (12-14) are the most
+     recent events; 27.4 beta 1 `24D5036h` (12-15) has no security notes.
+
+### 29.4 Deliverables produced
+
+`~/27.0.1-jb/research/global-intelligence/`:
+`MASTER_INDEX.md`, `JAILBREAK_PROJECTS.md`, `VULNERABILITIES.md`,
+`EXPERIMENTAL_PROJECTS.md`, `SPTM_PPL_RESEARCH.md`,
+`A17_ARM64E_COMPATIBILITY.md`, `IOS_VERSION_PATCH_MATRIX.md`,
+`SOURCE_REGISTER.md`, `SEARCH_COVERAGE.md`, `RELEVANCE_RANKING.md`,
+`NEXT_RESEARCH_DIRECTIONS.md`. All include per-finding fields (project/vuln,
+author, URL, dates, affected versions/SoCs, subsystem, demonstrated
+capability, PoC existence, device evidence, patch state, relevance,
+confidence, open questions), provenance tags, confidence and compatibility
+labels.
+
+### 29.5 Failures, blind spots and next actions
+
+- **Failures/limits:** X login wall, Cloudflare/JS walls, private
+  Telegram/Discord/repos, paid talks, non-English forums, unauthenticated
+  GitHub search, no dynamic device verification, 27.2 advisory count
+  discrepancy, unresolved AVE NTL acceptance discrepancy, missing T8122
+  27.2/27.3 SPTM binaries, no direct-iPhone16,2 logs from toamcuatien probes,
+  no public PoC for any 27.3 CVE.
+- **Next actions (static-first, full detail in `NEXT_RESEARCH_DIRECTIONS.md`):**
+  1. preserve iOS 27.0.1 target (do not update/restore); snapshot signing
+     status and hashes.
+  2. acquire T8122 27.2 `24B119` SPTM and 27.3 `24C69` AVE/SPTM/TXM/
+     exclavecore binaries if already cached/lawfully available; verify
+     SHA/UUID; separate 27.2 vs 27.2.1 SPTM deltas and map CVE-2026-145426/
+     145396/145402/113926/132409/132508 fix diffs.
+  3. disassemble AppleAVE2 913.43.1 on D84AP 27.0.1 to map all fixed-offset
+     fill loops/bases/values vs our N=16463/20067 panics; verify or falsify
+     Ping-2o geometry claims and the NTL userland acceptance path causing
+     device/VM discrepancies; assess neighbor-object/leak options.
+  4. re-evaluate 112477 only with clean single-process oracle evidence;
+     treat F1 IOSurface wrap as unverified/GPU-local; treat SPTM GAPF work as
+     post-KRW/DMA unless a static app-reachable DMA path exists.
+  5. monitor public release of Calif/pwnlambda write-up/exploit, Terminus/
+     Slopamine source/IPA and 27.3 CVE PoCs; verify before updating any
+     compatibility label.
+- **Status:** documented and verified saved; no parent tracked code was
+  modified by the sweep; `all.md` §§0–28 unchanged; no jailbreak/KRW/SPTM
+  bypass claimed.
+
+## 30. HEVC VPS helper / vps_extension geometry, 27.2.1 plugin property setters, and external sandbox-escape audit — 2026-12-19T11:05Z
+
+### 30.1 Recovery checkpoint and scope
+
+Before this append, the complete current `all.md` was re-read (through §29,
+lines 1–840). Section 29 (global public-intelligence sweep) was appended by
+another agent while this analysis was in progress; §§0–29 are preserved
+unchanged and this section only appends new local findings. No live device
+test was attempted because the phone remained offline (user was eating
+breakfast). All disassembly below is local static **[REPOSITORY]** /
+**[INFERENCE]** evidence, not a **[DEVICE]** result unless explicitly tied to
+an existing panic receipt.
+
+### 30.2 `HEVC_VPS` object layout and `vps_extension` gate (27.0.1)
+
+Verified in the local 27.0.1 kernelcache:
+
+- `AVE_PSGen::Init` at `0xfffffff008687d28..0xfffffff008687d50` allocates and
+  constructs the `HEVC_VPS` object: `x1 = client+14168`, `x2 = client+32220`,
+  caller stores returned `x0` at `[PSGen+40]` (`str x0,[x23,#40]`).
+- `HEVC_VPS` constructor `0xfffffff0086a5478`: stores `x1` at `[this]`, `x2` at
+  `[this+8]`, zero at `[this+16]`, then zeroes 4096 bytes at `this+24`; the
+  4096-byte helper/bit matrix therefore begins at `this+24`.
+- `AVE_PSGen::GenerateVPS` (`0xfffffff008688edc`) loads the object from
+  `[PSGen+40]`; `HEVC_VPS::Generate` is at `0xfffffff0086a55c0`.
+- `HEVC_VPS::video_parameter_set_rbsp` (`0xfffffff0086a59ec`) checks byte
+  `[VPSdata+5092] & 1` at `0xfffffff0086a5e50..0xfffffff0086a5e7c`; if set it
+  calls `HEVC_VPS::vps_extension` (`0xfffffff0086a69dc`) at
+  `0xfffffff0086a5e90`.
+- Here `VPSdata = [HEVC_VPS] = client+14168`, not `HEVC_VPS` (the object).
+  Earlier notes that treated offsets such as `+3956`, `+3960`, `+5092`,
+  `+6139`, `+6720`, `+10821` as relative to the object are corrected: they
+  are relative to `VPSdata` (client+14168).
+- The helper body beginning at `0xfffffff0086a5fac` is an internal/local
+  routine (no standalone symbol; string reference names it
+  `vps_encode_independent_layer_parameters`). `vps_extension` calls it at
+  `0xfffffff0086a6e6c` with `x0=HEVC_VPS`, `x1=x29-160` (64-byte caller stack
+  buffer), `x2=sp+96` (second 64-byte caller stack buffer).
+
+### 30.3 `vps_encode_independent_layer_parameters` helper geometry
+
+Static decode of `0xfffffff0086a5fac..0xfffffff0086a6574` (helper frame is
+`0x5fb4..0x5fe8`, subtracting 8912 bytes, with its own canary at helper
+`x29-96`):
+
+- First phase (`0x86a60cc..0x86a6160`): reads 32-bit `[VPSdata+4]`; rejects if
+  `>63`; builds local bit matrices from 64-byte row arrays, including the
+  512-byte table at `VPSdata+6208` and 64-byte per-row bytes at
+  `VPSdata+6139`. All indexes are masked/validated against `[VPSdata+4]` in
+  this phase.
+- The main potentially-OOB loop is `0x86a6378..0x86a63dc`:
+  - `x21 = HEVC_VPS+24` (the embedded 4096-byte matrix).
+  - Outer index `w10`, masked with `and x10,x10,#0xff`, row base
+    `x21 + (u8(w10)<<6)`.
+  - Inner index `w9` (`uxtb`), tests bit 0 of
+    `[VPSdata + 3964 + (u8(w10)<<6) + u8(w9)]`.
+  - If set, writes byte `w9` to `[HEVC_VPS+24 + (u8(w10)<<6) + u8(w8)]` where
+    `w8` is a cumulative count of set bits (wrapping at 8 bits), then
+    increments `w8` (`strb w9,[x12,w8,uxtw]` at `0x86a63b0`).
+  - After every row, always stores the row's cumulative count byte via
+    `strb w8,[x19,x10]` at `0x86a63c8`. **This stack store happens for every
+    processed row regardless of whether any matrix bit was set.**
+  - Inner termination compares 32-bit `[VPSdata+3956]` with `u8(w9)`; outer
+    termination compares 32-bit `[VPSdata+3960]` with `u8(w10)`.
+  - If `[VPSdata+3956]` or `[VPSdata+3960]` is >255, the corresponding
+    counter (`w9` or `w10`) wraps at 8 bits and the loop can never satisfy the
+    unsigned comparison, producing an infinite loop/hang rather than a
+    bounded overwrite.
+- Geometry with `[VPSdata+3960] <= 63`: rows 0..N and inner indices stay
+  inside the 4096-byte matrix. With `[VPSdata+3960] >= 64`: row 64 starts at
+  `HEVC_VPS+24+4096 = HEVC_VPS+4120`, immediately past the `0x1018`-byte
+  object, and each set bit in matrix row 64+ writes a byte beyond the object.
+  With all bits set, a row can write up to 64 bytes; cumulative `w8` means
+  offsets 64..127 in row 1, 128..191 after row 1, etc. (dependent on how many
+  bits are set per row).
+- Stack side effect: `x19 = caller x29-160`; row 64 writes `x19[64] =
+  caller x29-96`, the first byte of `vps_extension`'s stack canary, and each
+  higher row writes sequential bytes upward through the canary, locals, saved
+  registers and saved `x29/x30`. Because row counts depend on cumulative set
+  bits, arbitrary values are not directly available, and any write through
+  row 64 poisons the canary unless the byte(s) equal the original canary
+  bytes. A successful heap OOB must therefore either survive before the
+  canary check, avoid canary overwrite via a non-64-row path, or recover the
+  canary value.
+- A later helper phase (`0x86a63e0..0x86a6570`) uses byte `[VPSdata+6720]`
+  and rewrites/compresses the same output buffer; it has further copy stores
+  at `0x86a64f8` (`strb w0,[x1,x17]`) and `0x86a6534`
+  (`strb w8,[x19,x9]`) which need separate layout analysis.
+- `vps_extension` pre-helper state (`0x86a69e0..0x86a6e6c`) reads low bytes
+  `[VPSdata+3960]`, `[VPSdata+6720]`, `[VPSdata+10821]` to compute a
+  layer-set total (`w23 = byte[3960]+byte[6720]+1+byte[10821]`, saved at
+  `sp+88`) and validates several `[VPSdata+6139]`/`[VPSdata+6720]` values
+  before calling the helper. Post-helper checks include low-byte total
+  `<=64` at `0x86a6fb0..0x86a6fbc` and 32-bit `[VPSdata+3960] <=63` at
+  `0x86a7004..0x86a700c`; these checks run **after** the helper's OOB loop,
+  so they do not prevent the helper from writing first.
+
+### 30.4 Loop-1 overlap and arming constraints (analysis, not yet live)
+
+- Loop 1 starts at `client+18040 = VPSdata+3872`. Therefore:
+  - loop-1 index 0 = `VPSdata+3872`; index 21 = `VPSdata+3956`; index 22 =
+    `VPSdata+3960`; index 305 = `VPSdata+5092`.
+  - Reaching the extension flag at `VPSdata+5092` (`vps_extension_flag` bit
+    0) with `N >= 306` and `w24=1` also writes dwords of `1` to
+    `VPSdata+3956` and `VPSdata+3960`, yielding `[VPSdata+3956]=1` and
+    `[VPSdata+3960]=1`, and fills the row-inclusion matrix at `VPSdata+3964`
+    with `0x01` bytes. With those values the helper's outer bound is only 1,
+    so the helper does not reach row 64 and writes remain in-bounds.
+  - Reaching row 64 requires 32-bit `[VPSdata+3960] >= 64` (and ideally
+    `<=255` to avoid an infinite loop). No current known path can set
+    `VPSdata+3960` independently after loop 1 overwrites it with `w24`
+    (bounded to 0..15 via current profile path, or negative if the
+    Usage-0/20/37 path can be armed). A negative value (`0xffffffff`) also
+    enables extension but makes both 8-bit compare loops infinite.
+- The immediate next static questions are: (a) whether a second post-loop-1
+  writer/property updates `VPSdata+3960` or `+3956`; (b) whether a
+  `w24 = 64..255` value can be produced rather than only 0..15/negative;
+  (c) whether `vps_extension` itself has another OOB write before/independent
+  of the row-64 path; and (d) whether corrupting the 8,576/3,016/24,024-byte
+  client blobs or surface-pool fields with a small `w24` gives a cleaner
+  controlled-write consumer than this canary-guarded stack path.
+
+### 30.5 27.2.1 plugin property setter RE (proxy for 27.0.1)
+
+Extracted 27.2.1 binaries:
+`work/plugin2721/ave.videoencoder` (913.64.1) and
+`work/vt2721/VideoToolbox` (3,385.14.1.3.0), from the local 27.2.1 IPSW's
+dyld shared cache. Full disassembly is `/tmp/opencode/plugin2721.full.asm`.
+
+- `AVE_Prop_HEVC_SetNumberOfTemporalLayers` at `0x2c5913448`: reads a CFNumber
+  into `w8`, computes `sub w9,w8,#1`, checks `cmp w9,#7; b.hs reject`
+  (`w8-1 < 7`, i.e. 1..7), then stores `w8` at `[pINS + 0x12000 + 1088] =
+  pINS+0x12440`. This is the new 27.2 bound; on 27.0.1 the bound was absent
+  (live `NumberOfTemporalLayers=16463` reached the kernel loop).
+- `AVE_Prop_HEVC_SetDPBRequirements` at `0x2c5915444`: requires a CFDictionary
+  value; calls `AVE_VCP::AllocDPB` first; obtains an integer count from the
+  dictionary, rejects count `>=17` (`cmp w8,#17; b.ge` at
+  `0x2c5915920`), stores count at `[pINS+0x11D08+1868] = pINS+0x12454`, and
+  sets byte `[pINS+2912]=1`, dword `[pINS+2916]=count`, with array-like
+  fields around `pINS+2920`/`pINS+2988`. The exact 27.0.1 plugin setter has
+  not yet been extracted; do not assume the 27.2.1 bound existed there.
+- The older `stage11` Swift experiment assumed `DPBRequirements` could be a
+  CFArray; local 27.2.1 disassembly shows `CFDictionaryGetTypeID() ==
+  CFGetTypeID(pValue)` and keyed lookups (`NumberOfFrames`,
+  `AllocateRVRABuffers` shapes in `/tmp/opencode/avetemporal_runner.swift`).
+  The "17-slot walk" external claim needs to be matched against the actual
+  keyed dictionary path rather than assumed.
+- Still unresolved: exact `pINS` offset mapping into the kernel
+  `AVE_SessionSettings_UserKernel_Data` blob / `pInfo` fields, and how the
+  plugin copies session fields into the blob sent via `IO_Config`.
+
+### 30.6 External `iOS-Research` and sandbox-escape audit
+
+- `~/iOS-Research` (AzozzALFiras, `origin
+  https://github.com/AzozzALFiras/iOS-Research.git`) has one commit (`476c91a`)
+  and is almost entirely README/report/evidence Markdown. No usable
+  sandbox-escape report or implementation was found for its claimed
+  CVE-2026-112706 CoreMedia fd leak; only summary table mentions. It claims
+  targets on `iPhone17,2`/A18 Pro (`d94ap`), not our `iPhone16,2`.
+- Its AVE dead-path report claims VT clamps `NumberOfTemporalLayers` to 1 and
+  kernel checks `w8 < 9`; this is contradicted by our live iPhone16,2 panic
+  receipts (`N=16463` panics in AppleAVE2, `N=20067` faults at
+  `client+0x18000`). Treat that report as non-authoritative `EXTERNAL`.
+- Its `exploits/socket_uaf_trigger.c` / `socket_uaf_krw.c` concern an
+  IOSurface UAF + `vm_remap`/`CopyAllValues` kread claim, not a validated
+  AppleAVE2 path and not tested on our target. The repo's own `STATUS.md`
+  says kwrite unsolved and sandbox escape only claimed; no local executable
+  evidence was found.
+- Potential value of a sandbox escape/TCC bypass for this project: it might
+  (a) allow opening `AppleAVE2Driver` with a permitted user-client type or
+  reaching a daemon with `aocp-client`/AVE access, (b) expose other process
+  memory/parameter blobs for reading the right values, or (c) provide a
+  separate kread primitive. It does **not** by itself supply arbitrary kernel
+  values or solve the missing `VPSdata+3960` arming problem. Public sweep
+  §29 records `lostfnm/hotd0g` userspace file sandbox escape (not kernel) and
+  theoretical 27.3 chain repos, but no tested iPhone16,2/27.0.1 sandbox
+  escape; those remain `EXTERNAL`/unverified leads.
+
+### 30.7 Current blockers / next actions
+
+1. Extract or otherwise obtain 27.0.1 `ave.videoencoder` and VideoToolbox
+   binaries if feasible; compare `SetDPBRequirements`,
+   `SetNumberOfTemporalLayers`, and other setters against 27.2.1.
+2. Finish decoding `AVE_Client_Verify`/Settings blob construction and map all
+   `pInfo` offsets (especially `+1336`, `+6272`, `+10232`, `+11280`,
+   `+12992`, `+17095`, `+73728`, `+75564`) to the VPS/SPS/client fields.
+3. Determine whether any VideoToolbox property or dictionary array can write
+   `VPSdata+3960`/`+6720`/`+10821`/`+5092` independently of loop 1, or
+   produce `w24` in 64..255 / negative.
+4. Continue post-loop-1 consumer audit for the 8,576-byte blobs, 3,016-byte
+   blob, 24,024-byte blob, and surface-pool slots, looking for a controlled
+   pointer/length read or write that does not require surviving the
+   `vps_extension` canary.
+5. Evaluate local `duper-cves` and `research/global-intelligence` public
+   sandbox/AVE leads (27.0.1-relevant only) and verify any candidate against
+   local 27.0.1 disassembly before device testing.
+
+### 30.8 Integrity report for this append
+
+- **Sources checked:** current complete `all.md` (1–840, including §29),
+  `notes/iosurface_112477_patchdiff.md` §§25–27, local
+  `inputs/27.0.1_24A446.kernelcache.decoded` with symbol JSON,
+  `/tmp/opencode/helper5fac_ann.txt`, `/tmp/opencode/ext_ann.txt`,
+  `/tmp/opencode/hevc_vps_create.asm`,
+  `/tmp/opencode/vps_encode_indep_2701.asm`,
+  `/tmp/opencode/plugin2721.full.asm`, extracted
+  `work/plugin2721/ave.videoencoder`, `/tmp/opencode/avetemporal_runner.swift`,
+  `/tmp/opencode/ave_2721_fs.log`, `/tmp/opencode/duper-cves` reports, and
+  `~/iOS-Research` files.
+- **Provenance:** all 27.0.1/27.2.1 addresses and instruction behaviors are
+  `[REPOSITORY]` static disassembly evidence; loop-1 reachability/live N
+  behavior is `[DEVICE]` only for the previously recorded panic receipts;
+  `w24`/arming possibilities are `[INFERENCE]` until tested; external
+  `iOS-Research` and `duper-cves` claims are `[EXTERNAL]` and not confirmed
+  locally.
+- **Corrections:** helper offsets are relative to `[HEVC_VPS]=VPSdata` not
+  the HEVC_VPS object; row 64 stack write hits the `vps_extension` canary;
+  DPBRequirements is a keyed CFDictionary setter in 27.2.1, not a raw CFArray
+  walk as the `stage11` comment assumed.
+- **Unrecoverable/limited:** exact 27.0.1 plugin binary and exact
+  `pINS→pSettings` copy routine not yet obtained; no new live test was run;
+  background grep/other-agent work is not treated as verified data.
+
+## 31. Exact 27.0.1 plugin/PSGen/ConfigDLB/DPBRequirements analysis and disassembly correction — 2026-12-19
+
+This section records the post-§30.8 work that had been held in working notes
+and was not yet appended. It does not modify §§0–30.8. No live device or
+control-server interaction occurred in this work segment.
+
+### 31.1 Compatibility report and canonical disassembly correction
+
+- `[REPOSITORY]` `~/27.0.1-jb/compability.md` is complete
+  (210 lines, 48,239 bytes). It enumerates the local AppleAVE2 vulnerability
+  family for iOS 26.0–27.2.1, with 26.x statuses qualified where the evidence
+  is timing-inferred, 27.0/27.0.1 marked vulnerable, 27.2 and 27.2.1 marked
+  fixed for all eight candidates, and explicit caveats for 27.1 and 26.7.4.
+- `[REPOSITORY]` The earlier `work/ave2_text_exec_2701.asm` is invalid and
+  misaligned at and after `0xfffffff0087339b0` (raw offset `0x1c8000`).
+  Annotations derived from that file at or above that address must be
+  discarded, not merely treated as uncertain.
+- `[REPOSITORY]` `work/disasm_ave2_text_fixed.py` generated the canonical
+  replacement `work/ave2_text_exec_2701_fixed.asm`: exactly 475,638 unique
+  instructions across `[0xfffffff00856b9b0,0xfffffff00873c188)`. Use it as
+  the 27.0.1 AppleAVE2 `__TEXT_EXEC` baseline.
+- `[REPOSITORY]` The exact 27.0.1 plugin binary was extracted to
+  `work/plugin2701/ave.videoencoder`, with baseline artifacts
+  `work/plugin2701_full.asm`, `work/plugin2701.nm`, and
+  `work/plugin2701/ave.videoencoder.a2s`. Related 27.0.1 userspace binaries
+  are `work/vt2701/VideoToolbox`; 27.2.1 comparison binaries remain
+  `work/plugin2721/ave.videoencoder` and `work/vt2721/VideoToolbox`.
+- `[REPOSITORY]` Local cross-device IPSW source:
+  `/mnt/vphone/cache/iPhone17,3_27.0.1_24A446_Restore.ipsw`. Extracted
+  userspace binaries are same-build (`24A446`) proxies for target
+  `iPhone16,2`; this does not upgrade them to target-device validation.
+
+### 31.2 27.0.1 `pINS → pSettings → client` layout and pipeline wiring
+
+- `[REPOSITORY]` `pSettings` is not copied from one contiguous `pINS` range.
+  The exact construction map is:
+  - `pSettings+0..1471 ← pINS+688` (1,472 bytes)
+  - `pSettings+1472..5279 ← copy(pINS+0x12298, 3808)`
+  - `pSettings+5280..5555 ← pINS+2160` (276 bytes)
+  - `pSettings+5556..6263 ← pINS+2436` (708 bytes)
+- `[REPOSITORY]` Do not apply a single `pSettings - pINS` delta across the
+  whole structure. `AVE_Client_Verify` maps the chunks into different client
+  regions:
+  - `pSettings+0..1471 → client+6976..8447`
+  - `pSettings+1472..5279 → client+3160..6967`
+  - `pSettings+5280..5555 → client+8448..8723`
+  - `pSettings+5556..6263 → client+8724..9431`
+  HEVC blobs are mapped separately.
+- `[REPOSITORY]` `AVE_USL_Drv_Prepare` maps `pSettings+4144 ← pINS+0x12D08`,
+  while `pINS+0x11D08` is a lazily initialized VCP pointer and must not be
+  assumed to have the same semantics.
+- `[REPOSITORY]` 27.0.1 setter bounds and writes:
+  - `AVE_Prop_HEVC_SetNumberOfTemporalLayers`: no 27.0.1 range check was found
+    on the integer copied into the settings field (contrast 27.2.1, which
+    rejects values outside 1..7).
+  - `SetRefNumOfPFrame`: accepts `client+8292 ∈ {1,2,3,4}`.
+  - `SetEnableMultiReferenceP`: writes a boolean and a fixed value `2` to
+    `pINS+2004`.
+  - `SetMultiReferencePSpacing`: accepts `client+8312 ∈ {1..8}` and writes
+    `pINS+2024`/`pINS+3892`.
+  - `pINS+2004 → client+8292`; `pINS+2024 → client+8312`.
+- `[REPOSITORY]` 27.0.1 `AVE_PSGen::Init` signature is
+  `(this, x1, client, w3=encType, w4=?, w5=?)`. In this ABI `x22=w5` and
+  `w25 = AVE_Work_Enc_CalcRefNum(client, w5)`. `w24` is derived per
+  encoding-type branch from `w25` and `CalcMaxDpbSize(...)`.
+- `[REPOSITORY]` The HEVC loop branch is entered when `w5 != 0` OR
+  `[client+8036] == 20`. The normal first-object path obtains `w5` from the
+  120-byte DLB entry table at `client+736`:
+  `w5 = [MD+48] + 20`, with `[MD+48] = client+736 + signed([MD+20])*120`.
+  `AVE_MD_SVE::InitComponents` explicitly loads `w5=[MD+48]+20` and calls
+  `AVE_PSGen::Init` with `w3=[client+624]` (encType).
+- `[REPOSITORY]` `[MD+20]` is not uninitialized in the normal path. The
+  `AVE_MD_SVE` constructor stores caller `w3` at `[this+20]`, and
+  `AVE_Pipeline::Construct` resets `[pipeline+28]=0` before first object
+  allocation. Therefore the normal first object has `idx=0`,
+  `[MD+48]=client+736`, and `w5=[client+756]`. `AVE_MD::Init` writes
+  `[this+48]=client+736+signext(idx)*120`.
+- `[REPOSITORY]` `AVE_Client_Init` clears 83,912 bytes first, then stores
+  `+24=UserClient`, `+32=Driver`, `+40=task`, `+48=Cfg`, `+56=DevInfo`,
+  `+64=SurfaceMgr`, `+80=History`, `+96=stack arg y`, `+616=ClientType`,
+  `+624` from prologue state `w22`. The semantic origin of the `+96` stack
+  argument `y` remains unresolved.
+- `[REPOSITORY]` `AVE_MD_SVE::InitComponents` at `0x86e32a0` calls allocator
+  thunk `0x873ba48` with an encoded descriptor reference (the raw
+  `adrp #-9129984; add #1840` is not yet independently resolved against the
+  descriptor table). Other identified descriptors at `0x7e2eb30`/`0x7e2eb70`/
+  `0x7e2ebb0` have `+0x28` flags `0x74` and `+0x2c` sizes
+  `0x1c1d0`/`0x19590`, with `+0=0` selecting the zeroed-allocation path at
+  `0xfffffff00a7e0f24`. Resolve the encoded target before relying on the
+  `AVE_MD_SVE` allocation size/type.
+- `[REPOSITORY]` Decoded allocator GOT/chained-fixup example:
+  `0x873c0a8 → 0xfffffff00b022b10`, and `0x873ba48` resolves to the
+  `kalloc_data_require` chain. Chained-fixup decoding uses low 30 bits as an
+  offset from image base `0xfffffff007004000`.
+
+### 31.3 `AVE_Client_ConfigDLB` / `AVE_Work_Enc_ConfigEUMap` and `entry+20`
+
+- `[REPOSITORY]` `AVE_Client_ConfigDLB` (`0xfffffff0085dec4c`) operates on a
+  120-byte-entry table starting at `client+736`; entry count is
+  `[client+728]`; entry type is at `+8`. Types 1..10 dispatch using config
+  at `Cfg+80+48*i` and runtime/state at `client+8888+48*i`.
+- `[REPOSITORY]` Type 1 calls `AVE_Work_Enc_ConfigDLB`
+  (`0xfffffff00870a0d4`), then `AVE_Work_Enc_ConfigEUMap`
+  (`0xfffffff008709fbc`), which writes `entry+20`, `entry+24`, and `entry+28`.
+  `ConfigDLB` then loads `w1=[entry+20]` and `w2=[entry+24]` and calls
+  `AVE_Work_Enc_TuneParam(client,w1,w2)`.
+- `[REPOSITORY]` Exact `ConfigEUMap` logic:
+  - `w21 = [CfgUnit+4]` if set, otherwise `[Runtime+4]`.
+  - `w8 = [CfgUnit+12]` else `[Runtime+12]` else `[CfgUnit+8]`/`[Runtime+8]`.
+  - If `w8 == 0`: `entry+20 = DecideSchedMode(client)`.
+  - If `w8 >= 1` and `w21 >= 0`: `entry+20 = w21`.
+  - If `w8 >= 1` and `w21 < 0`: `entry+20 = 0`.
+  - `entry+24` and `entry+28` are bounded/calculated from `w8`, `w0`, and
+    `CalcEUNum*` logic.
+- `[REPOSITORY]` `AVE_Work_Enc_DecideSchedMode` (`0xfffffff008709ce0`)
+  returns a boolean `0/1`. `CalcEUNumInParallel`
+  (`0xfffffff0087097a8`) and `CalcEUNumInSequential`
+  (`0xfffffff008709a94`) perform bounded nonnegative small-integer
+  computations.
+- `[REPOSITORY]` Therefore the type-1 `entry+20` path can write either `0`,
+  a boolean `0/1`, or the nonnegative `CfgUnit+4`/`Runtime+4` value when the
+  config value is at least 1. It is not currently shown to write an
+  uninitialized value. However, the origin and validation of
+  `Cfg+80+48*i` fields, the `CfgUnit+4/+8/+12` fields, and
+  `client+8888+48*i` runtime fields remain unresolved. The key open question
+  is whether `CfgUnit+4` can be an arbitrary nonnegative integer (which would
+  make `w5`/`entry+20` large) or whether it is bounded to small scheduler
+  parameters.
+- `[REPOSITORY]` A second config-handler region around
+  `0x85ef8d8`/`0x85ef980` also stores to `[x19,#20]` after a negative-value
+  check and writes fields `+24`, `+28`, and `+32`. Its relation to the
+  `ConfigDLB` type-4 call target has not been disassembled and must be
+  resolved before treating the type-1 analysis as complete.
+
+### 31.4 `AVE_Work_Enc_CalcRefNum`, `CalcRefNum_Ext`, and 27.0.1 `AVE_DRC`
+
+- `[REPOSITORY]` 27.0.1 `AVE_DRC::calcRefNum` at `0xfffffff00859187c`
+  uses its ABI arguments as `w0=bool1`, `w1=uint2`, `w2=uint3`, `w3=bool4`
+  (i.e. static-member-like semantics). Its algebra returns only values in
+  `1..9`; it cannot by itself return a negative or large value.
+- `[REPOSITORY]` `AVE_Work_Enc_CalcRefNum` (`w0` result) has an early
+  shortcut:
+  if `[client+8828] == 1`,
+  `bit0([client+9200]) != 0`, and
+  `[client+9204] != 0`,
+  it returns `w0 = [client+9204] - 1` without calling `CalcRefNum_Ext`.
+  Otherwise it calls `CalcRefNum_Ext(client, w5)`.
+- `[REPOSITORY]` The final clamp is signed:
+  `cmp w0,#16; mov w8,#16; csel w21,w0,w8,lt`.
+  Thus signed values `<16` pass through unchanged, including negative
+  values; values `>=16` are clamped to 16.
+- `[REPOSITORY]` `CalcRefNum_Ext` (`0xfffffff008708538`) paths decoded so
+  far:
+  - dedicated behavior when `w5 == 1`;
+  - for `w5 != 1`, branch conditions on `[client+8828]`:
+    - values `20`/`37` require `[client+8292] > 1`, then
+      `w0 += [client+8312]`;
+    - value `7` calls `AVC_CalcMaxDpbSize`/`HEVC_CalcMaxDpbSize`, then
+      `AVE_DRC::calcRefNum` with `[client+9204]`;
+    - other decoded paths return small constants up to 15.
+- `[REPOSITORY]` `AVE_Work_Enc_CalcRefNum_Ext` also exists as a second
+  exported/duplicate symbol at `0xfffffff00870b41c` in addition to
+  `0xfffffff008708538`. Its relationship to the first (alias, thunk, or
+  distinct implementation) is unresolved; do not assume the
+  `0xfffffff008708538` behavior covers all callers until both are compared.
+- `[INFERENCE]` The only currently identified route from the
+  `SetDPBRequirements` fields to a negative/large `w25` is through the
+  shortcut: a negative `[client+9204]` would produce negative `w25`, and
+  because the final clamp preserves negative signed values, it would reach
+  `AVE_PSGen::Init`. This requires proving `[client+8828] == 1` and
+  `bit0([client+9200]) != 0` simultaneously with a usable negative
+  `[client+9204]`; the origin of `[client+8828]` and whether VideoToolbox
+  properties/client type can set it to `1` remain unresolved.
+- `[REPOSITORY]` Publicly settable ranges for `client+8292` (1..4) and
+  `client+8312` (1..8) cap the `20`/`37` addition path at small positive
+  amounts unless another writer supplies out-of-range data.
+
+### 31.5 27.0.1 `AVE_Prop_HEVC_SetDPBRequirements` exact behavior
+
+- `[REPOSITORY]` `SetDPBRequirements` requires a CFDictionary. Using
+  `x19=pINS`:
+  - The first dictionary key is read as a signed 32-bit value
+    (`CFNumberGetValue` type 3) into `w8`/`[x29,#-84]` and stored at
+    `pINS+0x1244c`.
+  - The second dictionary key is converted by imported stub
+    `0x2c00ef4e0` into `w23`, stored at `pINS+0x12448`, and used to update
+    bit 18 of `[pINS+1704]`.
+  - The DPB allocator VCP pointer is at `pINS+0x11D08`; DPB array/state is
+    at `pINS+0x13178`.
+- `[REPOSITORY]` Validation and writes:
+  - If count `w8 == 0`: set `[pINS+2912]=1`, `[pINS+2916]=0`, return
+    success.
+  - Otherwise compare the CFArray count at `[x24]` with
+    `signext32(w8 << w23)`. On mismatch, return `-2004`.
+  - On match: set `[pINS+2912]=1`, `[pINS+2916]=w8`, then loop
+    `i=0..w8-1` writing dwords at `pINS+2920+4*i` and, when the shift is
+    nonzero, also at `pINS+2988+4*i`.
+- `[REPOSITORY]` Those fields map into `client` through the noncontiguous
+  settings mapping:
+  - `pINS+2912 → pSettings+6032 → client+9200`
+  - `pINS+2916 → pSettings+6036 → client+9204`
+- `[REPOSITORY]` Static candidate for a negative/huge count: a signed count
+  such as `0x80000001` with a nonzero shift (e.g. shift 1) would make
+  `w8 << w23` compare equal to a small positive CFArray count (`2`), while
+  `[pINS+2916]` stores the negative count. This is only a candidate; it
+  requires confirming the exact semantics and permitted range of `w23`, and
+  whether the CFArray count returned by `AVE_VCP::AllocDPB` can be controlled
+  to satisfy the shifted equality without failing earlier checks.
+- `[REPOSITORY]` The exact imported-stub targets for the dictionary/CoreFoundation
+  calls were decoded into dyld-cache addresses during this segment:
+  `0x2c00ef4e0 → 0x1806184e0`,
+  `0x2c00ef8b0 → 0x1806130f8`,
+  `0x2c00f0190 → 0x18060c0f8`,
+  `0x2c00f5180 → 0x18060f1a0`,
+  `0x2c00f51a0 → 0x180620130`,
+  `0x2c00ef880 → 0x18062493c`,
+  `0x2c00e9100 → 0x180547c98`,
+  `0x2c0109030 → 0x1807298b8`,
+  `0x2c00f0fe0 → 0x18053f584`.
+  Their symbol names have not yet been matched against the shared-cache
+  symbol map, so the exact identity of the second key conversion (`w23`) is
+  still unproven.
+
+### 31.6 Loop-1/blob geometry and remaining static questions
+
+- `[REPOSITORY]` 27.0.1 `AVE_Client_Verify` copies
+  `pSettings+6264..17223` (10,960-byte VPS-like blob) to
+  `client+14168..25127`. Loop 1 starts writing at
+  `client+18040 = VPSdata+3872`, so:
+  - `VPSdata+3956` is loop index 21,
+  - `VPSdata+3960` is loop index 22,
+  - `VPSdata+5092` is loop index 305.
+- `[REPOSITORY]` Loop 1 writes `[client+14176]+1` dwords, starting with
+  `i=0` and initial `x12=-1`. Two blob loops write `[blob+8]`+1 dwords at
+  `blob+508` for blobs at `client+25128` and `client+32412` (7,284-byte
+  stride).
+- `[INFERENCE]` Because the code writes `[client+14176]+1` dwords, the
+  previously recorded device receipt `N=16463` should be reconciled against
+  a stored value of `16462` (or the receipt's `N` definition needs
+  clarification). The device evidence remains crash/panic-only: `N=16463`
+  corrupted surface-pool slot 0 low dword at `client+0x147b0`, and `N=20067`
+  faulted at the first unmapped page `client+0x18000`. No new live test was
+  performed here.
+- `[REPOSITORY]` `vps_extension` gate is bit 0 of `VPSdata+5092` (loop index
+  305). Reaching it with `N>=306` sets row 64 accessible, but loop 1 also
+  overwrites `VPSdata+3956` and `VPSdata+3960` with `w24`. With the current
+  small positive `w24` (or a negative value), the row-64 path either stays
+  bounded below row 64 or becomes an infinite 8-bit compare loop. No
+  independent writer to `VPSdata+3960` / `VPSdata+3956` is known yet.
+- `[REPOSITORY]` Immediate questions that remain:
+  1. Resolve `SetDPBRequirements` stub symbol names, especially the second
+     key conversion at `0x2c00ef4e0` (`→ 0x1806184e0`), and prove whether
+     `w23` and `AllocDPB`'s array count can produce a negative
+     `pINS+2916`/`client+9204`.
+  2. Trace `[client+8828]` population and whether it can equal `1` through a
+     permitted client type/property, and whether `bit0([client+9200])` can be
+     set with a negative `[client+9204]`.
+  3. Compare both `CalcRefNum_Ext` implementations and finish every
+     `AVE_PSGen::Init` branch after `0x8687ac0` (type-1 AVC `w5==0`, type-2
+     HEVC `[client+8036]==20`, and other encoding modes) for an alternate
+     path to arm `VPSdata+5092` or produce OOB without negative `w25`.
+  4. Trace `[client+14176]` origin/validation in `AVE_Client_Verify`/
+     `AVE_Client_Start`, and verify the exact bound between the declared blob
+     length/count and loop 1's `[client+14176]+1` writes.
+  5. Decode 27.0.1 `HEVC_VPS::vps_extension` (`0xfffffff0086a69dc`) and its
+     helper second phase, focusing on `VPSdata+3956/+3960/+5092`, loop
+     bounds, stack-canary offset, and comparison with 27.2
+     `AVE_HEVC_CheckVPSExtBounds`.
+  6. Audit remaining corrupted consumers (`client+3576`, `+5832`, `+8272`,
+     `+8828`, `+8880`, `+9200/+9204`, `+14168..`, `+25128..`) for a cleaner
+     controlled read/write than the canary-guarded `vps_extension` stack
+     path.
+
+### 31.7 Integrity report for this append
+
+- **Sources checked:** `~/27.0.1-jb/all.md` through §30.8
+  (1,063 lines), the working artifacts listed in §31.1, canonical
+  `work/ave2_text_exec_2701_fixed.asm`, exact plugin disassembly baseline,
+  decoded kernelcache `inputs/27.0.1_24A446.kernelcache.decoded` with
+  symbol JSON, and shared-cache stub bytes used for address decoding.
+- **Provenance:** all 27.0.1 kernel/plugin addresses, instruction behavior,
+  field maps, arithmetic bounds, and branch conditions are
+  `[REPOSITORY]` static analysis. The negative-`w25` shortcut consequence and
+  loop-count reconciliation are `[INFERENCE]`. The `N=16463` corruption and
+  `N=20067` fault remain `[DEVICE]` receipts recorded earlier; they were not
+  re-tested and no phone or control server was contacted.
+- **Corrections:** `work/ave2_text_exec_2701.asm` is invalid at and after
+  `0xfffffff0087339b0` and was replaced by the fixed linear disassembly;
+  `pSettings` must be assembled from four distinct `pINS` chunks; normal
+  `AVE_MD_SVE` first-object `w5` comes from `client+756`, not an
+  uninitialized table slot; 27.0.1 `AVE_DRC::calcRefNum` cannot by itself
+  produce negative/large values, so the `CalcRefNum` shortcut and
+  `SetDPBRequirements` count/shift equality remain the live candidates.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or jailbreak
+  is established. Redundant parser/consumer reachability, the second
+  `CalcRefNum_Ext` copy, the `CfgUnit` origin, and the second
+  `SetDPBRequirements` key conversion remain unproven. Static evidence from
+  the 27.0.1 plugin/userspace proxies is not target-device validation.
+
+## 32. 27.0.1 DPBRequirements → AllocDPB → `_VCPCompressionAllocateDPB` exact semantics and revised negative-count candidate — 2026-12-19
+
+### 32.1 Recovery checkpoint and scope
+
+- Before this append, `~/27.0.1-jb/all.md` was re-read in full
+  through §31.7 (1,362 lines). Sections §§0–31 were not modified.
+- No phone or control-server interaction occurred in this analysis segment.
+  All new facts are static `[REPOSITORY]` disassembly of the local 27.0.1
+  kernelcache/shared-cache and the same-build (`24A446`) `iPhone17,3`
+  userspace proxies, or explicitly marked `[INFERENCE]`. They are not
+  target-device validation.
+
+### 32.2 Resolved CoreFoundation/IOSurface import stubs (27.0.1 plugin)
+
+Exact A2S name lookup in the 27.0.1 dyld shared cache resolved the plugin
+stubs used by `AVE_Prop_HEVC_SetDPBRequirements` and
+`_VCPCompressionAllocateDPB`:
+
+| plugin stub | shared-cache target | exact symbol |
+| --- | --- | --- |
+| `0x2c00ef4e0` | `0x1806184e0` | `_CFBooleanGetValue` |
+| `0x2c00ef880` | `0x18062493c` | `_CFGetTypeID` |
+| `0x2c00ef8b0` | `0x1806130f8` | `_CFNumberGetValue` |
+| `0x2c00f0190` | `0x18060c0f8` | `_CFDictionaryGetValue` |
+| `0x2c00f5180` | `0x18060f1a0` | `_CFArrayGetCount` |
+| `0x2c00f51a0` | `0x180620130` | `_CFArrayGetValueAtIndex` |
+| `0x2c01002d0` | `0x18063c298` | `_CFDictionaryGetTypeID` |
+| `0x2c0102cd0` | — | `_IOSurfaceGetID` |
+
+This resolves the second dictionary-key conversion in §31.5: it is
+`CFBooleanGetValue`, so the shift amount is strictly 0 or 1.
+
+### 32.3 `AVE_VCP::Init`/`AllocDPB` callback plumbing
+
+- `[REPOSITORY]` `AVE_VCP::Init` resolves the string
+  `"VCPCompressionAllocateDPB"` and stores the resulting function pointer at
+  `[VCP+0x28]`.
+- `[REPOSITORY]` `AVE_VCP::AllocDPB` (`0x2bd738530`) has argument usage
+  `x0=this(VCP)`, `x1=dict` (`x20`), `x2=arg2` (`x22`, forwarded as `x4`),
+  `x3=out pointer` (`x21`).
+  - If `[VCP+0x28] == 0`, returns `-1002` (`0xfffffc16`) and stores zero at
+    `*out`.
+  - Loads `w3=[VCP+0x10]`, `w1=[VCP+0x14]`, `w2=[VCP+0xc]`; calls the
+    callback with `x0=dict`, `x4=arg2`.
+  - If the callback returns NULL, returns `-1003`; otherwise stores the
+    returned CFArray pointer at `*out` and returns `0`.
+- `[REPOSITORY]` In `AVE_Prop_HEVC_SetDPBRequirements`, the call is:
+  `x0=[pINS+0x11D08]` (VCP), `x1=value` (dictionary), `w2=[pINS+0x13180]`,
+  `x3=pINS+0x13178`. The callback's returned array is therefore written to
+  `[pINS+0x13178]`.
+
+### 32.4 `_VCPCompressionAllocateDPB` exact key validation and allocation behavior
+
+`[REPOSITORY]` Full disassembly is in `work/vcp_allocdpb_2701.asm`
+(`0x22a6324e4..0x22a632bd0`; the following function begins at `0x22a632bd4`).
+
+- Argument usage: `x0=dict`, `x1` (low 32 bits) = codec type compared against
+  `hvc1`/`avc1`, `x2=original width`, `x3=original height`; `x4` (the
+  `pINS+0x13180` value forwarded by `AllocDPB`) is not used by this
+  implementation.
+- Required dictionary entries:
+  - `NumberOfFrames` (`_kVTDPBRequirements_NumberOfFrames` CFString object at
+    `0x1e9fcbf60`; confirmed cString `"NumberOfFrames"`): must be CFNumber;
+    read with `CFNumberGetValue(..., type=3, &…)` into signed 32-bit
+    `[sp+52]`.
+  - `AllocateRVRABuffers` (`_kVTDPBRequirements_AllocateRVRABuffers` at
+    `0x1e9fcbf80`; cString `"AllocateRVRABuffers"`): must be CFBoolean; read
+    with `CFBooleanGetValue` into `[sp+40]`.
+  - `DPBPixelFormat` (static CFString at `0x2740115b0`; cString
+    `"DPBPixelFormat"`): must be CFNumber; read as SInt32 into `[sp+48]` and
+    loaded into `w24`.
+  - Optional `IOSurfaceProtectionOptions` (`_kIOSurfaceProtectionOptions` at
+    `0x1eda0a4b8`; cString `"IOSurfaceProtectionOptions"`): if non-null and
+    CFNumber, read as type 4 into `[sp+80]`; a wrong-typed value is ignored
+    and the slot remains zero.
+- Missing, null, or wrong-typed `NumberOfFrames`, `AllocateRVRABuffers`, or
+  `DPBPixelFormat` returns NULL through `0x22a632668`.
+- `w19` is a runtime selector read from global state at `0x270316000`
+  (`+40`, `+48`, lazy-init fields `+496`/`+508`). `w19=1` selects the
+  CVPixelBuffer path; `w19=0` selects the IOSurface path. If the CVPixelBuffer
+  preflight fails, execution falls through to the IOSurface path.
+- `0x22a67a870(DPBPixelFormat)` is called at `0x22a632730`. It is a pure leaf
+  classifier over the 32-bit pixel-format value; its return (`8` default, and
+  exits returning `10` or `0`) is later passed to `0x22a6de738` as its third
+  argument. Full exact-value enumeration is still being completed.
+- Codec branch:
+  - `w22 == 0x68766331` (`"hvc1"`): align width to 32; minimum aligned width
+    is 128/160 depending on `[0x2703161fc] > 17`; align height to 32 with
+    minimum 64; codec flag `w27=0`.
+  - `w22 == 0x61766331` (`"avc1"`): align width to 16; minimum 192/128;
+    align height to 16 with minimum 96/64; codec flag `w27=1`.
+  - Other codecs: aligned width/height/codec flag are zero.
+- CVPixelBuffer path (`w19=1`):
+  - `0x22a6dd37c(DPBPixelFormat)` returns the CVPixelFormatType stored at
+    `[sp+44]`.
+  - `0x22a6dd990(alignedW, alignedH, codecFlag, IOSurfaceProtectionOptions)`
+    returns a CFDictionary stored in `x23`.
+  - If both succeed, it proceeds to CFArray creation with `w19=1`; otherwise
+    falls through to the IOSurface path.
+  - Loop uses `CVPixelBufferCreate(NULL, origW, origH, [sp+44], attrs, &pb)`,
+    then `CVPixelBufferGetIOSurface`, `CFRetain`, and `CFRelease` on the pixel
+    buffer.
+- IOSurface path:
+  - `0x22a6de01c(x0=alignedW, x1=alignedH, w2=[0x2703161fc],
+    x3=codecFlag, x4=DPBPixelFormat, x5=&stack112, x6=&stack104,
+    x7=&stack76, …)` is called. A nonzero `w0` aborts allocation and returns
+    NULL. The helper's return conditions are still under decode.
+  - On `w0==0`, `0x22a6de738(x0=alignedW, x1=alignedH, x2=codecFlag,
+    x3=0x22a67a870 result, x4=DPBPixelFormat, x5=&stack96, x6=&stack88,
+    x7=0)` is called; its return is used as the CFDictionary argument to
+    `IOSurfaceCreate`.
+  - The loop calls `IOSurfaceCreate(dict)`, then
+    `IOSurfaceSetValue(surface, _kIOSurfaceName ("IOSurfaceName"), "dpb")`.
+    The optional helper `0x22a6e02f4` is invoked only on the second pass (the
+    `w27` bit is cleared at `0x22a632960` before the first loop and set to 1
+    before the second pass).
+- A fresh mutable CFArray is created by `CFArrayCreateMutable` at
+  `0x22a632958`; each iteration appends the retained IOSurface and releases
+  its local reference. The loop condition is signed:
+  `[sp+52] >= 1`, with index starting at 0.
+- Second pass:
+  - After the loop (or after the loop was skipped), `0x22a632a70` tests
+    `AllocateRVRABuffers != 0` and a one-shot flag (`w27==0`). It sets
+    `w27=1` and re-enters the loop once.
+  - Because `w27` was cleared at `0x22a632960` before the first loop, the
+    second pass occurs for **all** codecs when `AllocateRVRABuffers` is true.
+    For positive `NumberOfFrames=A`, the returned surface count is therefore
+    `A` when `AllocateRVRABuffers=false`, and `2*A` when true. (This refines
+    the earlier working-note assumption that the doubling depended on the
+    codec.)
+- Negative/zero `NumberOfFrames`:
+  - Signed `[sp+52] < 1` skips both allocation loops. Both passes of the
+    post-loop check still run (the second immediately sees `w27==1`), but no
+    surface is created.
+  - The function returns the non-null empty CFArray if `CFArrayCreateMutable`
+    succeeds and pre-loop setup permits reaching `0x22a632948` (CVPixelBuffer
+    preflight success, or IOSurface `0x22a6de01c` returning 0). If
+    `0x22a6de738` returned NULL, the skipped loop never dereferences it and
+    cleanup simply skips its release.
+- Return value on allocation/loop failure is NULL (array released at
+  `0x22a6328d4`/`0x22a632900`). The function's stack canary check is a normal
+  tail failure to `___stack_chk_fail` at `0x22a632bd0`.
+
+### 32.5 `AVE_Prop_HEVC_SetDPBRequirements` verified control flow (27.0.1)
+
+`[REPOSITORY]` Full disassembly is in `work/plugin2701_setdpb.asm` /
+`work/setdpb_annot.txt` (`0x2bd6f635c`).
+
+- Entry checks `x0=this`, `x1` (vtable/type pointer), `x2=key`, `x3=value` all
+  non-null. `x19=pINS`, `x22=value`, `x21=key`, `x20=type`.
+- VCP pointer is loaded from `pINS+0x11D08` (`add x8,x19,#0x13000; add x25,x8,#0xE08`,
+  i.e. `x25 = pINS+0x11D08`). If null, it constructs a new VCP object at
+  `0x2bd6f65f8` (`AVE_VCP` ctor at `0x2bd737680`, `AVE_VCP::Init` at
+  `0x2bd7379fc`), stores it at `[pINS+0x11D08]`, and retries.
+- Type check: `CFDictionaryGetTypeID()` vs `CFGetTypeID(value)` (now resolved:
+  stubs `0x2c01002d0` and `0x2c00ef880`). Wrong type returns `-2003`
+  (`0xfffff82d`).
+- Calls `AVE_VCP::AllocDPB` at `0x2bd6f63cc..0x2bd6f63e8`:
+  `x0=[pINS+0x11D08]`, `x1=value`, `w2=[pINS+0x13180]`, `x3=pINS+0x13178`.
+  On nonzero return, logs and returns that error without updating
+  `pINS+0x1244C/+0x12448`.
+- On allocator success:
+  - Reads `NumberOfFrames` via `CFDictionaryGetValue` + `CFNumberGetValue`
+    type 3 into `[fp-0x54]`; stores it at `[x25+0x744] =
+    pINS+0x11D08+0x744 = pINS+0x1244C`.
+  - Reads `AllocateRVRABuffers` via `CFDictionaryGetValue` +
+    `CFBooleanGetValue`; stores `w0` at `[x25+0x740] = pINS+0x12448`.
+  - Clears bit 18 of `[pINS+0x6A8]` (`pINS+1704`), then sets bit 18
+    (`0x40000`) iff `AllocateRVRABuffers != 0`.
+- Count validation:
+  - If `NumberOfFrames == 0` (signed): skips all count checks and stores byte
+    `1` at `[pINS+0xB60]` (`pINS+2912`) and word `0` at `[pINS+0xB64]`
+    (`pINS+2916`), then returns success (`w23=0`).
+  - Else calls `CFArrayGetCount([pINS+0x13178])` (array stored by AllocDPB).
+  - Computes `w9 = w8 << w23` (`lsl w9,w8,w23`, where `w8` is
+    `NumberOfFrames` and `w23` is `AllocateRVRABuffers` ∈ {0,1}) and compares
+    the 64-bit array count against `w9` sign-extended (`cmp x0, w9, sxtw`).
+    Mismatch returns `-2004` (`0xfffff82c`).
+  - On match stores byte `1` at `pINS+0xB60` and word `w8` at
+    `pINS+0xB64`. Then `cmp w8,#1; b.lt` skips the element loop for signed
+    `w8 < 1` and returns success. For `w8 >= 1`, it loops `i=0..w8-1`,
+    `CFArrayGetValueAtIndex(array,i) -> IOSurfaceGetID`, stores the ID at
+    `pINS+0xB68+4*i` (`pINS+2920+4*i`). When `CFBooleanGetValue` was true
+    (`w23!=0`), it also fetches `CFArrayGetValueAtIndex(array, i + w8)` and
+    stores its IOSurface ID at `pINS+0xBAC+4*i` (`pINS+2988+4*i`).
+- Mapping through `pSettings` remains:
+  - `pINS+2912 → pSettings+6032 → client+9200` (byte only),
+  - `pINS+2916 → pSettings+6036 → client+9204` (32-bit word).
+
+### 32.6 Revised negative-count candidate and corrections
+
+- `[REPOSITORY]/[INFERENCE]` The §31.5 speculative candidate
+  `NumberOfFrames=0x80000001` with `AllocateRVRABuffers=true` is **rejected**:
+  - `0x80000001` is signed-negative, so `_VCPCompressionAllocateDPB` skips
+    both allocation loops and returns an empty CFArray (count 0) if pre-loop
+    setup succeeds.
+  - The plugin computes `w9 = 0x80000001 << 1 = 0x00000002`, sign-extended;
+    `0 == 2` fails, so it returns `-2004` and never writes
+    `pINS+2912`/`pINS+2916`.
+- Corrected candidate: `NumberOfFrames=0x80000000` (INT32_MIN) with
+  `AllocateRVRABuffers=true`:
+  - Allocator sees signed `A = -2147483648 < 1`, loops zero times, and
+    returns a non-null empty CFArray provided the pre-loop helper setup
+    succeeds.
+  - Plugin computes `w9 = 0x80000000 << 1 = 0` (32-bit); array count 0 is
+    equal, so validation passes.
+  - Writes byte `1` at `pINS+2912` (sets bit 0 of `client+9200`) and word
+    `0x80000000` at `pINS+2916` (`client+9204`).
+  - Signed `cmp w8,#1` (`0x80000000 < 1`) skips the element loop; returns
+    success (`0`).
+- Accepted negative values are therefore limited by the shift equality to
+  exactly `0x80000000` when the shift is 1 (no other negative 32-bit value
+  shifted by 0/1 can sign-extend to a nonnegative CFArray count). The zero
+  count special case stores `0`, not a negative value.
+
+### 32.7 Downstream status of the `client+9204 = 0x80000000` store
+
+- `[REPOSITORY]` `AVE_Work_Enc_CalcRefNum` (`0xfffffff00870887c`) takes the
+  shortcut when `[client+8828] == 1`, `bit0([client+9200]) != 0`, and
+  `[client+9204] != 0`; it executes `sub w0,w8,#1`
+  (`0xfffffff00870895c`), then at `0xfffffff008708970..0xfffffff008708978`
+  applies the signed clamp `cmp w0,#16; mov w8,#16; csel w21,w0,w8,lt`.
+- `[REPOSITORY]` For the only accepted negative value, `0x80000000 - 1 =
+  0x7fffffff`, which is **positive** as a signed 32-bit integer; the clamp
+  therefore produces `16`, not a negative result. Thus the `CalcRefNum`
+  shortcut does not propagate `0x80000000` as negative `w25` to
+  `AVE_PSGen::Init`. A negative `client+9204` such as `0x90000000` would
+  survive the clamp, but cannot pass the plugin's shifted count equality.
+- `[REPOSITORY]` The non-shortcut path calls
+  `AVE_Work_Enc_CalcRefNum_Ext` (`0xfffffff008708538`). On the path that uses
+  `[client+9204]`, it calls `AVE_DRC::calcRefNum(bool1=bit0([client+9200]),
+  w1=[client+9204], w2=maxDPB, bool3=bit1([client+8280]))`
+  (`0xfffffff00870885c..0xfffffff008708878`). Earlier static analysis of
+  `AVE_DRC::calcRefNum` showed it returns only 1..9; that remains the
+  conclusion for this path unless a signedness surprise is found.
+- `[REPOSITORY]` New consumer identified: the unsymbolicated function
+  starting at `0xfffffff008708a30` (inside the symbol range of
+  `AVE_Work_Enc_CalcRefNum`, own `hint #34; pacibsp` prologue) loads
+  `w8=[client+9200]` byte at `0x708b88..0x708b90`; if bit 0 is set it reads
+  `w8=[client+9204]` and stores it at `[sp+124]` (`0x708b90..0x708b9c`).
+  Its subsequent uses (including the call to `CalcRefNum` at `0x708ce8`)
+  are not yet decoded. This is the active consumer-audit lead for the
+  `0x80000000`/bit0 pair.
+- `[REPOSITORY]` `pINS+2912` is a byte store (`strb`), so only byte 0 at
+  `client+9200` (bit 0) is forced to 1; the other bytes at
+  `client+9200..9203` still come from the `pSettings` copy and are not set by
+  this setter.
+
+### 32.8 Integrity report for this append
+
+- **Sources checked:** complete `all.md` through §31.7 (1,362 lines);
+  `work/vcp_allocdpb_2701.asm`; `work/fn_2bd738530.asm`;
+  `work/plugin2701_setdpb.asm` / `work/setdpb_annot.txt`;
+  `work/calcrefnum_2701.asm` / `work/dis_calcrefnum_2701.asm`;
+  `work/vcp_helper_7a870.asm`; 27.0.1 shared-cache A2S/symbol data via
+  `work/dis_dsc_range.py`; decoded CFString objects at `0x2740115b0`
+  (`"DPBPixelFormat"`), `0x2740115d0` (`"dpb"`), `0x1e9fcbf60`
+  (`"NumberOfFrames"`), `0x1e9fcbf80` (`"AllocateRVRABuffers"`),
+  `0x1eda0a4b8` (`"IOSurfaceProtectionOptions"`), and `0x1eda0a598`
+  (`"IOSurfaceName"`).
+- **Provenance:** all addresses, instruction sequences, key/type checks,
+  arithmetic, and CF stub identities are `[REPOSITORY]` static analysis.
+  The conclusion that `0x80000000` returns a non-null empty array and passes
+  the plugin count check is `[INFERENCE]` contingent on the still-undecoded
+  pre-loop helpers; no live test occurred.
+- **Corrections/refinements:** (1) resolved the §31.5 unknown second key
+  conversion to `CFBooleanGetValue` (shift strictly 0/1); (2) the
+  `0x80000001` candidate in §31.5 is invalid (expected count 2 vs actual 0,
+  returns `-2004`); (3) the revised candidate is `0x80000000` with
+  `AllocateRVRABuffers=true`; (4) the second allocation pass in
+  `_VCPCompressionAllocateDPB` is not codec-dependent because `w27` is
+  cleared at `0x22a632960` before the first loop; `AllocateRVRABuffers=true`
+  doubles the positive count for all codecs; (5) `0x80000000 - 1 =
+  0x7fffffff` is positive and clamps to `16` in
+  `AVE_Work_Enc_CalcRefNum`, so the shortcut does not deliver a negative
+  `w25`.
+- **Not upgraded / remaining proof:** `0x22a67a870` exact value classification
+  and the return conditions of `0x22a6de01c`, `0x22a6de738`,
+  `0x22a6dd37c`, and `0x22a6dd990` are still being decoded; no controlled KRW,
+  KASLR leak, SPTM bypass, or jailbreak exists, and no phone/control-server
+  state was touched.

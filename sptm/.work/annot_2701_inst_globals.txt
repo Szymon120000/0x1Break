@@ -1,0 +1,535 @@
+0xfffffff0270cd020: stp      x26, x25, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cd06c: add      x19, x19, #0x671                                 ; STR='dart-id'
+0xfffffff0270cd080: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd0ac: add      x19, x19, #0x910                                 ; T=0xfffffff027090910
+0xfffffff0270cd0c4: add      x1, x1, #0x276                                   ; STR='name'
+0xfffffff0270cd0d4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd0e8: bl       0xfffffff0270e03c0 <__start+0x40038>             ; CALL=0xfffffff0270e03c0
+0xfffffff0270cd0f0: bl       0xfffffff0270e0d58 <__start+0x409d0>             ; CALL=0xfffffff0270e0d58
+0xfffffff0270cd0f8: ldr      x9, [x11, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270cd118: ldr      x8, [x8, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cd120: str      x10, [x11, #0x360]                               ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270cd128: str      x19, [x0, #0x10]                                 ; entry_lock
+0xfffffff0270cd130: str      x23, [x19]                                       ; T=0xfffffff027090910 T@0xfffffff027090910
+0xfffffff0270cd138: add      x1, x1, #0x763                                   ; STR='dart-sep'
+0xfffffff0270cd144: bl       0xfffffff0270a7760 <__start+0x73d8>              ; CALL=0xfffffff0270a7760
+0xfffffff0270cd15c: add      x1, x1, #0x76c                                   ; STR='txm-secure-channel-base'
+0xfffffff0270cd16c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd180: add      x1, x1, #0x784                                   ; STR='txm-secure-channel-size'
+0xfffffff0270cd190: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd1b8: add      x1, x1, #0x79c                                   ; STR='allow-vm-reserve-mapping'
+0xfffffff0270cd1c8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd1e0: add      x1, x1, #0x7b5                                   ; STR='vm-reserve'
+0xfffffff0270cd1f0: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd214: strb     wzr, [x19, #0xbf7]                               ; state_lock
+0xfffffff0270cd220: add      x22, x22, #0x80e                                 ; STR='dart-options'
+0xfffffff0270cd234: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd274: add      x22, x22, #0x81b                                 ; STR='retention'
+0xfffffff0270cd288: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd2a0: add      x23, x23, #0x825                                 ; STR='no-sleep'
+0xfffffff0270cd2b4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd2d4: ldrb     w8, [x8, #0x368]                                 ; g368 G=0xfffffff027101368 G@0xfffffff027101368
+0xfffffff0270cd2e4: add      x1, x1, #0x864                                   ; STR='enable-perf-counters'
+0xfffffff0270cd2f4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd314: add      x22, x22, #0x879                                 ; STR='ioa-parent'
+0xfffffff0270cd328: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd354: add      x1, x1, #0x59c                                   ; STR='real-time'
+0xfffffff0270cd364: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd37c: add      x1, x1, #0x884                                   ; STR='allow-mixed-bypass-mode'
+0xfffffff0270cd38c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd3a4: add      x22, x22, #0x89c                                 ; STR='flush-by-dva'
+0xfffffff0270cd3b8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd3fc: add      x1, x1, #0x8a9                                   ; STR='avoid-tlbi-in-map'
+0xfffffff0270cd40c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd424: add      x1, x1, #0x8bb                                   ; STR='noncompliant-dead-mappings'
+0xfffffff0270cd434: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd44c: add      x1, x1, #0x8d6                                   ; STR='clamp-tlimits'
+0xfffffff0270cd45c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd474: add      x22, x22, #0x19e                                 ; STR='vm-size'
+0xfffffff0270cd488: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd4bc: add      x22, x22, #0x162                                 ; STR='vm-base'
+0xfffffff0270cd4d0: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd540: add      x1, x1, #0xa2f                                   ; STR='vm-alignment'
+0xfffffff0270cd550: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd5e0: add      x1, x1, #0xa9c                                   ; STR='ignore-secondary'
+0xfffffff0270cd5f0: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd60c: add      x1, x1, #0xaad                                   ; STR='allow-apf-sid-remap'
+0xfffffff0270cd61c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd634: add      x1, x1, #0xac1                                   ; STR='relaxed-rw-protections'
+0xfffffff0270cd644: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd668: add      x24, x24, #0xf6a                                 ; STR='tz'
+0xfffffff0270cd67c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd6a4: bl       0xfffffff0270a74e8 <__start+0x7160>              ; CALL=0xfffffff0270a74e8
+0xfffffff0270cd6b4: add      x1, x1, #0xf6d                                   ; STR='inclusive-tz-range'
+0xfffffff0270cd6c4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd80c: add      x24, x24, #0x60e                                 ; STR='sid-count'
+0xfffffff0270cd820: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd860: add      x8, x8, #0x5f5                                   ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cd864: stp      x9, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cd870: add      x0, x0, #0x618                                   ; STR='%s: dart %p (%s:%u): sid-count %u is greater than max permitted sids %u'
+0xfffffff0270cd874: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cd890: add      x5, x5, #0x660                                   ; STR='sid-trace'
+0xfffffff0270cd8a0: bl       0xfffffff0270d054c <__start+0x301c4>             ; CALL=0xfffffff0270d054c
+0xfffffff0270cd8ac: add      x5, x5, #0x66a                                   ; STR='sid-mcw'
+0xfffffff0270cd8bc: bl       0xfffffff0270d054c <__start+0x301c4>             ; CALL=0xfffffff0270d054c
+0xfffffff0270cd8c8: add      x5, x5, #0x672                                   ; STR='sid-ocla'
+0xfffffff0270cd8d8: bl       0xfffffff0270d054c <__start+0x301c4>             ; CALL=0xfffffff0270d054c
+0xfffffff0270cd8e4: add      x5, x5, #0x67b                                   ; STR='sid-lft'
+0xfffffff0270cd8f4: bl       0xfffffff0270d054c <__start+0x301c4>             ; CALL=0xfffffff0270d054c
+0xfffffff0270cd900: add      x1, x1, #0x683                                   ; STR='ignore-sid-count-mismatch'
+0xfffffff0270cd910: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd928: add      x1, x1, #0x69d                                   ; STR='max-sids-in-mismatch'
+0xfffffff0270cd938: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd96c: add      x1, x1, #0x6b2                                   ; STR='remap'
+0xfffffff0270cd980: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd9bc: add      x1, x1, #0x822                                   ; STR='exclave-sids-only'
+0xfffffff0270cd9cc: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cd9f0: add      x24, x24, #0xe70                                 ; STR='sid'
+0xfffffff0270cda04: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cda80: bl       0xfffffff0270d0678 <__start+0x302f0>             ; CALL=0xfffffff0270d0678
+0xfffffff0270cdadc: bl       0xfffffff0270d11b8 <__start+0x30e30>             ; CALL=0xfffffff0270d11b8
+0xfffffff0270cdaf0: add      x1, x1, #0x950                                   ; STR='exclave-sid'
+0xfffffff0270cdb00: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cdb78: bl       0xfffffff0270d0678 <__start+0x302f0>             ; CALL=0xfffffff0270d0678
+0xfffffff0270cdd0c: add      x1, x1, #0xf18                                   ; STR='instance'
+0xfffffff0270cdd20: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cdeb4: add      x22, x22, #0x2a9                                 ; STR='reg'
+0xfffffff0270cdec8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cdf64: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270cdf90: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270cdfcc: add      x3, x3, #0xd1b                                   ; STR='dart-tunables-instance-%d'
+0xfffffff0270cdfd0: bl       0xfffffff0270b11a8 <__start+0x10e20>             ; CALL=0xfffffff0270b11a8
+0xfffffff0270cdfe8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce000: ldr      x8, [x13, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce020: ldr      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ce02c: str      x11, [x13, #0x360]                               ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce088: str      x11, [x13, #0x360]                               ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce0bc: ldr      x12, [x13, #0x10]                                ; entry_lock
+0xfffffff0270ce184: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270ce194: str      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ce1a0: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270ce1b0: str      x0, [x8, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ce24c: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270ce278: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270ce29c: add      x1, x1, #0xebc                                   ; STR='allow-pte-remap'
+0xfffffff0270ce2b0: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce2d4: add      x1, x1, #0xef9                                   ; STR='pte-remap-carveout-only'
+0xfffffff0270ce2e4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce3ac: add      x3, x3, #0x4                                     ; STR='dual-vc-llt-workaround-%d'
+0xfffffff0270ce3b0: bl       0xfffffff0270b11a8 <__start+0x10e20>             ; CALL=0xfffffff0270b11a8
+0xfffffff0270ce3c8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce46c: ldr      x9, [x12, #0x10]                                 ; entry_lock
+0xfffffff0270ce4c8: add      x3, x3, #0x115                                   ; STR='dapf-instance-%d'
+0xfffffff0270ce4cc: bl       0xfffffff0270b11a8 <__start+0x10e20>             ; CALL=0xfffffff0270b11a8
+0xfffffff0270ce4e4: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce54c: ldr      x8, [x10, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce56c: ldr      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ce578: str      x8, [x10, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce57c: str      x9, [x25, #0x10]                                 ; entry_lock
+0xfffffff0270ce5b8: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270ce5e4: ldr      x8, [x25, #0x10]                                 ; entry_lock
+0xfffffff0270ce5f0: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270ce5f4: ldr      x8, [x25, #0x10]                                 ; entry_lock
+0xfffffff0270ce610: ldr      x9, [x11, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce628: ldr      x0, [x10, #0x358]                                ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ce634: str      x9, [x11, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ce638: str      x10, [x8, #0x10]                                 ; entry_lock
+0xfffffff0270ce64c: add      x3, x3, #0x293                                   ; STR='allow-dram-apf-slices-%d'
+0xfffffff0270ce650: bl       0xfffffff0270b11a8 <__start+0x10e20>             ; CALL=0xfffffff0270b11a8
+0xfffffff0270ce668: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ce6a4: ldr      x12, [x25, #0x10]                                ; entry_lock
+0xfffffff0270ce6a8: ldr      x12, [x12, #0x10]                                ; entry_lock
+0xfffffff0270ce6d4: ldr      x8, [x25, #0x10]                                 ; entry_lock
+0xfffffff0270ce6d8: ldr      x10, [x8, #0x10]                                 ; entry_lock
+0xfffffff0270ce7d4: str      x11, [x8, #0x10]                                 ; entry_lock
+0xfffffff0270ce7e0: ldrb     w14, [x13, #0x10]!                               ; entry_lock
+0xfffffff0270cea64: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270ceaa8: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270ceab8: str      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ceac4: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270cead4: str      x0, [x8, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cead8: ldr      x8, [x25, #0x10]                                 ; entry_lock
+0xfffffff0270ceaec: ldrb     w8, [x8, #0x379]                                 ; G=0xfffffff027101379 G@0xfffffff027101379
+0xfffffff0270ceb0c: add      x10, x10, #0x5c5                                 ; STR='Inconsistent'
+0xfffffff0270ceb18: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270ceb28: add      x0, x0, #0x55b                                   ; STR='%s: dart %p (%s:%u): PS write disable: %s GAPF configuration'
+0xfffffff0270ceb2c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ceb34: ldrb     w8, [x8, #0x369]                                 ; gate_global G=0xfffffff027101369 G@0xfffffff027101369
+0xfffffff0270ceb4c: add      x1, x1, #0x609                                   ; STR='dart-ungang-shared-ps'
+0xfffffff0270ceb5c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ceb6c: strb     w8, [x19, #0xc10]                                ; state_gate
+0xfffffff0270ceb78: add      x21, x21, #0x61f                                 ; STR='clock-protection-slice-index'
+0xfffffff0270ceb8c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cec34: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270cec6c: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270ced20: ldrb     w12, [x19, #0xc10]                               ; state_gate
+0xfffffff0270ced28: ldr      w13, [x25, #0x37c]                               ; g37c G=0xfffffff02710137c G@0xfffffff02710137c
+0xfffffff0270ced34: ldr      x14, [x21, #0x380]                               ; g380 G=0xfffffff027101380 G@0xfffffff027101380
+0xfffffff0270ced64: ldrh     w13, [x15, #0xc]                                 ; entry_plus_c
+0xfffffff0270ced6c: strh     w13, [x15, #0xc]                                 ; entry_plus_c
+0xfffffff0270ced70: strb     w12, [x19, #0xc16]                               ; state_index
+0xfffffff0270cede4: add      x22, x22, #0x61f                                 ; STR='clock-protection-slice-index'
+0xfffffff0270cedf8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cee24: add      x1, x1, #0x7e0                                   ; STR='piogw-ps-protection'
+0xfffffff0270cee34: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cef1c: ldrb     w10, [x11, #0x10]!                               ; entry_lock
+0xfffffff0270cf0f0: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270cf108: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270cf134: ldrb     w8, [x8, #0x379]                                 ; G=0xfffffff027101379 G@0xfffffff027101379
+0xfffffff0270cf148: add      x22, x22, #0x8a0                                 ; STR='clock-protection-wr-dis-id'
+0xfffffff0270cf15c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cf188: add      x22, x22, #0x8ed                                 ; STR='clock-protection-dart-state'
+0xfffffff0270cf19c: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cf240: bl       0xfffffff0270e2544 <__start+0x421bc>             ; CALL=0xfffffff0270e2544
+0xfffffff0270cf24c: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270cf30c: ldp      x26, x25, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cf32c: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf330: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf338: add      x0, x0, #0x390                                   ; STR='%s: dart %p (%s:%u): end(%#llx) < start(%#llx) for slice %d instance %u'
+0xfffffff0270cf340: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf358: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf35c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf364: add      x0, x0, #0x4f6                                   ; STR='%s: dart %p (%s:%u): APF slice %d instance %u has DRAM permissions and is not in DRAM: [%#llx,%#llx]'
+0xfffffff0270cf36c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf388: add      x8, x8, #0xf92                                   ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf394: add      x0, x0, #0x32f                                   ; STR='%s: dart %p (%s:%u): allow-dram-apf-slices-%d[%zu] = %u can not index dapf-instance-%d length %u'
+0xfffffff0270cf39c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf3a8: add      x8, x8, #0x225                                   ; STR='addr'
+0xfffffff0270cf3b0: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf3b8: add      x8, x8, #0xe5c                                   ; STR='t8110dart.c'
+0xfffffff0270cf3c0: add      x9, x9, #0x22a                                   ; STR='t8110dart_addr_to_page'
+0xfffffff0270cf3d8: bl       0xfffffff0270f47f4 <__start+0x5446c>             ; CALL=0xfffffff0270f47f4
+0xfffffff0270cf3e0: add      x8, x8, #0xe9                                    ; STR='state->gapfs[instance].register_base'
+0xfffffff0270cf3f0: add      x9, x9, #0xa3                                    ; STR='t8110dart_read_gapf_reg'
+0xfffffff0270cf3f8: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cf3fc: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf408: add      x0, x0, #0xe74                                   ; STR='%s: dart %s:%s:%d: %s == NULL'
+0xfffffff0270cf40c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf420: add      x10, x10, #0x61f                                 ; STR='clock-protection-slice-index'
+0xfffffff0270cf438: add      x10, x10, #0x61f                                 ; STR='clock-protection-slice-index'
+0xfffffff0270cf444: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cf448: str      x8, [sp, #0x10]                                  ; entry_lock
+0xfffffff0270cf450: add      x0, x0, #0x72f                                   ; STR="%s: dart %p (%s:%u): Invalid '%s': %#x max %x"
+0xfffffff0270cf458: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf46c: add      x10, x10, #0xa3                                  ; STR='t8110dart_read_gapf_reg'
+0xfffffff0270cf47c: add      x0, x0, #0xbb                                    ; STR='%s: dart %p (%s:%u): Invalid GAPF instance %u'
+0xfffffff0270cf480: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf490: add      x10, x10, #0x75d                                 ; STR='GAPF slice ctrl'
+0xfffffff0270cf4a0: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cf4b0: add      x0, x0, #0x708                                   ; STR="%s: dart %p (%s:%u): Invalid '%s': %#x"
+0xfffffff0270cf4b4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf4c8: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cf4cc: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf4d8: add      x0, x0, #0x76d                                   ; STR='%s: dart %p (%s:%u): Invalid slice address range: %#x..%x'
+0xfffffff0270cf4dc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf4f0: add      x10, x10, #0xcb4                                 ; STR='t8110dart_bootstrap_dart_instance_properties'
+0xfffffff0270cf500: add      x0, x0, #0xc7a                                   ; STR='%s: dart %p (%s:%u): mis-aligned DART register size %#llx'
+0xfffffff0270cf504: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf518: add      x10, x10, #0xcb4                                 ; STR='t8110dart_bootstrap_dart_instance_properties'
+0xfffffff0270cf528: add      x0, x0, #0xce1                                   ; STR='%s: dart %p (%s:%u): mis-aligned DART register base %#llx'
+0xfffffff0270cf52c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf53c: add      x10, x10, #0xcb4                                 ; STR='t8110dart_bootstrap_dart_instance_properties'
+0xfffffff0270cf554: add      x8, x8, #0xe1a                                   ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270cf558: stp      x9, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cf564: add      x0, x0, #0xdd3                                   ; STR='%s: dart %p (%s:%u): Invalid DART instance (%u) for SMMU instance (%u)'
+0xfffffff0270cf568: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf57c: add      x10, x10, #0xe1a                                 ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270cf58c: add      x0, x0, #0xe47                                   ; STR="%s: dart %p (%s:%u): smmu instance %u 'reg' not page sized"
+0xfffffff0270cf590: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf5a4: add      x10, x10, #0xe1a                                 ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270cf5b4: add      x0, x0, #0xe82                                   ; STR='%s: dart %p (%s:%u): mis-aligned SMMU register base %#llx'
+0xfffffff0270cf5b8: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf5c8: add      x10, x10, #0xe1a                                 ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270cf5dc: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf5e0: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf5ec: add      x0, x0, #0xfbf                                   ; STR='%s: dart %p (%s:%u): APF is incompatible with Dynamic SID Assignment'
+0xfffffff0270cf5f0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf604: add      x10, x10, #0xcb4                                 ; STR='t8110dart_bootstrap_dart_instance_properties'
+0xfffffff0270cf614: add      x0, x0, #0xd35                                   ; STR='%s: dart %p (%s:%u): Malformed dart-tunables-instance-%u'
+0xfffffff0270cf618: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf624: add      x9, x9, #0xed0                                   ; STR='t8110dart_bootstrap_allocate'
+0xfffffff0270cf62c: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cf630: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf63c: add      x0, x0, #0xe9b                                   ; STR='%s: dart %s:%s:%d: alloc size must be greater than 0'
+0xfffffff0270cf640: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf654: add      x9, x9, #0xed0                                   ; STR='t8110dart_bootstrap_allocate'
+0xfffffff0270cf65c: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cf660: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf66c: add      x0, x0, #0xeed                                   ; STR='%s: dart %s:%s:%d: allocation requests must not have a size greater than one page (%#llx)'
+0xfffffff0270cf670: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf678: add      x8, x8, #0xd89                                   ; STR='tunable'
+0xfffffff0270cf688: add      x9, x9, #0xd6e                                   ; STR='t8110dart_validate_tunable'
+0xfffffff0270cf69c: add      x10, x10, #0xb93                                 ; STR='SMMU'
+0xfffffff0270cf6b0: add      x10, x10, #0xb8e                                 ; STR='DART'
+0xfffffff0270cf6c4: add      x10, x10, #0xba2                                 ; STR='PIOGW'
+0xfffffff0270cf6d8: add      x10, x10, #0xba8                                 ; STR='PSWRDIS'
+0xfffffff0270cf6ec: add      x10, x10, #0xb9d                                 ; STR='GAPF'
+0xfffffff0270cf700: add      x10, x10, #0xb98                                 ; STR='DAPF'
+0xfffffff0270cf70c: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cf71c: add      x0, x0, #0xb5f                                   ; STR='%s: dart %p (%s:%u): max %s instances exceeded'
+0xfffffff0270cf720: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf730: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf734: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf740: add      x0, x0, #0x1e                                    ; STR='%s: dart %p (%s:%u): Multiple instances using dual vc limits'
+0xfffffff0270cf744: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf754: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf758: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf764: add      x0, x0, #0x5b                                    ; STR='%s: dart %p (%s:%u): invalid dual-vc-llt-workaround size'
+0xfffffff0270cf768: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf77c: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf78c: add      x0, x0, #0x126                                   ; STR='%s: dart %p (%s:%u): malformed dapf-instance-%u'
+0xfffffff0270cf790: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf7a8: add      x8, x8, #0xf92                                   ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf7ac: stp      x9, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cf7b8: add      x0, x0, #0x94                                    ; STR='%s: dart %p (%s:%u): num_dual_vc_limits %u exceed maximum %u'
+0xfffffff0270cf7bc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf7d0: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf7e0: add      x0, x0, #0x156                                   ; STR='%s: dart %p (%s:%u): dapf-instance-%d must have at least one slice'
+0xfffffff0270cf7e4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf7fc: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf800: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf80c: add      x0, x0, #0x199                                   ; STR='%s: dart %p (%s:%u): number of apf slices %u greater than max %u'
+0xfffffff0270cf810: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf824: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf828: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cf834: add      x0, x0, #0x1da                                   ; STR='%s: dart %p (%s:%u): Invalid DART instance (%u) for APF instance (%u)'
+0xfffffff0270cf838: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf84c: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf85c: add      x0, x0, #0x220                                   ; STR="%s: dart %p (%s:%u): apf instance %u 'reg' not page sized"
+0xfffffff0270cf860: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf874: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf884: add      x0, x0, #0x25a                                   ; STR='%s: dart %p (%s:%u): mis-aligned APF register base %#llx'
+0xfffffff0270cf888: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf898: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cf8a4: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270cf8c0: str      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cf8cc: str      x8, [x11, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270cf968: ldr      x8, [x11, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270cf980: ldr      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cf99c: add      x9, x9, #0x5f5                                   ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cf9a0: stp      x8, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cf9ac: add      x0, x0, #0x76f                                   ; STR='%s: dart %p (%s:%u): Remap src SID %u already remapped to %u'
+0xfffffff0270cf9b0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf9c8: add      x8, x8, #0x5f5                                   ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cf9cc: stp      x9, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cf9d8: add      x0, x0, #0x7ac                                   ; STR='%s: dart %p (%s:%u): Remap dst SID %u already remapped to %u'
+0xfffffff0270cf9dc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cf9f8: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cf9fc: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfa08: add      x0, x0, #0x7e9                                   ; STR='%s: dart %p (%s:%u): SID %u: SID remapped to itself: %#x'
+0xfffffff0270cfa0c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfa20: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cfa30: add      x0, x0, #0x99b                                   ; STR='%s: dart %p (%s:%u): SID %u: Not initialized'
+0xfffffff0270cfa34: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfa48: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cfa58: add      x0, x0, #0x2ac                                   ; STR='%s: dart %p (%s:%u): malformed allow-dram-apf-slices-%d'
+0xfffffff0270cfa5c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfa70: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cfa80: add      x0, x0, #0x2e4                                   ; STR='%s: dart %p (%s:%u): allow-dram-apf-slices-%d must have at least one slice'
+0xfffffff0270cfa84: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfa9c: add      x9, x9, #0xf92                                   ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270cfaa0: stp      x8, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cfaa8: add      x0, x0, #0x3d8                                   ; STR='%s: dart %p (%s:%u): APF slice %u instance %u is in managed DRAM: [%#llx, %#llx]'
+0xfffffff0270cfab0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfac4: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cfad4: add      x0, x0, #0x63c                                   ; STR="%s: dart %p (%s:%u): GAPF instance %u 'reg' not page sized"
+0xfffffff0270cfad8: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfaec: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cfafc: add      x0, x0, #0x677                                   ; STR='%s: dart %p (%s:%u): mis-aligned GAPF register base %#llx'
+0xfffffff0270cfb00: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfb10: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cfb24: add      x0, x0, #0x548                                   ; STR='%s: dart %p (%s:%u): %s: invalid papt returned by iommu_bootstrap_register_io_range'
+0xfffffff0270cfb28: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfb48: add      x9, x9, #0x598                                   ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cfb58: add      x0, x0, #0x6b1                                   ; STR='%s: dart %p (%s:%u): Invalid GAPF_CFG: %#x'
+0xfffffff0270cfb5c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfb70: add      x9, x9, #0x598                                   ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270cfb80: add      x0, x0, #0x6dc                                   ; STR='%s: dart %p (%s:%u): Invalid GAPF_LOCK: %#x'
+0xfffffff0270cfb84: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfb98: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfb9c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfba8: add      x0, x0, #0x834                                   ; STR='%s: dart %p (%s:%u): missing %s property'
+0xfffffff0270cfbac: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfbd8: add      x9, x9, #0x5f5                                   ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cfbdc: str      x8, [sp, #0x10]                                  ; entry_lock
+0xfffffff0270cfbe4: add      x0, x0, #0x730                                   ; STR='%s: dart %p (%s:%u): remap %u -> %u is greater than max SID %u'
+0xfffffff0270cfbec: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfc00: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270cfc04: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfc10: add      x0, x0, #0x9c8                                   ; STR='%s: dart %p (%s:%u): SID remap %u->%u invalid target'
+0xfffffff0270cfc14: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfc38: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfc3c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfc48: add      x0, x0, #0xa72                                   ; STR='%s: dart %p (%s:%u): invalid vm_alignment'
+0xfffffff0270cfc4c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfc60: add      x9, x9, #0x831                                   ; STR='t8110dart_bootstrap_piogw_instance_properties'
+0xfffffff0270cfc70: add      x0, x0, #0x7f4                                   ; STR="%s: dart %p (%s:%u): Invalid 'piogw_ps_protection' size (%d)"
+0xfffffff0270cfc74: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfc7c: add      x8, x8, #0xf64                                   ; STR='entry'
+0xfffffff0270cfc8c: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfc9c: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfca4: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cfcb8: add      x0, x0, #0x679                                   ; STR='%s: dart %s:%s:%d: error %d getting dart-id'
+0xfffffff0270cfcbc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfcd4: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfcdc: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cfce0: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfce8: add      x0, x0, #0x6a5                                   ; STR="%s: dart %s:%s:%d: expected size %zu for '%s', but it is %u"
+0xfffffff0270cfcf0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfd04: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfd0c: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cfd10: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfd1c: add      x0, x0, #0x6e1                                   ; STR='%s: dart %s:%s:%d: error %d invalid DART ID: %u'
+0xfffffff0270cfd20: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfd2c: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfd34: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cfd48: add      x0, x0, #0x711                                   ; STR='%s: dart %s:%s:%d: DART ID %u used twice'
+0xfffffff0270cfd4c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfd58: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfd60: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cfd74: add      x0, x0, #0x73a                                   ; STR='%s: dart %s:%s:%d: error %d getting name'
+0xfffffff0270cfd78: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfd8c: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270cfda4: str      x8, [x10, #0x358]                                ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cfdbc: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfdcc: add      x0, x0, #0x8e4                                   ; STR='%s: dart %p (%s:%u): vm-size must be non-zero, but it is %#llx'
+0xfffffff0270cfdd0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfde4: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfdf4: add      x0, x0, #0x923                                   ; STR='%s: dart %p (%s:%u): invalid vm-size %#llx'
+0xfffffff0270cfdf8: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfe0c: add      x8, x8, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfe10: stp      x9, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cfe1c: add      x0, x0, #0x94e                                   ; STR='%s: dart %p (%s:%u): vm-base %#llx is greater than the maximum DVA %#llx'
+0xfffffff0270cfe20: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfe34: add      x9, x9, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfe38: stp      x8, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270cfe44: add      x0, x0, #0x997                                   ; STR='%s: dart %p (%s:%u): vm-size %#llx is less than the maximum size %#llx'
+0xfffffff0270cfe48: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfe5c: add      x8, x8, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270cfe60: stp      x10, x11, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cfe6c: add      x0, x0, #0x9de                                   ; STR='%s: dart %p (%s:%u): end of vm range %#llx is greater than the maximum DVA %#llx'
+0xfffffff0270cfe70: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfe78: add      x8, x8, #0xf5e                                   ; STR='state'
+0xfffffff0270cfe88: add      x9, x9, #0xf47                                   ; STR='t8110dart_bootstrap_tz'
+0xfffffff0270cfe9c: add      x10, x10, #0xf47                                 ; STR='t8110dart_bootstrap_tz'
+0xfffffff0270cfea0: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfeac: add      x0, x0, #0xf80                                   ; STR='%s: dart %p (%s:%u): TZ select greater than max'
+0xfffffff0270cfeb0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfec0: add      x10, x10, #0xf47                                 ; STR='t8110dart_bootstrap_tz'
+0xfffffff0270cfec4: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cfed0: add      x0, x0, #0xfb0                                   ; STR='%s: dart %p (%s:%u): TZ config greater than max'
+0xfffffff0270cfed4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfef4: add      x8, x8, #0xf47                                   ; STR='t8110dart_bootstrap_tz'
+0xfffffff0270cfef8: stp      x12, x13, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cff00: add      x0, x0, #0xfe0                                   ; STR='%s: dart %p (%s:%u): Disabled TZT region %u invalid %#x %#x %#x'
+0xfffffff0270cff08: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cff44: add      x8, x8, #0xf47                                   ; STR='t8110dart_bootstrap_tz'
+0xfffffff0270cff48: stp      x12, x13, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cff50: add      x0, x0, #0x20                                    ; STR='%s: dart %p (%s:%u): Enabled TZT region %u invalid %#x %#x %#x'
+0xfffffff0270cff58: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cff68: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cff6c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cff78: add      x0, x0, #0xafb                                   ; STR="%s: dart %p (%s:%u): malformed 'instances' property"
+0xfffffff0270cff7c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cff90: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cffa0: add      x0, x0, #0xb2f                                   ; STR="%s: dart %p (%s:%u): invalid 'instance' size %u"
+0xfffffff0270cffa4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cffb8: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cffcc: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cffd0: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cffdc: add      x0, x0, #0xc0e                                   ; STR="%s: dart %p (%s:%u): incorrect size for 'reg'"
+0xfffffff0270cffe0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cfff0: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270cfff4: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0000: add      x0, x0, #0xc3c                                   ; STR="%s: dart %p (%s:%u): 'instance'/'reg' property count mismatch"
+0xfffffff0270d0004: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0018: add      x10, x10, #0x831                                 ; STR='t8110dart_bootstrap_piogw_instance_properties'
+0xfffffff0270d001c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0028: add      x0, x0, #0x85f                                   ; STR='%s: dart %p (%s:%u): Invalid PIOGW slice (%d) or address (%#llx)'
+0xfffffff0270d002c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0038: bl       0xfffffff0270d04a8 <__start+0x30120>             ; CALL=0xfffffff0270d04a8
+0xfffffff0270d0064: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270d0068: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0074: add      x0, x0, #0x7c0                                   ; STR='%s: dart %p (%s:%u): Start of the VM reserve space must be less than the end.'
+0xfffffff0270d0078: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d008c: add      x10, x10, #0x654                                 ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270d0090: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d009c: add      x0, x0, #0x82e                                   ; STR='%s: dart %p (%s:%u): %s and %s are mutually exclusive'
+0xfffffff0270d00a0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d00c8: add      x9, x9, #0x260                                   ; STR='dart_assert_prop_size'
+0xfffffff0270d00d0: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270d00d4: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d00dc: add      x0, x0, #0x27b                                   ; STR="%s: dart %s:%s:%d: state %p (%s:%u): expected size %u for '%s', but it is %u"
+0xfffffff0270d00e4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d00f8: add      x8, x8, #0x654                                   ; STR='t8110dart_bootstrap_instance'
+0xfffffff0270d0108: add      x0, x0, #0xa3c                                   ; STR='%s: dart %p (%s:%u): invalid size %u for vm-alignment'
+0xfffffff0270d010c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0134: add      x10, x10, #0x8bb                                 ; STR='t8110dart_bootstrap_ps_wr_dis_instance_properties'
+0xfffffff0270d0164: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d0168: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0174: add      x0, x0, #0x6b8                                   ; STR='%s: dart %p (%s:%u): SID Remap incompatible with Dynamic SID Assignment'
+0xfffffff0270d0178: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0188: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d018c: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0198: add      x0, x0, #0x700                                   ; STR="%s: dart %p (%s:%u): Malformed 'remap' property"
+0xfffffff0270d019c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d01b0: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d01c0: add      x0, x0, #0x85d                                   ; STR='%s: dart %p (%s:%u): sid count %u greater than maximum'
+0xfffffff0270d01c4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d01dc: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d01ec: add      x0, x0, #0x95c                                   ; STR='%s: dart %p (%s:%u): exclave sid count %u greater than maximum'
+0xfffffff0270d01f0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0204: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d0214: add      x0, x0, #0x8cf                                   ; STR='%s: dart %p (%s:%u): malformed %s property'
+0xfffffff0270d0218: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d022c: add      x9, x9, #0x5f5                                   ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d0230: stp      x8, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270d023c: add      x0, x0, #0x8fa                                   ; STR="%s: dart %p (%s:%u): mismatch between 'sid-count' (%u) and 'sid' (%u) property length"
+0xfffffff0270d0240: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0250: add      x10, x10, #0xe1a                                 ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270d0254: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0260: add      x0, x0, #0xecc                                   ; STR='%s: dart %p (%s:%u): PTE remap not permitted'
+0xfffffff0270d0264: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0274: add      x10, x10, #0xe1a                                 ; STR='t8110dart_bootstrap_smmu_instance_properties'
+0xfffffff0270d0278: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0284: add      x0, x0, #0xf11                                   ; STR="%s: dart %p (%s:%u): PTE remap from carveout is present but remap itself isn't allowed"
+0xfffffff0270d0288: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d029c: add      x10, x10, #0xd6e                                 ; STR='t8110dart_validate_tunable'
+0xfffffff0270d02a0: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d02ac: add      x0, x0, #0xd91                                   ; STR='%s: dart %p (%s:%u): DART instance %u: invalid tunable offset %#x'
+0xfffffff0270d02b0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d02e8: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d0300: add      x10, x10, #0x5f5                                 ; STR='t8110dart_bootstrap_sids'
+0xfffffff0270d0310: add      x0, x0, #0x894                                   ; STR='%s: dart %p (%s:%u): SID count (%u) must be greater than 0'
+0xfffffff0270d0314: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0324: add      x10, x10, #0x5c5                                 ; STR='Inconsistent'
+0xfffffff0270d033c: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270d0340: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d034c: add      x0, x0, #0xbe3                                   ; STR="%s: dart %p (%s:%u): missing '%s' property"
+0xfffffff0270d0350: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0380: add      x9, x9, #0xf92                                   ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270d0384: stp      x8, x10, [sp, #0x10]                             ; entry_lock
+0xfffffff0270d038c: add      x0, x0, #0x4a6                                   ; STR='%s: dart %p (%s:%u): Invalid limits for APF slice %u instance %u: [%#llx,%#llx]'
+0xfffffff0270d0394: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d03b4: add      x10, x10, #0x7a7                                 ; STR='Missing'
+0xfffffff0270d03c0: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270d03d0: add      x0, x0, #0x5d2                                   ; STR='%s: dart %p (%s:%u): %s clock protection configuration'
+0xfffffff0270d03d4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d03e8: add      x10, x10, #0x598                                 ; STR='t8110dart_bootstrap_gapf_instance_properties'
+0xfffffff0270d03f8: add      x0, x0, #0x7af                                   ; STR="%s: dart %p (%s:%u): '%s' property not permitted"
+0xfffffff0270d03fc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0410: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270d0414: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d0420: add      x0, x0, #0x429                                   ; STR='%s: dart %p (%s:%u): APF slice %u instance %u can not have both dual-vc-llt-workaround and alllow-dram-apf-slices properties'
+0xfffffff0270d0424: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d043c: add      x10, x10, #0xad8                                 ; STR='t8110dart_bootstrap_dart_instances'
+0xfffffff0270d044c: add      x0, x0, #0xbb0                                   ; STR='%s: dart %p (%s:%u): invalid instance type: 0x%08x'
+0xfffffff0270d0450: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0468: add      x8, x8, #0xf92                                   ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270d0474: add      x0, x0, #0xd1                                    ; STR='%s: dart %p (%s:%u): dual VC LLT limit %d is invalid: [%#llx,%#llx]'
+0xfffffff0270d047c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270d0480: bl       0xfffffff0270a77e4 <__start+0x745c>              ; CALL=0xfffffff0270a77e4
+0xfffffff0270d0490: add      x10, x10, #0xf92                                 ; STR='t8110dart_bootstrap_dapf_instance_properties'
+0xfffffff0270d0494: stp      x8, x9, [sp, #0x10]                              ; entry_lock
+0xfffffff0270d04a0: add      x0, x0, #0xf68                                   ; STR='%s: dart %p (%s:%u): unexpected dram base'
+0xfffffff0270d04a4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4

@@ -1,0 +1,140 @@
+0xfffffff0270d1b48: pacibsp  
+0xfffffff0270d1b4c: sub      sp, sp, #0x60
+0xfffffff0270d1b50: stp      x24, x23, [sp, #0x20]
+0xfffffff0270d1b54: stp      x22, x21, [sp, #0x30]
+0xfffffff0270d1b58: stp      x20, x19, [sp, #0x40]
+0xfffffff0270d1b5c: stp      x29, x30, [sp, #0x50]
+0xfffffff0270d1b60: add      x29, sp, #0x50
+0xfffffff0270d1b64: adrp     x8, 0xfffffff027106000  ; page 0xfffffff027106000
+0xfffffff0270d1b68: add      x8, x8, #0x1c0  ; -> 0xfffffff0271061c0
+0xfffffff0270d1b6c: ldapr    x9, [x8]
+0xfffffff0270d1b70: tbnz     w9, #0xb, 0xfffffff0270d1d78 <__start+0x319f0>  ; target=0xb
+0xfffffff0270d1b74: mov      x19, x0
+0xfffffff0270d1b78: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d1b7c: ldr      x0, [x9, #0xf90]  ; [...] -> 0xfffffff027090f90
+0xfffffff0270d1b80: cbz      x0, 0xfffffff0270d1d60 <__start+0x319d8>  ; target=0xfffffff0270d1d60
+0xfffffff0270d1b84: ldapr    x8, [x8]
+0xfffffff0270d1b88: tbz      w8, #0x8, 0xfffffff0270d1d9c <__start+0x31a14>  ; target=0x8
+0xfffffff0270d1b8c: adrp     x8, 0xfffffff027101000  ; page 0xfffffff027101000
+0xfffffff0270d1b90: ldr      w8, [x8, #0xb70]  ; [...] -> 0xfffffff027101b70
+0xfffffff0270d1b94: cbz      w8, 0xfffffff0270d1bf4 <__start+0x3186c>  ; target=0xfffffff0270d1bf4
+0xfffffff0270d1b98: mov      x9, #0x0        ; =0
+0xfffffff0270d1b9c: adrp     x10, 0xfffffff027101000  ; page 0xfffffff027101000
+0xfffffff0270d1ba0: add      x10, x10, #0xb80  ; -> 0xfffffff027101b80
+0xfffffff0270d1ba4: b        0xfffffff0270d1bb4 <__start+0x3182c>  ; target=0xfffffff0270d1bb4
+0xfffffff0270d1ba8: add      x9, x9, #0x1
+0xfffffff0270d1bac: subs     x8, x8, #0x1
+0xfffffff0270d1bb0: b.eq     0xfffffff0270d1bf4 <__start+0x3186c>  ; target=0xfffffff0270d1bf4
+0xfffffff0270d1bb4: add      x12, x9, x9, lsl #1
+0xfffffff0270d1bb8: add      x11, x10, x12, lsl #3
+0xfffffff0270d1bbc: eor      x16, x10, x11
+0xfffffff0270d1bc0: tst      x16, #0xffc0000000000000
+0xfffffff0270d1bc4: b.eq     0xfffffff0270d1bcc <__start+0x31844>  ; target=0xfffffff0270d1bcc
+0xfffffff0270d1bc8: movk     x11, #0xc8a2, lsl #48
+0xfffffff0270d1bcc: ldr      x13, [x11]
+0xfffffff0270d1bd0: subs     x12, x0, x13
+0xfffffff0270d1bd4: b.lo     0xfffffff0270d1ba8 <__start+0x31820>  ; target=0xfffffff0270d1ba8
+0xfffffff0270d1bd8: ldr      w14, [x11, #0x10]
+0xfffffff0270d1bdc: add      x13, x13, x14, lsl #14
+0xfffffff0270d1be0: cmp      x0, x13
+0xfffffff0270d1be4: b.hs     0xfffffff0270d1ba8 <__start+0x31820>  ; target=0xfffffff0270d1ba8
+0xfffffff0270d1be8: ldr      x8, [x11, #0x8]
+0xfffffff0270d1bec: add      x20, x12, x8
+0xfffffff0270d1bf0: b        0xfffffff0270d1bfc <__start+0x31874>  ; target=0xfffffff0270d1bfc
+0xfffffff0270d1bf4: bl       0xfffffff0270e0018 <__start+0x3fc90>  ; target=0xfffffff0270e0018
+0xfffffff0270d1bf8: mov      x20, x0
+0xfffffff0270d1bfc: add      x8, x20, #0xb38
+0xfffffff0270d1c00: ldrb     w9, [x20, #0xb39]
+0xfffffff0270d1c04: ldrb     w10, [x20, #0xb38]
+0xfffffff0270d1c08: orr      x9, x10, x9, lsl #8
+0xfffffff0270d1c0c: ldrb     w10, [x20, #0xb3b]
+0xfffffff0270d1c10: ldrb     w11, [x20, #0xb3a]
+0xfffffff0270d1c14: lsl      x11, x11, #16
+0xfffffff0270d1c18: orr      x10, x11, x10, lsl #24
+0xfffffff0270d1c1c: orr      x9, x10, x9
+0xfffffff0270d1c20: ldrb     w10, [x20, #0xb3d]
+0xfffffff0270d1c24: ldrb     w11, [x8, #0x4]!
+0xfffffff0270d1c28: orr      w10, w11, w10, lsl #8
+0xfffffff0270d1c2c: ldrb     w11, [x8, #0x3]
+0xfffffff0270d1c30: ldrb     w8, [x8, #0x2]
+0xfffffff0270d1c34: lsl      w8, w8, #16
+0xfffffff0270d1c38: orr      w8, w8, w11, lsl #24
+0xfffffff0270d1c3c: orr      w8, w8, w10
+0xfffffff0270d1c40: orr      x8, x9, x8, lsl #32
+0xfffffff0270d1c44: cbz      x8, 0xfffffff0270d1cd0 <__start+0x31948>  ; target=0xfffffff0270d1cd0
+0xfffffff0270d1c48: mov      x22, #0x0       ; =0
+0xfffffff0270d1c4c: add      x23, x20, #0xb40
+0xfffffff0270d1c50: adrp     x21, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d1c54: add      x21, x21, #0x5f1  ; -> 0xfffffff0270115f1 STR='SPTM Boot Pages'
+0xfffffff0270d1c58: add      x24, x23, x22, lsl #5
+0xfffffff0270d1c5c: eor      x16, x23, x24
+0xfffffff0270d1c60: tst      x16, #0xffc0000000000000
+0xfffffff0270d1c64: b.eq     0xfffffff0270d1c6c <__start+0x318e4>  ; target=0xfffffff0270d1c6c
+0xfffffff0270d1c68: movk     x24, #0xc8a2, lsl #48
+0xfffffff0270d1c6c: add      x0, x24, #0xc
+0xfffffff0270d1c70: mov      x1, x21
+0xfffffff0270d1c74: bl       0xfffffff0270a7608 <__start+0x7280>  ; target=0xfffffff0270a7608
+0xfffffff0270d1c78: cbz      w0, 0xfffffff0270d1cf0 <__start+0x31968>  ; target=0xfffffff0270d1cf0
+0xfffffff0270d1c7c: add      x22, x22, #0x1
+0xfffffff0270d1c80: add      x8, x20, #0xb38
+0xfffffff0270d1c84: ldrb     w9, [x20, #0xb39]
+0xfffffff0270d1c88: ldrb     w10, [x20, #0xb38]
+0xfffffff0270d1c8c: orr      x9, x10, x9, lsl #8
+0xfffffff0270d1c90: ldrb     w10, [x20, #0xb3b]
+0xfffffff0270d1c94: ldrb     w11, [x20, #0xb3a]
+0xfffffff0270d1c98: lsl      x11, x11, #16
+0xfffffff0270d1c9c: orr      x10, x11, x10, lsl #24
+0xfffffff0270d1ca0: orr      x9, x10, x9
+0xfffffff0270d1ca4: ldrb     w10, [x20, #0xb3d]
+0xfffffff0270d1ca8: ldrb     w11, [x8, #0x4]!
+0xfffffff0270d1cac: orr      w10, w11, w10, lsl #8
+0xfffffff0270d1cb0: ldrb     w11, [x8, #0x3]
+0xfffffff0270d1cb4: ldrb     w8, [x8, #0x2]
+0xfffffff0270d1cb8: lsl      w8, w8, #16
+0xfffffff0270d1cbc: orr      w8, w8, w11, lsl #24
+0xfffffff0270d1cc0: orr      w8, w8, w10
+0xfffffff0270d1cc4: orr      x8, x9, x8, lsl #32
+0xfffffff0270d1cc8: cmp      x22, x8
+0xfffffff0270d1ccc: b.lo     0xfffffff0270d1c58 <__start+0x318d0>  ; target=0xfffffff0270d1c58
+0xfffffff0270d1cd0: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d1cd4: add      x8, x8, #0x5f1  ; -> 0xfffffff0270115f1 STR='SPTM Boot Pages'
+0xfffffff0270d1cd8: adrp     x9, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d1cdc: add      x9, x9, #0xa64  ; -> 0xfffffff02700fa64 STR='adjust_core_file_region'
+0xfffffff0270d1ce0: stp      x9, x8, [sp]
+0xfffffff0270d1ce4: adrp     x0, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d1ce8: add      x0, x0, #0xa03  ; -> 0xfffffff02700fa03 STR='%s: core file region not found: %s'
+0xfffffff0270d1cec: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d1cf0: mov      x8, x24
+0xfffffff0270d1cf4: ldrb     w9, [x8, #0x8]!
+0xfffffff0270d1cf8: ldrb     w10, [x8, #0x1]
+0xfffffff0270d1cfc: orr      w9, w9, w10, lsl #8
+0xfffffff0270d1d00: ldrb     w10, [x8, #0x3]
+0xfffffff0270d1d04: ldrb     w8, [x8, #0x2]
+0xfffffff0270d1d08: lsl      w8, w8, #16
+0xfffffff0270d1d0c: orr      w8, w8, w10, lsl #24
+0xfffffff0270d1d10: orr      w8, w8, w9
+0xfffffff0270d1d14: tbnz     w19, #0x1f, 0xfffffff0270d1d38 <__start+0x319b0>  ; target=0x1f
+0xfffffff0270d1d18: adds     w8, w8, w19
+0xfffffff0270d1d1c: b.lo     0xfffffff0270d1d44 <__start+0x319bc>  ; target=0xfffffff0270d1d44
+0xfffffff0270d1d20: adrp     x8, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d1d24: add      x8, x8, #0xa64  ; -> 0xfffffff02700fa64 STR='adjust_core_file_region'
+0xfffffff0270d1d28: stp      x8, x21, [sp]
+0xfffffff0270d1d2c: adrp     x0, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d1d30: add      x0, x0, #0xa3d  ; -> 0xfffffff02700fa3d STR='%s: core file region size overflow: %s'
+0xfffffff0270d1d34: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d1d38: neg      w9, w19
+0xfffffff0270d1d3c: subs     w8, w8, w9
+0xfffffff0270d1d40: b.lo     0xfffffff0270d1db8 <__start+0x31a30>  ; target=0xfffffff0270d1db8
+0xfffffff0270d1d44: strb     w8, [x24, #0x8]!
+0xfffffff0270d1d48: lsr      w9, w8, #24
+0xfffffff0270d1d4c: strb     w9, [x24, #0x3]
+0xfffffff0270d1d50: lsr      w9, w8, #16
+0xfffffff0270d1d54: strb     w9, [x24, #0x2]
+0xfffffff0270d1d58: lsr      w8, w8, #8
+0xfffffff0270d1d5c: strb     w8, [x24, #0x1]
+0xfffffff0270d1d60: ldp      x29, x30, [sp, #0x50]
+0xfffffff0270d1d64: ldp      x20, x19, [sp, #0x40]
+0xfffffff0270d1d68: ldp      x22, x21, [sp, #0x30]
+0xfffffff0270d1d6c: ldp      x24, x23, [sp, #0x20]
+0xfffffff0270d1d70: add      sp, sp, #0x60
+0xfffffff0270d1d74: retab      ; RET

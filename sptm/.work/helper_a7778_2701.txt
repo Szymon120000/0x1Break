@@ -1,0 +1,46 @@
+0xfffffff0270a7778: bti      c
+0xfffffff0270a777c: cmp      x1, x2
+0xfffffff0270a7780: b.hi     0xfffffff0270a7794 <__start+0x740c>  ; target=0xfffffff0270a7794
+0xfffffff0270a7784: eor      x16, x30, x30, lsl #1
+0xfffffff0270a7788: tbz      x16, #0x3e, 0xfffffff0270a7790 <__start+0x7408>  ; target=0x3e
+0xfffffff0270a778c: brk      #0xc471
+0xfffffff0270a7790: b        0xfffffff0270a4f50 <__start+0x4bc8>  ; target=0xfffffff0270a4f50
+0xfffffff0270a7794: pacibsp  
+0xfffffff0270a7798: sub      sp, sp, #0x30
+0xfffffff0270a779c: stp      x29, x30, [sp, #0x20]
+0xfffffff0270a77a0: add      x29, sp, #0x20
+0xfffffff0270a77a4: adrp     x8, 0xfffffff027004000  ; page 0xfffffff027004000
+0xfffffff0270a77a8: add      x8, x8, #0xce6  ; -> 0xfffffff027004ce6 STR='src/libc/strings/bzero.c'
+0xfffffff0270a77ac: mov      w9, #0x2a       ; =42
+0xfffffff0270a77b0: adrp     x10, 0xfffffff027004000  ; page 0xfffffff027004000
+0xfffffff0270a77b4: add      x10, x10, #0xcda  ; -> 0xfffffff027004cda STR='__bzero_chk'
+0xfffffff0270a77b8: bl       0xfffffff0270a77bc <__start+0x7434>  ; target=0xfffffff0270a77bc
+0xfffffff0270a77bc: adrp     x11, 0xfffffff027004000  ; page 0xfffffff027004000
+0xfffffff0270a77c0: add      x11, x11, #0xcc6  ; -> 0xfffffff027004cc6 STR='(len) <= (obj_size)'
+0xfffffff0270a77c4: stp      x8, x9, [sp, #0x10]
+0xfffffff0270a77c8: stp      x11, x10, [sp]
+0xfffffff0270a77cc: adrp     x0, 0xfffffff027004000  ; page 0xfffffff027004000
+0xfffffff0270a77d0: add      x0, x0, #0xb31  ; -> 0xfffffff027004b31
+0xfffffff0270a77d4: eor      x16, x30, x30, lsl #1
+0xfffffff0270a77d8: tbz      x16, #0x3e, 0xfffffff0270a77e0 <__start+0x7458>  ; target=0x3e
+0xfffffff0270a77dc: brk      #0xc471
+0xfffffff0270a77e0: b        0xfffffff0270a58c0 <__start+0x5538>  ; target=0xfffffff0270a58c0
+0xfffffff0270a77e4: pacibsp  
+0xfffffff0270a77e8: stp      x29, x30, [sp, #-0x10]!
+0xfffffff0270a77ec: mov      x29, sp
+0xfffffff0270a77f0: adrp     x0, 0xfffffff027004000  ; page 0xfffffff027004000
+0xfffffff0270a77f4: add      x0, x0, #0xcff  ; -> 0xfffffff027004cff STR='stack check fail'
+0xfffffff0270a77f8: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270a77fc: bti      c
+0xfffffff0270a7800: b        0xfffffff0270a7804 <__start+0x747c>  ; target=0xfffffff0270a7804
+0xfffffff0270a7804: cmp      x9, #0x1, lsl #12 ; =0x1000
+0xfffffff0270a7808: mov      x10, sp
+0xfffffff0270a780c: b.lo     0xfffffff0270a7824 <__start+0x749c>  ; target=0xfffffff0270a7824
+0xfffffff0270a7810: sub      x10, x10, #0x1, lsl #12 ; =0x1000
+0xfffffff0270a7814: ldrb     wzr, [x10]
+0xfffffff0270a7818: sub      x9, x9, #0x1, lsl #12 ; =0x1000
+0xfffffff0270a781c: cmp      x9, #0x1, lsl #12 ; =0x1000
+0xfffffff0270a7820: b.hi     0xfffffff0270a7810 <__start+0x7488>  ; target=0xfffffff0270a7810
+0xfffffff0270a7824: sub      x10, x10, x9
+0xfffffff0270a7828: ldrb     wzr, [x10]
+0xfffffff0270a782c: ret        ; RET

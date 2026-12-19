@@ -1,0 +1,127 @@
+fffffff009657f1c: bti c
+fffffff009657f20: pacibsp
+fffffff009657f24: stp x22, x21, [sp, #-48]!
+fffffff009657f28: stp x20, x19, [sp, #16]
+fffffff009657f2c: stp x29, x30, [sp, #32]
+fffffff009657f30: add x29, sp, #0x20
+fffffff009657f34: mov x19, x0
+fffffff009657f38: ldr x0, [x0, #24]
+fffffff009657f3c: cbz x0, 0xfffffff009658108             ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1ec
+fffffff009657f40: mov x8, #0x0
+fffffff009657f44: add x9, x0, #0x804
+fffffff009657f48: add x10, x0, #0x81c
+fffffff009657f4c: add x11, x0, #0x7ec
+fffffff009657f50: mov w12, #0x6
+fffffff009657f54: mov w13, #0xffffffff
+fffffff009657f58: str w13, [x9, x8, lsl #2]
+fffffff009657f5c: str w13, [x10, x8, lsl #2]
+fffffff009657f60: str wzr, [x11, x8, lsl #2]
+fffffff009657f64: add x8, x8, #0x1
+fffffff009657f68: subs x12, x12, #0x1
+fffffff009657f6c: b.ne 0xfffffff009657f58                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x3c
+fffffff009657f70: bl 0xfffffff009657b2c                  ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2d0
+fffffff009657f74: ldr x16, [x0]
+fffffff009657f78: mov x17, x0
+fffffff009657f7c: movk x17, #0xcda1, lsl #48
+fffffff009657f80: autda x16, x17
+fffffff009657f84: mov x17, #0x118
+fffffff009657f88: add x16, x16, x17
+fffffff009657f8c: ldr x8, [x16]
+fffffff009657f90: adrp x1, 0xfffffff0077a4000            ; page @0xfffffff0077a4000
+fffffff009657f94: add x1, x1, #0x6e7                     ; STR "enable-shim-power-gating" @0xfffffff0077a46e7
+fffffff009657f98: movk x16, #0x37a5, lsl #48
+fffffff009657f9c: blraa x8, x16
+fffffff009657fa0: mov x8, x0
+fffffff009657fa4: cmp x0, #0x0
+fffffff009657fa8: cset w9, ne
+fffffff009657fac: ldr x0, [x19, #24]
+fffffff009657fb0: strb w9, [x0, #2024]
+fffffff009657fb4: cbz x8, 0xfffffff0096580f4             ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1d8
+fffffff009657fb8: bl 0xfffffff009657b2c                  ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2d0
+fffffff009657fbc: ldr x16, [x0]
+fffffff009657fc0: mov x17, x0
+fffffff009657fc4: movk x17, #0xcda1, lsl #48
+fffffff009657fc8: autda x16, x17
+fffffff009657fcc: mov x17, #0x118
+fffffff009657fd0: add x16, x16, x17
+fffffff009657fd4: ldr x8, [x16]
+fffffff009657fd8: adrp x1, 0xfffffff0077a4000            ; page @0xfffffff0077a4000
+fffffff009657fdc: add x1, x1, #0x700                     ; STR "shim-power-gate" @0xfffffff0077a4700
+fffffff009657fe0: movk x16, #0x37a5, lsl #48
+fffffff009657fe4: blraa x8, x16
+fffffff009657fe8: adrp x8, 0xfffffff008090000            ; page @0xfffffff008090000
+fffffff009657fec: ldr x8, [x8, #1240]                    ; MEM @0xfffffff0080904d8 = 0x10000000d8d798
+fffffff009657ff0: ldr x1, [x8]
+fffffff009657ff4: bl 0xfffffff00965f784                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x1e8
+fffffff009657ff8: cbz x0, 0xfffffff00965810c             ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1f0
+fffffff009657ffc: mov x20, x0
+fffffff009658000: ldr x16, [x0]
+fffffff009658004: mov x17, x0
+fffffff009658008: movk x17, #0xcda1, lsl #48
+fffffff00965800c: autda x16, x17
+fffffff009658010: ldr x8, [x16, #160]!
+fffffff009658014: movk x16, #0xbb9b, lsl #48
+fffffff009658018: blraa x8, x16
+fffffff00965801c: cbz w0, 0xfffffff009658110             ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1f4
+fffffff009658020: mov w8, #0xaaab
+fffffff009658024: movk w8, #0xaaaa, lsl #16
+fffffff009658028: mul w8, w0, w8
+fffffff00965802c: ror w8, w8, #2
+fffffff009658030: mov w9, #0x5556
+fffffff009658034: movk w9, #0x1555, lsl #16
+fffffff009658038: cmp w8, w9
+fffffff00965803c: b.cs 0xfffffff009658114                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1f8
+fffffff009658040: mov x22, x20
+fffffff009658044: movk x22, #0xcda1, lsl #48
+fffffff009658048: ldr x16, [x20]
+fffffff00965804c: autda x16, x22
+fffffff009658050: ldr x8, [x16, #160]!
+fffffff009658054: mov x0, x20
+fffffff009658058: movk x16, #0xbb9b, lsl #48
+fffffff00965805c: blraa x8, x16
+fffffff009658060: mov x21, x0
+fffffff009658064: ldr x16, [x20]
+fffffff009658068: autda x16, x22
+fffffff00965806c: ldr x8, [x16, #216]!
+fffffff009658070: mov x0, x20
+fffffff009658074: movk x16, #0xd240, lsl #48
+fffffff009658078: blraa x8, x16
+fffffff00965807c: cmp w21, #0xc
+fffffff009658080: b.cc 0xfffffff0096580f4                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1d8
+fffffff009658084: mov x8, #0x0
+fffffff009658088: mov w9, #0xaaab
+fffffff00965808c: movk w9, #0xaaaa, lsl #16
+fffffff009658090: umull x9, w21, w9
+fffffff009658094: lsr x9, x9, #35
+fffffff009658098: adrp x10, 0xfffffff0077a6000           ; page @0xfffffff0077a6000
+fffffff00965809c: add x10, x10, #0xbd0                   ; DATA __PRELINK_TEXT,__text @0xfffffff0077a6bd0+0x79abd0
+fffffff0096580a0: mov x11, #0x0
+fffffff0096580a4: add x12, x8, x8, lsl #1
+fffffff0096580a8: add x13, x0, x12, lsl #2
+fffffff0096580ac: ldp w14, w12, [x13]
+fffffff0096580b0: ldr w13, [x13, #8]
+fffffff0096580b4: mov w15, #0x81c
+fffffff0096580b8: ldr w16, [x10, x11, lsl #2]
+fffffff0096580bc: cmp w14, w16
+fffffff0096580c0: b.eq 0xfffffff0096580d8                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1bc
+fffffff0096580c4: add x11, x11, #0x1
+fffffff0096580c8: add x15, x15, #0x4
+fffffff0096580cc: cmp x15, #0x834
+fffffff0096580d0: b.eq 0xfffffff009658104                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x1e8
+fffffff0096580d4: b 0xfffffff0096580b8                   ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x19c
+fffffff0096580d8: ldr x11, [x19, #24]
+fffffff0096580dc: add x11, x11, x15
+fffffff0096580e0: stur w12, [x11, #-24]
+fffffff0096580e4: str w13, [x11]
+fffffff0096580e8: add x8, x8, #0x1
+fffffff0096580ec: cmp x8, x9
+fffffff0096580f0: b.ne 0xfffffff0096580a0                ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv+0x184
+fffffff0096580f4: ldp x29, x30, [sp, #32]
+fffffff0096580f8: ldp x20, x19, [sp, #16]
+fffffff0096580fc: ldp x22, x21, [sp], #48
+fffffff009658100: retab
+fffffff009658104: bl 0xfffffff00965dc6c                  ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv.cold.2
+fffffff009658108: bl 0xfffffff00965dd14                  ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv.cold.4+0x38
+fffffff00965810c: bl 0xfffffff00965dcdc                  ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv.cold.4
+fffffff009658110: bl 0xfffffff00965dca4                  ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv.cold.3
+fffffff009658114: bl 0xfffffff00965dc34                  ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv.cold.1

@@ -1,0 +1,433 @@
+GENTER occurrences in ['__PRELINK_TEXT', '__TEXT_EXEC']: 174
+wrappers with selector: 167
+with guard adrp: 171
+with next bl=0xa78fa50: 162
+
+Non-wrapper/odd GENTER sites:
+  start=0xfffffff007a82e55 genter=0xfffffff007a82e75 sel=None n=0 guard=False bl=None sym=None
+  start=0xfffffff00b00011c genter=0xfffffff00b000148 sel=None n=0 guard=True bl=None sym=None
+  start=0xfffffff00b000158 genter=0xfffffff00b000184 sel=None n=0 guard=True bl=None sym=None
+  start=0xfffffff00b000158 genter=0xfffffff00b0001a8 sel=None n=0 guard=True bl=None sym=None
+  start=0xfffffff00b000158 genter=0xfffffff00b0001c8 sel=None n=0 guard=True bl=None sym=None
+  start=0xfffffff00b0001cc genter=0xfffffff00b0001ec sel=None n=0 guard=False bl=None sym=None
+  start=0xfffffff00b0001f0 genter=0xfffffff00b000210 sel=None n=0 guard=False bl=None sym=None
+  start=0xfffffff00b002f5c genter=0xfffffff00b002f70 sel=24 n=1 guard=True bl=None sym=None
+  start=0xfffffff00b002f80 genter=0xfffffff00b002f94 sel=25 n=1 guard=True bl=None sym=None
+  start=0xfffffff00b002fa4 genter=0xfffffff00b002fb8 sel=26 n=1 guard=True bl=None sym=None
+  start=0xfffffff00b002fc8 genter=0xfffffff00b002fdc sel=28 n=1 guard=True bl=None sym=None
+  start=0xfffffff00b002fec genter=0xfffffff00b003000 sel=27 n=1 guard=True bl=0xfffffff00a78f9e4 sym=None
+
+Distinct wrapper selectors: 46
+selector  count  wrapper-start(s)               nearest-symbol
+0x0000   10   0xfffffff00b000b10, 0xfffffff00b00159c, 0xfffffff00b00171c, 0xfffffff00b00199c, 0xfffffff00b001e5c, 0xfffffff00b00225c, 0xfffffff00b00271c, 0xfffffff00b002b9c, 0xfffffff00b002bdc, 0xfffffff00b003010  firehose_buffer_tracepoint_reserve_slow+0xfc4 (genter 0xfffffff00b000b30); firehose_buffer_tracepoint_reserve_slow+0x1a50 (genter 0xfffffff00b0015c0); firehose_buffer_tracepoint_reserve_slow+0x1bd0 (genter 0xfffffff00b001740); firehose_buffer_tracepoint_reserve_slow+0x1e50 (genter 0xfffffff00b0019c0); firehose_buffer_tracepoint_reserve_slow+0x2310 (genter 0xfffffff00b001e80); firehose_buffer_tracepoint_reserve_slow+0x2710 (genter 0xfffffff00b002280); firehose_buffer_tracepoint_reserve_slow+0x2bd0 (genter 0xfffffff00b002740); firehose_buffer_tracepoint_reserve_slow+0x3050 (genter 0xfffffff00b002bc0); firehose_buffer_tracepoint_reserve_slow+0x3090 (genter 0xfffffff00b002c00); firehose_buffer_tracepoint_reserve_slow+0x34c4 (genter 0xfffffff00b003034)
+0x0001   10   0xfffffff00b000b4c, 0xfffffff00b0015dc, 0xfffffff00b00175c, 0xfffffff00b0019dc, 0xfffffff00b001e9c, 0xfffffff00b00229c, 0xfffffff00b00275c, 0xfffffff00b002b1c, 0xfffffff00b002c1c, 0xfffffff00b003050  firehose_buffer_tracepoint_reserve_slow+0x1000 (genter 0xfffffff00b000b6c); firehose_buffer_tracepoint_reserve_slow+0x1a90 (genter 0xfffffff00b001600); firehose_buffer_tracepoint_reserve_slow+0x1c10 (genter 0xfffffff00b001780); firehose_buffer_tracepoint_reserve_slow+0x1e90 (genter 0xfffffff00b001a00); firehose_buffer_tracepoint_reserve_slow+0x2350 (genter 0xfffffff00b001ec0); firehose_buffer_tracepoint_reserve_slow+0x2750 (genter 0xfffffff00b0022c0); firehose_buffer_tracepoint_reserve_slow+0x2c10 (genter 0xfffffff00b002780); firehose_buffer_tracepoint_reserve_slow+0x2fd0 (genter 0xfffffff00b002b40); firehose_buffer_tracepoint_reserve_slow+0x30d0 (genter 0xfffffff00b002c40); firehose_buffer_tracepoint_reserve_slow+0x3504 (genter 0xfffffff00b003074)
+0x0002   10   0xfffffff00b000b88, 0xfffffff00b00161c, 0xfffffff00b00179c, 0xfffffff00b001a1c, 0xfffffff00b001edc, 0xfffffff00b0022dc, 0xfffffff00b00279c, 0xfffffff00b002b5c, 0xfffffff00b002c5c, 0xfffffff00b003090  firehose_buffer_tracepoint_reserve_slow+0x103c (genter 0xfffffff00b000ba8); firehose_buffer_tracepoint_reserve_slow+0x1ad0 (genter 0xfffffff00b001640); firehose_buffer_tracepoint_reserve_slow+0x1c50 (genter 0xfffffff00b0017c0); firehose_buffer_tracepoint_reserve_slow+0x1ed0 (genter 0xfffffff00b001a40); firehose_buffer_tracepoint_reserve_slow+0x2390 (genter 0xfffffff00b001f00); firehose_buffer_tracepoint_reserve_slow+0x2790 (genter 0xfffffff00b002300); firehose_buffer_tracepoint_reserve_slow+0x2c50 (genter 0xfffffff00b0027c0); firehose_buffer_tracepoint_reserve_slow+0x3010 (genter 0xfffffff00b002b80); firehose_buffer_tracepoint_reserve_slow+0x3110 (genter 0xfffffff00b002c80); firehose_buffer_tracepoint_reserve_slow+0x3544 (genter 0xfffffff00b0030b4)
+0x0003    9   0xfffffff00b000bc4, 0xfffffff00b00165c, 0xfffffff00b0017dc, 0xfffffff00b001a5c, 0xfffffff00b001f1c, 0xfffffff00b00231c, 0xfffffff00b0027dc, 0xfffffff00b002c9c, 0xfffffff00b0030d0  firehose_buffer_tracepoint_reserve_slow+0x1078 (genter 0xfffffff00b000be4); firehose_buffer_tracepoint_reserve_slow+0x1b10 (genter 0xfffffff00b001680); firehose_buffer_tracepoint_reserve_slow+0x1c90 (genter 0xfffffff00b001800); firehose_buffer_tracepoint_reserve_slow+0x1f10 (genter 0xfffffff00b001a80); firehose_buffer_tracepoint_reserve_slow+0x23d0 (genter 0xfffffff00b001f40); firehose_buffer_tracepoint_reserve_slow+0x27d0 (genter 0xfffffff00b002340); firehose_buffer_tracepoint_reserve_slow+0x2c90 (genter 0xfffffff00b002800); firehose_buffer_tracepoint_reserve_slow+0x3150 (genter 0xfffffff00b002cc0); firehose_buffer_tracepoint_reserve_slow+0x3584 (genter 0xfffffff00b0030f4)
+0x0004    9   0xfffffff00b000c00, 0xfffffff00b00169c, 0xfffffff00b00181c, 0xfffffff00b001a9c, 0xfffffff00b001f5c, 0xfffffff00b00235c, 0xfffffff00b00281c, 0xfffffff00b002cdc, 0xfffffff00b003110  firehose_buffer_tracepoint_reserve_slow+0x10b4 (genter 0xfffffff00b000c20); firehose_buffer_tracepoint_reserve_slow+0x1b50 (genter 0xfffffff00b0016c0); firehose_buffer_tracepoint_reserve_slow+0x1cd0 (genter 0xfffffff00b001840); firehose_buffer_tracepoint_reserve_slow+0x1f50 (genter 0xfffffff00b001ac0); firehose_buffer_tracepoint_reserve_slow+0x2410 (genter 0xfffffff00b001f80); firehose_buffer_tracepoint_reserve_slow+0x2810 (genter 0xfffffff00b002380); firehose_buffer_tracepoint_reserve_slow+0x2cd0 (genter 0xfffffff00b002840); firehose_buffer_tracepoint_reserve_slow+0x3190 (genter 0xfffffff00b002d00); firehose_buffer_tracepoint_reserve_slow+0x35c4 (genter 0xfffffff00b003134)
+0x0005    9   0xfffffff00b000c3c, 0xfffffff00b0016dc, 0xfffffff00b00185c, 0xfffffff00b001adc, 0xfffffff00b001f9c, 0xfffffff00b00239c, 0xfffffff00b00285c, 0xfffffff00b002d1c, 0xfffffff00b003150  firehose_buffer_tracepoint_reserve_slow+0x10f0 (genter 0xfffffff00b000c5c); firehose_buffer_tracepoint_reserve_slow+0x1b90 (genter 0xfffffff00b001700); firehose_buffer_tracepoint_reserve_slow+0x1d10 (genter 0xfffffff00b001880); firehose_buffer_tracepoint_reserve_slow+0x1f90 (genter 0xfffffff00b001b00); firehose_buffer_tracepoint_reserve_slow+0x2450 (genter 0xfffffff00b001fc0); firehose_buffer_tracepoint_reserve_slow+0x2850 (genter 0xfffffff00b0023c0); firehose_buffer_tracepoint_reserve_slow+0x2d10 (genter 0xfffffff00b002880); firehose_buffer_tracepoint_reserve_slow+0x31d0 (genter 0xfffffff00b002d40); firehose_buffer_tracepoint_reserve_slow+0x3604 (genter 0xfffffff00b003174)
+0x0006    8   0xfffffff00b000c78, 0xfffffff00b00189c, 0xfffffff00b001b1c, 0xfffffff00b001fdc, 0xfffffff00b0023dc, 0xfffffff00b00289c, 0xfffffff00b002d5c, 0xfffffff00b003190  firehose_buffer_tracepoint_reserve_slow+0x112c (genter 0xfffffff00b000c98); firehose_buffer_tracepoint_reserve_slow+0x1d50 (genter 0xfffffff00b0018c0); firehose_buffer_tracepoint_reserve_slow+0x1fd0 (genter 0xfffffff00b001b40); firehose_buffer_tracepoint_reserve_slow+0x2490 (genter 0xfffffff00b002000); firehose_buffer_tracepoint_reserve_slow+0x2890 (genter 0xfffffff00b002400); firehose_buffer_tracepoint_reserve_slow+0x2d50 (genter 0xfffffff00b0028c0); firehose_buffer_tracepoint_reserve_slow+0x3210 (genter 0xfffffff00b002d80); firehose_buffer_tracepoint_reserve_slow+0x3644 (genter 0xfffffff00b0031b4)
+0x0007    8   0xfffffff00b000cb4, 0xfffffff00b0018dc, 0xfffffff00b001b5c, 0xfffffff00b00201c, 0xfffffff00b00241c, 0xfffffff00b0028dc, 0xfffffff00b002d9c, 0xfffffff00b0031d0  firehose_buffer_tracepoint_reserve_slow+0x1168 (genter 0xfffffff00b000cd4); firehose_buffer_tracepoint_reserve_slow+0x1d90 (genter 0xfffffff00b001900); firehose_buffer_tracepoint_reserve_slow+0x2010 (genter 0xfffffff00b001b80); firehose_buffer_tracepoint_reserve_slow+0x24d0 (genter 0xfffffff00b002040); firehose_buffer_tracepoint_reserve_slow+0x28d0 (genter 0xfffffff00b002440); firehose_buffer_tracepoint_reserve_slow+0x2d90 (genter 0xfffffff00b002900); firehose_buffer_tracepoint_reserve_slow+0x3250 (genter 0xfffffff00b002dc0); firehose_buffer_tracepoint_reserve_slow+0x3684 (genter 0xfffffff00b0031f4)
+0x0008    8   0xfffffff00b000cf0, 0xfffffff00b00191c, 0xfffffff00b001b9c, 0xfffffff00b00205c, 0xfffffff00b00245c, 0xfffffff00b00291c, 0xfffffff00b002ddc, 0xfffffff00b003210  firehose_buffer_tracepoint_reserve_slow+0x11a4 (genter 0xfffffff00b000d10); firehose_buffer_tracepoint_reserve_slow+0x1dd0 (genter 0xfffffff00b001940); firehose_buffer_tracepoint_reserve_slow+0x2050 (genter 0xfffffff00b001bc0); firehose_buffer_tracepoint_reserve_slow+0x2510 (genter 0xfffffff00b002080); firehose_buffer_tracepoint_reserve_slow+0x2910 (genter 0xfffffff00b002480); firehose_buffer_tracepoint_reserve_slow+0x2dd0 (genter 0xfffffff00b002940); firehose_buffer_tracepoint_reserve_slow+0x3290 (genter 0xfffffff00b002e00); firehose_buffer_tracepoint_reserve_slow+0x36c4 (genter 0xfffffff00b003234)
+0x0009    8   0xfffffff00b000d2c, 0xfffffff00b00195c, 0xfffffff00b001bdc, 0xfffffff00b00209c, 0xfffffff00b00249c, 0xfffffff00b00295c, 0xfffffff00b002e1c, 0xfffffff00b003250  firehose_buffer_tracepoint_reserve_slow+0x11e0 (genter 0xfffffff00b000d4c); firehose_buffer_tracepoint_reserve_slow+0x1e10 (genter 0xfffffff00b001980); firehose_buffer_tracepoint_reserve_slow+0x2090 (genter 0xfffffff00b001c00); firehose_buffer_tracepoint_reserve_slow+0x2550 (genter 0xfffffff00b0020c0); firehose_buffer_tracepoint_reserve_slow+0x2950 (genter 0xfffffff00b0024c0); firehose_buffer_tracepoint_reserve_slow+0x2e10 (genter 0xfffffff00b002980); firehose_buffer_tracepoint_reserve_slow+0x32d0 (genter 0xfffffff00b002e40); firehose_buffer_tracepoint_reserve_slow+0x3704 (genter 0xfffffff00b003274)
+0x000a    7   0xfffffff00b000da4, 0xfffffff00b001c1c, 0xfffffff00b0020dc, 0xfffffff00b0024dc, 0xfffffff00b00299c, 0xfffffff00b002e5c, 0xfffffff00b003290  firehose_buffer_tracepoint_reserve_slow+0x1258 (genter 0xfffffff00b000dc4); firehose_buffer_tracepoint_reserve_slow+0x20d0 (genter 0xfffffff00b001c40); firehose_buffer_tracepoint_reserve_slow+0x2590 (genter 0xfffffff00b002100); firehose_buffer_tracepoint_reserve_slow+0x2990 (genter 0xfffffff00b002500); firehose_buffer_tracepoint_reserve_slow+0x2e50 (genter 0xfffffff00b0029c0); firehose_buffer_tracepoint_reserve_slow+0x3310 (genter 0xfffffff00b002e80); firehose_buffer_tracepoint_reserve_slow+0x3744 (genter 0xfffffff00b0032b4)
+0x000b    7   0xfffffff00b000de0, 0xfffffff00b001c5c, 0xfffffff00b00211c, 0xfffffff00b00251c, 0xfffffff00b0029dc, 0xfffffff00b002e9c, 0xfffffff00b0032d0  firehose_buffer_tracepoint_reserve_slow+0x1294 (genter 0xfffffff00b000e00); firehose_buffer_tracepoint_reserve_slow+0x2110 (genter 0xfffffff00b001c80); firehose_buffer_tracepoint_reserve_slow+0x25d0 (genter 0xfffffff00b002140); firehose_buffer_tracepoint_reserve_slow+0x29d0 (genter 0xfffffff00b002540); firehose_buffer_tracepoint_reserve_slow+0x2e90 (genter 0xfffffff00b002a00); firehose_buffer_tracepoint_reserve_slow+0x3350 (genter 0xfffffff00b002ec0); firehose_buffer_tracepoint_reserve_slow+0x3784 (genter 0xfffffff00b0032f4)
+0x000c    7   0xfffffff00b000e1c, 0xfffffff00b001c9c, 0xfffffff00b0021dc, 0xfffffff00b00255c, 0xfffffff00b002a9c, 0xfffffff00b002edc, 0xfffffff00b003310  firehose_buffer_tracepoint_reserve_slow+0x12d0 (genter 0xfffffff00b000e3c); firehose_buffer_tracepoint_reserve_slow+0x2150 (genter 0xfffffff00b001cc0); firehose_buffer_tracepoint_reserve_slow+0x2690 (genter 0xfffffff00b002200); firehose_buffer_tracepoint_reserve_slow+0x2a10 (genter 0xfffffff00b002580); firehose_buffer_tracepoint_reserve_slow+0x2f50 (genter 0xfffffff00b002ac0); firehose_buffer_tracepoint_reserve_slow+0x3390 (genter 0xfffffff00b002f00); firehose_buffer_tracepoint_reserve_slow+0x37c4 (genter 0xfffffff00b003334)
+0x000d    6   0xfffffff00b000e58, 0xfffffff00b001cdc, 0xfffffff00b00221c, 0xfffffff00b00259c, 0xfffffff00b002adc, 0xfffffff00b002f1c  firehose_buffer_tracepoint_reserve_slow+0x130c (genter 0xfffffff00b000e78); firehose_buffer_tracepoint_reserve_slow+0x2190 (genter 0xfffffff00b001d00); firehose_buffer_tracepoint_reserve_slow+0x26d0 (genter 0xfffffff00b002240); firehose_buffer_tracepoint_reserve_slow+0x2a50 (genter 0xfffffff00b0025c0); firehose_buffer_tracepoint_reserve_slow+0x2f90 (genter 0xfffffff00b002b00); firehose_buffer_tracepoint_reserve_slow+0x33d0 (genter 0xfffffff00b002f40)
+0x000e    5   0xfffffff00b000e94, 0xfffffff00b001d1c, 0xfffffff00b00215c, 0xfffffff00b0025dc, 0xfffffff00b002a1c  firehose_buffer_tracepoint_reserve_slow+0x1348 (genter 0xfffffff00b000eb4); firehose_buffer_tracepoint_reserve_slow+0x21d0 (genter 0xfffffff00b001d40); firehose_buffer_tracepoint_reserve_slow+0x2610 (genter 0xfffffff00b002180); firehose_buffer_tracepoint_reserve_slow+0x2a90 (genter 0xfffffff00b002600); firehose_buffer_tracepoint_reserve_slow+0x2ed0 (genter 0xfffffff00b002a40)
+0x000f    5   0xfffffff00b000f0c, 0xfffffff00b001d5c, 0xfffffff00b00219c, 0xfffffff00b00261c, 0xfffffff00b002a5c  firehose_buffer_tracepoint_reserve_slow+0x13c0 (genter 0xfffffff00b000f2c); firehose_buffer_tracepoint_reserve_slow+0x2210 (genter 0xfffffff00b001d80); firehose_buffer_tracepoint_reserve_slow+0x2650 (genter 0xfffffff00b0021c0); firehose_buffer_tracepoint_reserve_slow+0x2ad0 (genter 0xfffffff00b002640); firehose_buffer_tracepoint_reserve_slow+0x2f10 (genter 0xfffffff00b002a80)
+0x0010    3   0xfffffff00b0010ec, 0xfffffff00b001d9c, 0xfffffff00b00265c  firehose_buffer_tracepoint_reserve_slow+0x15a0 (genter 0xfffffff00b00110c); firehose_buffer_tracepoint_reserve_slow+0x2250 (genter 0xfffffff00b001dc0); firehose_buffer_tracepoint_reserve_slow+0x2b10 (genter 0xfffffff00b002680)
+0x0011    3   0xfffffff00b001128, 0xfffffff00b001ddc, 0xfffffff00b00269c  firehose_buffer_tracepoint_reserve_slow+0x15dc (genter 0xfffffff00b001148); firehose_buffer_tracepoint_reserve_slow+0x2290 (genter 0xfffffff00b001e00); firehose_buffer_tracepoint_reserve_slow+0x2b50 (genter 0xfffffff00b0026c0)
+0x0012    3   0xfffffff00b001164, 0xfffffff00b001e1c, 0xfffffff00b0026dc  firehose_buffer_tracepoint_reserve_slow+0x1618 (genter 0xfffffff00b001184); firehose_buffer_tracepoint_reserve_slow+0x22d0 (genter 0xfffffff00b001e40); firehose_buffer_tracepoint_reserve_slow+0x2b90 (genter 0xfffffff00b002700)
+0x0013    1   0xfffffff00b0011a0                            firehose_buffer_tracepoint_reserve_slow+0x1654 (genter 0xfffffff00b0011c0)
+0x0014    1   0xfffffff00b000ed0                            firehose_buffer_tracepoint_reserve_slow+0x1384 (genter 0xfffffff00b000ef0)
+0x0015    1   0xfffffff00b001218                            firehose_buffer_tracepoint_reserve_slow+0x16cc (genter 0xfffffff00b001238)
+0x0016    1   0xfffffff00b001308                            firehose_buffer_tracepoint_reserve_slow+0x17bc (genter 0xfffffff00b001328)
+0x0017    1   0xfffffff00b001344                            firehose_buffer_tracepoint_reserve_slow+0x17f8 (genter 0xfffffff00b001364)
+0x001d    1   0xfffffff00b0014ac                            firehose_buffer_tracepoint_reserve_slow+0x1960 (genter 0xfffffff00b0014cc)
+0x001e    1   0xfffffff00b0014e8                            firehose_buffer_tracepoint_reserve_slow+0x199c (genter 0xfffffff00b001508)
+0x001f    1   0xfffffff00b001524                            firehose_buffer_tracepoint_reserve_slow+0x19d8 (genter 0xfffffff00b001544)
+0x0020    1   0xfffffff00b001560                            firehose_buffer_tracepoint_reserve_slow+0x1a14 (genter 0xfffffff00b001580)
+0x0021    1   0xfffffff00b001254                            firehose_buffer_tracepoint_reserve_slow+0x1708 (genter 0xfffffff00b001274)
+0x0022    1   0xfffffff00b003350                            firehose_buffer_tracepoint_reserve_slow+0x3804 (genter 0xfffffff00b003370)
+0x0023    1   0xfffffff00b001290                            firehose_buffer_tracepoint_reserve_slow+0x1744 (genter 0xfffffff00b0012b0)
+0x0024    1   0xfffffff00b0012cc                            firehose_buffer_tracepoint_reserve_slow+0x1780 (genter 0xfffffff00b0012ec)
+0x0025    1   0xfffffff00b0013bc                            firehose_buffer_tracepoint_reserve_slow+0x1870 (genter 0xfffffff00b0013dc)
+0x0026    1   0xfffffff00b000f48                            firehose_buffer_tracepoint_reserve_slow+0x13fc (genter 0xfffffff00b000f68)
+0x0027    1   0xfffffff00b000d68                            firehose_buffer_tracepoint_reserve_slow+0x121c (genter 0xfffffff00b000d88)
+0x0028    1   0xfffffff00b0013f8                            firehose_buffer_tracepoint_reserve_slow+0x18ac (genter 0xfffffff00b001418)
+0x0029    1   0xfffffff00b000f84                            firehose_buffer_tracepoint_reserve_slow+0x1438 (genter 0xfffffff00b000fa4)
+0x002a    1   0xfffffff00b000fc0                            firehose_buffer_tracepoint_reserve_slow+0x1474 (genter 0xfffffff00b000fe0)
+0x002b    1   0xfffffff00b001434                            firehose_buffer_tracepoint_reserve_slow+0x18e8 (genter 0xfffffff00b001454)
+0x002c    1   0xfffffff00b001470                            firehose_buffer_tracepoint_reserve_slow+0x1924 (genter 0xfffffff00b001490)
+0x002d    1   0xfffffff00b000ffc                            firehose_buffer_tracepoint_reserve_slow+0x14b0 (genter 0xfffffff00b00101c)
+0x002e    1   0xfffffff00b001038                            firehose_buffer_tracepoint_reserve_slow+0x14ec (genter 0xfffffff00b001058)
+0x002f    1   0xfffffff00b0010b0                            firehose_buffer_tracepoint_reserve_slow+0x1564 (genter 0xfffffff00b0010d0)
+0x0030    1   0xfffffff00b001074                            firehose_buffer_tracepoint_reserve_slow+0x1528 (genter 0xfffffff00b001094)
+0x0031    1   0xfffffff00b001380                            firehose_buffer_tracepoint_reserve_slow+0x1834 (genter 0xfffffff00b0013a0)
+0x0032    1   0xfffffff00b0011dc                            firehose_buffer_tracepoint_reserve_slow+0x1690 (genter 0xfffffff00b0011fc)
+
+Direct call sites (bl) into wrappers (in __TEXT_EXEC + __PRELINK_TEXT):
+sel 0x0000 wrapper 0xfffffff00b000b10 calls=1
+    from 0xfffffff00a953650 set_invalidate_hmac_function+0x88
+sel 0x0000 wrapper 0xfffffff00b00159c calls=0
+sel 0x0000 wrapper 0xfffffff00b00171c calls=1
+    from 0xfffffff00a96dfd4 sart_init+0x3a8
+sel 0x0000 wrapper 0xfffffff00b00199c calls=1
+    from 0xfffffff00a9668f4 t8110dart_map+0xf98
+sel 0x0000 wrapper 0xfffffff00b001e5c calls=2
+    from 0xfffffff00a96a1b0 t6000dart_map+0xe5c
+    from 0xfffffff00a96a27c t6000dart_map+0xf28
+sel 0x0000 wrapper 0xfffffff00b00225c calls=0
+sel 0x0000 wrapper 0xfffffff00b00271c calls=1
+    from 0xfffffff00a96ca24 t8020dart_map+0xd4c
+sel 0x0000 wrapper 0xfffffff00b002b9c calls=1
+    from 0xfffffff00a96d8d0 t8020dart_init+0xd80
+sel 0x0000 wrapper 0xfffffff00b002bdc calls=1
+    from 0xfffffff00a964310 uat_init+0xfc
+sel 0x0000 wrapper 0xfffffff00b003010 calls=0
+sel 0x0001 wrapper 0xfffffff00b000b4c calls=28
+    from 0xfffffff00a930b10 pmap_expand+0x530
+    from 0xfffffff00a930d40 pmap_expand+0x760
+    from 0xfffffff00a930d54 pmap_expand+0x774
+    from 0xfffffff00a930dbc pmap_expand+0x7dc
+    from 0xfffffff00a930dd0 pmap_expand+0x7f0
+    from 0xfffffff00a931684 pvh_lock_nopreempt+0x568
+    from 0xfffffff00a9316d4 pvh_lock_nopreempt+0x5b8
+    from 0xfffffff00a9332f8 pmap_page_protect_options_internal+0xc94
+    from 0xfffffff00a933cf8 pmap_tt_deallocate+0xe0
+    from 0xfffffff00a934b70 pmap_bootstrap+0x42c
+    from 0xfffffff00a934b8c pmap_bootstrap+0x448
+    from 0xfffffff00a934ba8 pmap_bootstrap+0x464
+    from 0xfffffff00a934eec pmap_bootstrap+0x7a8
+    from 0xfffffff00a935684 pmap_create_options_internal+0x5e4
+    from 0xfffffff00a9356c4 pmap_create_options_internal+0x624
+    from 0xfffffff00a935a40 pmap_create_options_internal+0x9a0
+    from 0xfffffff00a936108 pmap_destroy_internal+0x5c4
+    from 0xfffffff00a941fd4 pmap_alloc_iommu_page+0x344
+    from 0xfffffff00a94223c pmap_free_iommu_page+0x1d8
+    from 0xfffffff00a9428f0 pmap_txm_set_addr_space+0x304
+    from 0xfffffff00a942958 pmap_txm_set_addr_space+0x36c
+    from 0xfffffff00a942adc pmap_txm_allocate_page+0x11c
+    from 0xfffffff00a945a64 pmap_recycle_page+0xfc
+    from 0xfffffff00a955480 ml_processor_register+0x690
+    from 0xfffffff00a9556e0 ml_processor_register+0x8f0
+    from 0xfffffff00a978650 mmap_jitbox_region+0x368
+    from 0xfffffff00a9786d0 mmap_jitbox_region+0x3e8
+    from 0xfffffff00a9787ac apt_free_va_buffer+0x70
+sel 0x0001 wrapper 0xfffffff00b0015dc calls=0
+sel 0x0001 wrapper 0xfffffff00b00175c calls=1
+    from 0xfffffff00a96df24 sart_init+0x2f8
+sel 0x0001 wrapper 0xfffffff00b0019dc calls=3
+    from 0xfffffff00a9650e0 t8110dart_iovmfree+0x2c0
+    from 0xfffffff00a96517c t8110dart_iovmfree+0x35c
+    from 0xfffffff00a965220 t8110dart_iovmfree+0x400
+sel 0x0001 wrapper 0xfffffff00b001e9c calls=2
+    from 0xfffffff00a9689fc t6000dart_iovmfree+0x1a4
+    from 0xfffffff00a968a6c t6000dart_iovmfree+0x214
+sel 0x0001 wrapper 0xfffffff00b00229c calls=0
+sel 0x0001 wrapper 0xfffffff00b00275c calls=2
+    from 0xfffffff00a96b610 t8020dart_iovmfree+0x230
+    from 0xfffffff00a96b68c t8020dart_iovmfree+0x2ac
+sel 0x0001 wrapper 0xfffffff00b002b1c calls=1
+    from 0xfffffff00a96db80 sart_map+0x90
+sel 0x0001 wrapper 0xfffffff00b002c1c calls=1
+    from 0xfffffff00a962bb8 uat_ioctl+0x514
+sel 0x0001 wrapper 0xfffffff00b003050 calls=0
+sel 0x0002 wrapper 0xfffffff00b000b88 calls=9
+    from 0xfffffff00a931560 pvh_lock_nopreempt+0x444
+    from 0xfffffff00a9340fc pmap_map_bd_with_options+0x1c8
+    from 0xfffffff00a934558 pmap_map_high_window_bd+0x388
+    from 0xfffffff00a934fa0 pmap_bootstrap+0x85c
+    from 0xfffffff00a934fc0 pmap_bootstrap+0x87c
+    from 0xfffffff00a934fec pmap_bootstrap+0x8a8
+    from 0xfffffff00a93c2e8 phys_attribute_clear_range_internal+0x1c20
+    from 0xfffffff00a93c674 pmap_map_cpu_windows_copy_internal+0x350
+    from 0xfffffff00a948b68 arm_init_idle_cpu+0x9d8
+sel 0x0002 wrapper 0xfffffff00b00161c calls=0
+sel 0x0002 wrapper 0xfffffff00b00179c calls=1
+    from 0xfffffff00a96df78 sart_init+0x34c
+sel 0x0002 wrapper 0xfffffff00b001a1c calls=3
+    from 0xfffffff00a966224 t8110dart_map+0x8c8
+    from 0xfffffff00a9662d4 t8110dart_map+0x978
+    from 0xfffffff00a9663f8 t8110dart_map+0xa9c
+sel 0x0002 wrapper 0xfffffff00b001edc calls=3
+    from 0xfffffff00a969b64 t6000dart_map+0x810
+    from 0xfffffff00a969c14 t6000dart_map+0x8c0
+    from 0xfffffff00a969cf4 t6000dart_map+0x9a0
+sel 0x0002 wrapper 0xfffffff00b0022dc calls=0
+sel 0x0002 wrapper 0xfffffff00b00279c calls=3
+    from 0xfffffff00a96c424 t8020dart_map+0x74c
+    from 0xfffffff00a96c4b8 t8020dart_map+0x7e0
+    from 0xfffffff00a96c538 t8020dart_map+0x860
+sel 0x0002 wrapper 0xfffffff00b002b5c calls=1
+    from 0xfffffff00a96d9f0 sart_unmap+0xa4
+sel 0x0002 wrapper 0xfffffff00b002c5c calls=2
+    from 0xfffffff00a963c08 uat_get_ptep+0x180
+    from 0xfffffff00a963ca4 uat_get_ptep+0x21c
+sel 0x0002 wrapper 0xfffffff00b003090 calls=0
+sel 0x0003 wrapper 0xfffffff00b000bc4 calls=3
+    from 0xfffffff00a930c54 pmap_expand+0x674
+    from 0xfffffff00a934f34 pmap_bootstrap+0x7f0
+    from 0xfffffff00a93ffc4 pmap_insert_commpage_internal+0x1f0
+sel 0x0003 wrapper 0xfffffff00b00165c calls=0
+sel 0x0003 wrapper 0xfffffff00b0017dc calls=1
+    from 0xfffffff00a96e140 nvme_init+0xb0
+sel 0x0003 wrapper 0xfffffff00b001a5c calls=2
+    from 0xfffffff00a965784 t8110dart_unmap+0x3dc
+    from 0xfffffff00a965858 t8110dart_unmap+0x4b0
+sel 0x0003 wrapper 0xfffffff00b001f1c calls=2
+    from 0xfffffff00a968f34 t6000dart_unmap+0x37c
+    from 0xfffffff00a968fe8 t6000dart_unmap+0x430
+sel 0x0003 wrapper 0xfffffff00b00231c calls=0
+sel 0x0003 wrapper 0xfffffff00b0027dc calls=2
+    from 0xfffffff00a96ba8c t8020dart_unmap+0x2d0
+    from 0xfffffff00a96bb80 t8020dart_unmap+0x3c4
+sel 0x0003 wrapper 0xfffffff00b002c9c calls=2
+    from 0xfffffff00a9639dc uat_ioctl+0x1338
+    from 0xfffffff00a963a20 uat_ioctl+0x137c
+sel 0x0003 wrapper 0xfffffff00b0030d0 calls=0
+sel 0x0004 wrapper 0xfffffff00b000c00 calls=3
+    from 0xfffffff00a935038 pmap_bootstrap+0x8f4
+    from 0xfffffff00a935e6c pmap_destroy_internal+0x328
+    from 0xfffffff00a936644 pmap_tte_deallocate+0xd4
+sel 0x0004 wrapper 0xfffffff00b00169c calls=0
+sel 0x0004 wrapper 0xfffffff00b00181c calls=1
+    from 0xfffffff00a96e040 sart_init+0x414
+sel 0x0004 wrapper 0xfffffff00b001a9c calls=1
+    from 0xfffffff00a964a6c t8110dart_ioctl+0x278
+sel 0x0004 wrapper 0xfffffff00b001f5c calls=1
+    from 0xfffffff00a968600 t8110dart_init+0x190c
+sel 0x0004 wrapper 0xfffffff00b00235c calls=0
+sel 0x0004 wrapper 0xfffffff00b00281c calls=1
+    from 0xfffffff00a96b0a0 t6000dart_init+0xd7c
+sel 0x0004 wrapper 0xfffffff00b002cdc calls=1
+    from 0xfffffff00a964180 uat_get_ptep+0x6f8
+sel 0x0004 wrapper 0xfffffff00b003110 calls=0
+sel 0x0005 wrapper 0xfffffff00b000c3c calls=11
+    from 0xfffffff00a937c74 pmap_protect_options_internal+0x364
+    from 0xfffffff00a937ea4 pmap_protect_options_internal+0x594
+    from 0xfffffff00a9383dc pmap_change_wiring_internal+0x180
+    from 0xfffffff00a93a064 arm_force_fast_fault_with_flush_range+0x12e0
+    from 0xfffffff00a93abe4 phys_attribute_clear_range_internal+0x51c
+    from 0xfffffff00a93accc phys_attribute_clear_range_internal+0x604
+    from 0xfffffff00a93af5c phys_attribute_clear_range_internal+0x894
+    from 0xfffffff00a93b0fc phys_attribute_clear_range_internal+0xa34
+    from 0xfffffff00a93b318 phys_attribute_clear_range_internal+0xc50
+    from 0xfffffff00a93dd38 pmap_unnest_options_internal+0x3d0
+    from 0xfffffff00a93de50 pmap_unnest_options_internal+0x4e8
+sel 0x0005 wrapper 0xfffffff00b0016dc calls=0
+sel 0x0005 wrapper 0xfffffff00b00185c calls=1
+    from 0xfffffff00a96e00c sart_init+0x3e0
+sel 0x0005 wrapper 0xfffffff00b001adc calls=1
+    from 0xfffffff00a96499c t8110dart_ioctl+0x1a8
+sel 0x0005 wrapper 0xfffffff00b001f9c calls=1
+    from 0xfffffff00a968524 t8110dart_init+0x1830
+sel 0x0005 wrapper 0xfffffff00b00239c calls=0
+sel 0x0005 wrapper 0xfffffff00b00285c calls=1
+    from 0xfffffff00a96afa8 t6000dart_init+0xc84
+sel 0x0005 wrapper 0xfffffff00b002d1c calls=1
+    from 0xfffffff00a964198 uat_get_ptep+0x710
+sel 0x0005 wrapper 0xfffffff00b003150 calls=0
+sel 0x0006 wrapper 0xfffffff00b000c78 calls=5
+    from 0xfffffff00a932fb0 pmap_page_protect_options_internal+0x94c
+    from 0xfffffff00a933060 pmap_page_protect_options_internal+0x9fc
+    from 0xfffffff00a939b18 arm_force_fast_fault_with_flush_range+0xd94
+    from 0xfffffff00a939dac arm_force_fast_fault_with_flush_range+0x1028
+    from 0xfffffff00a93a5b0 arm_force_fast_fault_with_flush_range+0x182c
+sel 0x0006 wrapper 0xfffffff00b00189c calls=1
+    from 0xfffffff00a96e024 sart_init+0x3f8
+sel 0x0006 wrapper 0xfffffff00b001b1c calls=1
+    from 0xfffffff00a964a28 t8110dart_ioctl+0x234
+sel 0x0006 wrapper 0xfffffff00b001fdc calls=1
+    from 0xfffffff00a96868c t8110dart_init+0x1998
+sel 0x0006 wrapper 0xfffffff00b0023dc calls=0
+sel 0x0006 wrapper 0xfffffff00b00289c calls=1
+    from 0xfffffff00a96b2b4 t6000dart_init+0xf90
+sel 0x0006 wrapper 0xfffffff00b002d5c calls=1
+    from 0xfffffff00a962b7c uat_ioctl+0x4d8
+sel 0x0006 wrapper 0xfffffff00b003190 calls=0
+sel 0x0007 wrapper 0xfffffff00b000cb4 calls=4
+    from 0xfffffff00a931b28 pmap_remove_range_options+0x294
+    from 0xfffffff00a93c754 pmap_unmap_cpu_windows_copy+0x58
+    from 0xfffffff00a93c818 pmap_unmap_cpu_windows_copy+0x11c
+    from 0xfffffff00a948c7c arm_init_idle_cpu+0xaec
+sel 0x0007 wrapper 0xfffffff00b0018dc calls=1
+    from 0xfffffff00a96e018 sart_init+0x3ec
+sel 0x0007 wrapper 0xfffffff00b001b5c calls=1
+    from 0xfffffff00a964c18 t8110dart_ioctl+0x424
+sel 0x0007 wrapper 0xfffffff00b00201c calls=1
+    from 0xfffffff00a9686e4 t8110dart_init+0x19f0
+sel 0x0007 wrapper 0xfffffff00b00241c calls=0
+sel 0x0007 wrapper 0xfffffff00b0028dc calls=1
+    from 0xfffffff00a96b1f4 t6000dart_init+0xed0
+sel 0x0007 wrapper 0xfffffff00b002d9c calls=1
+    from 0xfffffff00a962b8c uat_ioctl+0x4e8
+sel 0x0007 wrapper 0xfffffff00b0031d0 calls=0
+sel 0x0008 wrapper 0xfffffff00b000cf0 calls=1
+    from 0xfffffff00a933754 pmap_disjoint_unmap+0x7c
+sel 0x0008 wrapper 0xfffffff00b00191c calls=1
+    from 0xfffffff00a96de18 sart_init+0x1ec
+sel 0x0008 wrapper 0xfffffff00b001b9c calls=1
+    from 0xfffffff00a9648e0 t8110dart_ioctl+0xec
+sel 0x0008 wrapper 0xfffffff00b00205c calls=1
+    from 0xfffffff00a9684e0 t8110dart_init+0x17ec
+sel 0x0008 wrapper 0xfffffff00b00245c calls=0
+sel 0x0008 wrapper 0xfffffff00b00291c calls=1
+    from 0xfffffff00a96af5c t6000dart_init+0xc38
+sel 0x0008 wrapper 0xfffffff00b002ddc calls=1
+    from 0xfffffff00a96372c uat_ioctl+0x1088
+sel 0x0008 wrapper 0xfffffff00b003210 calls=0
+sel 0x0009 wrapper 0xfffffff00b000d2c calls=1
+    from 0xfffffff00a93d308 pmap_set_shared_region+0xcc
+sel 0x0009 wrapper 0xfffffff00b00195c calls=1
+    from 0xfffffff00a96dfcc sart_init+0x3a0
+sel 0x0009 wrapper 0xfffffff00b001bdc calls=1
+    from 0xfffffff00a964c00 t8110dart_ioctl+0x40c
+sel 0x0009 wrapper 0xfffffff00b00209c calls=1
+    from 0xfffffff00a9686cc t8110dart_init+0x19d8
+sel 0x0009 wrapper 0xfffffff00b00249c calls=0
+sel 0x0009 wrapper 0xfffffff00b00295c calls=1
+    from 0xfffffff00a96b1dc t6000dart_init+0xeb8
+sel 0x0009 wrapper 0xfffffff00b002e1c calls=1
+    from 0xfffffff00a963744 uat_ioctl+0x10a0
+sel 0x0009 wrapper 0xfffffff00b003250 calls=0
+sel 0x000a wrapper 0xfffffff00b000da4 calls=1
+    from 0xfffffff00a93d8ac pmap_nest_internal+0x210
+sel 0x000a wrapper 0xfffffff00b001c1c calls=1
+    from 0xfffffff00a964b18 t8110dart_ioctl+0x324
+sel 0x000a wrapper 0xfffffff00b0020dc calls=1
+    from 0xfffffff00a9685d0 t8110dart_init+0x18dc
+sel 0x000a wrapper 0xfffffff00b0024dc calls=0
+sel 0x000a wrapper 0xfffffff00b00299c calls=1
+    from 0xfffffff00a96b068 t6000dart_init+0xd44
+sel 0x000a wrapper 0xfffffff00b002e5c calls=1
+    from 0xfffffff00a9629a8 uat_ioctl+0x304
+sel 0x000a wrapper 0xfffffff00b003290 calls=0
+sel 0x000b wrapper 0xfffffff00b000de0 calls=2
+    from 0xfffffff00a93cd14 pmap_trim_range+0x254
+    from 0xfffffff00a93dfac pmap_unnest_options_internal+0x644
+sel 0x000b wrapper 0xfffffff00b001c5c calls=1
+    from 0xfffffff00a964ae4 t8110dart_ioctl+0x2f0
+sel 0x000b wrapper 0xfffffff00b00211c calls=1
+    from 0xfffffff00a968558 t8110dart_init+0x1864
+sel 0x000b wrapper 0xfffffff00b00251c calls=0
+sel 0x000b wrapper 0xfffffff00b0029dc calls=1
+    from 0xfffffff00a96afe8 t6000dart_init+0xcc4
+sel 0x000b wrapper 0xfffffff00b002e9c calls=1
+    from 0xfffffff00a962768 uat_ioctl+0xc4
+sel 0x000b wrapper 0xfffffff00b0032d0 calls=0
+sel 0x000c wrapper 0xfffffff00b000e1c calls=6
+    from 0xfffffff00a8aef84 vm_map_fork+0x1080
+    from 0xfffffff00a8aefe4 vm_map_fork+0x10e0
+    from 0xfffffff00a8fa3fc vm_shared_region_enter+0xd50
+    from 0xfffffff00a8fa84c vm_shared_region_enter+0x11a0
+    from 0xfffffff00accb16c imgact_has_cow_defeatured_enablement_override+0x140
+    from 0xfffffff00acd1d70 proc_apply_jit_and_vm_policies+0x178
+sel 0x000c wrapper 0xfffffff00b001c9c calls=1
+    from 0xfffffff00a96493c t8110dart_ioctl+0x148
+sel 0x000c wrapper 0xfffffff00b0021dc calls=1
+    from 0xfffffff00a96865c t8110dart_init+0x1968
+sel 0x000c wrapper 0xfffffff00b00255c calls=0
+sel 0x000c wrapper 0xfffffff00b002a9c calls=1
+    from 0xfffffff00a96b104 t6000dart_init+0xde0
+sel 0x000c wrapper 0xfffffff00b002edc calls=6
+    from 0xfffffff00a96459c uat_bootstrap+0x18
+    from 0xfffffff00a9645b4 uat_bootstrap+0x30
+    from 0xfffffff00a9645c4 uat_bootstrap+0x40
+    from 0xfffffff00a9645d4 uat_bootstrap+0x50
+    from 0xfffffff00a9646cc uat_bootstrap+0x148
+    from 0xfffffff00a9646d8 uat_bootstrap+0x154
+sel 0x000c wrapper 0xfffffff00b003310 calls=0
+sel 0x000d wrapper 0xfffffff00b000e58 calls=0
+sel 0x000d wrapper 0xfffffff00b001cdc calls=1
+    from 0xfffffff00a9649c4 t8110dart_ioctl+0x1d0
+sel 0x000d wrapper 0xfffffff00b00221c calls=1
+    from 0xfffffff00a96846c t8110dart_init+0x1778
+sel 0x000d wrapper 0xfffffff00b00259c calls=0
+sel 0x000d wrapper 0xfffffff00b002adc calls=1
+    from 0xfffffff00a96aee0 t6000dart_init+0xbbc
+sel 0x000d wrapper 0xfffffff00b002f1c calls=0
+sel 0x000e wrapper 0xfffffff00b000e94 calls=1
+    from 0xfffffff00a953b80 ml_parse_cpu_topology+0x1d8
+sel 0x000e wrapper 0xfffffff00b001d1c calls=1
+    from 0xfffffff00a964ad4 t8110dart_ioctl+0x2e0
+sel 0x000e wrapper 0xfffffff00b00215c calls=1
+    from 0xfffffff00a9683c4 t8110dart_init+0x16d0
+sel 0x000e wrapper 0xfffffff00b0025dc calls=0
+sel 0x000e wrapper 0xfffffff00b002a1c calls=1
+    from 0xfffffff00a96ae2c t6000dart_init+0xb08
+sel 0x000f wrapper 0xfffffff00b000f0c calls=0
+sel 0x000f wrapper 0xfffffff00b001d5c calls=1
+    from 0xfffffff00a964aa4 t8110dart_ioctl+0x2b0
+sel 0x000f wrapper 0xfffffff00b00219c calls=1
+    from 0xfffffff00a9687b0 t8110dart_init+0x1abc
+sel 0x000f wrapper 0xfffffff00b00261c calls=0
+sel 0x000f wrapper 0xfffffff00b002a5c calls=1
+    from 0xfffffff00a96b330 t6000dart_init+0x100c
+sel 0x0010 wrapper 0xfffffff00b0010ec calls=1
+    from 0xfffffff00a93cea4 pmap_trim_range+0x3e4
+sel 0x0010 wrapper 0xfffffff00b001d9c calls=1
+    from 0xfffffff00a964ba0 t8110dart_ioctl+0x3ac
+sel 0x0010 wrapper 0xfffffff00b00265c calls=0
+sel 0x0011 wrapper 0xfffffff00b001128 calls=1
+    from 0xfffffff00a93d184 pmap_trim_range+0x6c4
+sel 0x0011 wrapper 0xfffffff00b001ddc calls=0
+sel 0x0011 wrapper 0xfffffff00b00269c calls=0
+sel 0x0012 wrapper 0xfffffff00b001164 calls=1
+    from 0xfffffff00b01854c arm_init+0x40
+sel 0x0012 wrapper 0xfffffff00b001e1c calls=1
+    from 0xfffffff00a964970 t8110dart_ioctl+0x17c
+sel 0x0012 wrapper 0xfffffff00b0026dc calls=0
+sel 0x0013 wrapper 0xfffffff00b0011a0 calls=1
+    from 0xfffffff00a9457f8 ptd_alloc_unlinked+0x5d0
+sel 0x0014 wrapper 0xfffffff00b000ed0 calls=5
+    from 0xfffffff00a948614 arm_init_idle_cpu+0x484
+    from 0xfffffff00a948644 arm_init_idle_cpu+0x4b4
+    from 0xfffffff00a94868c arm_init_idle_cpu+0x4fc
+    from 0xfffffff00a9486a8 arm_init_idle_cpu+0x518
+    from 0xfffffff00a9486c0 arm_init_idle_cpu+0x530
+sel 0x0015 wrapper 0xfffffff00b001218 calls=10
+    from 0xfffffff00a938f94 arm_force_fast_fault_with_flush_range+0x210
+    from 0xfffffff00a93957c arm_force_fast_fault_with_flush_range+0x7f8
+    from 0xfffffff00a939a4c arm_force_fast_fault_with_flush_range+0xcc8
+    from 0xfffffff00a939b64 arm_force_fast_fault_with_flush_range+0xde0
+    from 0xfffffff00a93ad94 phys_attribute_clear_range_internal+0x6cc
+    from 0xfffffff00a93ae8c phys_attribute_clear_range_internal+0x7c4
+    from 0xfffffff00a93b234 phys_attribute_clear_range_internal+0xb6c
+    from 0xfffffff00a93e4f0 pmap_batch_set_cache_attributes_internal+0x33c
+    from 0xfffffff00a93ed9c pmap_batch_set_cache_attributes_internal+0xbe8
+    from 0xfffffff00a93ef60 pmap_batch_set_cache_attributes_internal+0xdac
+sel 0x0016 wrapper 0xfffffff00b001308 calls=0
+sel 0x0017 wrapper 0xfffffff00b001344 calls=0
+sel 0x001d wrapper 0xfffffff00b0014ac calls=0
+sel 0x001e wrapper 0xfffffff00b0014e8 calls=0
+sel 0x001f wrapper 0xfffffff00b001524 calls=0
+sel 0x0020 wrapper 0xfffffff00b001560 calls=0
+sel 0x0021 wrapper 0xfffffff00b001254 calls=1
+    from 0xfffffff00a942bdc pmap_iofilter_protected_write+0x58
+sel 0x0022 wrapper 0xfffffff00b003350 calls=0
+sel 0x0023 wrapper 0xfffffff00b001290 calls=0
+sel 0x0024 wrapper 0xfffffff00b0012cc calls=0
+sel 0x0025 wrapper 0xfffffff00b0013bc calls=0
+sel 0x0026 wrapper 0xfffffff00b000f48 calls=0
+sel 0x0027 wrapper 0xfffffff00b000d68 calls=1
+    from 0xfffffff00a93d50c pmap_set_shared_region+0x2d0
+sel 0x0028 wrapper 0xfffffff00b0013f8 calls=1
+    from 0xfffffff00a93d034 pmap_trim_range+0x574
+sel 0x0029 wrapper 0xfffffff00b000f84 calls=2
+    from 0xfffffff00a935324 pmap_create_options_internal+0x284
+    from 0xfffffff00a9356dc pmap_create_options_internal+0x63c
+sel 0x002a wrapper 0xfffffff00b000fc0 calls=1
+    from 0xfffffff00a9360b4 pmap_destroy_internal+0x570
+sel 0x002b wrapper 0xfffffff00b001434 calls=1
+    from 0xfffffff00a9372e4 pmap_remove_options_internal+0x2a8
+sel 0x002c wrapper 0xfffffff00b001470 calls=1
+    from 0xfffffff00a9373a0 pmap_remove_options_internal+0x364
+sel 0x002d wrapper 0xfffffff00b000ffc calls=0
+sel 0x002e wrapper 0xfffffff00b001038 calls=1
+    from 0xfffffff00b018a80 arm_init+0x574
+sel 0x002f wrapper 0xfffffff00b0010b0 calls=0
+sel 0x0030 wrapper 0xfffffff00b001074 calls=0
+sel 0x0031 wrapper 0xfffffff00b001380 calls=0
+sel 0x0032 wrapper 0xfffffff00b0011dc calls=1
+    from 0xfffffff00a945834 ptd_alloc_unlinked+0x60c

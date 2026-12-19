@@ -1,0 +1,956 @@
+############################## 2701
+
+==== W 0xfffffff0270b1d98 fn 0xfffffff0270b1d24-0xfffffff0270b1dfc block 3 ====
+WRITE 0xfffffff0270b1d98: ldsetl   x8, x9, [x9] raw=f8683129 maskreg=x8 destreg=x9 addr=[x9]
+  0xfffffff0270b1d84: adrp     x9, 0xfffffff027106000
+  0xfffffff0270b1d88: add      x9, x9, #0x1c0
+  0xfffffff0270b1d8c: ldapr    x8, [x9]
+  0xfffffff0270b1d90: and      x8, x8, #0x2
+  0xfffffff0270b1d94: add      x8, x8, #0x2
+ *0xfffffff0270b1d98: ldsetl   x8, x9, [x9]
+  0xfffffff0270b1d9c: tst      x9, x8
+  0xfffffff0270b1da0: b.ne     0xfffffff0270b1de0 <__start+0x11a58>
+DUP_BRANCH 0xfffffff0270b1da0: b.ne 0xfffffff0270b1de0 <__start+0x11a58> -> 0xfffffff0270b1de0
+  -- target block 7 depth 0 0xfffffff0270b1de0-0xfffffff0270b1df8 --
+    0xfffffff0270b1de0: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b1de4: add      x10, x10, #0x515
+    0xfffffff0270b1de8: stp      x9, x8, [sp, #0x8]
+    0xfffffff0270b1dec: str      x10, [sp]
+    0xfffffff0270b1df0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b1df4: add      x0, x0, #0x4c7
+    0xfffffff0270b1df8: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b1f94 fn 0xfffffff0270b1e00-0xfffffff0270b2030 block 6 ====
+WRITE 0xfffffff0270b1f94: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b1f90: mov      w8, #0x2000     ; =8192
+ *0xfffffff0270b1f94: ldsetl   x8, x8, [x21]
+  0xfffffff0270b1f98: tbnz     w8, #0xd, 0xfffffff0270b2010 <__start+0x11c88>
+DUP_BRANCH 0xfffffff0270b1f98: tbnz w8, #0xd, 0xfffffff0270b2010 <__start+0x11c88> -> 0xfffffff0270b2010
+  -- target block 11 depth 0 0xfffffff0270b2010-0xfffffff0270b202c --
+    0xfffffff0270b2010: mov      w9, #0x2000     ; =8192
+    0xfffffff0270b2014: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b2018: add      x10, x10, #0x515
+    0xfffffff0270b201c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b2020: str      x10, [sp]
+    0xfffffff0270b2024: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b2028: add      x0, x0, #0x4c7
+    0xfffffff0270b202c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b2380 fn 0xfffffff0270b2034-0xfffffff0270b2464 block 36 ====
+WRITE 0xfffffff0270b2380: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b237c: mov      w8, #0x20000    ; =131072
+ *0xfffffff0270b2380: ldsetl   x8, x8, [x21]
+  0xfffffff0270b2384: tbnz     w8, #0x11, 0xfffffff0270b2428 <__start+0x120a0>
+DUP_BRANCH 0xfffffff0270b2384: tbnz w8, #0x11, 0xfffffff0270b2428 <__start+0x120a0> -> 0xfffffff0270b2428
+  -- target block 43 depth 0 0xfffffff0270b2428-0xfffffff0270b2444 --
+    0xfffffff0270b2428: mov      w9, #0x20000    ; =131072
+    0xfffffff0270b242c: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b2430: add      x10, x10, #0x515
+    0xfffffff0270b2434: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b2438: str      x10, [sp]
+    0xfffffff0270b243c: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b2440: add      x0, x0, #0x4c7
+    0xfffffff0270b2444: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b2f14 fn 0xfffffff0270b2eb4-0xfffffff0270b4540 block 0 ====
+WRITE 0xfffffff0270b2f14: ldsetl   x8, x8, [x27] raw=f8683368 maskreg=x8 destreg=x8 addr=[x27]
+  0xfffffff0270b2eb4: pacibsp  
+  0xfffffff0270b2eb8: sub      sp, sp, #0xb0
+  0xfffffff0270b2ebc: stp      x28, x27, [sp, #0x50]
+  0xfffffff0270b2ec0: stp      x26, x25, [sp, #0x60]
+  0xfffffff0270b2ec4: stp      x24, x23, [sp, #0x70]
+  0xfffffff0270b2ec8: stp      x22, x21, [sp, #0x80]
+  0xfffffff0270b2ecc: stp      x20, x19, [sp, #0x90]
+  0xfffffff0270b2ed0: stp      x29, x30, [sp, #0xa0]
+  0xfffffff0270b2ed4: add      x29, sp, #0xa0
+  0xfffffff0270b2ed8: mov      x19, x0
+  0xfffffff0270b2edc: mov      w8, #0x3        ; =3
+  0xfffffff0270b2ee0: msr      S3_1_C15_C1_5, x8
+  0xfffffff0270b2ee4: msr      S3_4_C15_C14_6, x8
+  0xfffffff0270b2ee8: isb      
+  0xfffffff0270b2eec: mrs      x8, CNTVCTSS_EL0
+  0xfffffff0270b2ef0: adrp     x9, 0xfffffff027100000
+  0xfffffff0270b2ef4: str      x8, [x9, #0x5c8]
+  0xfffffff0270b2ef8: mov      x0, #0x0        ; =0
+  0xfffffff0270b2efc: mov      x1, #0x0        ; =0
+  0xfffffff0270b2f00: mov      x2, #0x0        ; =0
+  0xfffffff0270b2f04: bl       0xfffffff0270b1abc <__start+0x11734>
+  0xfffffff0270b2f08: adrp     x27, 0xfffffff027106000
+  0xfffffff0270b2f0c: add      x27, x27, #0x1c0
+  0xfffffff0270b2f10: mov      w8, #0x1        ; =1
+ *0xfffffff0270b2f14: ldsetl   x8, x8, [x27]
+  0xfffffff0270b2f18: tbnz     w8, #0x0, 0xfffffff0270b4388 <__start+0x14000>
+DUP_BRANCH 0xfffffff0270b2f18: tbnz w8, #0x0, 0xfffffff0270b4388 <__start+0x14000> -> 0xfffffff0270b4388
+  -- target block 196 depth 0 0xfffffff0270b4388-0xfffffff0270b4388 --
+    0xfffffff0270b4388: mov      w9, #0x1        ; =1
+
+==== W 0xfffffff0270b4094 fn 0xfffffff0270b2eb4-0xfffffff0270b4540 block 180 ====
+WRITE 0xfffffff0270b4094: ldsetl   x8, x8, [x25] raw=f8683328 maskreg=x8 destreg=x8 addr=[x25]
+  0xfffffff0270b4018: adrp     x19, 0xfffffff027090000
+  0xfffffff0270b401c: add      x19, x19, #0xb20
+  0xfffffff0270b4020: ldp      x8, x2, [x19, #0x8]
+  0xfffffff0270b4024: adrp     x24, 0xfffffff027100000
+  0xfffffff0270b4028: str      x2, [x24, #0x730]
+  0xfffffff0270b402c: ldr      x9, [x19]
+  0xfffffff0270b4030: sub      x8, x8, x2
+  0xfffffff0270b4034: mov      w21, #0x3fff    ; =16383
+  0xfffffff0270b4038: add      x9, x9, x21
+  0xfffffff0270b403c: add      x8, x8, x9
+  0xfffffff0270b4040: lsr      x3, x8, #14
+  0xfffffff0270b4044: adrp     x0, 0xfffffff027011000 STR=['AVAILABLE']
+  0xfffffff0270b4048: add      x0, x0, #0xff6
+  0xfffffff0270b404c: mov      w1, #0xb        ; =11
+  0xfffffff0270b4050: mov      w4, #0x0        ; =0
+  0xfffffff0270b4054: bl       0xfffffff0270d54f8 <__start+0x35170>
+  0xfffffff0270b4058: adrp     x0, 0xfffffff027007000 STR=['TXM-ro']
+  0xfffffff0270b405c: add      x0, x0, #0xa6d
+  0xfffffff0270b4060: mov      w1, #0x1        ; =1
+  0xfffffff0270b4064: bl       0xfffffff0270b1c4c <__start+0x118c4>
+  0xfffffff0270b4068: ldr      x8, [x0]
+  0xfffffff0270b406c: ldr      x2, [x19]
+  0xfffffff0270b4070: sub      x8, x8, x2
+  0xfffffff0270b4074: add      x8, x8, x21
+  0xfffffff0270b4078: lsr      x3, x8, #14
+  0xfffffff0270b407c: adrp     x0, 0xfffffff027006000 STR=['PHYS_SLIDE']
+  0xfffffff0270b4080: add      x0, x0, #0x905
+  0xfffffff0270b4084: mov      w1, #0x23       ; =35
+  0xfffffff0270b4088: mov      w4, #0x2        ; =2
+  0xfffffff0270b408c: bl       0xfffffff0270d54f8 <__start+0x35170>
+  0xfffffff0270b4090: mov      w8, #0x8        ; =8
+ *0xfffffff0270b4094: ldsetl   x8, x8, [x25]
+  0xfffffff0270b4098: tbnz     w8, #0x3, 0xfffffff0270b4480 <__start+0x140f8>
+DUP_BRANCH 0xfffffff0270b4098: tbnz w8, #0x3, 0xfffffff0270b4480 <__start+0x140f8> -> 0xfffffff0270b4480
+  -- target block 206 depth 0 0xfffffff0270b4480-0xfffffff0270b4484 --
+    0xfffffff0270b4480: mov      w9, #0x8        ; =8
+    0xfffffff0270b4484: b        0xfffffff0270b438c <__start+0x14004>
+  -- target block 197 depth 1 0xfffffff0270b438c-0xfffffff0270b43a4 --
+    0xfffffff0270b438c: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b4390: add      x10, x10, #0x515
+    0xfffffff0270b4394: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b4398: str      x10, [sp]
+    0xfffffff0270b439c: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b43a0: add      x0, x0, #0x4c7
+    0xfffffff0270b43a4: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b42f4 fn 0xfffffff0270b2eb4-0xfffffff0270b4540 block 187 ====
+WRITE 0xfffffff0270b42f4: ldsetl   x8, x8, [x25] raw=f8683328 maskreg=x8 destreg=x8 addr=[x25]
+  0xfffffff0270b42f0: mov      w8, #0x40000    ; =262144
+ *0xfffffff0270b42f4: ldsetl   x8, x8, [x25]
+  0xfffffff0270b42f8: tbnz     w8, #0x12, 0xfffffff0270b4488 <__start+0x14100>
+DUP_BRANCH 0xfffffff0270b42f8: tbnz w8, #0x12, 0xfffffff0270b4488 <__start+0x14100> -> 0xfffffff0270b4488
+  -- target block 207 depth 0 0xfffffff0270b4488-0xfffffff0270b448c --
+    0xfffffff0270b4488: mov      w9, #0x40000    ; =262144
+    0xfffffff0270b448c: b        0xfffffff0270b438c <__start+0x14004>
+  -- target block 197 depth 1 0xfffffff0270b438c-0xfffffff0270b43a4 --
+    0xfffffff0270b438c: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b4390: add      x10, x10, #0x515
+    0xfffffff0270b4394: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b4398: str      x10, [sp]
+    0xfffffff0270b439c: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b43a0: add      x0, x0, #0x4c7
+    0xfffffff0270b43a4: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b4f70 fn 0xfffffff0270b4f34-0xfffffff0270b5120 block 1 ====
+WRITE 0xfffffff0270b4f70: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270b4f6c: mov      w9, #0x8000     ; =32768
+ *0xfffffff0270b4f70: ldsetl   x9, x8, [x8]
+  0xfffffff0270b4f74: tbnz     w8, #0xf, 0xfffffff0270b5060 <__start+0x14cd8>
+DUP_BRANCH 0xfffffff0270b4f74: tbnz w8, #0xf, 0xfffffff0270b5060 <__start+0x14cd8> -> 0xfffffff0270b5060
+  -- target block 14 depth 0 0xfffffff0270b5060-0xfffffff0270b507c --
+    0xfffffff0270b5060: mov      w9, #0x8000     ; =32768
+    0xfffffff0270b5064: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b5068: add      x10, x10, #0x515
+    0xfffffff0270b506c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b5070: str      x10, [sp]
+    0xfffffff0270b5074: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b5078: add      x0, x0, #0x4c7
+    0xfffffff0270b507c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b5b54 fn 0xfffffff0270b5930-0xfffffff0270b5c5c block 34 ====
+WRITE 0xfffffff0270b5b54: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b5b50: mov      w8, #0x10000    ; =65536
+ *0xfffffff0270b5b54: ldsetl   x8, x8, [x21]
+  0xfffffff0270b5b58: tbnz     w8, #0x10, 0xfffffff0270b5be0 <__start+0x15858>
+DUP_BRANCH 0xfffffff0270b5b58: tbnz w8, #0x10, 0xfffffff0270b5be0 <__start+0x15858> -> 0xfffffff0270b5be0
+  -- target block 39 depth 0 0xfffffff0270b5be0-0xfffffff0270b5bfc --
+    0xfffffff0270b5be0: mov      w9, #0x10000    ; =65536
+    0xfffffff0270b5be4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b5be8: add      x10, x10, #0x515
+    0xfffffff0270b5bec: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b5bf0: str      x10, [sp]
+    0xfffffff0270b5bf4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b5bf8: add      x0, x0, #0x4c7
+    0xfffffff0270b5bfc: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270b5c9c fn 0xfffffff0270b5c60-0xfffffff0270b5cf4 block 1 ====
+WRITE 0xfffffff0270b5c9c: ldsetl   x8, x8, [x19] raw=f8683268 maskreg=x8 destreg=x8 addr=[x19]
+  0xfffffff0270b5c84: adrp     x0, 0xfffffff027015000 STR=['TXM-rx']
+  0xfffffff0270b5c88: add      x0, x0, #0x468
+  0xfffffff0270b5c8c: mov      w1, #0x2c       ; =44
+  0xfffffff0270b5c90: mov      w2, #0x5        ; =5
+  0xfffffff0270b5c94: bl       0xfffffff0270d5634 <__start+0x352ac>
+  0xfffffff0270b5c98: mov      w8, #0x4000     ; =16384
+ *0xfffffff0270b5c9c: ldsetl   x8, x8, [x19]
+  0xfffffff0270b5ca0: tbnz     w8, #0xe, 0xfffffff0270b5cd8 <__start+0x15950>
+DUP_BRANCH 0xfffffff0270b5ca0: tbnz w8, #0xe, 0xfffffff0270b5cd8 <__start+0x15950> -> 0xfffffff0270b5cd8
+  -- target block 4 depth 0 0xfffffff0270b5cd8-0xfffffff0270b5cf4 --
+    0xfffffff0270b5cd8: mov      w9, #0x4000     ; =16384
+    0xfffffff0270b5cdc: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b5ce0: add      x10, x10, #0x515
+    0xfffffff0270b5ce4: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b5ce8: str      x10, [sp]
+    0xfffffff0270b5cec: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b5cf0: add      x0, x0, #0x4c7
+    0xfffffff0270b5cf4: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270bbb40 fn 0xfffffff0270bbb0c-0xfffffff0270bbbac block 2 ====
+WRITE 0xfffffff0270bbb40: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270bbb34: adrp     x9, 0xfffffff027101000
+  0xfffffff0270bbb38: strb     wzr, [x9, #0x28]
+  0xfffffff0270bbb3c: mov      w9, #0x800000   ; =8388608
+ *0xfffffff0270bbb40: ldsetl   x9, x8, [x8]
+  0xfffffff0270bbb44: tbnz     w8, #0x17, 0xfffffff0270bbb90 <__start+0x1b808>
+DUP_BRANCH 0xfffffff0270bbb44: tbnz w8, #0x17, 0xfffffff0270bbb90 <__start+0x1b808> -> 0xfffffff0270bbb90
+  -- target block 7 depth 0 0xfffffff0270bbb90-0xfffffff0270bbbac --
+    0xfffffff0270bbb90: mov      w9, #0x800000   ; =8388608
+    0xfffffff0270bbb94: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270bbb98: add      x10, x10, #0x515
+    0xfffffff0270bbb9c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270bbba0: str      x10, [sp]
+    0xfffffff0270bbba4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270bbba8: add      x0, x0, #0x4c7
+    0xfffffff0270bbbac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d38f8 fn 0xfffffff0270d38ec-0xfffffff0270d3904 block 0 ====
+WRITE 0xfffffff0270d38f8: ldsetl   x0, x8, [x8] raw=f8603108 maskreg=x0 destreg=x8 addr=[x8]
+  0xfffffff0270d38ec: bti      c
+  0xfffffff0270d38f0: adrp     x8, 0xfffffff027106000
+  0xfffffff0270d38f4: add      x8, x8, #0x1c0
+ *0xfffffff0270d38f8: ldsetl   x0, x8, [x8]
+  0xfffffff0270d38fc: tst      x8, x0
+  0xfffffff0270d3900: b.ne     0xfffffff0270d3908 <__start+0x33580>
+DUP_BRANCH 0xfffffff0270d3900: b.ne 0xfffffff0270d3908 <__start+0x33580> -> 0xfffffff0270d3908
+
+==== W 0xfffffff0270d5e00 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 16 ====
+WRITE 0xfffffff0270d5e00: ldsetl   x8, x8, [x9] raw=f8683128 maskreg=x8 destreg=x8 addr=[x9]
+  0xfffffff0270d5df4: mov      w8, #0x10       ; =16
+  0xfffffff0270d5df8: adrp     x9, 0xfffffff027106000
+  0xfffffff0270d5dfc: add      x9, x9, #0x1c0
+ *0xfffffff0270d5e00: ldsetl   x8, x8, [x9]
+  0xfffffff0270d5e04: tbnz     w8, #0x4, 0xfffffff0270d92c0 <__start+0x38f38>
+DUP_BRANCH 0xfffffff0270d5e04: tbnz w8, #0x4, 0xfffffff0270d92c0 <__start+0x38f38> -> 0xfffffff0270d92c0
+  -- target block 685 depth 0 0xfffffff0270d92c0-0xfffffff0270d92c4 --
+    0xfffffff0270d92c0: mov      w9, #0x10       ; =16
+    0xfffffff0270d92c4: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d6014 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 48 ====
+WRITE 0xfffffff0270d6014: ldsetl   x8, x8, [x19] raw=f8683268 maskreg=x8 destreg=x8 addr=[x19]
+  0xfffffff0270d5fe4: mov      w9, #0x1ffffff  ; =33554431
+  0xfffffff0270d5fe8: add      x8, x8, x9
+  0xfffffff0270d5fec: and      x8, x8, #0xfffffffffe000000
+  0xfffffff0270d5ff0: adrp     x9, 0xfffffff027091000
+  0xfffffff0270d5ff4: str      x8, [x9]
+  0xfffffff0270d5ff8: orr      x8, x8, #0x20000
+  0xfffffff0270d5ffc: adrp     x9, 0xfffffff027091000
+  0xfffffff0270d6000: str      x8, [x9, #0x8]
+  0xfffffff0270d6004: str      x8, [x23, #0x30]
+  0xfffffff0270d6008: mov      w8, #0x20       ; =32
+  0xfffffff0270d600c: adrp     x19, 0xfffffff027106000
+  0xfffffff0270d6010: add      x19, x19, #0x1c0
+ *0xfffffff0270d6014: ldsetl   x8, x8, [x19]
+  0xfffffff0270d6018: tbnz     w8, #0x5, 0xfffffff0270d92c8 <__start+0x38f40>
+DUP_BRANCH 0xfffffff0270d6018: tbnz w8, #0x5, 0xfffffff0270d92c8 <__start+0x38f40> -> 0xfffffff0270d92c8
+  -- target block 686 depth 0 0xfffffff0270d92c8-0xfffffff0270d92cc --
+    0xfffffff0270d92c8: mov      w9, #0x20       ; =32
+    0xfffffff0270d92cc: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d7310 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 267 ====
+WRITE 0xfffffff0270d7310: ldsetl   x8, x8, [x22] raw=f86832c8 maskreg=x8 destreg=x8 addr=[x22]
+  0xfffffff0270d72fc: str      wzr, [x23, #0xfc4]
+  0xfffffff0270d7300: str      xzr, [x24, #0x100]
+  0xfffffff0270d7304: mov      w8, #0x1000000  ; =16777216
+  0xfffffff0270d7308: adrp     x22, 0xfffffff027106000
+  0xfffffff0270d730c: add      x22, x22, #0x1c0
+ *0xfffffff0270d7310: ldsetl   x8, x8, [x22]
+  0xfffffff0270d7314: tbnz     w8, #0x18, 0xfffffff0270d9394 <__start+0x3900c>
+DUP_BRANCH 0xfffffff0270d7314: tbnz w8, #0x18, 0xfffffff0270d9394 <__start+0x3900c> -> 0xfffffff0270d9394
+  -- target block 696 depth 0 0xfffffff0270d9394-0xfffffff0270d9398 --
+    0xfffffff0270d9394: mov      w9, #0x1000000  ; =16777216
+    0xfffffff0270d9398: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d7670 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 326 ====
+WRITE 0xfffffff0270d7670: ldsetl   x8, x8, [x22] raw=f86832c8 maskreg=x8 destreg=x8 addr=[x22]
+  0xfffffff0270d7664: adrp     x8, 0xfffffff027091000
+  0xfffffff0270d7668: str      x0, [x8, #0x4d0]
+  0xfffffff0270d766c: mov      w8, #0x40       ; =64
+ *0xfffffff0270d7670: ldsetl   x8, x8, [x22]
+  0xfffffff0270d7674: tbnz     w8, #0x6, 0xfffffff0270d93d4 <__start+0x3904c>
+DUP_BRANCH 0xfffffff0270d7674: tbnz w8, #0x6, 0xfffffff0270d93d4 <__start+0x3904c> -> 0xfffffff0270d93d4
+  -- target block 699 depth 0 0xfffffff0270d93d4-0xfffffff0270d93d8 --
+    0xfffffff0270d93d4: mov      w9, #0x40       ; =64
+    0xfffffff0270d93d8: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d7cb4 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 377 ====
+WRITE 0xfffffff0270d7cb4: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d7ca4: bl       0xfffffff0270d57c0 <__start+0x35438>
+  0xfffffff0270d7ca8: mov      w8, #0x100      ; =256
+  0xfffffff0270d7cac: adrp     x21, 0xfffffff027106000
+  0xfffffff0270d7cb0: add      x21, x21, #0x1c0
+ *0xfffffff0270d7cb4: ldsetl   x8, x8, [x21]
+  0xfffffff0270d7cb8: tbnz     w8, #0x8, 0xfffffff0270d9400 <__start+0x39078>
+DUP_BRANCH 0xfffffff0270d7cb8: tbnz w8, #0x8, 0xfffffff0270d9400 <__start+0x39078> -> 0xfffffff0270d9400
+  -- target block 701 depth 0 0xfffffff0270d9400-0xfffffff0270d9404 --
+    0xfffffff0270d9400: mov      w9, #0x100      ; =256
+    0xfffffff0270d9404: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d8f64 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 647 ====
+WRITE 0xfffffff0270d8f64: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d8f60: mov      w8, #0x80000    ; =524288
+ *0xfffffff0270d8f64: ldsetl   x8, x8, [x21]
+  0xfffffff0270d8f68: tbnz     w8, #0x13, 0xfffffff0270d9670 <__start+0x392e8>
+DUP_BRANCH 0xfffffff0270d8f68: tbnz w8, #0x13, 0xfffffff0270d9670 <__start+0x392e8> -> 0xfffffff0270d9670
+  -- target block 727 depth 0 0xfffffff0270d9670-0xfffffff0270d9674 --
+    0xfffffff0270d9670: mov      w9, #0x80000    ; =524288
+    0xfffffff0270d9674: b        0xfffffff0270d9694 <__start+0x3930c>
+  -- target block 730 depth 1 0xfffffff0270d9694-0xfffffff0270d96ac --
+    0xfffffff0270d9694: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270d9698: add      x10, x10, #0x515
+    0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270d96a0: str      x10, [sp]
+    0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270d96a8: add      x0, x0, #0x4c7
+    0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270d8fd8 fn 0xfffffff0270d5c88-0xfffffff0270d97c8 block 651 ====
+WRITE 0xfffffff0270d8fd8: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d8fd4: mov      w8, #0x200      ; =512
+ *0xfffffff0270d8fd8: ldsetl   x8, x8, [x21]
+  0xfffffff0270d8fdc: tbnz     w8, #0x9, 0xfffffff0270d9690 <__start+0x39308>
+DUP_BRANCH 0xfffffff0270d8fdc: tbnz w8, #0x9, 0xfffffff0270d9690 <__start+0x39308> -> 0xfffffff0270d9690
+  -- target block 729 depth 0 0xfffffff0270d9690-0xfffffff0270d9690 --
+    0xfffffff0270d9690: mov      w9, #0x200      ; =512
+
+==== W 0xfffffff0270da278 fn 0xfffffff0270d9968-0xfffffff0270dcca0 block 113 ====
+WRITE 0xfffffff0270da278: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270da274: mov      w8, #0x200000   ; =2097152
+ *0xfffffff0270da278: ldsetl   x8, x8, [x26]
+  0xfffffff0270da27c: tbnz     w8, #0x15, 0xfffffff0270dc54c <__start+0x3c1c4>
+DUP_BRANCH 0xfffffff0270da27c: tbnz w8, #0x15, 0xfffffff0270dc54c <__start+0x3c1c4> -> 0xfffffff0270dc54c
+  -- target block 459 depth 0 0xfffffff0270dc54c-0xfffffff0270dc550 --
+    0xfffffff0270dc54c: mov      w9, #0x200000   ; =2097152
+    0xfffffff0270dc550: b        0xfffffff0270dc5f4 <__start+0x3c26c>
+  -- target block 472 depth 1 0xfffffff0270dc5f4-0xfffffff0270dc60c --
+    0xfffffff0270dc5f4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dc5f8: add      x10, x10, #0x515
+    0xfffffff0270dc5fc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dc600: str      x10, [sp]
+    0xfffffff0270dc604: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dc608: add      x0, x0, #0x4c7
+    0xfffffff0270dc60c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270dbc68 fn 0xfffffff0270d9968-0xfffffff0270dcca0 block 368 ====
+WRITE 0xfffffff0270dbc68: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dbc64: mov      w8, #0x100000   ; =1048576
+ *0xfffffff0270dbc68: ldsetl   x8, x8, [x26]
+  0xfffffff0270dbc6c: tbnz     w8, #0x14, 0xfffffff0270dc5a8 <__start+0x3c220>
+DUP_BRANCH 0xfffffff0270dbc6c: tbnz w8, #0x14, 0xfffffff0270dc5a8 <__start+0x3c220> -> 0xfffffff0270dc5a8
+  -- target block 466 depth 0 0xfffffff0270dc5a8-0xfffffff0270dc5ac --
+    0xfffffff0270dc5a8: mov      w9, #0x100000   ; =1048576
+    0xfffffff0270dc5ac: b        0xfffffff0270dc5f4 <__start+0x3c26c>
+  -- target block 472 depth 1 0xfffffff0270dc5f4-0xfffffff0270dc60c --
+    0xfffffff0270dc5f4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dc5f8: add      x10, x10, #0x515
+    0xfffffff0270dc5fc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dc600: str      x10, [sp]
+    0xfffffff0270dc604: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dc608: add      x0, x0, #0x4c7
+    0xfffffff0270dc60c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270dbcac fn 0xfffffff0270d9968-0xfffffff0270dcca0 block 371 ====
+WRITE 0xfffffff0270dbcac: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dbc80: mov      w0, #0x1        ; =1
+  0xfffffff0270dbc84: bl       0xfffffff0270e236c <__start+0x41fe4>
+  0xfffffff0270dbc88: mov      w0, #0x2        ; =2
+  0xfffffff0270dbc8c: bl       0xfffffff0270e236c <__start+0x41fe4>
+  0xfffffff0270dbc90: mov      w0, #0x3        ; =3
+  0xfffffff0270dbc94: bl       0xfffffff0270e236c <__start+0x41fe4>
+  0xfffffff0270dbc98: mov      w0, #0x5        ; =5
+  0xfffffff0270dbc9c: bl       0xfffffff0270e236c <__start+0x41fe4>
+  0xfffffff0270dbca0: mov      w0, #0x7        ; =7
+  0xfffffff0270dbca4: bl       0xfffffff0270e236c <__start+0x41fe4>
+  0xfffffff0270dbca8: mov      w8, #0x80       ; =128
+ *0xfffffff0270dbcac: ldsetl   x8, x8, [x26]
+  0xfffffff0270dbcb0: tbnz     w8, #0x7, 0xfffffff0270dc5b0 <__start+0x3c228>
+DUP_BRANCH 0xfffffff0270dbcb0: tbnz w8, #0x7, 0xfffffff0270dc5b0 <__start+0x3c228> -> 0xfffffff0270dc5b0
+  -- target block 467 depth 0 0xfffffff0270dc5b0-0xfffffff0270dc5b4 --
+    0xfffffff0270dc5b0: mov      w9, #0x80       ; =128
+    0xfffffff0270dc5b4: b        0xfffffff0270dc5f4 <__start+0x3c26c>
+  -- target block 472 depth 1 0xfffffff0270dc5f4-0xfffffff0270dc60c --
+    0xfffffff0270dc5f4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dc5f8: add      x10, x10, #0x515
+    0xfffffff0270dc5fc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dc600: str      x10, [sp]
+    0xfffffff0270dc604: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dc608: add      x0, x0, #0x4c7
+    0xfffffff0270dc60c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270dbf78 fn 0xfffffff0270d9968-0xfffffff0270dcca0 block 402 ====
+WRITE 0xfffffff0270dbf78: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dbf74: mov      w8, #0x400      ; =1024
+ *0xfffffff0270dbf78: ldsetl   x8, x8, [x26]
+  0xfffffff0270dbf7c: tbnz     w8, #0xa, 0xfffffff0270dc5b8 <__start+0x3c230>
+DUP_BRANCH 0xfffffff0270dbf7c: tbnz w8, #0xa, 0xfffffff0270dc5b8 <__start+0x3c230> -> 0xfffffff0270dc5b8
+  -- target block 468 depth 0 0xfffffff0270dc5b8-0xfffffff0270dc5bc --
+    0xfffffff0270dc5b8: mov      w9, #0x400      ; =1024
+    0xfffffff0270dc5bc: b        0xfffffff0270dc5f4 <__start+0x3c26c>
+  -- target block 472 depth 1 0xfffffff0270dc5f4-0xfffffff0270dc60c --
+    0xfffffff0270dc5f4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dc5f8: add      x10, x10, #0x515
+    0xfffffff0270dc5fc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dc600: str      x10, [sp]
+    0xfffffff0270dc604: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dc608: add      x0, x0, #0x4c7
+    0xfffffff0270dc60c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+
+==== W 0xfffffff0270dc130 fn 0xfffffff0270d9968-0xfffffff0270dcca0 block 413 ====
+WRITE 0xfffffff0270dc130: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dc12c: mov      w8, #0x800      ; =2048
+ *0xfffffff0270dc130: ldsetl   x8, x8, [x26]
+  0xfffffff0270dc134: tbnz     w8, #0xb, 0xfffffff0270dc5f0 <__start+0x3c268>
+DUP_BRANCH 0xfffffff0270dc134: tbnz w8, #0xb, 0xfffffff0270dc5f0 <__start+0x3c268> -> 0xfffffff0270dc5f0
+  -- target block 471 depth 0 0xfffffff0270dc5f0-0xfffffff0270dc5f0 --
+    0xfffffff0270dc5f0: mov      w9, #0x800      ; =2048
+
+==== W 0xfffffff0270dcdb4 fn 0xfffffff0270dcca4-0xfffffff0270dce4c block 17 ====
+WRITE 0xfffffff0270dcdb4: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270dcdb0: mov      w9, #0x400000   ; =4194304
+ *0xfffffff0270dcdb4: ldsetl   x9, x8, [x8]
+  0xfffffff0270dcdb8: tbnz     w8, #0x16, 0xfffffff0270dce10 <__start+0x3ca88>
+DUP_BRANCH 0xfffffff0270dcdb8: tbnz w8, #0x16, 0xfffffff0270dce10 <__start+0x3ca88> -> 0xfffffff0270dce10
+  -- target block 21 depth 0 0xfffffff0270dce10-0xfffffff0270dce2c --
+    0xfffffff0270dce10: mov      w9, #0x400000   ; =4194304
+    0xfffffff0270dce14: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dce18: add      x10, x10, #0x515
+    0xfffffff0270dce1c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dce20: str      x10, [sp]
+    0xfffffff0270dce24: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dce28: add      x0, x0, #0x4c7
+    0xfffffff0270dce2c: bl       0xfffffff0270f47b4 <__start+0x5442c>
+############################## 2721
+
+==== W 0xfffffff0270b26fc fn 0xfffffff0270b2688-0xfffffff0270b2760 block 3 ====
+WRITE 0xfffffff0270b26fc: ldsetl   x8, x9, [x9] raw=f8683129 maskreg=x8 destreg=x9 addr=[x9]
+  0xfffffff0270b26e8: adrp     x9, 0xfffffff027106000
+  0xfffffff0270b26ec: add      x9, x9, #0x1c0
+  0xfffffff0270b26f0: ldapr    x8, [x9]
+  0xfffffff0270b26f4: and      x8, x8, #0x2
+  0xfffffff0270b26f8: add      x8, x8, #0x2
+ *0xfffffff0270b26fc: ldsetl   x8, x9, [x9]
+  0xfffffff0270b2700: tst      x9, x8
+  0xfffffff0270b2704: b.ne     0xfffffff0270b2744 <__start+0x123bc>
+DUP_BRANCH 0xfffffff0270b2704: b.ne 0xfffffff0270b2744 <__start+0x123bc> -> 0xfffffff0270b2744
+  -- target block 7 depth 0 0xfffffff0270b2744-0xfffffff0270b275c --
+    0xfffffff0270b2744: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b2748: add      x10, x10, #0x950
+    0xfffffff0270b274c: stp      x9, x8, [sp, #0x8]
+    0xfffffff0270b2750: str      x10, [sp]
+    0xfffffff0270b2754: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b2758: add      x0, x0, #0x902
+    0xfffffff0270b275c: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b28f8 fn 0xfffffff0270b2764-0xfffffff0270b2994 block 6 ====
+WRITE 0xfffffff0270b28f8: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b28f4: mov      w8, #0x2000     ; =8192
+ *0xfffffff0270b28f8: ldsetl   x8, x8, [x21]
+  0xfffffff0270b28fc: tbnz     w8, #0xd, 0xfffffff0270b2974 <__start+0x125ec>
+DUP_BRANCH 0xfffffff0270b28fc: tbnz w8, #0xd, 0xfffffff0270b2974 <__start+0x125ec> -> 0xfffffff0270b2974
+  -- target block 11 depth 0 0xfffffff0270b2974-0xfffffff0270b2990 --
+    0xfffffff0270b2974: mov      w9, #0x2000     ; =8192
+    0xfffffff0270b2978: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b297c: add      x10, x10, #0x950
+    0xfffffff0270b2980: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b2984: str      x10, [sp]
+    0xfffffff0270b2988: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b298c: add      x0, x0, #0x902
+    0xfffffff0270b2990: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b2ce4 fn 0xfffffff0270b2998-0xfffffff0270b2dc8 block 36 ====
+WRITE 0xfffffff0270b2ce4: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b2ce0: mov      w8, #0x20000    ; =131072
+ *0xfffffff0270b2ce4: ldsetl   x8, x8, [x21]
+  0xfffffff0270b2ce8: tbnz     w8, #0x11, 0xfffffff0270b2d8c <__start+0x12a04>
+DUP_BRANCH 0xfffffff0270b2ce8: tbnz w8, #0x11, 0xfffffff0270b2d8c <__start+0x12a04> -> 0xfffffff0270b2d8c
+  -- target block 43 depth 0 0xfffffff0270b2d8c-0xfffffff0270b2da8 --
+    0xfffffff0270b2d8c: mov      w9, #0x20000    ; =131072
+    0xfffffff0270b2d90: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b2d94: add      x10, x10, #0x950
+    0xfffffff0270b2d98: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b2d9c: str      x10, [sp]
+    0xfffffff0270b2da0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b2da4: add      x0, x0, #0x902
+    0xfffffff0270b2da8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b3878 fn 0xfffffff0270b3818-0xfffffff0270b4fd0 block 0 ====
+WRITE 0xfffffff0270b3878: ldsetl   x8, x8, [x24] raw=f8683308 maskreg=x8 destreg=x8 addr=[x24]
+  0xfffffff0270b3818: pacibsp  
+  0xfffffff0270b381c: sub      sp, sp, #0xc0
+  0xfffffff0270b3820: stp      x28, x27, [sp, #0x60]
+  0xfffffff0270b3824: stp      x26, x25, [sp, #0x70]
+  0xfffffff0270b3828: stp      x24, x23, [sp, #0x80]
+  0xfffffff0270b382c: stp      x22, x21, [sp, #0x90]
+  0xfffffff0270b3830: stp      x20, x19, [sp, #0xa0]
+  0xfffffff0270b3834: stp      x29, x30, [sp, #0xb0]
+  0xfffffff0270b3838: add      x29, sp, #0xb0
+  0xfffffff0270b383c: mov      x19, x0
+  0xfffffff0270b3840: mov      w8, #0x3        ; =3
+  0xfffffff0270b3844: msr      S3_1_C15_C1_5, x8
+  0xfffffff0270b3848: msr      S3_4_C15_C14_6, x8
+  0xfffffff0270b384c: isb      
+  0xfffffff0270b3850: mrs      x8, CNTVCTSS_EL0
+  0xfffffff0270b3854: adrp     x9, 0xfffffff027100000
+  0xfffffff0270b3858: str      x8, [x9, #0x5c8]
+  0xfffffff0270b385c: mov      x0, #0x0        ; =0
+  0xfffffff0270b3860: mov      x1, #0x0        ; =0
+  0xfffffff0270b3864: mov      x2, #0x0        ; =0
+  0xfffffff0270b3868: bl       0xfffffff0270b2420 <__start+0x12098>
+  0xfffffff0270b386c: adrp     x24, 0xfffffff027106000
+  0xfffffff0270b3870: add      x24, x24, #0x1c0
+  0xfffffff0270b3874: mov      w8, #0x1        ; =1
+ *0xfffffff0270b3878: ldsetl   x8, x8, [x24]
+  0xfffffff0270b387c: tbnz     w8, #0x0, 0xfffffff0270b4df0 <__start+0x14a68>
+DUP_BRANCH 0xfffffff0270b387c: tbnz w8, #0x0, 0xfffffff0270b4df0 <__start+0x14a68> -> 0xfffffff0270b4df0
+  -- target block 205 depth 0 0xfffffff0270b4df0-0xfffffff0270b4df0 --
+    0xfffffff0270b4df0: mov      w9, #0x1        ; =1
+
+==== W 0xfffffff0270b4afc fn 0xfffffff0270b3818-0xfffffff0270b4fd0 block 189 ====
+WRITE 0xfffffff0270b4afc: ldsetl   x8, x8, [x23] raw=f86832e8 maskreg=x8 destreg=x8 addr=[x23]
+  0xfffffff0270b4a80: adrp     x19, 0xfffffff027090000
+  0xfffffff0270b4a84: add      x19, x19, #0xb20
+  0xfffffff0270b4a88: ldp      x8, x2, [x19, #0x8]
+  0xfffffff0270b4a8c: adrp     x20, 0xfffffff027100000
+  0xfffffff0270b4a90: str      x2, [x20, #0x730]
+  0xfffffff0270b4a94: ldr      x9, [x19]
+  0xfffffff0270b4a98: sub      x8, x8, x2
+  0xfffffff0270b4a9c: mov      w21, #0x3fff    ; =16383
+  0xfffffff0270b4aa0: add      x9, x9, x21
+  0xfffffff0270b4aa4: add      x8, x8, x9
+  0xfffffff0270b4aa8: lsr      x3, x8, #14
+  0xfffffff0270b4aac: adrp     x0, 0xfffffff027012000 STR=['AVAILABLE']
+  0xfffffff0270b4ab0: add      x0, x0, #0x431
+  0xfffffff0270b4ab4: mov      w1, #0xb        ; =11
+  0xfffffff0270b4ab8: mov      w4, #0x0        ; =0
+  0xfffffff0270b4abc: bl       0xfffffff0270d6394 <__start+0x3600c>
+  0xfffffff0270b4ac0: adrp     x0, 0xfffffff027007000 STR=['TXM-ro']
+  0xfffffff0270b4ac4: add      x0, x0, #0xd32
+  0xfffffff0270b4ac8: mov      w1, #0x1        ; =1
+  0xfffffff0270b4acc: bl       0xfffffff0270b25b0 <__start+0x12228>
+  0xfffffff0270b4ad0: ldr      x8, [x0]
+  0xfffffff0270b4ad4: ldr      x2, [x19]
+  0xfffffff0270b4ad8: sub      x8, x8, x2
+  0xfffffff0270b4adc: add      x8, x8, x21
+  0xfffffff0270b4ae0: lsr      x3, x8, #14
+  0xfffffff0270b4ae4: adrp     x0, 0xfffffff027006000 STR=['PHYS_SLIDE']
+  0xfffffff0270b4ae8: add      x0, x0, #0xb2b
+  0xfffffff0270b4aec: mov      w1, #0x23       ; =35
+  0xfffffff0270b4af0: mov      w4, #0x2        ; =2
+  0xfffffff0270b4af4: bl       0xfffffff0270d6394 <__start+0x3600c>
+  0xfffffff0270b4af8: mov      w8, #0x8        ; =8
+ *0xfffffff0270b4afc: ldsetl   x8, x8, [x23]
+  0xfffffff0270b4b00: tbnz     w8, #0x3, 0xfffffff0270b4f10 <__start+0x14b88>
+DUP_BRANCH 0xfffffff0270b4b00: tbnz w8, #0x3, 0xfffffff0270b4f10 <__start+0x14b88> -> 0xfffffff0270b4f10
+  -- target block 218 depth 0 0xfffffff0270b4f10-0xfffffff0270b4f14 --
+    0xfffffff0270b4f10: mov      w9, #0x8        ; =8
+    0xfffffff0270b4f14: b        0xfffffff0270b4df4 <__start+0x14a6c>
+  -- target block 206 depth 1 0xfffffff0270b4df4-0xfffffff0270b4e0c --
+    0xfffffff0270b4df4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b4df8: add      x10, x10, #0x950
+    0xfffffff0270b4dfc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b4e00: str      x10, [sp]
+    0xfffffff0270b4e04: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b4e08: add      x0, x0, #0x902
+    0xfffffff0270b4e0c: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b4d5c fn 0xfffffff0270b3818-0xfffffff0270b4fd0 block 196 ====
+WRITE 0xfffffff0270b4d5c: ldsetl   x8, x8, [x23] raw=f86832e8 maskreg=x8 destreg=x8 addr=[x23]
+  0xfffffff0270b4d58: mov      w8, #0x40000    ; =262144
+ *0xfffffff0270b4d5c: ldsetl   x8, x8, [x23]
+  0xfffffff0270b4d60: tbnz     w8, #0x12, 0xfffffff0270b4f18 <__start+0x14b90>
+DUP_BRANCH 0xfffffff0270b4d60: tbnz w8, #0x12, 0xfffffff0270b4f18 <__start+0x14b90> -> 0xfffffff0270b4f18
+  -- target block 219 depth 0 0xfffffff0270b4f18-0xfffffff0270b4f1c --
+    0xfffffff0270b4f18: mov      w9, #0x40000    ; =262144
+    0xfffffff0270b4f1c: b        0xfffffff0270b4df4 <__start+0x14a6c>
+  -- target block 206 depth 1 0xfffffff0270b4df4-0xfffffff0270b4e0c --
+    0xfffffff0270b4df4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b4df8: add      x10, x10, #0x950
+    0xfffffff0270b4dfc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b4e00: str      x10, [sp]
+    0xfffffff0270b4e04: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b4e08: add      x0, x0, #0x902
+    0xfffffff0270b4e0c: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b5a00 fn 0xfffffff0270b59c4-0xfffffff0270b5bb0 block 1 ====
+WRITE 0xfffffff0270b5a00: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270b59fc: mov      w9, #0x8000     ; =32768
+ *0xfffffff0270b5a00: ldsetl   x9, x8, [x8]
+  0xfffffff0270b5a04: tbnz     w8, #0xf, 0xfffffff0270b5af0 <__start+0x15768>
+DUP_BRANCH 0xfffffff0270b5a04: tbnz w8, #0xf, 0xfffffff0270b5af0 <__start+0x15768> -> 0xfffffff0270b5af0
+  -- target block 14 depth 0 0xfffffff0270b5af0-0xfffffff0270b5b0c --
+    0xfffffff0270b5af0: mov      w9, #0x8000     ; =32768
+    0xfffffff0270b5af4: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b5af8: add      x10, x10, #0x950
+    0xfffffff0270b5afc: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b5b00: str      x10, [sp]
+    0xfffffff0270b5b04: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b5b08: add      x0, x0, #0x902
+    0xfffffff0270b5b0c: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b65e4 fn 0xfffffff0270b63c0-0xfffffff0270b66ec block 34 ====
+WRITE 0xfffffff0270b65e4: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270b65e0: mov      w8, #0x10000    ; =65536
+ *0xfffffff0270b65e4: ldsetl   x8, x8, [x21]
+  0xfffffff0270b65e8: tbnz     w8, #0x10, 0xfffffff0270b6670 <__start+0x162e8>
+DUP_BRANCH 0xfffffff0270b65e8: tbnz w8, #0x10, 0xfffffff0270b6670 <__start+0x162e8> -> 0xfffffff0270b6670
+  -- target block 39 depth 0 0xfffffff0270b6670-0xfffffff0270b668c --
+    0xfffffff0270b6670: mov      w9, #0x10000    ; =65536
+    0xfffffff0270b6674: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b6678: add      x10, x10, #0x950
+    0xfffffff0270b667c: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b6680: str      x10, [sp]
+    0xfffffff0270b6684: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b6688: add      x0, x0, #0x902
+    0xfffffff0270b668c: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270b672c fn 0xfffffff0270b66f0-0xfffffff0270b6784 block 1 ====
+WRITE 0xfffffff0270b672c: ldsetl   x8, x8, [x19] raw=f8683268 maskreg=x8 destreg=x8 addr=[x19]
+  0xfffffff0270b6714: adrp     x0, 0xfffffff027015000 STR=['TXM-rx']
+  0xfffffff0270b6718: add      x0, x0, #0x8fb
+  0xfffffff0270b671c: mov      w1, #0x2c       ; =44
+  0xfffffff0270b6720: mov      w2, #0x5        ; =5
+  0xfffffff0270b6724: bl       0xfffffff0270d64d0 <__start+0x36148>
+  0xfffffff0270b6728: mov      w8, #0x4000     ; =16384
+ *0xfffffff0270b672c: ldsetl   x8, x8, [x19]
+  0xfffffff0270b6730: tbnz     w8, #0xe, 0xfffffff0270b6768 <__start+0x163e0>
+DUP_BRANCH 0xfffffff0270b6730: tbnz w8, #0xe, 0xfffffff0270b6768 <__start+0x163e0> -> 0xfffffff0270b6768
+  -- target block 4 depth 0 0xfffffff0270b6768-0xfffffff0270b6784 --
+    0xfffffff0270b6768: mov      w9, #0x4000     ; =16384
+    0xfffffff0270b676c: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270b6770: add      x10, x10, #0x950
+    0xfffffff0270b6774: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270b6778: str      x10, [sp]
+    0xfffffff0270b677c: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270b6780: add      x0, x0, #0x902
+    0xfffffff0270b6784: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270bc85c fn 0xfffffff0270bc828-0xfffffff0270bc8c8 block 2 ====
+WRITE 0xfffffff0270bc85c: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270bc850: adrp     x9, 0xfffffff027101000
+  0xfffffff0270bc854: strb     wzr, [x9, #0x28]
+  0xfffffff0270bc858: mov      w9, #0x800000   ; =8388608
+ *0xfffffff0270bc85c: ldsetl   x9, x8, [x8]
+  0xfffffff0270bc860: tbnz     w8, #0x17, 0xfffffff0270bc8ac <__start+0x1c524>
+DUP_BRANCH 0xfffffff0270bc860: tbnz w8, #0x17, 0xfffffff0270bc8ac <__start+0x1c524> -> 0xfffffff0270bc8ac
+  -- target block 7 depth 0 0xfffffff0270bc8ac-0xfffffff0270bc8c8 --
+    0xfffffff0270bc8ac: mov      w9, #0x800000   ; =8388608
+    0xfffffff0270bc8b0: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270bc8b4: add      x10, x10, #0x950
+    0xfffffff0270bc8b8: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270bc8bc: str      x10, [sp]
+    0xfffffff0270bc8c0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270bc8c4: add      x0, x0, #0x902
+    0xfffffff0270bc8c8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d4794 fn 0xfffffff0270d4788-0xfffffff0270d47a0 block 0 ====
+WRITE 0xfffffff0270d4794: ldsetl   x0, x8, [x8] raw=f8603108 maskreg=x0 destreg=x8 addr=[x8]
+  0xfffffff0270d4788: bti      c
+  0xfffffff0270d478c: adrp     x8, 0xfffffff027106000
+  0xfffffff0270d4790: add      x8, x8, #0x1c0
+ *0xfffffff0270d4794: ldsetl   x0, x8, [x8]
+  0xfffffff0270d4798: tst      x8, x0
+  0xfffffff0270d479c: b.ne     0xfffffff0270d47a4 <__start+0x3441c>
+DUP_BRANCH 0xfffffff0270d479c: b.ne 0xfffffff0270d47a4 <__start+0x3441c> -> 0xfffffff0270d47a4
+
+==== W 0xfffffff0270d6c9c fn 0xfffffff0270d6b24-0xfffffff0270da664 block 16 ====
+WRITE 0xfffffff0270d6c9c: ldsetl   x8, x8, [x9] raw=f8683128 maskreg=x8 destreg=x8 addr=[x9]
+  0xfffffff0270d6c90: mov      w8, #0x10       ; =16
+  0xfffffff0270d6c94: adrp     x9, 0xfffffff027106000
+  0xfffffff0270d6c98: add      x9, x9, #0x1c0
+ *0xfffffff0270d6c9c: ldsetl   x8, x8, [x9]
+  0xfffffff0270d6ca0: tbnz     w8, #0x4, 0xfffffff0270da15c <__start+0x39dd4>
+DUP_BRANCH 0xfffffff0270d6ca0: tbnz w8, #0x4, 0xfffffff0270da15c <__start+0x39dd4> -> 0xfffffff0270da15c
+  -- target block 685 depth 0 0xfffffff0270da15c-0xfffffff0270da160 --
+    0xfffffff0270da15c: mov      w9, #0x10       ; =16
+    0xfffffff0270da160: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d6eb0 fn 0xfffffff0270d6b24-0xfffffff0270da664 block 48 ====
+WRITE 0xfffffff0270d6eb0: ldsetl   x8, x8, [x19] raw=f8683268 maskreg=x8 destreg=x8 addr=[x19]
+  0xfffffff0270d6e80: mov      w9, #0x1ffffff  ; =33554431
+  0xfffffff0270d6e84: add      x8, x8, x9
+  0xfffffff0270d6e88: and      x8, x8, #0xfffffffffe000000
+  0xfffffff0270d6e8c: adrp     x9, 0xfffffff027091000
+  0xfffffff0270d6e90: str      x8, [x9]
+  0xfffffff0270d6e94: orr      x8, x8, #0x20000
+  0xfffffff0270d6e98: adrp     x9, 0xfffffff027091000
+  0xfffffff0270d6e9c: str      x8, [x9, #0x8]
+  0xfffffff0270d6ea0: str      x8, [x23, #0x30]
+  0xfffffff0270d6ea4: mov      w8, #0x20       ; =32
+  0xfffffff0270d6ea8: adrp     x19, 0xfffffff027106000
+  0xfffffff0270d6eac: add      x19, x19, #0x1c0
+ *0xfffffff0270d6eb0: ldsetl   x8, x8, [x19]
+  0xfffffff0270d6eb4: tbnz     w8, #0x5, 0xfffffff0270da164 <__start+0x39ddc>
+DUP_BRANCH 0xfffffff0270d6eb4: tbnz w8, #0x5, 0xfffffff0270da164 <__start+0x39ddc> -> 0xfffffff0270da164
+  -- target block 686 depth 0 0xfffffff0270da164-0xfffffff0270da168 --
+    0xfffffff0270da164: mov      w9, #0x20       ; =32
+    0xfffffff0270da168: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d81ac fn 0xfffffff0270d6b24-0xfffffff0270da664 block 267 ====
+WRITE 0xfffffff0270d81ac: ldsetl   x8, x8, [x22] raw=f86832c8 maskreg=x8 destreg=x8 addr=[x22]
+  0xfffffff0270d8198: str      wzr, [x23, #0xfc4]
+  0xfffffff0270d819c: str      xzr, [x24, #0x100]
+  0xfffffff0270d81a0: mov      w8, #0x1000000  ; =16777216
+  0xfffffff0270d81a4: adrp     x22, 0xfffffff027106000
+  0xfffffff0270d81a8: add      x22, x22, #0x1c0
+ *0xfffffff0270d81ac: ldsetl   x8, x8, [x22]
+  0xfffffff0270d81b0: tbnz     w8, #0x18, 0xfffffff0270da230 <__start+0x39ea8>
+DUP_BRANCH 0xfffffff0270d81b0: tbnz w8, #0x18, 0xfffffff0270da230 <__start+0x39ea8> -> 0xfffffff0270da230
+  -- target block 696 depth 0 0xfffffff0270da230-0xfffffff0270da234 --
+    0xfffffff0270da230: mov      w9, #0x1000000  ; =16777216
+    0xfffffff0270da234: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d850c fn 0xfffffff0270d6b24-0xfffffff0270da664 block 326 ====
+WRITE 0xfffffff0270d850c: ldsetl   x8, x8, [x22] raw=f86832c8 maskreg=x8 destreg=x8 addr=[x22]
+  0xfffffff0270d8500: adrp     x8, 0xfffffff027091000
+  0xfffffff0270d8504: str      x0, [x8, #0x4d0]
+  0xfffffff0270d8508: mov      w8, #0x40       ; =64
+ *0xfffffff0270d850c: ldsetl   x8, x8, [x22]
+  0xfffffff0270d8510: tbnz     w8, #0x6, 0xfffffff0270da270 <__start+0x39ee8>
+DUP_BRANCH 0xfffffff0270d8510: tbnz w8, #0x6, 0xfffffff0270da270 <__start+0x39ee8> -> 0xfffffff0270da270
+  -- target block 699 depth 0 0xfffffff0270da270-0xfffffff0270da274 --
+    0xfffffff0270da270: mov      w9, #0x40       ; =64
+    0xfffffff0270da274: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d8b50 fn 0xfffffff0270d6b24-0xfffffff0270da664 block 377 ====
+WRITE 0xfffffff0270d8b50: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d8b40: bl       0xfffffff0270d665c <__start+0x362d4>
+  0xfffffff0270d8b44: mov      w8, #0x100      ; =256
+  0xfffffff0270d8b48: adrp     x21, 0xfffffff027106000
+  0xfffffff0270d8b4c: add      x21, x21, #0x1c0
+ *0xfffffff0270d8b50: ldsetl   x8, x8, [x21]
+  0xfffffff0270d8b54: tbnz     w8, #0x8, 0xfffffff0270da29c <__start+0x39f14>
+DUP_BRANCH 0xfffffff0270d8b54: tbnz w8, #0x8, 0xfffffff0270da29c <__start+0x39f14> -> 0xfffffff0270da29c
+  -- target block 701 depth 0 0xfffffff0270da29c-0xfffffff0270da2a0 --
+    0xfffffff0270da29c: mov      w9, #0x100      ; =256
+    0xfffffff0270da2a0: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d9e00 fn 0xfffffff0270d6b24-0xfffffff0270da664 block 647 ====
+WRITE 0xfffffff0270d9e00: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d9dfc: mov      w8, #0x80000    ; =524288
+ *0xfffffff0270d9e00: ldsetl   x8, x8, [x21]
+  0xfffffff0270d9e04: tbnz     w8, #0x13, 0xfffffff0270da50c <__start+0x3a184>
+DUP_BRANCH 0xfffffff0270d9e04: tbnz w8, #0x13, 0xfffffff0270da50c <__start+0x3a184> -> 0xfffffff0270da50c
+  -- target block 727 depth 0 0xfffffff0270da50c-0xfffffff0270da510 --
+    0xfffffff0270da50c: mov      w9, #0x80000    ; =524288
+    0xfffffff0270da510: b        0xfffffff0270da530 <__start+0x3a1a8>
+  -- target block 730 depth 1 0xfffffff0270da530-0xfffffff0270da548 --
+    0xfffffff0270da530: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270da534: add      x10, x10, #0x950
+    0xfffffff0270da538: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270da53c: str      x10, [sp]
+    0xfffffff0270da540: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270da544: add      x0, x0, #0x902
+    0xfffffff0270da548: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270d9e74 fn 0xfffffff0270d6b24-0xfffffff0270da664 block 651 ====
+WRITE 0xfffffff0270d9e74: ldsetl   x8, x8, [x21] raw=f86832a8 maskreg=x8 destreg=x8 addr=[x21]
+  0xfffffff0270d9e70: mov      w8, #0x200      ; =512
+ *0xfffffff0270d9e74: ldsetl   x8, x8, [x21]
+  0xfffffff0270d9e78: tbnz     w8, #0x9, 0xfffffff0270da52c <__start+0x3a1a4>
+DUP_BRANCH 0xfffffff0270d9e78: tbnz w8, #0x9, 0xfffffff0270da52c <__start+0x3a1a4> -> 0xfffffff0270da52c
+  -- target block 729 depth 0 0xfffffff0270da52c-0xfffffff0270da52c --
+    0xfffffff0270da52c: mov      w9, #0x200      ; =512
+
+==== W 0xfffffff0270db114 fn 0xfffffff0270da804-0xfffffff0270ddb3c block 113 ====
+WRITE 0xfffffff0270db114: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270db110: mov      w8, #0x200000   ; =2097152
+ *0xfffffff0270db114: ldsetl   x8, x8, [x26]
+  0xfffffff0270db118: tbnz     w8, #0x15, 0xfffffff0270dd3e8 <__start+0x3d060>
+DUP_BRANCH 0xfffffff0270db118: tbnz w8, #0x15, 0xfffffff0270dd3e8 <__start+0x3d060> -> 0xfffffff0270dd3e8
+  -- target block 459 depth 0 0xfffffff0270dd3e8-0xfffffff0270dd3ec --
+    0xfffffff0270dd3e8: mov      w9, #0x200000   ; =2097152
+    0xfffffff0270dd3ec: b        0xfffffff0270dd490 <__start+0x3d108>
+  -- target block 472 depth 1 0xfffffff0270dd490-0xfffffff0270dd4a8 --
+    0xfffffff0270dd490: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dd494: add      x10, x10, #0x950
+    0xfffffff0270dd498: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dd49c: str      x10, [sp]
+    0xfffffff0270dd4a0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dd4a4: add      x0, x0, #0x902
+    0xfffffff0270dd4a8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270dcb04 fn 0xfffffff0270da804-0xfffffff0270ddb3c block 368 ====
+WRITE 0xfffffff0270dcb04: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dcb00: mov      w8, #0x100000   ; =1048576
+ *0xfffffff0270dcb04: ldsetl   x8, x8, [x26]
+  0xfffffff0270dcb08: tbnz     w8, #0x14, 0xfffffff0270dd444 <__start+0x3d0bc>
+DUP_BRANCH 0xfffffff0270dcb08: tbnz w8, #0x14, 0xfffffff0270dd444 <__start+0x3d0bc> -> 0xfffffff0270dd444
+  -- target block 466 depth 0 0xfffffff0270dd444-0xfffffff0270dd448 --
+    0xfffffff0270dd444: mov      w9, #0x100000   ; =1048576
+    0xfffffff0270dd448: b        0xfffffff0270dd490 <__start+0x3d108>
+  -- target block 472 depth 1 0xfffffff0270dd490-0xfffffff0270dd4a8 --
+    0xfffffff0270dd490: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dd494: add      x10, x10, #0x950
+    0xfffffff0270dd498: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dd49c: str      x10, [sp]
+    0xfffffff0270dd4a0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dd4a4: add      x0, x0, #0x902
+    0xfffffff0270dd4a8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270dcb48 fn 0xfffffff0270da804-0xfffffff0270ddb3c block 371 ====
+WRITE 0xfffffff0270dcb48: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dcb1c: mov      w0, #0x1        ; =1
+  0xfffffff0270dcb20: bl       0xfffffff0270e3230 <__start+0x42ea8>
+  0xfffffff0270dcb24: mov      w0, #0x2        ; =2
+  0xfffffff0270dcb28: bl       0xfffffff0270e3230 <__start+0x42ea8>
+  0xfffffff0270dcb2c: mov      w0, #0x3        ; =3
+  0xfffffff0270dcb30: bl       0xfffffff0270e3230 <__start+0x42ea8>
+  0xfffffff0270dcb34: mov      w0, #0x5        ; =5
+  0xfffffff0270dcb38: bl       0xfffffff0270e3230 <__start+0x42ea8>
+  0xfffffff0270dcb3c: mov      w0, #0x7        ; =7
+  0xfffffff0270dcb40: bl       0xfffffff0270e3230 <__start+0x42ea8>
+  0xfffffff0270dcb44: mov      w8, #0x80       ; =128
+ *0xfffffff0270dcb48: ldsetl   x8, x8, [x26]
+  0xfffffff0270dcb4c: tbnz     w8, #0x7, 0xfffffff0270dd44c <__start+0x3d0c4>
+DUP_BRANCH 0xfffffff0270dcb4c: tbnz w8, #0x7, 0xfffffff0270dd44c <__start+0x3d0c4> -> 0xfffffff0270dd44c
+  -- target block 467 depth 0 0xfffffff0270dd44c-0xfffffff0270dd450 --
+    0xfffffff0270dd44c: mov      w9, #0x80       ; =128
+    0xfffffff0270dd450: b        0xfffffff0270dd490 <__start+0x3d108>
+  -- target block 472 depth 1 0xfffffff0270dd490-0xfffffff0270dd4a8 --
+    0xfffffff0270dd490: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dd494: add      x10, x10, #0x950
+    0xfffffff0270dd498: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dd49c: str      x10, [sp]
+    0xfffffff0270dd4a0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dd4a4: add      x0, x0, #0x902
+    0xfffffff0270dd4a8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270dce14 fn 0xfffffff0270da804-0xfffffff0270ddb3c block 402 ====
+WRITE 0xfffffff0270dce14: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dce10: mov      w8, #0x400      ; =1024
+ *0xfffffff0270dce14: ldsetl   x8, x8, [x26]
+  0xfffffff0270dce18: tbnz     w8, #0xa, 0xfffffff0270dd454 <__start+0x3d0cc>
+DUP_BRANCH 0xfffffff0270dce18: tbnz w8, #0xa, 0xfffffff0270dd454 <__start+0x3d0cc> -> 0xfffffff0270dd454
+  -- target block 468 depth 0 0xfffffff0270dd454-0xfffffff0270dd458 --
+    0xfffffff0270dd454: mov      w9, #0x400      ; =1024
+    0xfffffff0270dd458: b        0xfffffff0270dd490 <__start+0x3d108>
+  -- target block 472 depth 1 0xfffffff0270dd490-0xfffffff0270dd4a8 --
+    0xfffffff0270dd490: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270dd494: add      x10, x10, #0x950
+    0xfffffff0270dd498: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270dd49c: str      x10, [sp]
+    0xfffffff0270dd4a0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270dd4a4: add      x0, x0, #0x902
+    0xfffffff0270dd4a8: bl       0xfffffff0270f596c <__start+0x555e4>
+
+==== W 0xfffffff0270dcfcc fn 0xfffffff0270da804-0xfffffff0270ddb3c block 413 ====
+WRITE 0xfffffff0270dcfcc: ldsetl   x8, x8, [x26] raw=f8683348 maskreg=x8 destreg=x8 addr=[x26]
+  0xfffffff0270dcfc8: mov      w8, #0x800      ; =2048
+ *0xfffffff0270dcfcc: ldsetl   x8, x8, [x26]
+  0xfffffff0270dcfd0: tbnz     w8, #0xb, 0xfffffff0270dd48c <__start+0x3d104>
+DUP_BRANCH 0xfffffff0270dcfd0: tbnz w8, #0xb, 0xfffffff0270dd48c <__start+0x3d104> -> 0xfffffff0270dd48c
+  -- target block 471 depth 0 0xfffffff0270dd48c-0xfffffff0270dd48c --
+    0xfffffff0270dd48c: mov      w9, #0x800      ; =2048
+
+==== W 0xfffffff0270ddc50 fn 0xfffffff0270ddb40-0xfffffff0270ddce8 block 17 ====
+WRITE 0xfffffff0270ddc50: ldsetl   x9, x8, [x8] raw=f8693108 maskreg=x9 destreg=x8 addr=[x8]
+  0xfffffff0270ddc4c: mov      w9, #0x400000   ; =4194304
+ *0xfffffff0270ddc50: ldsetl   x9, x8, [x8]
+  0xfffffff0270ddc54: tbnz     w8, #0x16, 0xfffffff0270ddcac <__start+0x3d924>
+DUP_BRANCH 0xfffffff0270ddc54: tbnz w8, #0x16, 0xfffffff0270ddcac <__start+0x3d924> -> 0xfffffff0270ddcac
+  -- target block 21 depth 0 0xfffffff0270ddcac-0xfffffff0270ddcc8 --
+    0xfffffff0270ddcac: mov      w9, #0x400000   ; =4194304
+    0xfffffff0270ddcb0: adrp     x10, 0xfffffff027011000 STR=['bootstrap_stage_announce']
+    0xfffffff0270ddcb4: add      x10, x10, #0x950
+    0xfffffff0270ddcb8: stp      x8, x9, [sp, #0x8]
+    0xfffffff0270ddcbc: str      x10, [sp]
+    0xfffffff0270ddcc0: adrp     x0, 0xfffffff027011000 STR=['%s: Attempted to announce bootstrap stage that has already been reached %p %p']
+    0xfffffff0270ddcc4: add      x0, x0, #0x902
+    0xfffffff0270ddcc8: bl       0xfffffff0270f596c <__start+0x555e4>

@@ -1,0 +1,124 @@
+fffffff0270f46a0: mov x2, #0x0
+fffffff0270f46a4: mov w3, #0x0
+fffffff0270f46a8: bl 0xfffffff02709b0f8 <__text+0x30f8>  ; @0xfffffff02709b0f8
+fffffff0270f46ac: brk #0x1
+fffffff0270f46b0: pacibsp
+fffffff0270f46b4: stp x22, x21, [sp, #-0x30]!
+fffffff0270f46b8: stp x20, x19, [sp, #0x10]
+fffffff0270f46bc: stp x29, x30, [sp, #0x20]
+fffffff0270f46c0: add x29, sp, #0x20
+fffffff0270f46c4: sub sp, sp, #0xb00
+fffffff0270f46c8: mov x19, x2
+fffffff0270f46cc: mov x20, x1
+fffffff0270f46d0: mov x21, x0
+fffffff0270f46d4: add x0, sp, #0x10
+fffffff0270f46d8: mov w1, #0xaf0
+fffffff0270f46dc: bl 0xfffffff0270a7770 <__start+0x73e8> ; @0xfffffff0270a7770
+fffffff0270f46e0: add x0, sp, #0x10
+fffffff0270f46e4: mov w1, #0xaf0
+fffffff0270f46e8: mov w2, #0x0
+fffffff0270f46ec: mov w3, #0xaf0
+fffffff0270f46f0: mov x4, x20
+fffffff0270f46f4: mov x5, x19
+fffffff0270f46f8: bl 0xfffffff0270a6688 <__start+0x6300> ; @0xfffffff0270a6688
+fffffff0270f46fc: adrp x8, 0xfffffff027106000            ; page @0xfffffff027106000
+fffffff0270f4700: add x8, x8, #0x1c0                     ; DATA __DATA,__common @0xfffffff0271061c0+0x0
+fffffff0270f4704: ldapr x8, [x8]
+fffffff0270f4708: lsr w10, w21, #24
+fffffff0270f470c: and w9, w21, #0xffffff
+fffffff0270f4710: cbnz w10, 0xfffffff0270f4720 <__start+0x54398> ; @0xfffffff0270f4720
+fffffff0270f4714: adrp x10, 0xfffffff02701e000           ; page @0xfffffff02701e000
+fffffff0270f4718: add x10, x10, #0x8b8                   ; DATA __DATA_CONST,__const @0xfffffff02701e8b8+0x28b8
+fffffff0270f471c: b 0xfffffff0270f4764 <__start+0x543dc> ; @0xfffffff0270f4764
+fffffff0270f4720: cmp w10, #0xff
+fffffff0270f4724: b.ne 0xfffffff0270f4734 <__start+0x543ac> ; @0xfffffff0270f4734
+fffffff0270f4728: adrp x10, 0xfffffff02701e000           ; page @0xfffffff02701e000
+fffffff0270f472c: add x10, x10, #0xc40                   ; DATA __DATA_CONST,__const @0xfffffff02701ec40+0x2c40
+fffffff0270f4730: b 0xfffffff0270f4764 <__start+0x543dc> ; @0xfffffff0270f4764
+fffffff0270f4734: sub w10, w10, #0x1                     ; DATA __DATA_CONST,__const @0xfffffff02701ec3f+0x2c3f
+fffffff0270f4738: and w11, w10, #0xff
+fffffff0270f473c: cmp w11, #0x8
+fffffff0270f4740: b.hi 0xfffffff0270f4798 <__start+0x54410> ; @0xfffffff0270f4798
+fffffff0270f4744: and x11, x10, #0xff
+fffffff0270f4748: adrp x12, 0xfffffff027091000           ; page @0xfffffff027091000
+fffffff0270f474c: add x12, x12, #0x3a0                   ; DATA __LATE_CONST,__late_const @0xfffffff0270913a0+0x6d3a0
+fffffff0270f4750: add x11, x12, x11, lsl #5
+fffffff0270f4754: ldrb w12, [x11]
+fffffff0270f4758: tbz w12, #0x0, 0xfffffff0270f4798 <__start+0x54410> ; @0xfffffff0270f4798
+fffffff0270f475c: ldr x10, [x11, #0x8]
+fffffff0270f4760: add x10, x10, #0x60
+fffffff0270f4764: add x9, x10, x9, lsl #3
+fffffff0270f4768: ldr x9, [x9]
+fffffff0270f476c: tbz w8, #0x12, 0xfffffff0270f4784 <__start+0x543fc> ; @0xfffffff0270f4784
+fffffff0270f4770: add x8, sp, #0x10
+fffffff0270f4774: stp x9, x8, [sp]
+fffffff0270f4778: adrp x0, 0xfffffff027009000            ; page @0xfffffff027009000
+fffffff0270f477c: add x0, x0, #0xa3b                     ; STR "[SPTM] %s: %s" @0xfffffff027009a3b
+fffffff0270f4780: bl 0xfffffff0270f47b4 <__start+0x5442c> ; @0xfffffff0270f47b4
+fffffff0270f4784: add x8, sp, #0x10
+fffffff0270f4788: stp x9, x8, [sp]
+fffffff0270f478c: adrp x0, 0xfffffff027009000            ; page @0xfffffff027009000
+fffffff0270f4790: add x0, x0, #0x9df                     ; STR "[SPTM]: somehow a violation was triggered in early boot. That shouldn't be possible, %s: %s" @0xfffffff0270099df
+fffffff0270f4794: bl 0xfffffff0270f47b4 <__start+0x5442c> ; @0xfffffff0270f47b4
+fffffff0270f4798: adrp x8, 0xfffffff027014000            ; page @0xfffffff027014000
+fffffff0270f479c: add x8, x8, #0x12b                     ; STR "enforce_iommu_id_valid" @0xfffffff02701412b
+fffffff0270f47a0: and x9, x10, #0xff
+fffffff0270f47a4: stp x8, x9, [sp]
+fffffff0270f47a8: adrp x0, 0xfffffff027014000            ; page @0xfffffff027014000
+fffffff0270f47ac: add x0, x0, #0x108                     ; STR "%s: IOMMU with id %d not supported" @0xfffffff027014108
+fffffff0270f47b0: bl 0xfffffff0270f47b4 <__start+0x5442c> ; @0xfffffff0270f47b4
+fffffff0270f47b4: pacibsp
+fffffff0270f47b8: sub sp, sp, #0x20
+fffffff0270f47bc: stp x29, x30, [sp, #0x10]
+fffffff0270f47c0: add x29, sp, #0x10
+fffffff0270f47c4: add x8, x29, #0x10
+fffffff0270f47c8: str x8, [sp, #0x8]
+fffffff0270f47cc: add x1, x29, #0x10
+fffffff0270f47d0: bl 0xfffffff0270f448c <__start+0x54104> ; @0xfffffff0270f448c
+fffffff0270f47d4: pacibsp
+fffffff0270f47d8: stp x29, x30, [sp, #-0x10]!
+fffffff0270f47dc: mov x29, sp
+fffffff0270f47e0: bl 0xfffffff0270f448c <__start+0x54104> ; @0xfffffff0270f448c
+fffffff0270f47e4: pacibsp
+fffffff0270f47e8: stp x29, x30, [sp, #-0x10]!
+fffffff0270f47ec: mov x29, sp
+fffffff0270f47f0: bl 0xfffffff0270c041c <__start+0x20094> ; @0xfffffff0270c041c
+fffffff0270f47f4: pacibsp
+fffffff0270f47f8: sub sp, sp, #0x20
+fffffff0270f47fc: stp x29, x30, [sp, #0x10]
+fffffff0270f4800: add x29, sp, #0x10
+fffffff0270f4804: mov x1, x2
+fffffff0270f4808: add x8, x29, #0x10
+fffffff0270f480c: str x8, [sp, #0x8]
+fffffff0270f4810: add x2, x29, #0x10
+fffffff0270f4814: bl 0xfffffff0270f46b0 <__start+0x54328> ; @0xfffffff0270f46b0
+fffffff0270f4818: bti c
+fffffff0270f481c: ldrb w8, [x0, #0x2]                    ; MEM @0xfffffff02701410a = 0x3a
+fffffff0270f4820: cmp x8, #0x43
+fffffff0270f4824: b.hi 0xfffffff0270f485c <__start+0x544d4> ; @0xfffffff0270f485c
+fffffff0270f4828: adrp x9, 0xfffffff02701e000            ; page @0xfffffff02701e000
+fffffff0270f482c: add x9, x9, #0x698                     ; DATA __DATA_CONST,__const @0xfffffff02701e698+0x2698
+fffffff0270f4830: ldr x8, [x9, x8, lsl #3]
+fffffff0270f4834: pacibsp
+fffffff0270f4838: sub sp, sp, #0x20
+fffffff0270f483c: stp x29, x30, [sp, #0x10]
+fffffff0270f4840: add x29, sp, #0x10
+fffffff0270f4844: adrp x9, 0xfffffff027013000            ; page @0xfffffff027013000
+fffffff0270f4848: add x9, x9, #0xfc                      ; STR "xnu_tag_storage_retype_out" @0xfffffff0270130fc
+fffffff0270f484c: stp x9, x8, [sp]
+fffffff0270f4850: adrp x0, 0xfffffff027013000            ; page @0xfffffff027013000
+fffffff0270f4854: add x0, x0, #0xb6                      ; STR "%s: Type %s is not available on this system" @0xfffffff0270130b6
+fffffff0270f4858: bl 0xfffffff0270f47b4 <__start+0x5442c> ; @0xfffffff0270f47b4
+fffffff0270f485c: adrp x8, 0xfffffff02700f000            ; page @0xfffffff02700f000
+fffffff0270f4860: add x8, x8, #0x83f                     ; STR "INVALID_FRAME_TYPE" @0xfffffff02700f83f
+fffffff0270f4864: b 0xfffffff0270f4834 <__start+0x544ac> ; @0xfffffff0270f4834
+fffffff0270f4868: bti c
+fffffff0270f486c: cmp w1, #0x43
+fffffff0270f4870: b.hi 0xfffffff0270f48a8 <__start+0x54520> ; @0xfffffff0270f48a8
+fffffff0270f4874: adrp x8, 0xfffffff02701e000            ; page @0xfffffff02701e000
+fffffff0270f4878: add x8, x8, #0x698                     ; DATA __DATA_CONST,__const @0xfffffff02701e698+0x2698
+fffffff0270f487c: ldr x8, [x8, w1, uxtw #3]
+fffffff0270f4880: pacibsp
+fffffff0270f4884: sub sp, sp, #0x20
+fffffff0270f4888: stp x29, x30, [sp, #0x10]
+fffffff0270f488c: add x29, sp, #0x10

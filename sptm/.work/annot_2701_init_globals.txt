@@ -1,0 +1,107 @@
+0xfffffff0270cc16c: stp      x24, x23, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cc194: add      x8, x8, #0x910                                   ; T=0xfffffff027090910
+0xfffffff0270cc198: strh     w9, [x8]                                         ; T=0xfffffff027090910 T@0xfffffff027090910
+0xfffffff0270cc1bc: strh     w10, [x8, #0xa]                                  ; T=0xfffffff02709091a T@0xfffffff02709091a
+0xfffffff0270cc1c4: strh     w10, [x8, #0x6]                                  ; T=0xfffffff027090916 T@0xfffffff027090916
+0xfffffff0270cc1cc: strh     w10, [x8, #0x4]                                  ; T=0xfffffff027090914 T@0xfffffff027090914
+0xfffffff0270cc1d4: strh     w9, [x8, #0x2]                                   ; T=0xfffffff027090912 T@0xfffffff027090912
+0xfffffff0270cc1e4: strh     w10, [x8, #0x1a]                                 ; T=0xfffffff02709092a T@0xfffffff02709092a
+0xfffffff0270cc1f0: strh     w10, [x11, #0x10]!                               ; entry_lock
+0xfffffff0270cc208: strh     w10, [x8, #0x12]                                 ; T=0xfffffff027090922 T@0xfffffff027090922
+0xfffffff0270cc22c: strh     w10, [x8, #0x2a]                                 ; T=0xfffffff02709093a T@0xfffffff02709093a
+0xfffffff0270cc250: strh     w10, [x8, #0x22]                                 ; T=0xfffffff027090932 T@0xfffffff027090932
+0xfffffff0270cc274: strh     w10, [x8, #0x3a]                                 ; T=0xfffffff02709094a T@0xfffffff02709094a
+0xfffffff0270cc298: strh     w10, [x8, #0x32]                                 ; T=0xfffffff027090942 T@0xfffffff027090942
+0xfffffff0270ccaa4: add      x20, x20, #0xb92                                 ; STR='/chosen'
+0xfffffff0270ccab8: bl       0xfffffff0270b15bc <__start+0x11234>             ; CALL=0xfffffff0270b15bc
+0xfffffff0270ccad8: add      x1, x1, #0xa65                                   ; STR='debug-enabled'
+0xfffffff0270ccae8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ccb10: strb     w8, [x9, #0x368]                                 ; g368 G=0xfffffff027101368 G@0xfffffff027101368
+0xfffffff0270ccb24: add      x1, x1, #0xaaa                                   ; STR='dart-clock-protection'
+0xfffffff0270ccb34: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ccb4c: strb     w8, [x9, #0x369]                                 ; gate_global G=0xfffffff027101369 G@0xfffffff027101369
+0xfffffff0270ccb58: add      x1, x1, #0xac0                                   ; STR='dart-ps-wr-dis-entries'
+0xfffffff0270ccb68: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ccba4: str      w9, [x22, #0x36c]                                ; g36c G=0xfffffff02710136c G@0xfffffff02710136c
+0xfffffff0270ccbc8: ldr      x8, [x21, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ccbe0: ldr      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ccbf0: str      x8, [x21, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ccbf8: str      x0, [x8, #0x370]                                 ; g370 G=0xfffffff027101370 G@0xfffffff027101370
+0xfffffff0270ccc00: bl       0xfffffff0270a74e8 <__start+0x7160>              ; CALL=0xfffffff0270a74e8
+0xfffffff0270ccc0c: strb     wzr, [x8, #0x378]                                ; g378
+0xfffffff0270ccc18: strb     w8, [x9, #0x379]                                 ; G=0xfffffff027101379 G@0xfffffff027101379
+0xfffffff0270ccc28: add      x1, x1, #0xb17                                   ; STR='dart-clock-gapf-ungang-count'
+0xfffffff0270ccc38: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ccc5c: str      w8, [x9, #0x37c]                                 ; g37c G=0xfffffff02710137c G@0xfffffff02710137c
+0xfffffff0270ccc68: add      x1, x1, #0xb7a                                   ; STR='dart-gapf-sr-region'
+0xfffffff0270ccc78: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270ccca0: bl       0xfffffff0270e0544 <__start+0x401bc>             ; CALL=0xfffffff0270e0544
+0xfffffff0270cccb8: add      x1, x1, #0xbcb                                   ; STR='dart-clock-gapf-ungang-entries'
+0xfffffff0270cccc8: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cccd8: ldr      w8, [x21, #0x37c]                                ; g37c G=0xfffffff02710137c G@0xfffffff02710137c
+0xfffffff0270ccd00: ldr      x9, [x8, #0x360]                                 ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ccd18: ldr      x11, [x11, #0x358]                               ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ccd20: str      x10, [x8, #0x360]                                ; G=0xfffffff027101360 G@0xfffffff027101360
+0xfffffff0270ccd28: str      x0, [x8, #0x380]                                 ; g380 G=0xfffffff027101380 G@0xfffffff027101380
+0xfffffff0270ccd6c: ldr      w9, [x21, #0x37c]                                ; g37c G=0xfffffff02710137c G@0xfffffff02710137c
+0xfffffff0270ccd80: add      x21, x21, #0xc14                                 ; STR='arm-io'
+0xfffffff0270ccd94: bl       0xfffffff0270b15bc <__start+0x11234>             ; CALL=0xfffffff0270b15bc
+0xfffffff0270ccdbc: add      x21, x21, #0xc32                                 ; STR='compatible'
+0xfffffff0270ccdc4: add      x22, x22, #0xc3d                                 ; STR='dart,t8110'
+0xfffffff0270ccdd8: bl       0xfffffff0270b1998 <__start+0x11610>             ; CALL=0xfffffff0270b1998
+0xfffffff0270ccdfc: bl       0xfffffff0270b17d4 <__start+0x1144c>             ; CALL=0xfffffff0270b17d4
+0xfffffff0270cce10: bl       0xfffffff0270a7608 <__start+0x7280>              ; CALL=0xfffffff0270a7608
+0xfffffff0270cce24: bl       0xfffffff0270cd018 <__start+0x2cc90>             ; CALL=0xfffffff0270cd018
+0xfffffff0270cce3c: ldp      x24, x23, [sp, #0x10]                            ; entry_lock
+0xfffffff0270cce50: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270cce58: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cce5c: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270cce68: add      x0, x0, #0x9fd                                   ; STR='%s: dart %s:%s:%d: error getting SecureDT'
+0xfffffff0270cce6c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cce88: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270cce90: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270cce94: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccea0: add      x0, x0, #0xa3b                                   ; STR='%s: dart %s:%s:%d: error %d looking up %s'
+0xfffffff0270ccea4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cceb0: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270cceb8: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccebc: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccec8: add      x0, x0, #0xa73                                   ; STR="%s: dart %s:%s:%d: unexpected size for 'debug-enabled'"
+0xfffffff0270ccecc: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270cced8: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270ccee0: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccee4: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccef0: add      x0, x0, #0xad7                                   ; STR="%s: dart %s:%s:%d: unexpected size for 'dart-ps-wr-dis-entries'"
+0xfffffff0270ccef4: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccf00: add      x9, x9, #0xed0                                   ; STR='t8110dart_bootstrap_allocate'
+0xfffffff0270ccf08: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccf0c: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccf18: add      x0, x0, #0xe9b                                   ; STR='%s: dart %s:%s:%d: alloc size must be greater than 0'
+0xfffffff0270ccf1c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccf30: add      x9, x9, #0xed0                                   ; STR='t8110dart_bootstrap_allocate'
+0xfffffff0270ccf38: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccf3c: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccf48: add      x0, x0, #0xeed                                   ; STR='%s: dart %s:%s:%d: allocation requests must not have a size greater than one page (%#llx)'
+0xfffffff0270ccf4c: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccf54: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270ccf60: str      x0, [x9, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270ccf64: ldr      w9, [x22, #0x36c]                                ; g36c
+0xfffffff0270ccf7c: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270ccf84: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccf88: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccf94: add      x0, x0, #0xb34                                   ; STR="%s: dart %s:%s:%d: unexpected size for 'dart-clock-gapf-ungang-count'"
+0xfffffff0270ccf98: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccfa4: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270ccfac: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccfb0: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccfbc: add      x0, x0, #0xb8e                                   ; STR="%s: dart %s:%s:%d: unexpected size for 'dart-gapf-sr-region'"
+0xfffffff0270ccfc0: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccfcc: add      x9, x9, #0xa27                                   ; STR='t8110dart_bootstrap'
+0xfffffff0270ccfd4: add      x10, x10, #0xda8                                 ; STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270ccfd8: stp      x9, x8, [sp, #0x10]                              ; entry_lock
+0xfffffff0270ccfe4: add      x0, x0, #0xbea                                   ; STR="%s: dart %s:%s:%d: unexpected size for 'dart-clock-gapf-ungang-entries'"
+0xfffffff0270ccfe8: bl       0xfffffff0270f47b4 <__start+0x5442c>             ; CALL=0xfffffff0270f47b4
+0xfffffff0270ccff4: bl       0xfffffff0270e036c <__start+0x3ffe4>             ; CALL=0xfffffff0270e036c
+0xfffffff0270ccffc: str      x0, [x8, #0x358]                                 ; G=0xfffffff027101358 G@0xfffffff027101358
+0xfffffff0270cd000: ldr      w8, [x21, #0x37c]                                ; g37c
+0xfffffff0270cd00c: str      x0, [x9, #0x380]                                 ; g380 G=0xfffffff027101380 G@0xfffffff027101380

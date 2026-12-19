@@ -1,0 +1,226 @@
+fffffff00969d9f8: bti c
+fffffff00969d9fc: pacibsp
+fffffff00969da00: stp x20, x19, [sp, #-32]!
+fffffff00969da04: stp x29, x30, [sp, #16]
+fffffff00969da08: add x29, sp, #0x10
+fffffff00969da0c: ldr x8, [x0, #24]
+fffffff00969da10: cbz x8, 0xfffffff00969daf8             ; _OUTLINED_FUNCTION_0_3+0x100
+fffffff00969da14: mov x19, x0
+fffffff00969da18: ldr x0, [x8, #144]
+fffffff00969da1c: ldr x16, [x0]
+fffffff00969da20: mov x17, x0
+fffffff00969da24: movk x17, #0xcda1, lsl #48
+fffffff00969da28: autda x16, x17
+fffffff00969da2c: mov x17, #0x558
+fffffff00969da30: add x16, x16, x17
+fffffff00969da34: ldr x8, [x16]
+fffffff00969da38: mov w1, #0x10
+fffffff00969da3c: mov w2, #0x1e000
+fffffff00969da40: mov w3, #0x1000
+fffffff00969da44: movk x16, #0x5025, lsl #48
+fffffff00969da48: blraa x8, x16
+fffffff00969da4c: str x0, [x19, #6208]
+fffffff00969da50: cbz x0, 0xfffffff00969dafc             ; _OUTLINED_FUNCTION_0_3+0x104
+fffffff00969da54: ldr x16, [x0]
+fffffff00969da58: mov x17, x0
+fffffff00969da5c: movk x17, #0xcda1, lsl #48
+fffffff00969da60: autda x16, x17
+fffffff00969da64: ldr x8, [x16, #120]!
+fffffff00969da68: movk x16, #0x13d7, lsl #48
+fffffff00969da6c: blraa x8, x16
+fffffff00969da70: ldr x16, [x0]
+fffffff00969da74: mov x17, x0
+fffffff00969da78: movk x17, #0xcda1, lsl #48
+fffffff00969da7c: autda x16, x17
+fffffff00969da80: mov x17, #0x148
+fffffff00969da84: add x16, x16, x17
+fffffff00969da88: ldr x8, [x16]
+fffffff00969da8c: movk x16, #0xf4f4, lsl #48
+fffffff00969da90: blraa x8, x16
+fffffff00969da94: str x0, [x19, #6216]
+fffffff00969da98: mov w1, #0x1e000
+fffffff00969da9c: bl 0xfffffff0096a5d34                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x348
+fffffff00969daa0: ldr x0, [x19, #6208]
+fffffff00969daa4: ldr x16, [x0]
+fffffff00969daa8: mov x17, x0
+fffffff00969daac: movk x17, #0xcda1, lsl #48
+fffffff00969dab0: autda x16, x17
+fffffff00969dab4: ldr x8, [x16, #128]!
+fffffff00969dab8: movk x16, #0x8817, lsl #48
+fffffff00969dabc: blraa x8, x16
+fffffff00969dac0: lsr x2, x0, #12
+fffffff00969dac4: mov x0, x19
+fffffff00969dac8: mov w1, #0xf
+fffffff00969dacc: bl 0xfffffff00969d3e8                  ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff00969dad0: mov x0, x19
+fffffff00969dad4: mov w1, #0x10
+fffffff00969dad8: mov w2, #0x1e000
+fffffff00969dadc: ldp x29, x30, [sp, #16]
+fffffff00969dae0: ldp x20, x19, [sp], #32
+fffffff00969dae4: autibsp
+fffffff00969dae8: eor x16, x30, x30, lsl #1
+fffffff00969daec: tbz x16, #62, 0xfffffff00969daf4
+fffffff00969daf0: brk #0xc471
+fffffff00969daf4: b 0xfffffff00969d3e8                   ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff00969daf8: bl 0xfffffff0096a3d5c                  ; __ZN19AppleSmartIOControl16setupPanicBufferEv.cold.1+0x38
+fffffff00969dafc: bl 0xfffffff0096a3d24                  ; __ZN19AppleSmartIOControl16setupPanicBufferEv.cold.1
+fffffff00969db00: bti c
+fffffff00969db04: pacibsp
+fffffff00969db08: sub sp, sp, #0x60
+fffffff00969db0c: stp x22, x21, [sp, #48]
+fffffff00969db10: stp x20, x19, [sp, #64]
+fffffff00969db14: stp x29, x30, [sp, #80]
+fffffff00969db18: add x29, sp, #0x50
+fffffff00969db1c: adrp x8, 0xfffffff0080a2000            ; page @0xfffffff0080a2000
+fffffff00969db20: ldr x8, [x8, #2848]                    ; MEM @0xfffffff0080a2b20 = 0x10000004348000
+fffffff00969db24: ldr x8, [x8]
+fffffff00969db28: str x8, [sp, #40]
+fffffff00969db2c: stp xzr, xzr, [sp, #24]
+fffffff00969db30: ldr x8, [x0, #24]
+fffffff00969db34: cbz x8, 0xfffffff00969dc8c             ; _OUTLINED_FUNCTION_0_3+0x294
+fffffff00969db38: mov x21, x1
+fffffff00969db3c: ldr x6, [x8, #176]
+fffffff00969db40: cbz x6, 0xfffffff00969dc5c             ; _OUTLINED_FUNCTION_0_3+0x264
+fffffff00969db44: mov x19, x3
+fffffff00969db48: mov x20, x2
+fffffff00969db4c: adrp x16, 0xfffffff0080a2000           ; page @0xfffffff0080a2000
+fffffff00969db50: ldr x16, [x16, #2696]                  ; MEM @0xfffffff0080a2a88 = 0x10000003f7007c
+fffffff00969db54: mov x17, #0xb692
+fffffff00969db58: pacia x16, x17
+fffffff00969db5c: mov x0, x16
+fffffff00969db60: mov w1, #0x40
+fffffff00969db64: mov x2, #0x0
+fffffff00969db68: mov w3, #0x0
+fffffff00969db6c: mov x4, #0x0
+fffffff00969db70: mov w5, #0x1
+fffffff00969db74: mov x7, #0x0
+fffffff00969db78: bl 0xfffffff0096a5b44                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x158
+fffffff00969db7c: str x0, [x19]
+fffffff00969db80: cbz x0, 0xfffffff00969dc94             ; _OUTLINED_FUNCTION_0_3+0x29c
+fffffff00969db84: mov x0, x21
+fffffff00969db88: mov x1, x20
+fffffff00969db8c: bl 0xfffffff0096a5ba4                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x1b8
+fffffff00969db90: cbz x0, 0xfffffff00969dc98             ; _OUTLINED_FUNCTION_0_3+0x2a0
+fffffff00969db94: mov x21, x0
+fffffff00969db98: ldr x16, [x0]
+fffffff00969db9c: mov x17, x0
+fffffff00969dba0: movk x17, #0xcda1, lsl #48
+fffffff00969dba4: autda x16, x17
+fffffff00969dba8: ldr x8, [x16, #216]!
+fffffff00969dbac: mov w1, #0x3
+fffffff00969dbb0: movk x16, #0xf5b3, lsl #48
+fffffff00969dbb4: blraa x8, x16
+fffffff00969dbb8: cbnz w0, 0xfffffff00969dc9c            ; _OUTLINED_FUNCTION_0_3+0x2a4
+fffffff00969dbbc: ldr x0, [x19]
+fffffff00969dbc0: ldr x16, [x0]
+fffffff00969dbc4: mov x17, x0
+fffffff00969dbc8: movk x17, #0xcda1, lsl #48
+fffffff00969dbcc: autda x16, x17
+fffffff00969dbd0: ldr x8, [x16, #136]!
+fffffff00969dbd4: mov x1, x21
+fffffff00969dbd8: mov w2, #0x0
+fffffff00969dbdc: movk x16, #0xb91, lsl #48
+fffffff00969dbe0: blraa x8, x16
+fffffff00969dbe4: cbnz w0, 0xfffffff00969dca0            ; _OUTLINED_FUNCTION_0_3+0x2a8
+fffffff00969dbe8: ldr x0, [x19]
+fffffff00969dbec: ldr x16, [x0]
+fffffff00969dbf0: mov x17, x0
+fffffff00969dbf4: movk x17, #0xcda1, lsl #48
+fffffff00969dbf8: autda x16, x17
+fffffff00969dbfc: ldr x8, [x16, #160]!
+fffffff00969dc00: mov w21, #0x1
+fffffff00969dc04: mov x1, #0x0
+fffffff00969dc08: mov x2, x20
+fffffff00969dc0c: mov w3, #0x1
+fffffff00969dc10: mov w4, #0x1
+fffffff00969dc14: movk x16, #0xfc62, lsl #48
+fffffff00969dc18: blraa x8, x16
+fffffff00969dc1c: cbnz w0, 0xfffffff00969dca4            ; _OUTLINED_FUNCTION_0_3+0x2ac
+fffffff00969dc20: str xzr, [sp, #16]
+fffffff00969dc24: str w21, [sp, #12]
+fffffff00969dc28: ldr x0, [x19]
+fffffff00969dc2c: ldr x16, [x0]
+fffffff00969dc30: mov x17, x0
+fffffff00969dc34: movk x17, #0xcda1, lsl #48
+fffffff00969dc38: autda x16, x17
+fffffff00969dc3c: ldr x8, [x16, #184]!
+fffffff00969dc40: add x1, sp, #0x10
+fffffff00969dc44: add x2, sp, #0x18
+fffffff00969dc48: add x3, sp, #0xc
+fffffff00969dc4c: movk x16, #0x3968, lsl #48
+fffffff00969dc50: blraa x8, x16
+fffffff00969dc54: cbnz w0, 0xfffffff00969dca8            ; _OUTLINED_FUNCTION_0_3+0x2b0
+fffffff00969dc58: ldr w21, [sp, #24]
+fffffff00969dc5c: ldr x8, [sp, #40]
+fffffff00969dc60: adrp x9, 0xfffffff0080a2000            ; page @0xfffffff0080a2000
+fffffff00969dc64: ldr x9, [x9, #2848]                    ; MEM @0xfffffff0080a2b20 = 0x10000004348000
+fffffff00969dc68: ldr x9, [x9]
+fffffff00969dc6c: cmp x9, x8
+fffffff00969dc70: b.ne 0xfffffff00969dc90                ; _OUTLINED_FUNCTION_0_3+0x298
+fffffff00969dc74: mov x0, x21
+fffffff00969dc78: ldp x29, x30, [sp, #80]
+fffffff00969dc7c: ldp x20, x19, [sp, #64]
+fffffff00969dc80: ldp x22, x21, [sp, #48]
+fffffff00969dc84: add sp, sp, #0x60
+fffffff00969dc88: retab
+fffffff00969dc8c: bl 0xfffffff0096a3edc                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0x150
+fffffff00969dc90: bl 0xfffffff0096a5cf4                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x308
+fffffff00969dc94: bl 0xfffffff0096a3ea4                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0x118
+fffffff00969dc98: bl 0xfffffff0096a3e6c                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0xe0
+fffffff00969dc9c: bl 0xfffffff0096a3d8c                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1
+fffffff00969dca0: bl 0xfffffff0096a3dc4                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0x38
+fffffff00969dca4: bl 0xfffffff0096a3dfc                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0x70
+fffffff00969dca8: bl 0xfffffff0096a3e34                  ; __ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1+0xa8
+fffffff00969dcac: bti c
+fffffff00969dcb0: pacibsp
+fffffff00969dcb4: stp x28, x27, [sp, #-96]!
+fffffff00969dcb8: stp x26, x25, [sp, #16]
+fffffff00969dcbc: stp x24, x23, [sp, #32]
+fffffff00969dcc0: stp x22, x21, [sp, #48]
+fffffff00969dcc4: stp x20, x19, [sp, #64]
+fffffff00969dcc8: stp x29, x30, [sp, #80]
+fffffff00969dccc: add x29, sp, #0x50
+fffffff00969dcd0: mov x19, x0
+fffffff00969dcd4: ldr x0, [x0, #24]
+fffffff00969dcd8: cbz x0, 0xfffffff00969df74             ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2c8
+fffffff00969dcdc: bl 0xfffffff00969df7c                  ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2d0
+fffffff00969dce0: ldr x16, [x0]
+fffffff00969dce4: mov x17, x0
+fffffff00969dce8: movk x17, #0xcda1, lsl #48
+fffffff00969dcec: autda x16, x17
+fffffff00969dcf0: mov x17, #0x118
+fffffff00969dcf4: add x16, x16, x17
+fffffff00969dcf8: ldr x8, [x16]
+fffffff00969dcfc: adrp x1, 0xfffffff0077b0000            ; page @0xfffffff0077b0000
+fffffff00969dd00: add x1, x1, #0xf37                     ; STR "map-range" @0xfffffff0077b0f37
+fffffff00969dd04: movk x16, #0x37a5, lsl #48
+fffffff00969dd08: blraa x8, x16
+fffffff00969dd0c: adrp x8, 0xfffffff0080a2000            ; page @0xfffffff0080a2000
+fffffff00969dd10: ldr x8, [x8, #2760]                    ; MEM @0xfffffff0080a2ac8 = 0x10000000d9d8e0
+fffffff00969dd14: ldr x1, [x8]
+fffffff00969dd18: bl 0xfffffff0096a5bd4                  ; __ZN18AppleSmartIODMANub21initWithRegistryEntryEP12AppleSmartIOP15IORegistryEntry.cold.1+0x1e8
+fffffff00969dd1c: cbz x0, 0xfffffff00969df50             ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2a4
+fffffff00969dd20: mov x20, x0
+fffffff00969dd24: ldr x16, [x0]
+fffffff00969dd28: mov x17, x0
+fffffff00969dd2c: movk x17, #0xcda1, lsl #48
+fffffff00969dd30: autda x16, x17
+fffffff00969dd34: ldr x8, [x16, #160]!
+fffffff00969dd38: movk x16, #0xbb9b, lsl #48
+fffffff00969dd3c: blraa x8, x16
+fffffff00969dd40: cmp w0, #0x63
+fffffff00969dd44: b.hi 0xfffffff00969df70                ; __ZN19AppleSmartIOControl14setupMapRangesEv+0x2c4
+fffffff00969dd48: mov x22, x0
+fffffff00969dd4c: mov x21, x20
+fffffff00969dd50: movk x21, #0xcda1, lsl #48
+fffffff00969dd54: mov w8, #0xcccd
+fffffff00969dd58: movk w8, #0xcccc, lsl #16
+fffffff00969dd5c: umull x8, w0, w8
+fffffff00969dd60: lsr x23, x8, #36
+fffffff00969dd64: add w8, w23, w23, lsl #2
+fffffff00969dd68: lsl w24, w8, #2
+fffffff00969dd6c: ldr x16, [x20]
+fffffff00969dd70: autda x16, x21
+fffffff00969dd74: ldr x8, [x16, #160]!
+fffffff00969dd78: mov x0, x20
+fffffff00969dd7c: movk x16, #0xbb9b, lsl #48

@@ -1,0 +1,512 @@
+0xfffffff0270d9000: adrp     x9, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9004: add      x9, x9, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d9008: stp      x9, x8, [sp]
+0xfffffff0270d900c: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9010: add      x0, x0, #0x302  ; -> 0xfffffff027012302 STR='%s: DT property has illegal size %zu'
+0xfffffff0270d9014: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9018: cmp      w8, #0x43
+0xfffffff0270d901c: b.hi     0xfffffff0270d9738 <__start+0x393b0>  ; target=0xfffffff0270d9738
+0xfffffff0270d9020: adrp     x9, 0xfffffff02701e000  ; page 0xfffffff02701e000
+0xfffffff0270d9024: add      x9, x9, #0x698  ; -> 0xfffffff02701e698
+0xfffffff0270d9028: ldr      x8, [x9, w8, uxtw #3]
+0xfffffff0270d902c: adrp     x9, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9030: add      x9, x9, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9034: stp      x19, x8, [sp, #0x8]
+0xfffffff0270d9038: str      x9, [sp]
+0xfffffff0270d903c: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9040: add      x0, x0, #0xe7e  ; -> 0xfffffff027011e7e STR='%s: xnu ro pagetable page #%d is not SPTM owned, but %s'
+0xfffffff0270d9044: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9048: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d904c: add      x8, x8, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d9050: str      x8, [sp]
+0xfffffff0270d9054: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9058: add      x0, x0, #0x2ad  ; -> 0xfffffff0270122ad STR='%s: Error obtaining CPU node'
+0xfffffff0270d905c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9060: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9064: add      x8, x8, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d9068: str      x8, [sp]
+0xfffffff0270d906c: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9070: add      x0, x0, #0x2d7  ; -> 0xfffffff0270122d7 STR='%s: Error looking up `cpu-impl-reg` region'
+0xfffffff0270d9074: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9078: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d907c: add      x8, x8, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d9080: str      x8, [sp]
+0xfffffff0270d9084: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9088: add      x0, x0, #0x334  ; -> 0xfffffff027012334 STR='%s: Error looking up `acc-impl-reg` region'
+0xfffffff0270d908c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9090: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9094: add      x8, x8, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d9098: str      x8, [sp]
+0xfffffff0270d909c: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d90a0: add      x0, x0, #0x36c  ; -> 0xfffffff02701236c STR='%s: Error looking up `cpm-impl-reg` region'
+0xfffffff0270d90a4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d90a8: adrp     x8, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d90ac: add      x8, x8, #0x4b2  ; -> 0xfffffff0270064b2 STR='populate_execution_modes'
+0xfffffff0270d90b0: str      x8, [sp]
+0xfffffff0270d90b4: adrp     x0, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d90b8: add      x0, x0, #0x472  ; -> 0xfffffff027006472 STR='%s: Execution Modes cannot be supported by more than one domain'
+0xfffffff0270d90bc: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d90c0: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d90c4: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d90c8: str      x8, [sp]
+0xfffffff0270d90cc: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d90d0: add      x0, x0, #0xdeb  ; -> 0xfffffff027011deb STR='%s: PAPT range is in multiple SPTM domains'
+0xfffffff0270d90d4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d90d8: ldr      x8, [x4]
+0xfffffff0270d90dc: adrp     x9, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d90e0: add      x9, x9, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d90e4: stp      x9, x8, [sp]
+0xfffffff0270d90e8: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d90ec: add      x0, x0, #0xe4b  ; -> 0xfffffff027011e4b STR='%s: Two or more PAPT ranges overlap in VA space %s'
+0xfffffff0270d90f0: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d90f4: cmp      x8, #0x43
+0xfffffff0270d90f8: b.hi     0xfffffff0270d97b4 <__start+0x3942c>  ; target=0xfffffff0270d97b4
+0xfffffff0270d90fc: adrp     x9, 0xfffffff02701e000  ; page 0xfffffff02701e000
+0xfffffff0270d9100: add      x9, x9, #0x698  ; -> 0xfffffff02701e698
+0xfffffff0270d9104: ldr      x8, [x9, x8, lsl #3]
+0xfffffff0270d9108: adrp     x9, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d910c: add      x9, x9, #0x4fe  ; -> 0xfffffff0270064fe STR='populate_overlay_indices'
+0xfffffff0270d9110: stp      x9, x8, [sp]
+0xfffffff0270d9114: adrp     x0, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d9118: add      x0, x0, #0x4cb  ; -> 0xfffffff0270064cb STR='%s: Invalid Execution Mode permissions for type %s'
+0xfffffff0270d911c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9120: cmp      w10, #0x43
+0xfffffff0270d9124: b.hi     0xfffffff0270d97c0 <__start+0x39438>  ; target=0xfffffff0270d97c0
+0xfffffff0270d9128: adrp     x11, 0xfffffff02701e000  ; page 0xfffffff02701e000
+0xfffffff0270d912c: add      x11, x11, #0x698  ; -> 0xfffffff02701e698
+0xfffffff0270d9130: ldr      x10, [x11, x10, lsl #3]
+0xfffffff0270d9134: mov      w11, #0x1       ; =1
+0xfffffff0270d9138: stp      x9, x11, [sp, #0x18]
+0xfffffff0270d913c: adrp     x11, 0xfffffff027018000  ; page 0xfffffff027018000
+0xfffffff0270d9140: add      x11, x11, #0xa12  ; -> 0xfffffff027018a12 STR='cpu_root_table_tsd'
+0xfffffff0270d9144: stp      x10, x8, [sp, #0x8]
+0xfffffff0270d9148: str      x11, [sp]
+0xfffffff0270d914c: adrp     x0, 0xfffffff027019000  ; page 0xfffffff027019000
+0xfffffff0270d9150: add      x0, x0, #0x5f0  ; -> 0xfffffff0270195f0
+0xfffffff0270d9154: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9158: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d915c: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9160: str      x8, [sp]
+0xfffffff0270d9164: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9168: add      x0, x0, #0xe16  ; -> 0xfffffff027011e16 STR='%s: [current_contiguous] set on the first PAPT range'
+0xfffffff0270d916c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9170: ldar     x8, [x9]
+0xfffffff0270d9174: str      x8, [sp, #0x10]
+0xfffffff0270d9178: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d917c: add      x8, x8, #0x572  ; -> 0xfffffff027011572 STR='bootstrap_stage_enforce_after'
+0xfffffff0270d9180: mov      w9, #0x3        ; =3
+0xfffffff0270d9184: b        0xfffffff0270d95b4 <__start+0x3922c>  ; target=0xfffffff0270d95b4
+0xfffffff0270d9188: adrp     x8, 0xfffffff027106000  ; page 0xfffffff027106000
+0xfffffff0270d918c: add      x8, x8, #0x1c0  ; -> 0xfffffff0271061c0
+0xfffffff0270d9190: ldar     x8, [x8]
+0xfffffff0270d9194: b        0xfffffff0270d95c8 <__start+0x39240>  ; target=0xfffffff0270d95c8
+0xfffffff0270d9198: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d919c: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d91a0: stp      x8, x0, [sp]
+0xfffffff0270d91a4: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91a8: add      x0, x0, #0xc02  ; -> 0xfffffff027011c02 STR='%s: () invalid virt_base: %llx'
+0xfffffff0270d91ac: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d91b0: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91b4: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d91b8: stp      x8, x1, [sp]
+0xfffffff0270d91bc: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91c0: add      x0, x0, #0xc36  ; -> 0xfffffff027011c36 STR='%s: () invalid phys_base: %llx'
+0xfffffff0270d91c4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d91c8: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91cc: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d91d0: stp      x8, x22, [sp]
+0xfffffff0270d91d4: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91d8: add      x0, x0, #0xc55  ; -> 0xfffffff027011c55 STR='%s: () invalid first_avail_phys: %llx'
+0xfffffff0270d91dc: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d91e0: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91e4: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d91e8: stp      x8, x3, [sp]
+0xfffffff0270d91ec: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91f0: add      x0, x0, #0xc7b  ; -> 0xfffffff027011c7b STR='%s: () invalid mem_size: %zx'
+0xfffffff0270d91f4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d91f8: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d91fc: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9200: stp      x8, x3, [sp]
+0xfffffff0270d9204: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9208: add      x0, x0, #0xc98  ; -> 0xfffffff027011c98 STR='%s: () page count overflows 32 bits: %zx'
+0xfffffff0270d920c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9210: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9214: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9218: str      x8, [sp]
+0xfffffff0270d921c: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9220: add      x0, x0, #0xcc1  ; -> 0xfffffff027011cc1 STR='%s: Error looking up /chosen'
+0xfffffff0270d9224: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9228: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d922c: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9230: str      x8, [sp]
+0xfffffff0270d9234: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9238: add      x0, x0, #0xce8  ; -> 0xfffffff027011ce8 STR='%s: Error looking up /chosen/dram-base'
+0xfffffff0270d923c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9240: adrp     x9, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9244: add      x9, x9, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9248: stp      x19, x8, [sp, #0x8]
+0xfffffff0270d924c: str      x9, [sp]
+0xfffffff0270d9250: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9254: add      x0, x0, #0xd0f  ; -> 0xfffffff027011d0f STR='%s: dram-base (%p) size mismatch (%d) or NULL'
+0xfffffff0270d9258: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d925c: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9260: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9264: str      x8, [sp]
+0xfffffff0270d9268: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d926c: add      x0, x0, #0xd47  ; -> 0xfffffff027011d47 STR='%s: Error looking up /chosen/dram-size'
+0xfffffff0270d9270: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9274: adrp     x10, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9278: add      x10, x10, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d927c: stp      x8, x9, [sp, #0x8]
+0xfffffff0270d9280: str      x10, [sp]
+0xfffffff0270d9284: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9288: add      x0, x0, #0xd6e  ; -> 0xfffffff027011d6e STR='%s: dram-size (%p) size mismatch (%d) or NULL'
+0xfffffff0270d928c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9290: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9294: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9298: str      x8, [sp]
+0xfffffff0270d929c: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d92a0: add      x0, x0, #0xd9c  ; -> 0xfffffff027011d9c STR='%s: sptm_first_dram is not page-aligned'
+0xfffffff0270d92a4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d92a8: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d92ac: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d92b0: str      x8, [sp]
+0xfffffff0270d92b4: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d92b8: add      x0, x0, #0xdc4  ; -> 0xfffffff027011dc4 STR='%s: sptm_last_dram is not page-aligned'
+0xfffffff0270d92bc: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d92c0: mov      w9, #0x10       ; =16
+0xfffffff0270d92c4: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d92c8: mov      w9, #0x20       ; =32
+0xfffffff0270d92cc: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d92d0: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d92d4: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d92d8: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d92dc: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d92e0: sub      x8, x22, x8
+0xfffffff0270d92e4: add      x0, x8, x9
+0xfffffff0270d92e8: b        0xfffffff0270d6140 <__start+0x35db8>  ; target=0xfffffff0270d6140
+0xfffffff0270d92ec: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d92f0: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d92f4: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d92f8: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d92fc: sub      x8, x0, x8
+0xfffffff0270d9300: add      x0, x8, x9
+0xfffffff0270d9304: b        0xfffffff0270d6218 <__start+0x35e90>  ; target=0xfffffff0270d6218
+0xfffffff0270d9308: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d930c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9310: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9314: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9318: sub      x8, x0, x8
+0xfffffff0270d931c: add      x23, x8, x9
+0xfffffff0270d9320: b        0xfffffff0270d62bc <__start+0x35f34>  ; target=0xfffffff0270d62bc
+0xfffffff0270d9324: adrp     x8, 0xfffffff027106000  ; page 0xfffffff027106000
+0xfffffff0270d9328: add      x8, x8, #0x1c0  ; -> 0xfffffff0271061c0
+0xfffffff0270d932c: ldar     x8, [x8]
+0xfffffff0270d9330: b        0xfffffff0270d9364 <__start+0x38fdc>  ; target=0xfffffff0270d9364
+0xfffffff0270d9334: ldar     x8, [x19]
+0xfffffff0270d9338: b        0xfffffff0270d9364 <__start+0x38fdc>  ; target=0xfffffff0270d9364
+0xfffffff0270d933c: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9340: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9344: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9348: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d934c: sub      x8, x0, x8
+0xfffffff0270d9350: add      x0, x8, x9
+0xfffffff0270d9354: adrp     x19, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9358: add      x19, x19, #0x200  ; -> 0xfffffff027092200
+0xfffffff0270d935c: b        0xfffffff0270d6a34 <__start+0x366ac>  ; target=0xfffffff0270d6a34
+0xfffffff0270d9360: ldar     x8, [x17]
+0xfffffff0270d9364: str      x8, [sp, #0x10]
+0xfffffff0270d9368: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d936c: add      x8, x8, #0x5d2  ; -> 0xfffffff0270115d2 STR='bootstrap_stage_enforce_before'
+0xfffffff0270d9370: mov      w9, #0x800      ; =2048
+0xfffffff0270d9374: b        0xfffffff0270d95d8 <__start+0x39250>  ; target=0xfffffff0270d95d8
+0xfffffff0270d9378: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d937c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9380: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9384: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9388: sub      x8, x0, x8
+0xfffffff0270d938c: add      x0, x8, x9
+0xfffffff0270d9390: b        0xfffffff0270d727c <__start+0x36ef4>  ; target=0xfffffff0270d727c
+0xfffffff0270d9394: mov      w9, #0x1000000  ; =16777216
+0xfffffff0270d9398: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d939c: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d93a0: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d93a4: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d93a8: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d93ac: sub      x8, x20, x8
+0xfffffff0270d93b0: add      x0, x8, x9
+0xfffffff0270d93b4: b        0xfffffff0270d75d0 <__start+0x37248>  ; target=0xfffffff0270d75d0
+0xfffffff0270d93b8: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d93bc: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d93c0: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d93c4: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d93c8: sub      x8, x24, x8
+0xfffffff0270d93cc: add      x0, x8, x9
+0xfffffff0270d93d0: b        0xfffffff0270d7664 <__start+0x372dc>  ; target=0xfffffff0270d7664
+0xfffffff0270d93d4: mov      w9, #0x40       ; =64
+0xfffffff0270d93d8: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d93dc: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d93e0: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d93e4: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d93e8: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d93ec: sub      x8, x25, x8
+0xfffffff0270d93f0: add      x0, x8, x9
+0xfffffff0270d93f4: adrp     x19, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d93f8: add      x19, x19, #0x200  ; -> 0xfffffff027092200
+0xfffffff0270d93fc: b        0xfffffff0270d770c <__start+0x37384>  ; target=0xfffffff0270d770c
+0xfffffff0270d9400: mov      w9, #0x100      ; =256
+0xfffffff0270d9404: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d9408: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d940c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9410: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9414: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9418: sub      x8, x0, x8
+0xfffffff0270d941c: add      x0, x8, x9
+0xfffffff0270d9420: adrp     x22, 0xfffffff027101000  ; page 0xfffffff027101000
+0xfffffff0270d9424: ldr      x20, [sp, #0x80]
+0xfffffff0270d9428: b        0xfffffff0270d7d48 <__start+0x379c0>  ; target=0xfffffff0270d7d48
+0xfffffff0270d942c: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9430: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9434: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9438: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d943c: sub      x8, x0, x8
+0xfffffff0270d9440: add      x0, x8, x9
+0xfffffff0270d9444: b        0xfffffff0270d7e14 <__start+0x37a8c>  ; target=0xfffffff0270d7e14
+0xfffffff0270d9448: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d944c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9450: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9454: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9458: sub      x8, x0, x8
+0xfffffff0270d945c: add      x0, x8, x9
+0xfffffff0270d9460: b        0xfffffff0270d7ed8 <__start+0x37b50>  ; target=0xfffffff0270d7ed8
+0xfffffff0270d9464: adrp     x8, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d9468: add      x8, x8, #0xa5f  ; -> 0xfffffff027006a5f STR='init_get_image_region'
+0xfffffff0270d946c: str      x8, [sp]
+0xfffffff0270d9470: adrp     x0, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d9474: add      x0, x0, #0xa45  ; -> 0xfffffff027006a45 STR='%s: DT memory-map is NULL'
+0xfffffff0270d9478: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d947c: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9480: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9484: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9488: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d948c: sub      x8, x0, x8
+0xfffffff0270d9490: add      x0, x8, x9
+0xfffffff0270d9494: b        0xfffffff0270d8110 <__start+0x37d88>  ; target=0xfffffff0270d8110
+0xfffffff0270d9498: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d949c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d94a0: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d94a4: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d94a8: sub      x8, x20, x8
+0xfffffff0270d94ac: add      x0, x8, x9
+0xfffffff0270d94b0: b        0xfffffff0270d818c <__start+0x37e04>  ; target=0xfffffff0270d818c
+0xfffffff0270d94b4: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d94b8: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d94bc: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d94c0: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d94c4: sub      x8, x24, x8
+0xfffffff0270d94c8: add      x0, x8, x9
+0xfffffff0270d94cc: b        0xfffffff0270d8208 <__start+0x37e80>  ; target=0xfffffff0270d8208
+0xfffffff0270d94d0: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d94d4: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d94d8: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d94dc: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d94e0: sub      x8, x25, x8
+0xfffffff0270d94e4: add      x0, x8, x9
+0xfffffff0270d94e8: b        0xfffffff0270d8284 <__start+0x37efc>  ; target=0xfffffff0270d8284
+0xfffffff0270d94ec: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d94f0: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d94f4: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d94f8: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d94fc: sub      x8, x0, x8
+0xfffffff0270d9500: add      x0, x8, x9
+0xfffffff0270d9504: b        0xfffffff0270d8310 <__start+0x37f88>  ; target=0xfffffff0270d8310
+0xfffffff0270d9508: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d950c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9510: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9514: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9518: sub      x8, x0, x8
+0xfffffff0270d951c: add      x0, x8, x9
+0xfffffff0270d9520: b        0xfffffff0270d8390 <__start+0x38008>  ; target=0xfffffff0270d8390
+0xfffffff0270d9524: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9528: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d952c: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9530: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9534: sub      x8, x0, x8
+0xfffffff0270d9538: add      x0, x8, x9
+0xfffffff0270d953c: b        0xfffffff0270d8410 <__start+0x38088>  ; target=0xfffffff0270d8410
+0xfffffff0270d9540: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9544: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9548: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d954c: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9550: sub      x8, x0, x8
+0xfffffff0270d9554: add      x0, x8, x9
+0xfffffff0270d9558: b        0xfffffff0270d8490 <__start+0x38108>  ; target=0xfffffff0270d8490
+0xfffffff0270d955c: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9560: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9564: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9568: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d956c: sub      x8, x0, x8
+0xfffffff0270d9570: add      x0, x8, x9
+0xfffffff0270d9574: b        0xfffffff0270d8518 <__start+0x38190>  ; target=0xfffffff0270d8518
+0xfffffff0270d9578: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d957c: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9580: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9584: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9588: sub      x8, x0, x8
+0xfffffff0270d958c: add      x20, x8, x9
+0xfffffff0270d9590: ldr      x19, [sp, #0x60]
+0xfffffff0270d9594: ldapr    x8, [x21]
+0xfffffff0270d9598: tbz      w8, #0xb, 0xfffffff0270d85d8 <__start+0x38250>  ; target=0xb
+0xfffffff0270d959c: b        0xfffffff0270d85c0 <__start+0x38238>  ; target=0xfffffff0270d85c0
+0xfffffff0270d95a0: ldar     x8, [x21]
+0xfffffff0270d95a4: str      x8, [sp, #0x10]
+0xfffffff0270d95a8: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d95ac: add      x8, x8, #0x572  ; -> 0xfffffff027011572 STR='bootstrap_stage_enforce_after'
+0xfffffff0270d95b0: mov      w9, #0x2        ; =2
+0xfffffff0270d95b4: stp      x8, x9, [sp]
+0xfffffff0270d95b8: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d95bc: add      x0, x0, #0x52e  ; -> 0xfffffff02701152e STR='%s: Expected bootstrap stages not reached. Expected: %p, Actual: %p'
+0xfffffff0270d95c0: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d95c4: ldar     x8, [x21]
+0xfffffff0270d95c8: str      x8, [sp, #0x10]
+0xfffffff0270d95cc: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d95d0: add      x8, x8, #0x5d2  ; -> 0xfffffff0270115d2 STR='bootstrap_stage_enforce_before'
+0xfffffff0270d95d4: mov      w9, #0x200      ; =512
+0xfffffff0270d95d8: stp      x8, x9, [sp]
+0xfffffff0270d95dc: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d95e0: add      x0, x0, #0x590  ; -> 0xfffffff027011590 STR='%s: Unexpected bootstrap stages reached. Expected: %p, Actual: %p'
+0xfffffff0270d95e4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d95e8: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d95ec: add      x8, x8, #0x293  ; -> 0xfffffff027012293 STR='sptm_parse_cpu_ranges'
+0xfffffff0270d95f0: str      x8, [sp]
+0xfffffff0270d95f4: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d95f8: add      x0, x0, #0x278  ; -> 0xfffffff027012278 STR='%s: Error looking up /cpus'
+0xfffffff0270d95fc: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9600: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9604: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d9608: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d960c: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9610: sub      x8, x0, x8
+0xfffffff0270d9614: add      x0, x8, x9
+0xfffffff0270d9618: adrp     x19, 0xfffffff027101000  ; page 0xfffffff027101000
+0xfffffff0270d961c: adrp     x22, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9620: b        0xfffffff0270d8d60 <__start+0x389d8>  ; target=0xfffffff0270d8d60
+0xfffffff0270d9624: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9628: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d962c: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9630: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9634: sub      x8, x0, x8
+0xfffffff0270d9638: add      x0, x8, x9
+0xfffffff0270d963c: b        0xfffffff0270d8dfc <__start+0x38a74>  ; target=0xfffffff0270d8dfc
+0xfffffff0270d9640: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9644: add      x8, x8, #0xc21  ; -> 0xfffffff027011c21 STR='sptm_bootstrap_early'
+0xfffffff0270d9648: str      x8, [sp]
+0xfffffff0270d964c: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9650: add      x0, x0, #0xeb6  ; -> 0xfffffff027011eb6 STR='%s: Could not find /arm-io'
+0xfffffff0270d9654: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9658: adrp     x8, 0xfffffff027007000  ; page 0xfffffff027007000
+0xfffffff0270d965c: add      x8, x8, #0x7b4  ; -> 0xfffffff0270077b4 STR='hib_bootstrap_determine_support'
+0xfffffff0270d9660: str      x8, [sp]
+0xfffffff0270d9664: adrp     x0, 0xfffffff027007000  ; page 0xfffffff027007000
+0xfffffff0270d9668: add      x0, x0, #0x799  ; -> 0xfffffff027007799 STR='%s: Error getting SecureDT'
+0xfffffff0270d966c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9670: mov      w9, #0x80000    ; =524288
+0xfffffff0270d9674: b        0xfffffff0270d9694 <__start+0x3930c>  ; target=0xfffffff0270d9694
+0xfffffff0270d9678: adrp     x8, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d967c: add      x8, x8, #0x3be  ; -> 0xfffffff0270123be STR='bootstrap_determine_virtualization_support'
+0xfffffff0270d9680: str      x8, [sp]
+0xfffffff0270d9684: adrp     x0, 0xfffffff027012000  ; page 0xfffffff027012000
+0xfffffff0270d9688: add      x0, x0, #0x3a0  ; -> 0xfffffff0270123a0 STR='%s: Error looking up /product'
+0xfffffff0270d968c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9690: mov      w9, #0x200      ; =512
+0xfffffff0270d9694: adrp     x10, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9698: add      x10, x10, #0x515  ; -> 0xfffffff027011515 STR='bootstrap_stage_announce'
+0xfffffff0270d969c: stp      x8, x9, [sp, #0x8]
+0xfffffff0270d96a0: str      x10, [sp]
+0xfffffff0270d96a4: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d96a8: add      x0, x0, #0x4c7  ; -> 0xfffffff0270114c7 STR='%s: Attempted to announce bootstrap stage that has already been reached %p %p'
+0xfffffff0270d96ac: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d96b0: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d96b4: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d96b8: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d96bc: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d96c0: sub      x8, x0, x8
+0xfffffff0270d96c4: add      x24, x8, x9
+0xfffffff0270d96c8: b        0xfffffff0270d6358 <__start+0x35fd0>  ; target=0xfffffff0270d6358
+0xfffffff0270d96cc: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d96d0: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d96d4: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d96d8: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d96dc: sub      x8, x0, x8
+0xfffffff0270d96e0: add      x21, x8, x9
+0xfffffff0270d96e4: b        0xfffffff0270d8658 <__start+0x382d0>  ; target=0xfffffff0270d8658
+0xfffffff0270d96e8: adrp     x9, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d96ec: add      x9, x9, #0xa5f  ; -> 0xfffffff027006a5f STR='init_get_image_region'
+0xfffffff0270d96f0: stp      x26, x8, [sp, #0x8]
+0xfffffff0270d96f4: str      x9, [sp]
+0xfffffff0270d96f8: adrp     x0, 0xfffffff027009000  ; page 0xfffffff027009000
+0xfffffff0270d96fc: add      x0, x0, #0xef4  ; -> 0xfffffff027009ef4 STR="%s: DT property '%s' has illegal size %zu"
+0xfffffff0270d9700: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9704: adrp     x8, 0xfffffff027092000  ; page 0xfffffff027092000
+0xfffffff0270d9708: ldr      x8, [x8, #0x1c8]  ; [...] -> 0xfffffff0270921c8
+0xfffffff0270d970c: adrp     x9, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270d9710: ldr      x9, [x9, #0xff0]  ; [...] -> 0xfffffff027090ff0
+0xfffffff0270d9714: sub      x8, x0, x8
+0xfffffff0270d9718: add      x0, x8, x9
+0xfffffff0270d971c: b        0xfffffff0270d8024 <__start+0x37c9c>  ; target=0xfffffff0270d8024
+0xfffffff0270d9720: adrp     x9, 0xfffffff027007000  ; page 0xfffffff027007000
+0xfffffff0270d9724: add      x9, x9, #0x7b4  ; -> 0xfffffff0270077b4 STR='hib_bootstrap_determine_support'
+0xfffffff0270d9728: stp      x9, x8, [sp]
+0xfffffff0270d972c: adrp     x0, 0xfffffff027007000  ; page 0xfffffff027007000
+0xfffffff0270d9730: add      x0, x0, #0x7df  ; -> 0xfffffff0270077df STR='%s: Number of hibernation segments passed by iBoot is larger than NUM_HIBSEGINFO_SEGMENTS %zu'
+0xfffffff0270d9734: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9738: adrp     x8, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d973c: add      x8, x8, #0x83f  ; -> 0xfffffff02700f83f STR='INVALID_FRAME_TYPE'
+0xfffffff0270d9740: b        0xfffffff0270d902c <__start+0x38ca4>  ; target=0xfffffff0270d902c
+0xfffffff0270d9744: and      w8, w8, #0xff
+0xfffffff0270d9748: adrp     x9, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d974c: add      x9, x9, #0x4fe  ; -> 0xfffffff0270064fe STR='populate_overlay_indices'
+0xfffffff0270d9750: stp      x9, x8, [sp]
+0xfffffff0270d9754: adrp     x0, 0xfffffff027006000  ; page 0xfffffff027006000
+0xfffffff0270d9758: add      x0, x0, #0x517  ; -> 0xfffffff027006517 STR='%s: Invalid permissions found for the PAPT mapping (type_id = %d)'
+0xfffffff0270d975c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9760: adrp     x8, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9764: add      x8, x8, #0xbe8  ; -> 0xfffffff027011be8 STR='device_is_prod_fused_init'
+0xfffffff0270d9768: str      x8, [sp]
+0xfffffff0270d976c: adrp     x0, 0xfffffff027011000  ; page 0xfffffff027011000
+0xfffffff0270d9770: add      x0, x0, #0xbb8  ; -> 0xfffffff027011bb8 STR='%s: failed to determine if device is prod-fused'
+0xfffffff0270d9774: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9778: mov      w9, #0x10       ; =16
+0xfffffff0270d977c: adrp     x10, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d9780: add      x10, x10, #0x9b5  ; -> 0xfffffff02700f9b5 STR='register_core_file_region'
+0xfffffff0270d9784: stp      x8, x9, [sp, #0x8]
+0xfffffff0270d9788: str      x10, [sp]
+0xfffffff0270d978c: adrp     x0, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d9790: add      x0, x0, #0x987  ; -> 0xfffffff02700f987 STR='%s: core file region name too long: %zu > %zu'
+0xfffffff0270d9794: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d9798: adrp     x8, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d979c: add      x8, x8, #0x9b5  ; -> 0xfffffff02700f9b5 STR='register_core_file_region'
+0xfffffff0270d97a0: mov      w9, #0x64       ; =100
+0xfffffff0270d97a4: stp      x8, x9, [sp]
+0xfffffff0270d97a8: adrp     x0, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d97ac: add      x0, x0, #0x9cf  ; -> 0xfffffff02700f9cf STR='%s: core file regions list full (max capacity %llu)'
+0xfffffff0270d97b0: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270d97b4: adrp     x8, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d97b8: add      x8, x8, #0x83f  ; -> 0xfffffff02700f83f STR='INVALID_FRAME_TYPE'
+0xfffffff0270d97bc: b        0xfffffff0270d9108 <__start+0x38d80>  ; target=0xfffffff0270d9108
+0xfffffff0270d97c0: adrp     x10, 0xfffffff02700f000  ; page 0xfffffff02700f000
+0xfffffff0270d97c4: add      x10, x10, #0x83f  ; -> 0xfffffff02700f83f STR='INVALID_FRAME_TYPE'
+0xfffffff0270d97c8: b        0xfffffff0270d9134 <__start+0x38dac>  ; target=0xfffffff0270d9134
+0xfffffff0270d97cc: pacibsp  
+0xfffffff0270d97d0: sub      sp, sp, #0x40
+0xfffffff0270d97d4: stp      x20, x19, [sp, #0x20]
+0xfffffff0270d97d8: stp      x29, x30, [sp, #0x30]
+0xfffffff0270d97dc: add      x29, sp, #0x30
+0xfffffff0270d97e0: cmp      w0, #0x8
+0xfffffff0270d97e4: b.hs     0xfffffff0270d9914 <__start+0x3958c>  ; target=0xfffffff0270d9914
+0xfffffff0270d97e8: mov      w8, #0x16c0     ; =5824
+0xfffffff0270d97ec: umull    x8, w0, w8
+0xfffffff0270d97f0: adrp     x9, 0xfffffff027106000  ; page 0xfffffff027106000
+0xfffffff0270d97f4: add      x9, x9, #0x200  ; -> 0xfffffff027106200
+0xfffffff0270d97f8: add      x19, x9, x8
+0xfffffff0270d97fc: ldrb     w8, [x19, #0x1]  ; [...] -> 0xfffffff027101001

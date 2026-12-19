@@ -1,0 +1,694 @@
+   • Loaded 2183 symbols from cache file: work/plugin2701/ave.videoencoder.a2s
+
+__Z32AVE_Prop_HEVC_SetDPBRequirementsPvS_PK10__CFStringPKv:
+0x2bd6f635c:  7f 23 03 d5   pacibsp
+0x2bd6f6360:  ff 43 03 d1   sub	sp, sp, #0xd0
+0x2bd6f6364:  fc 6f 07 a9   stp	x28, x27, [sp, #0x70]
+0x2bd6f6368:  fa 67 08 a9   stp	x26, x25, [sp, #0x80]
+0x2bd6f636c:  f8 5f 09 a9   stp	x24, x23, [sp, #0x90]
+0x2bd6f6370:  f6 57 0a a9   stp	x22, x21, [sp, #0xa0]
+0x2bd6f6374:  f4 4f 0b a9   stp	x20, x19, [sp, #0xb0]
+0x2bd6f6378:  fd 7b 0c a9   stp	fp, lr, [sp, #0xc0]
+0x2bd6f637c:  fd 03 03 91   add	fp, sp, #0xc0
+0x2bd6f6380:  f6 03 03 aa   mov	x22, x3
+0x2bd6f6384:  f5 03 02 aa   mov	x21, x2
+0x2bd6f6388:  f4 03 01 aa   mov	x20, x1
+0x2bd6f638c:  f3 03 00 aa   mov	x19, x0
+0x2bd6f6390:  bf c3 1a b8   stur	wzr, [fp, #-0x54]
+0x2bd6f6394:  20 08 00 b4   cbz	x0, loc_2bd6f6498 ; ⤵ 0x104
+0x2bd6f6398:  14 08 00 b4   cbz	x20, loc_2bd6f6498 ; ⤵ 0x100
+0x2bd6f639c:  f5 07 00 b4   cbz	x21, loc_2bd6f6498 ; ⤵ 0xfc
+0x2bd6f63a0:  d6 07 00 b4   cbz	x22, loc_2bd6f6498 ; ⤵ 0xf8
+0x2bd6f63a4:  68 46 40 91   add	x8, x19, #0x11, lsl #0xc
+0x2bd6f63a8:  19 21 34 91   add	x25, x8, #0xd08
+0x2bd6f63ac:  28 03 40 f9   ldr	x8, [x25]
+0x2bd6f63b0:  48 12 00 b4   cbz	x8, loc_2bd6f65f8 ; ⤵ 0x248
+0x2bd6f63b4:  ; loc_2bd6f63b4
+0x2bd6f63b4:  c7 27 a8 94   bl	0x2c01002d0
+0x2bd6f63b8:  f7 03 00 aa   mov	x23, x0
+0x2bd6f63bc:  e0 03 16 aa   mov	x0, x22
+0x2bd6f63c0:  30 e5 a7 94   bl	0x2c00ef880
+0x2bd6f63c4:  ff 02 00 eb   cmp	x23, x0
+0x2bd6f63c8:  41 0b 00 54   b.ne	loc_2bd6f6530 ; ⤵ 0x168
+0x2bd6f63cc:  20 03 40 f9   ldr	x0, [x25]
+0x2bd6f63d0:  60 1b 00 b4   cbz	x0, loc_2bd6f673c ; ⤵ 0x36c
+0x2bd6f63d4:  68 4e 40 91   add	x8, x19, #0x13, lsl #0xc
+0x2bd6f63d8:  18 e1 05 91   add	x24, x8, #0x178
+0x2bd6f63dc:  02 0b 40 b9   ldr	w2, [x24, #0x8]
+0x2bd6f63e0:  e1 03 16 aa   mov	x1, x22
+0x2bd6f63e4:  e3 03 18 aa   mov	x3, x24
+0x2bd6f63e8:  52 08 01 94   bl	__ZN7AVE_VCP8AllocDPBEPK14__CFDictionaryjPPK9__CFArray
+0x2bd6f63ec:  40 21 00 34   cbz	w0, loc_2bd6f6814 ; ⤵ 0x428
+0x2bd6f63f0:  f7 03 00 aa   mov	x23, x0
+0x2bd6f63f4:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f63f8:  81 00 80 52   mov	w1, #0x4
+0x2bd6f63fc:  90 12 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6400:  40 47 00 34   cbz	w0, loc_2bd6f6ce8 ; ⤵ 0x8e8
+0x2bd6f6404:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6408:  cf 12 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f640c:  f9 03 00 aa   mov	x25, x0
+0x2bd6f6410:  7d 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6414:  f8 03 00 aa   mov	x24, x0
+0x2bd6f6418:  80 00 80 52   mov	w0, #0x4
+0x2bd6f641c:  be 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6420:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f6424:  59 31 00 34   cbz	w25, loc_2bd6f6a4c ; ⤵ 0x628
+0x2bd6f6428:  f5 db 04 a9   stp	x21, x22, [sp, #0x48]
+0x2bd6f642c:  e8 d3 03 a9   stp	x8, x20, [sp, #0x38]
+0x2bd6f6430:  f9 04 00 90   adrp	x25, 0x2bd792000
+0x2bd6f6434:  39 0b 38 91   add	x25, x25, #0xe02 ; "ret == 0"
+0x2bd6f6438:  ba 3a 83 52   mov	w26, #0x19d5
+0x2bd6f643c:  f9 cf 02 a9   stp	x25, x19, [sp, #0x28]
+0x2bd6f6440:  db 05 00 d0   adrp	x27, 0x2bd7b0000
+0x2bd6f6444:  7b 6f 17 91   add	x27, x27, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6448:  fb eb 01 a9   stp	x27, x26, [sp, #0x18]
+0x2bd6f644c:  e0 0b 00 f9   str	x0, [sp, #0x10]
+0x2bd6f6450:  dc 03 80 52   mov	w28, #0x1e
+0x2bd6f6454:  40 05 00 d0   adrp	x0, 0x2bd7a0000
+0x2bd6f6458:  00 78 19 91   add	x0, x0, #0x65e ; "%lld %d AVE %s: %s:%d %s | Invalid userDPB %p %lld %p %p %p\n"
+0x2bd6f645c:  f8 73 00 a9   stp	x24, x28, [sp]
+0x2bd6f6460:  f0 1b a8 94   bl	0x2c00fd420
+0x2bd6f6464:  68 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6468:  f8 03 00 aa   mov	x24, x0
+0x2bd6f646c:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6470:  a9 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6474:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f6478:  f5 db 04 a9   stp	x21, x22, [sp, #0x48]
+0x2bd6f647c:  e8 d3 03 a9   stp	x8, x20, [sp, #0x38]
+0x2bd6f6480:  f9 cf 02 a9   stp	x25, x19, [sp, #0x28]
+0x2bd6f6484:  fb eb 01 a9   stp	x27, x26, [sp, #0x18]
+0x2bd6f6488:  fc 83 00 a9   stp	x28, x0, [sp, #0x8]
+0x2bd6f648c:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f6490:  21 6c 1a 91   add	x1, x1, #0x69b ; "%lld %d AVE %s: %s:%d %s | Invalid userDPB %p %lld %p %p %p"
+0x2bd6f6494:  7b 01 00 14   b	loc_2bd6f6a80 ; ⤵ 0x5ec
+0x2bd6f6498:  ; loc_2bd6f6498
+0x2bd6f6498:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f649c:  81 00 80 52   mov	w1, #0x4
+0x2bd6f64a0:  67 12 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f64a4:  80 14 00 34   cbz	w0, loc_2bd6f6734 ; ⤵ 0x290
+0x2bd6f64a8:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f64ac:  a6 12 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f64b0:  f8 03 00 aa   mov	x24, x0
+0x2bd6f64b4:  54 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f64b8:  f7 03 00 aa   mov	x23, x0
+0x2bd6f64bc:  80 00 80 52   mov	w0, #0x4
+0x2bd6f64c0:  95 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f64c4:  98 11 00 34   cbz	w24, loc_2bd6f66f4 ; ⤵ 0x230
+0x2bd6f64c8:  f5 5b 04 a9   stp	x21, x22, [sp, #0x40]
+0x2bd6f64cc:  f3 53 03 a9   stp	x19, x20, [sp, #0x30]
+0x2bd6f64d0:  38 05 00 d0   adrp	x24, 0x2bd79c000
+0x2bd6f64d4:  18 37 3b 91   add	x24, x24, #0xecd ; "pINS != __null && pEntry != __null && pKey != __null && pValue != __null"
+0x2bd6f64d8:  59 36 83 52   mov	w25, #0x19b2
+0x2bd6f64dc:  f9 63 02 a9   stp	x25, x24, [sp, #0x20]
+0x2bd6f64e0:  da 05 00 d0   adrp	x26, 0x2bd7b0000
+0x2bd6f64e4:  5a 6f 17 91   add	x26, x26, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f64e8:  e0 6b 01 a9   stp	x0, x26, [sp, #0x10]
+0x2bd6f64ec:  db 03 80 52   mov	w27, #0x1e
+0x2bd6f64f0:  e0 04 00 b0   adrp	x0, 0x2bd793000
+0x2bd6f64f4:  00 e0 28 91   add	x0, x0, #0xa38 ; "%lld %d AVE %s: %s:%d %s | wrong parameter %p %p %p %p\n"
+0x2bd6f64f8:  f7 6f 00 a9   stp	x23, x27, [sp]
+0x2bd6f64fc:  c9 1b a8 94   bl	0x2c00fd420
+0x2bd6f6500:  41 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6504:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6508:  80 00 80 52   mov	w0, #0x4
+0x2bd6f650c:  82 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6510:  f5 5b 04 a9   stp	x21, x22, [sp, #0x40]
+0x2bd6f6514:  f3 53 03 a9   stp	x19, x20, [sp, #0x30]
+0x2bd6f6518:  f9 63 02 a9   stp	x25, x24, [sp, #0x20]
+0x2bd6f651c:  e0 6b 01 a9   stp	x0, x26, [sp, #0x10]
+0x2bd6f6520:  e1 04 00 b0   adrp	x1, 0x2bd793000
+0x2bd6f6524:  21 94 2a 91   add	x1, x1, #0xaa5 ; "%lld %d AVE %s: %s:%d %s | wrong parameter %p %p %p %p"
+0x2bd6f6528:  fb 07 00 f9   str	x27, [sp, #0x8]
+0x2bd6f652c:  7f 00 00 14   b	loc_2bd6f6728 ; ⤵ 0x1fc
+0x2bd6f6530:  ; loc_2bd6f6530
+0x2bd6f6530:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6534:  81 00 80 52   mov	w1, #0x4
+0x2bd6f6538:  41 12 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f653c:  80 16 00 34   cbz	w0, loc_2bd6f680c ; ⤵ 0x2d0
+0x2bd6f6540:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6544:  80 12 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6548:  f9 03 00 aa   mov	x25, x0
+0x2bd6f654c:  2e 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6550:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6554:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6558:  6f 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f655c:  f8 03 00 aa   mov	x24, x0
+0x2bd6f6560:  7a 22 40 f9   ldr	x26, [x19, #0x40]
+0x2bd6f6564:  e0 03 16 aa   mov	x0, x22
+0x2bd6f6568:  c6 e4 a7 94   bl	0x2c00ef880
+0x2bd6f656c:  f9 12 00 34   cbz	w25, loc_2bd6f67c8 ; ⤵ 0x25c
+0x2bd6f6570:  f6 03 05 a9   stp	x22, x0, [sp, #0x50]
+0x2bd6f6574:  f4 57 04 a9   stp	x20, x21, [sp, #0x40]
+0x2bd6f6578:  f3 6b 03 a9   stp	x19, x26, [sp, #0x30]
+0x2bd6f657c:  48 05 00 d0   adrp	x8, 0x2bd7a0000
+0x2bd6f6580:  08 ed 16 91   add	x8, x8, #0x5bb ; "CFDictionaryGetTypeID() == CFGetTypeID(pValue)"
+0x2bd6f6584:  7a 39 83 52   mov	w26, #0x19cb
+0x2bd6f6588:  fa 23 02 a9   stp	x26, x8, [sp, #0x20]
+0x2bd6f658c:  db 05 00 d0   adrp	x27, 0x2bd7b0000
+0x2bd6f6590:  7b 6f 17 91   add	x27, x27, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6594:  f8 6f 01 a9   stp	x24, x27, [sp, #0x10]
+0x2bd6f6598:  dc 03 80 52   mov	w28, #0x1e
+0x2bd6f659c:  20 05 00 d0   adrp	x0, 0x2bd79c000
+0x2bd6f65a0:  00 58 3c 91   add	x0, x0, #0xf16 ; "%lld %d AVE %s: %s:%d %s | wrong property type %p %lld %p %p %p %ld\n"
+0x2bd6f65a4:  f7 73 00 a9   stp	x23, x28, [sp]
+0x2bd6f65a8:  9e 1b a8 94   bl	0x2c00fd420
+0x2bd6f65ac:  16 12 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f65b0:  f7 03 00 aa   mov	x23, x0
+0x2bd6f65b4:  80 00 80 52   mov	w0, #0x4
+0x2bd6f65b8:  57 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f65bc:  f8 03 00 aa   mov	x24, x0
+0x2bd6f65c0:  79 22 40 f9   ldr	x25, [x19, #0x40]
+0x2bd6f65c4:  e0 03 16 aa   mov	x0, x22
+0x2bd6f65c8:  ae e4 a7 94   bl	0x2c00ef880
+0x2bd6f65cc:  f6 03 05 a9   stp	x22, x0, [sp, #0x50]
+0x2bd6f65d0:  f4 57 04 a9   stp	x20, x21, [sp, #0x40]
+0x2bd6f65d4:  f3 67 03 a9   stp	x19, x25, [sp, #0x30]
+0x2bd6f65d8:  48 05 00 d0   adrp	x8, 0x2bd7a0000
+0x2bd6f65dc:  08 ed 16 91   add	x8, x8, #0x5bb ; "CFDictionaryGetTypeID() == CFGetTypeID(pValue)"
+0x2bd6f65e0:  fa 23 02 a9   stp	x26, x8, [sp, #0x20]
+0x2bd6f65e4:  f8 6f 01 a9   stp	x24, x27, [sp, #0x10]
+0x2bd6f65e8:  21 05 00 d0   adrp	x1, 0x2bd79c000
+0x2bd6f65ec:  21 18 3e 91   add	x1, x1, #0xf86 ; "%lld %d AVE %s: %s:%d %s | wrong property type %p %lld %p %p %p %ld"
+0x2bd6f65f0:  fc 07 00 f9   str	x28, [sp, #0x8]
+0x2bd6f65f4:  83 00 00 14   b	loc_2bd6f6800 ; ⤵ 0x20c
+0x2bd6f65f8:  ; loc_2bd6f65f8
+0x2bd6f65f8:  17 99 8e d2   mov	x23, #0x74c8
+0x2bd6f65fc:  57 3e af f2   movk	x23, #0x79f2, lsl #0x10
+0x2bd6f6600:  17 88 c1 f2   movk	x23, #0xc40, lsl #0x20
+0x2bd6f6604:  17 21 e0 f2   movk	x23, #0x108, lsl #0x30
+0x2bd6f6608:  00 09 80 52   mov	w0, #0x48
+0x2bd6f660c:  e1 03 17 aa   mov	x1, x23
+0x2bd6f6610:  9c 4b a8 94   bl	0x2c0109480
+0x2bd6f6614:  f8 03 00 aa   mov	x24, x0
+0x2bd6f6618:  1a 04 01 94   bl	__ZN7AVE_VCPC1Ev
+0x2bd6f661c:  38 03 00 f9   str	x24, [x25]
+0x2bd6f6620:  61 22 40 f9   ldr	x1, [x19, #0x40]
+0x2bd6f6624:  62 0a 43 b9   ldr	w2, [x19, #0x308]
+0x2bd6f6628:  63 ee 42 b9   ldr	w3, [x19, #0x2ec]
+0x2bd6f662c:  64 f2 42 b9   ldr	w4, [x19, #0x2f0]
+0x2bd6f6630:  e0 03 18 aa   mov	x0, x24
+0x2bd6f6634:  f2 04 01 94   bl	__ZN7AVE_VCP4InitEy14_E_AVE_EncTypeii
+0x2bd6f6638:  e0 eb ff 34   cbz	w0, loc_2bd6f63b4 ; ⤴ -0x284
+0x2bd6f663c:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6640:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6644:  81 00 80 52   mov	w1, #0x4
+0x2bd6f6648:  fd 11 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f664c:  e0 34 00 34   cbz	w0, loc_2bd6f6ce8 ; ⤵ 0x69c
+0x2bd6f6650:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6654:  3c 12 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6658:  f5 03 00 aa   mov	x21, x0
+0x2bd6f665c:  ea 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6660:  f4 03 00 aa   mov	x20, x0
+0x2bd6f6664:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6668:  2b 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f666c:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f6670:  69 ee 42 b9   ldr	w9, [x19, #0x2ec]
+0x2bd6f6674:  6a f2 42 b9   ldr	w10, [x19, #0x2f0]
+0x2bd6f6678:  b5 1c 00 34   cbz	w21, loc_2bd6f6a0c ; ⤵ 0x394
+0x2bd6f667c:  ea df 04 a9   stp	x10, x23, [sp, #0x48]
+0x2bd6f6680:  e8 a7 03 a9   stp	x8, x9, [sp, #0x38]
+0x2bd6f6684:  f5 04 00 90   adrp	x21, 0x2bd792000
+0x2bd6f6688:  b5 0a 38 91   add	x21, x21, #0xe02 ; "ret == 0"
+0x2bd6f668c:  96 38 83 52   mov	w22, #0x19c4
+0x2bd6f6690:  f5 cf 02 a9   stp	x21, x19, [sp, #0x28]
+0x2bd6f6694:  d8 05 00 d0   adrp	x24, 0x2bd7b0000
+0x2bd6f6698:  18 6f 17 91   add	x24, x24, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f669c:  f8 db 01 a9   stp	x24, x22, [sp, #0x18]
+0x2bd6f66a0:  e0 0b 00 f9   str	x0, [sp, #0x10]
+0x2bd6f66a4:  d9 03 80 52   mov	w25, #0x1e
+0x2bd6f66a8:  e0 04 00 90   adrp	x0, 0x2bd792000
+0x2bd6f66ac:  00 50 3a 91   add	x0, x0, #0xe94 ; "%lld %d AVE %s: %s:%d %s | fail to initialize VCP %p %lld %d %d %d\n"
+0x2bd6f66b0:  f4 67 00 a9   stp	x20, x25, [sp]
+0x2bd6f66b4:  5b 1b a8 94   bl	0x2c00fd420
+0x2bd6f66b8:  d3 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f66bc:  f4 03 00 aa   mov	x20, x0
+0x2bd6f66c0:  80 00 80 52   mov	w0, #0x4
+0x2bd6f66c4:  14 12 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f66c8:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f66cc:  69 ee 42 b9   ldr	w9, [x19, #0x2ec]
+0x2bd6f66d0:  6a f2 42 b9   ldr	w10, [x19, #0x2f0]
+0x2bd6f66d4:  ea df 04 a9   stp	x10, x23, [sp, #0x48]
+0x2bd6f66d8:  e8 a7 03 a9   stp	x8, x9, [sp, #0x38]
+0x2bd6f66dc:  f5 cf 02 a9   stp	x21, x19, [sp, #0x28]
+0x2bd6f66e0:  f8 db 01 a9   stp	x24, x22, [sp, #0x18]
+0x2bd6f66e4:  f9 83 00 a9   stp	x25, x0, [sp, #0x8]
+0x2bd6f66e8:  e1 04 00 90   adrp	x1, 0x2bd792000
+0x2bd6f66ec:  21 60 3b 91   add	x1, x1, #0xed8 ; "%lld %d AVE %s: %s:%d %s | fail to initialize VCP %p %lld %d %d %d"
+0x2bd6f66f0:  d5 00 00 14   b	loc_2bd6f6a44 ; ⤵ 0x354
+0x2bd6f66f4:  ; loc_2bd6f66f4
+0x2bd6f66f4:  f5 5b 04 a9   stp	x21, x22, [sp, #0x40]
+0x2bd6f66f8:  f3 53 03 a9   stp	x19, x20, [sp, #0x30]
+0x2bd6f66fc:  28 05 00 d0   adrp	x8, 0x2bd79c000
+0x2bd6f6700:  08 35 3b 91   add	x8, x8, #0xecd ; "pINS != __null && pEntry != __null && pKey != __null && pValue != __null"
+0x2bd6f6704:  49 36 83 52   mov	w9, #0x19b2
+0x2bd6f6708:  e9 23 02 a9   stp	x9, x8, [sp, #0x20]
+0x2bd6f670c:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f6710:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6714:  e0 23 01 a9   stp	x0, x8, [sp, #0x10]
+0x2bd6f6718:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f671c:  e1 04 00 b0   adrp	x1, 0x2bd793000
+0x2bd6f6720:  21 94 2a 91   add	x1, x1, #0xaa5 ; "%lld %d AVE %s: %s:%d %s | wrong parameter %p %p %p %p"
+0x2bd6f6724:  e8 07 00 f9   str	x8, [sp, #0x8]
+0x2bd6f6728:  ; loc_2bd6f6728
+0x2bd6f6728:  f7 03 00 f9   str	x23, [sp]
+0x2bd6f672c:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6730:  00 eb a7 94   bl	0x2c00f1330
+0x2bd6f6734:  ; loc_2bd6f6734
+0x2bd6f6734:  17 7d 80 12   mov	w23, #0xfffffc17
+0x2bd6f6738:  6c 01 00 14   b	loc_2bd6f6ce8 ; ⤵ 0x5b0
+0x2bd6f673c:  ; loc_2bd6f673c
+0x2bd6f673c:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6740:  81 00 80 52   mov	w1, #0x4
+0x2bd6f6744:  be 11 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6748:  c0 1b 00 34   cbz	w0, loc_2bd6f6ac0 ; ⤵ 0x378
+0x2bd6f674c:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6750:  fd 11 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6754:  f5 03 00 aa   mov	x21, x0
+0x2bd6f6758:  ab 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f675c:  f4 03 00 aa   mov	x20, x0
+0x2bd6f6760:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6764:  ec 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6768:  15 19 00 34   cbz	w21, loc_2bd6f6a88 ; ⤵ 0x320
+0x2bd6f676c:  55 05 00 d0   adrp	x21, 0x2bd7a0000
+0x2bd6f6770:  b5 66 18 91   add	x21, x21, #0x619 ; "psINS->pcVCP != __null"
+0x2bd6f6774:  d6 39 83 52   mov	w22, #0x19ce
+0x2bd6f6778:  f5 cf 02 a9   stp	x21, x19, [sp, #0x28]
+0x2bd6f677c:  d7 05 00 d0   adrp	x23, 0x2bd7b0000
+0x2bd6f6780:  f7 6e 17 91   add	x23, x23, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6784:  f7 db 01 a9   stp	x23, x22, [sp, #0x18]
+0x2bd6f6788:  e0 0b 00 f9   str	x0, [sp, #0x10]
+0x2bd6f678c:  d8 03 80 52   mov	w24, #0x1e
+0x2bd6f6790:  40 05 00 d0   adrp	x0, 0x2bd7a0000
+0x2bd6f6794:  00 a8 17 91   add	x0, x0, #0x5ea ; "%lld %d AVE %s: %s:%d %s | fail to get VCP %p\n"
+0x2bd6f6798:  f4 63 00 a9   stp	x20, x24, [sp]
+0x2bd6f679c:  21 1b a8 94   bl	0x2c00fd420
+0x2bd6f67a0:  99 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f67a4:  f4 03 00 aa   mov	x20, x0
+0x2bd6f67a8:  80 00 80 52   mov	w0, #0x4
+0x2bd6f67ac:  da 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f67b0:  f5 cf 02 a9   stp	x21, x19, [sp, #0x28]
+0x2bd6f67b4:  f7 db 01 a9   stp	x23, x22, [sp, #0x18]
+0x2bd6f67b8:  f8 83 00 a9   stp	x24, x0, [sp, #0x8]
+0x2bd6f67bc:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f67c0:  21 c0 18 91   add	x1, x1, #0x630 ; "%lld %d AVE %s: %s:%d %s | fail to get VCP %p"
+0x2bd6f67c4:  bc 00 00 14   b	loc_2bd6f6ab4 ; ⤵ 0x2f0
+0x2bd6f67c8:  ; loc_2bd6f67c8
+0x2bd6f67c8:  f6 03 05 a9   stp	x22, x0, [sp, #0x50]
+0x2bd6f67cc:  f4 57 04 a9   stp	x20, x21, [sp, #0x40]
+0x2bd6f67d0:  f3 6b 03 a9   stp	x19, x26, [sp, #0x30]
+0x2bd6f67d4:  48 05 00 d0   adrp	x8, 0x2bd7a0000
+0x2bd6f67d8:  08 ed 16 91   add	x8, x8, #0x5bb ; "CFDictionaryGetTypeID() == CFGetTypeID(pValue)"
+0x2bd6f67dc:  69 39 83 52   mov	w9, #0x19cb
+0x2bd6f67e0:  e9 23 02 a9   stp	x9, x8, [sp, #0x20]
+0x2bd6f67e4:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f67e8:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f67ec:  f8 23 01 a9   stp	x24, x8, [sp, #0x10]
+0x2bd6f67f0:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f67f4:  21 05 00 d0   adrp	x1, 0x2bd79c000
+0x2bd6f67f8:  21 18 3e 91   add	x1, x1, #0xf86 ; "%lld %d AVE %s: %s:%d %s | wrong property type %p %lld %p %p %p %ld"
+0x2bd6f67fc:  e8 07 00 f9   str	x8, [sp, #0x8]
+0x2bd6f6800:  ; loc_2bd6f6800
+0x2bd6f6800:  f7 03 00 f9   str	x23, [sp]
+0x2bd6f6804:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6808:  ca ea a7 94   bl	0x2c00f1330
+0x2bd6f680c:  ; loc_2bd6f680c
+0x2bd6f680c:  57 fa 80 12   mov	w23, #0xfffff82d
+0x2bd6f6810:  36 01 00 14   b	loc_2bd6f6ce8 ; ⤵ 0x4d8
+0x2bd6f6814:  ; loc_2bd6f6814
+0x2bd6f6814:  48 4c 05 f0   adrp	x8, 0x2c8081000
+0x2bd6f6818:  08 d1 47 f9   ldr	x8, [x8, #0xfa0]
+0x2bd6f681c:  01 01 40 f9   ldr	x1, [x8]
+0x2bd6f6820:  e0 03 16 aa   mov	x0, x22
+0x2bd6f6824:  5b e6 a7 94   bl	0x2c00f0190
+0x2bd6f6828:  a2 53 01 d1   sub	x2, fp, #0x54
+0x2bd6f682c:  61 00 80 52   mov	w1, #0x3
+0x2bd6f6830:  20 e4 a7 94   bl	0x2c00ef8b0
+0x2bd6f6834:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6838:  28 47 07 b9   str	w8, [x25, #0x744]
+0x2bd6f683c:  48 4c 05 f0   adrp	x8, 0x2c8081000
+0x2bd6f6840:  08 cd 47 f9   ldr	x8, [x8, #0xf98]
+0x2bd6f6844:  01 01 40 f9   ldr	x1, [x8]
+0x2bd6f6848:  e0 03 16 aa   mov	x0, x22
+0x2bd6f684c:  51 e6 a7 94   bl	0x2c00f0190
+0x2bd6f6850:  24 e3 a7 94   bl	0x2c00ef4e0
+0x2bd6f6854:  20 43 07 b9   str	w0, [x25, #0x740]
+0x2bd6f6858:  68 56 43 f9   ldr	x8, [x19, #0x6a8]
+0x2bd6f685c:  08 f9 6d 92   and	x8, x8, #0xfffffffffffbffff
+0x2bd6f6860:  1f 00 00 71   cmp	w0, #0
+0x2bd6f6864:  89 00 a0 52   mov	w9, #0x40000
+0x2bd6f6868:  e9 03 89 9a   csel	x9, xzr, x9, eq
+0x2bd6f686c:  08 01 09 aa   orr	x8, x8, x9
+0x2bd6f6870:  68 56 03 f9   str	x8, [x19, #0x6a8]
+0x2bd6f6874:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6878:  88 12 00 34   cbz	w8, loc_2bd6f6ac8 ; ⤵ 0x250
+0x2bd6f687c:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6880:  00 03 40 f9   ldr	x0, [x24]
+0x2bd6f6884:  3f fa a7 94   bl	0x2c00f5180
+0x2bd6f6888:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f688c:  09 21 d7 1a   lsl	w9, w8, w23
+0x2bd6f6890:  1f c0 29 eb   cmp	x0, w9, sxtw
+0x2bd6f6894:  a1 14 00 54   b.ne	loc_2bd6f6b28 ; ⤵ 0x294
+0x2bd6f6898:  29 00 80 52   mov	w9, #0x1
+0x2bd6f689c:  69 82 2d 39   strb	w9, [x19, #0xb60]
+0x2bd6f68a0:  68 66 0b b9   str	w8, [x19, #0xb64]
+0x2bd6f68a4:  1f 05 00 71   cmp	w8, #0x1
+0x2bd6f68a8:  eb 0a 00 54   b.lt	loc_2bd6f6a04 ; ⤵ 0x15c
+0x2bd6f68ac:  15 00 80 d2   mov	x21, #0
+0x2bd6f68b0:  7c a2 2d 91   add	x28, x19, #0xb68
+0x2bd6f68b4:  76 b2 2e 91   add	x22, x19, #0xbac
+0x2bd6f68b8:  d9 03 80 52   mov	w25, #0x1e
+0x2bd6f68bc:  ; loc_2bd6f68bc
+0x2bd6f68bc:  00 03 40 f9   ldr	x0, [x24]
+0x2bd6f68c0:  e1 03 15 aa   mov	x1, x21
+0x2bd6f68c4:  37 fa a7 94   bl	0x2c00f51a0
+0x2bd6f68c8:  02 31 a8 94   bl	0x2c0102cd0
+0x2bd6f68cc:  80 7b 35 b8   str	w0, [x28, x21, lsl #0x2]
+0x2bd6f68d0:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f68d4:  c1 00 80 52   mov	w1, #0x6
+0x2bd6f68d8:  59 11 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f68dc:  80 03 00 34   cbz	w0, loc_2bd6f694c ; ⤵ 0x70
+0x2bd6f68e0:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f68e4:  98 11 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f68e8:  fb 03 00 aa   mov	x27, x0
+0x2bd6f68ec:  46 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f68f0:  fa 03 00 aa   mov	x26, x0
+0x2bd6f68f4:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f68f8:  87 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f68fc:  88 7b 75 b8   ldr	w8, [x28, x21, lsl #0x2]
+0x2bd6f6900:  9b 01 00 34   cbz	w27, loc_2bd6f6930 ; ⤵ 0x30
+0x2bd6f6904:  f5 a3 01 a9   stp	x21, x8, [sp, #0x18]
+0x2bd6f6908:  f9 83 00 a9   stp	x25, x0, [sp, #0x8]
+0x2bd6f690c:  fa 03 00 f9   str	x26, [sp]
+0x2bd6f6910:  c0 05 00 d0   adrp	x0, 0x2bd7b0000
+0x2bd6f6914:  00 74 1a 91   add	x0, x0, #0x69d ; "%lld %d AVE %s: UserDPBFrames CFArrayGetValueAtIndex %d = %d\n"
+0x2bd6f6918:  c2 1a a8 94   bl	0x2c00fd420
+0x2bd6f691c:  3a 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6920:  fa 03 00 aa   mov	x26, x0
+0x2bd6f6924:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f6928:  7b 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f692c:  88 7b 75 b8   ldr	w8, [x28, x21, lsl #0x2]
+0x2bd6f6930:  ; loc_2bd6f6930
+0x2bd6f6930:  f5 a3 01 a9   stp	x21, x8, [sp, #0x18]
+0x2bd6f6934:  f9 83 00 a9   stp	x25, x0, [sp, #0x8]
+0x2bd6f6938:  fa 03 00 f9   str	x26, [sp]
+0x2bd6f693c:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6940:  c1 05 00 d0   adrp	x1, 0x2bd7b0000
+0x2bd6f6944:  21 6c 1b 91   add	x1, x1, #0x6db ; "%lld %d AVE %s: UserDPBFrames CFArrayGetValueAtIndex %d = %d"
+0x2bd6f6948:  7a ea a7 94   bl	0x2c00f1330
+0x2bd6f694c:  ; loc_2bd6f694c
+0x2bd6f694c:  57 05 00 34   cbz	w23, loc_2bd6f69f4 ; ⤵ 0xa8
+0x2bd6f6950:  00 03 40 f9   ldr	x0, [x24]
+0x2bd6f6954:  a8 c3 9a b8   ldursw	x8, [fp, #-0x54]
+0x2bd6f6958:  a1 02 08 8b   add	x1, x21, x8
+0x2bd6f695c:  11 fa a7 94   bl	0x2c00f51a0
+0x2bd6f6960:  dc 30 a8 94   bl	0x2c0102cd0
+0x2bd6f6964:  c0 7a 35 b8   str	w0, [x22, x21, lsl #0x2]
+0x2bd6f6968:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f696c:  c1 00 80 52   mov	w1, #0x6
+0x2bd6f6970:  33 11 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6974:  00 04 00 34   cbz	w0, loc_2bd6f69f4 ; ⤵ 0x80
+0x2bd6f6978:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f697c:  72 11 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6980:  fb 03 00 aa   mov	x27, x0
+0x2bd6f6984:  20 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6988:  fa 03 00 aa   mov	x26, x0
+0x2bd6f698c:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f6990:  61 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6994:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6998:  a8 02 08 8b   add	x8, x21, x8
+0x2bd6f699c:  c9 7a 75 b8   ldr	w9, [x22, x21, lsl #0x2]
+0x2bd6f69a0:  db 01 00 34   cbz	w27, loc_2bd6f69d8 ; ⤵ 0x38
+0x2bd6f69a4:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f69a8:  f9 83 00 a9   stp	x25, x0, [sp, #0x8]
+0x2bd6f69ac:  fa 03 00 f9   str	x26, [sp]
+0x2bd6f69b0:  c0 05 00 d0   adrp	x0, 0x2bd7b0000
+0x2bd6f69b4:  00 74 1a 91   add	x0, x0, #0x69d ; "%lld %d AVE %s: UserDPBFrames CFArrayGetValueAtIndex %d = %d\n"
+0x2bd6f69b8:  9a 1a a8 94   bl	0x2c00fd420
+0x2bd6f69bc:  12 11 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f69c0:  fa 03 00 aa   mov	x26, x0
+0x2bd6f69c4:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f69c8:  53 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f69cc:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f69d0:  a8 02 08 8b   add	x8, x21, x8
+0x2bd6f69d4:  c9 7a 75 b8   ldr	w9, [x22, x21, lsl #0x2]
+0x2bd6f69d8:  ; loc_2bd6f69d8
+0x2bd6f69d8:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f69dc:  f9 83 00 a9   stp	x25, x0, [sp, #0x8]
+0x2bd6f69e0:  fa 03 00 f9   str	x26, [sp]
+0x2bd6f69e4:  60 00 80 52   mov	w0, #0x3
+0x2bd6f69e8:  c1 05 00 d0   adrp	x1, 0x2bd7b0000
+0x2bd6f69ec:  21 6c 1b 91   add	x1, x1, #0x6db ; "%lld %d AVE %s: UserDPBFrames CFArrayGetValueAtIndex %d = %d"
+0x2bd6f69f0:  50 ea a7 94   bl	0x2c00f1330
+0x2bd6f69f4:  ; loc_2bd6f69f4
+0x2bd6f69f4:  b5 06 00 91   add	x21, x21, #0x1
+0x2bd6f69f8:  a8 c3 9a b8   ldursw	x8, [fp, #-0x54]
+0x2bd6f69fc:  bf 02 08 eb   cmp	x21, x8
+0x2bd6f6a00:  eb f5 ff 54   b.lt	loc_2bd6f68bc ; ⤴ -0x144
+0x2bd6f6a04:  ; loc_2bd6f6a04
+0x2bd6f6a04:  17 00 80 52   mov	w23, #0
+0x2bd6f6a08:  8b 00 00 14   b	loc_2bd6f6c34 ; ⤵ 0x22c
+0x2bd6f6a0c:  ; loc_2bd6f6a0c
+0x2bd6f6a0c:  eb 03 17 aa   mov	x11, x23
+0x2bd6f6a10:  ea af 04 a9   stp	x10, x11, [sp, #0x48]
+0x2bd6f6a14:  e8 a7 03 a9   stp	x8, x9, [sp, #0x38]
+0x2bd6f6a18:  e8 04 00 90   adrp	x8, 0x2bd792000
+0x2bd6f6a1c:  08 09 38 91   add	x8, x8, #0xe02 ; "ret == 0"
+0x2bd6f6a20:  89 38 83 52   mov	w9, #0x19c4
+0x2bd6f6a24:  e8 cf 02 a9   stp	x8, x19, [sp, #0x28]
+0x2bd6f6a28:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f6a2c:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6a30:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f6a34:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6a38:  e1 04 00 90   adrp	x1, 0x2bd792000
+0x2bd6f6a3c:  21 60 3b 91   add	x1, x1, #0xed8 ; "%lld %d AVE %s: %s:%d %s | fail to initialize VCP %p %lld %d %d %d"
+0x2bd6f6a40:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6a44:  ; loc_2bd6f6a44
+0x2bd6f6a44:  f4 03 00 f9   str	x20, [sp]
+0x2bd6f6a48:  a6 00 00 14   b	loc_2bd6f6ce0 ; ⤵ 0x298
+0x2bd6f6a4c:  ; loc_2bd6f6a4c
+0x2bd6f6a4c:  f5 db 04 a9   stp	x21, x22, [sp, #0x48]
+0x2bd6f6a50:  e8 d3 03 a9   stp	x8, x20, [sp, #0x38]
+0x2bd6f6a54:  e8 04 00 90   adrp	x8, 0x2bd792000
+0x2bd6f6a58:  08 09 38 91   add	x8, x8, #0xe02 ; "ret == 0"
+0x2bd6f6a5c:  a9 3a 83 52   mov	w9, #0x19d5
+0x2bd6f6a60:  e8 cf 02 a9   stp	x8, x19, [sp, #0x28]
+0x2bd6f6a64:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f6a68:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6a6c:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f6a70:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6a74:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f6a78:  21 6c 1a 91   add	x1, x1, #0x69b ; "%lld %d AVE %s: %s:%d %s | Invalid userDPB %p %lld %p %p %p"
+0x2bd6f6a7c:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6a80:  ; loc_2bd6f6a80
+0x2bd6f6a80:  f8 03 00 f9   str	x24, [sp]
+0x2bd6f6a84:  97 00 00 14   b	loc_2bd6f6ce0 ; ⤵ 0x25c
+0x2bd6f6a88:  ; loc_2bd6f6a88
+0x2bd6f6a88:  48 05 00 d0   adrp	x8, 0x2bd7a0000
+0x2bd6f6a8c:  08 65 18 91   add	x8, x8, #0x619 ; "psINS->pcVCP != __null"
+0x2bd6f6a90:  c9 39 83 52   mov	w9, #0x19ce
+0x2bd6f6a94:  e8 cf 02 a9   stp	x8, x19, [sp, #0x28]
+0x2bd6f6a98:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f6a9c:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6aa0:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f6aa4:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6aa8:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f6aac:  21 c0 18 91   add	x1, x1, #0x630 ; "%lld %d AVE %s: %s:%d %s | fail to get VCP %p"
+0x2bd6f6ab0:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6ab4:  ; loc_2bd6f6ab4
+0x2bd6f6ab4:  f4 03 00 f9   str	x20, [sp]
+0x2bd6f6ab8:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6abc:  1d ea a7 94   bl	0x2c00f1330
+0x2bd6f6ac0:  ; loc_2bd6f6ac0
+0x2bd6f6ac0:  d7 7e 80 12   mov	w23, #0xfffffc09
+0x2bd6f6ac4:  89 00 00 14   b	loc_2bd6f6ce8 ; ⤵ 0x224
+0x2bd6f6ac8:  ; loc_2bd6f6ac8
+0x2bd6f6ac8:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6acc:  c1 00 80 52   mov	w1, #0x6
+0x2bd6f6ad0:  db 10 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6ad4:  00 08 00 34   cbz	w0, loc_2bd6f6bd4 ; ⤵ 0x100
+0x2bd6f6ad8:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6adc:  1a 11 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6ae0:  f6 03 00 aa   mov	x22, x0
+0x2bd6f6ae4:  c8 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6ae8:  f5 03 00 aa   mov	x21, x0
+0x2bd6f6aec:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f6af0:  09 11 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6af4:  36 06 00 34   cbz	w22, loc_2bd6f6bb8 ; ⤵ 0xc4
+0x2bd6f6af8:  d6 03 80 52   mov	w22, #0x1e
+0x2bd6f6afc:  f6 83 00 a9   stp	x22, x0, [sp, #0x8]
+0x2bd6f6b00:  f5 03 00 f9   str	x21, [sp]
+0x2bd6f6b04:  c0 05 00 d0   adrp	x0, 0x2bd7b0000
+0x2bd6f6b08:  00 f0 17 91   add	x0, x0, #0x5fc ; "%lld %d AVE %s: No user DPB frames found. driver will create frames internally.\n"
+0x2bd6f6b0c:  45 1a a8 94   bl	0x2c00fd420
+0x2bd6f6b10:  bd 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6b14:  f5 03 00 aa   mov	x21, x0
+0x2bd6f6b18:  c0 00 80 52   mov	w0, #0x6
+0x2bd6f6b1c:  fe 10 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6b20:  f6 83 00 a9   stp	x22, x0, [sp, #0x8]
+0x2bd6f6b24:  27 00 00 14   b	loc_2bd6f6bc0 ; ⤵ 0x9c
+0x2bd6f6b28:  ; loc_2bd6f6b28
+0x2bd6f6b28:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6b2c:  81 00 80 52   mov	w1, #0x4
+0x2bd6f6b30:  c3 10 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6b34:  60 07 00 34   cbz	w0, loc_2bd6f6c20 ; ⤵ 0xec
+0x2bd6f6b38:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6b3c:  02 11 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6b40:  f8 03 00 aa   mov	x24, x0
+0x2bd6f6b44:  b0 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6b48:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6b4c:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6b50:  f1 10 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6b54:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6b58:  b8 04 00 34   cbz	w24, loc_2bd6f6bec ; ⤵ 0x94
+0x2bd6f6b5c:  78 fa 80 12   mov	w24, #0xfffff82c
+0x2bd6f6b60:  e8 e3 02 a9   stp	x8, x24, [sp, #0x28]
+0x2bd6f6b64:  99 41 83 52   mov	w25, #0x1a0c
+0x2bd6f6b68:  da 05 00 d0   adrp	x26, 0x2bd7b0000
+0x2bd6f6b6c:  5a 6f 17 91   add	x26, x26, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6b70:  fa e7 01 a9   stp	x26, x25, [sp, #0x18]
+0x2bd6f6b74:  e0 0b 00 f9   str	x0, [sp, #0x10]
+0x2bd6f6b78:  db 03 80 52   mov	w27, #0x1e
+0x2bd6f6b7c:  c0 05 00 d0   adrp	x0, 0x2bd7b0000
+0x2bd6f6b80:  00 60 1c 91   add	x0, x0, #0x718 ; "%lld %d AVE %s: %s:%d wrong %d %d\n"
+0x2bd6f6b84:  f7 6f 00 a9   stp	x23, x27, [sp]
+0x2bd6f6b88:  26 1a a8 94   bl	0x2c00fd420
+0x2bd6f6b8c:  9e 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6b90:  f7 03 00 aa   mov	x23, x0
+0x2bd6f6b94:  80 00 80 52   mov	w0, #0x4
+0x2bd6f6b98:  df 10 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6b9c:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6ba0:  e8 e3 02 a9   stp	x8, x24, [sp, #0x28]
+0x2bd6f6ba4:  fa e7 01 a9   stp	x26, x25, [sp, #0x18]
+0x2bd6f6ba8:  fb 83 00 a9   stp	x27, x0, [sp, #0x8]
+0x2bd6f6bac:  c1 05 00 d0   adrp	x1, 0x2bd7b0000
+0x2bd6f6bb0:  21 ec 1c 91   add	x1, x1, #0x73b ; "%lld %d AVE %s: %s:%d wrong %d %d"
+0x2bd6f6bb4:  18 00 00 14   b	loc_2bd6f6c14 ; ⤵ 0x60
+0x2bd6f6bb8:  ; loc_2bd6f6bb8
+0x2bd6f6bb8:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6bbc:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6bc0:  ; loc_2bd6f6bc0
+0x2bd6f6bc0:  f5 03 00 f9   str	x21, [sp]
+0x2bd6f6bc4:  c1 05 00 d0   adrp	x1, 0x2bd7b0000
+0x2bd6f6bc8:  21 34 19 91   add	x1, x1, #0x64d ; "%lld %d AVE %s: No user DPB frames found. driver will create frames internally."
+0x2bd6f6bcc:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6bd0:  d8 e9 a7 94   bl	0x2c00f1330
+0x2bd6f6bd4:  ; loc_2bd6f6bd4
+0x2bd6f6bd4:  17 00 80 52   mov	w23, #0
+0x2bd6f6bd8:  28 00 80 52   mov	w8, #0x1
+0x2bd6f6bdc:  68 82 2d 39   strb	w8, [x19, #0xb60]
+0x2bd6f6be0:  a8 c3 5a b8   ldur	w8, [fp, #-0x54]
+0x2bd6f6be4:  68 66 0b b9   str	w8, [x19, #0xb64]
+0x2bd6f6be8:  13 00 00 14   b	loc_2bd6f6c34 ; ⤵ 0x4c
+0x2bd6f6bec:  ; loc_2bd6f6bec
+0x2bd6f6bec:  69 fa 80 12   mov	w9, #0xfffff82c
+0x2bd6f6bf0:  e8 a7 02 a9   stp	x8, x9, [sp, #0x28]
+0x2bd6f6bf4:  89 41 83 52   mov	w9, #0x1a0c
+0x2bd6f6bf8:  c8 05 00 d0   adrp	x8, 0x2bd7b0000
+0x2bd6f6bfc:  08 6d 17 91   add	x8, x8, #0x5db ; "AVE_Prop_HEVC_SetDPBRequirements"
+0x2bd6f6c00:  e8 a7 01 a9   stp	x8, x9, [sp, #0x18]
+0x2bd6f6c04:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6c08:  c1 05 00 d0   adrp	x1, 0x2bd7b0000
+0x2bd6f6c0c:  21 ec 1c 91   add	x1, x1, #0x73b ; "%lld %d AVE %s: %s:%d wrong %d %d"
+0x2bd6f6c10:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6c14:  ; loc_2bd6f6c14
+0x2bd6f6c14:  f7 03 00 f9   str	x23, [sp]
+0x2bd6f6c18:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6c1c:  c5 e9 a7 94   bl	0x2c00f1330
+0x2bd6f6c20:  ; loc_2bd6f6c20
+0x2bd6f6c20:  e0 03 15 aa   mov	x0, x21
+0x2bd6f6c24:  03 49 a8 94   bl	0x2c0109030
+0x2bd6f6c28:  e0 03 16 aa   mov	x0, x22
+0x2bd6f6c2c:  01 49 a8 94   bl	0x2c0109030
+0x2bd6f6c30:  77 fa 80 12   mov	w23, #0xfffff82c
+0x2bd6f6c34:  ; loc_2bd6f6c34
+0x2bd6f6c34:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6c38:  e1 00 80 52   mov	w1, #0x7
+0x2bd6f6c3c:  80 10 fc 97   bl	__Z18AVE_Log_CheckLevelji
+0x2bd6f6c40:  40 05 00 34   cbz	w0, loc_2bd6f6ce8 ; ⤵ 0xa8
+0x2bd6f6c44:  c0 03 80 52   mov	w0, #0x1e
+0x2bd6f6c48:  bf 10 fc 97   bl	__Z20AVE_Log_CheckConsolej
+0x2bd6f6c4c:  f6 03 00 aa   mov	x22, x0
+0x2bd6f6c50:  6d 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6c54:  f5 03 00 aa   mov	x21, x0
+0x2bd6f6c58:  e0 00 80 52   mov	w0, #0x7
+0x2bd6f6c5c:  ae 10 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6c60:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f6c64:  89 02 40 f9   ldr	x9, [x20]
+0x2bd6f6c68:  aa c3 5a b8   ldur	w10, [fp, #-0x54]
+0x2bd6f6c6c:  d6 02 00 34   cbz	w22, loc_2bd6f6cc4 ; ⤵ 0x58
+0x2bd6f6c70:  e9 ab 02 a9   stp	x9, x10, [sp, #0x28]
+0x2bd6f6c74:  f3 a3 01 a9   stp	x19, x8, [sp, #0x18]
+0x2bd6f6c78:  e0 0b 00 f9   str	x0, [sp, #0x10]
+0x2bd6f6c7c:  d6 03 80 52   mov	w22, #0x1e
+0x2bd6f6c80:  40 05 00 d0   adrp	x0, 0x2bd7a0000
+0x2bd6f6c84:  00 28 11 91   add	x0, x0, #0x44a ; "%lld %d AVE %s: %p %lld SetProp %s: %d\n"
+0x2bd6f6c88:  f5 5b 00 a9   stp	x21, x22, [sp]
+0x2bd6f6c8c:  e5 19 a8 94   bl	0x2c00fd420
+0x2bd6f6c90:  5d 10 fc 97   bl	__Z15AVE_GetCurrTimev
+0x2bd6f6c94:  f5 03 00 aa   mov	x21, x0
+0x2bd6f6c98:  e0 00 80 52   mov	w0, #0x7
+0x2bd6f6c9c:  9e 10 fc 97   bl	__Z19AVE_Log_GetLevelStri
+0x2bd6f6ca0:  68 22 40 f9   ldr	x8, [x19, #0x40]
+0x2bd6f6ca4:  89 02 40 f9   ldr	x9, [x20]
+0x2bd6f6ca8:  aa c3 5a b8   ldur	w10, [fp, #-0x54]
+0x2bd6f6cac:  e9 ab 02 a9   stp	x9, x10, [sp, #0x28]
+0x2bd6f6cb0:  f3 a3 01 a9   stp	x19, x8, [sp, #0x18]
+0x2bd6f6cb4:  f6 83 00 a9   stp	x22, x0, [sp, #0x8]
+0x2bd6f6cb8:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f6cbc:  21 c8 11 91   add	x1, x1, #0x472 ; "%lld %d AVE %s: %p %lld SetProp %s: %d"
+0x2bd6f6cc0:  07 00 00 14   b	loc_2bd6f6cdc ; ⤵ 0x1c
+0x2bd6f6cc4:  ; loc_2bd6f6cc4
+0x2bd6f6cc4:  e9 ab 02 a9   stp	x9, x10, [sp, #0x28]
+0x2bd6f6cc8:  f3 a3 01 a9   stp	x19, x8, [sp, #0x18]
+0x2bd6f6ccc:  c8 03 80 52   mov	w8, #0x1e
+0x2bd6f6cd0:  41 05 00 d0   adrp	x1, 0x2bd7a0000
+0x2bd6f6cd4:  21 c8 11 91   add	x1, x1, #0x472 ; "%lld %d AVE %s: %p %lld SetProp %s: %d"
+0x2bd6f6cd8:  e8 83 00 a9   stp	x8, x0, [sp, #0x8]
+0x2bd6f6cdc:  ; loc_2bd6f6cdc
+0x2bd6f6cdc:  f5 03 00 f9   str	x21, [sp]
+0x2bd6f6ce0:  ; loc_2bd6f6ce0
+0x2bd6f6ce0:  60 00 80 52   mov	w0, #0x3
+0x2bd6f6ce4:  93 e9 a7 94   bl	0x2c00f1330
+0x2bd6f6ce8:  ; loc_2bd6f6ce8
+0x2bd6f6ce8:  e0 03 17 aa   mov	x0, x23
+0x2bd6f6cec:  fd 7b 4c a9   ldp	fp, lr, [sp, #0xc0]
+0x2bd6f6cf0:  f4 4f 4b a9   ldp	x20, x19, [sp, #0xb0]
+0x2bd6f6cf4:  f6 57 4a a9   ldp	x22, x21, [sp, #0xa0]
+0x2bd6f6cf8:  f8 5f 49 a9   ldp	x24, x23, [sp, #0x90]
+0x2bd6f6cfc:  fa 67 48 a9   ldp	x26, x25, [sp, #0x80]
+0x2bd6f6d00:  fc 6f 47 a9   ldp	x28, x27, [sp, #0x70]
+0x2bd6f6d04:  ff 43 03 91   add	sp, sp, #0xd0
+0x2bd6f6d08:  ff 0f 5f d6   retab
+0x2bd6f6d0c:  f3 03 00 aa   mov	x19, x0
+0x2bd6f6d10:  e0 03 18 aa   mov	x0, x24
+0x2bd6f6d14:  e1 03 17 aa   mov	x1, x23
+0x2bd6f6d18:  d2 49 a8 94   bl	0x2c0109460
+0x2bd6f6d1c:  e0 03 13 aa   mov	x0, x19
+0x2bd6f6d20:  38 bd a7 94   bl	0x2c00e6200
+
+__Z32AVE_Prop_HEVC_GetDPBRequirementsPvS_PK13__CFAllocatorPK10__CFStringS_:
+0x2bd6f6d24:  7f 23 03 d5   pacibsp
+0x2bd6f6d28:  ff 43 03 d1   sub	sp, sp, #0xd0
+0x2bd6f6d2c:  fc 6f 07 a9   stp	x28, x27, [sp, #0x70]
+0x2bd6f6d30:  fa 67 08 a9   stp	x26, x25, [sp, #0x80]
+0x2bd6f6d34:  f8 5f 09 a9   stp	x24, x23, [sp, #0x90]
+0x2bd6f6d38:  f6 57 0a a9   stp	x22, x21, [sp, #0xa0]
+0x2bd6f6d3c:  f4 4f 0b a9   stp	x20, x19, [sp, #0xb0]
+0x2bd6f6d40:  fd 7b 0c a9   stp	fp, lr, [sp, #0xc0]
+0x2bd6f6d44:  fd 03 03 91   add	fp, sp, #0xc0
+0x2bd6f6d48:  f7 03 04 aa   mov	x23, x4
+0x2bd6f6d4c:  f6 03 03 aa   mov	x22, x3
+0x2bd6f6d50:  f5 03 02 aa   mov	x21, x2
+0x2bd6f6d54:  fc 03 01 aa   mov	x28, x1
+0x2bd6f6d58:  f3 03 00 aa   mov	x19, x0
+0x2bd6f6d5c:  80 0c 00 b4   cbz	x0, loc_2bd6f6eec ; ⤵ 0x190
+0x2bd6f6d60:  7c 0c 00 b4   cbz	x28, loc_2bd6f6eec ; ⤵ 0x18c
+0x2bd6f6d64:  56 0c 00 b4   cbz	x22, loc_2bd6f6eec ; ⤵ 0x188
+0x2bd6f6d68:  37 0c 00 b4   cbz	x23, loc_2bd6f6eec ; ⤵ 0x184
+0x2bd6f6d6c:  7b 4a 40 91   add	x27, x19, #0x12, lsl #0xc
+0x2bd6f6d70:  68 4b 44 b9   ldr	w8, [x27, #0x448]
+0x2bd6f6d74:  1f 01 00 71   cmp	w8, #0
+0x2bd6f6d78:  e8 07 9f 1a   cset	w8, ne
+0x2bd6f6d7c:  69 4f 44 b9   ldr	w9, [x27, #0x44c]
+0x2bd6f6d80:  28 21 c8 1a   lsl	w8, w9, w8
+

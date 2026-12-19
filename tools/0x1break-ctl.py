@@ -362,6 +362,63 @@ def cmd_raw(args: argparse.Namespace, host: str, port: int) -> int:
     return 0
 
 
+def cmd_probe(args: argparse.Namespace, host: str, port: int) -> int:
+    cmd = "PROBE"
+    if args.service:
+        cmd += f" {args.service}"
+    sys.stdout.write(request_text(cmd, host, port, args.timeout, args.retries))
+    return 0
+
+
+def cmd_services(args: argparse.Namespace, host: str, port: int) -> int:
+    cmd = "SERVICES"
+    if args.filter:
+        cmd += f" {args.filter}"
+    sys.stdout.write(request_text(cmd, host, port, args.timeout, args.retries))
+    return 0
+
+
+def cmd_script(args: argparse.Namespace, host: str, port: int) -> int:
+    if args.file:
+        with open(args.file, "r", encoding="utf-8") as f:
+            text = f.read()
+    else:
+        text = sys.stdin.read()
+    lines = text.splitlines()
+    if args.clear:
+        resp = request_text("SCRIPT CLEAR", host, port, args.timeout, args.retries).strip()
+        if not resp.startswith("OK SCRIPT CLEAR"):
+            raise CtlError(f"SCRIPT CLEAR failed: {resp}")
+    uploaded = 0
+    for lineno, line in enumerate(lines, 1):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if any(ch in line for ch in ("\r", "\n")):
+            raise CtlError(f"script line {lineno} contains a newline")
+        raw = line.encode("utf-8")
+        if len(raw) > 900:
+            raise CtlError(
+                f"script line {lineno} is {len(raw)} bytes; control lines are limited to 900 bytes"
+            )
+        resp = request_text(f"SCRIPT ADD {line}", host, port, args.timeout, args.retries).strip()
+        if not resp.startswith("OK SCRIPT ADD"):
+            raise CtlError(f"upload line {lineno} failed: {resp}")
+        uploaded += 1
+    print(f"[0x1break-ctl] uploaded {uploaded} script line(s)", file=sys.stderr, flush=True)
+    if args.no_run:
+        return 0
+    run_args = argparse.Namespace(
+        name="script",
+        arg=None,
+        profile=None,
+        timeout=args.timeout,
+        retries=args.retries,
+        run_timeout=args.run_timeout,
+        interval=args.script_interval,
+    )
+    return cmd_run(run_args, host, port)
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description="0x1Break remote control/log client")
     parser.add_argument("-H", "--host", default=None, help="iPhone IPv4/hostname (default: Bonjour discover or $OX1BREAK_HOST / legacy $ISRACE_HOST)")
@@ -376,7 +433,7 @@ def main(argv: list[str]) -> int:
     sub.add_parser("status", help="show busy/running state")
 
     p_run = sub.add_parser("run", help="start a check and stream its log until idle")
-    p_run.add_argument("name", help="sanity, live, stale, nosenders, nosenders-base, timing, sweep, hold, early, v33, ave, race, retain, preempt")
+    p_run.add_argument("name", help="sanity, live, stale, nosenders, nosenders-base, timing, sweep, hold, early, v33, ave, script, race, retain, preempt")
     p_run.add_argument("arg", nargs="?", type=int, default=None, help="optional integer argument (attempts/iterations)")
     p_run.add_argument("profile", nargs="?", default=None, help="optional profile string for 'run ave'")
     p_run.add_argument("--interval", type=float, default=0.15, help="poll interval in seconds")
@@ -393,6 +450,18 @@ def main(argv: list[str]) -> int:
     p_raw = sub.add_parser("raw", help="send a raw control command and print response")
     p_raw.add_argument("words", nargs="+")
 
+    p_probe = sub.add_parser("probe", help="probe IOServiceOpen for an IOKit service (default AppleAVE2)")
+    p_probe.add_argument("service", nargs="?", default=None)
+
+    p_services = sub.add_parser("services", help="list IOKit services matching a substring")
+    p_services.add_argument("filter", nargs="?", default=None)
+
+    p_script = sub.add_parser("script", help="upload a lab script and run it with streaming logs")
+    p_script.add_argument("file", nargs="?", default=None, help="script file (default stdin)")
+    p_script.add_argument("--no-run", action="store_true", help="upload only; do not run")
+    p_script.add_argument("--no-clear", dest="clear", action="store_false", help="append to the existing script instead of clearing it")
+    p_script.add_argument("--interval", dest="script_interval", type=float, default=0.15, help="poll interval in seconds")
+
     args = parser.parse_args(argv)
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
@@ -406,6 +475,9 @@ def main(argv: list[str]) -> int:
             "log": cmd_log,
             "watch": cmd_watch,
             "raw": cmd_raw,
+            "probe": cmd_probe,
+            "services": cmd_services,
+            "script": cmd_script,
         }
         return handlers[args.command](args, host, port)
     except CtlError as exc:

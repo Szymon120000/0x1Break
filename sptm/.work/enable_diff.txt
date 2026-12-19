@@ -1,0 +1,659 @@
+=== A 0xfffffff0270c5d34..0xfffffff0270c7334 (1408 insns)  B 0xfffffff0270c68f8..0xfffffff0270c8078 (1504 insns)  ratio=0.8173
+--- block 0 replace A[38:39] B[38:39]
+  A fffffff0270c5dcc: add x9, x9, #0xc61                     ; STR "state->power_state" @0xfffffff02700bc61
+  B fffffff0270c6990: add x9, x9, #0xf90                     ; STR "state->power_state" @0xfffffff02700bf90
+--- block 1 replace A[41:43] B[41:43]
+  A fffffff0270c5dd8: add x9, x9, #0xe68                     ; STR "dart_id" @0xfffffff02700ae68
+  A fffffff0270c5ddc: mov w10, #0x17da
+  B fffffff0270c699c: add x9, x9, #0x197                     ; STR "dart_id" @0xfffffff02700b197
+  B fffffff0270c69a0: mov w10, #0x1827
+--- block 2 replace A[46:47] B[46:47]
+  A fffffff0270c5dec: add x9, x9, #0xe5c                     ; STR "t8110dart.c" @0xfffffff02700ae5c
+  B fffffff0270c69b0: add x9, x9, #0x18b                     ; STR "t8110dart.c" @0xfffffff02700b18b
+--- block 3 replace A[48:49] B[48:49]
+  A fffffff0270c5df4: add x10, x10, #0xe0e                   ; STR "sptm_t8110dart_powerup" @0xfffffff02700be0e
+  B fffffff0270c69b8: add x10, x10, #0x136                   ; STR "sptm_t8110dart_powerup" @0xfffffff02700c136
+--- block 4 replace A[50:51] B[50:51]
+  A fffffff0270c5dfc: add x2, x2, #0xd28                     ; DATA __TEXT,__cstring @0xfffffff027017d28+0x13478
+  B fffffff0270c69c0: add x2, x2, #0x1fb                     ; DATA __TEXT,__cstring @0xfffffff0270181fb+0x1394b
+--- block 5 insert A[192:192] B[192:212]
+  B fffffff0270c6bf8: mrs x8, S3_6_C15_C8_0
+  B fffffff0270c6bfc: cbz x8, 0xfffffff0270c78a0 <__start+0x27518> ; @0xfffffff0270c78a0
+  B fffffff0270c6c00: mrs x8, S3_6_C15_C11_1
+  B fffffff0270c6c04: mov w9, #0x0
+  B fffffff0270c6c08: mov w10, #0x14b8
+  B fffffff0270c6c0c: add x8, x8, x10
+  B fffffff0270c6c10: ldrb w8, [x8]
+  B fffffff0270c6c14: mov w10, #0x1
+  B fffffff0270c6c18: orr w8, w10, w8, lsl #1
+  B fffffff0270c6c1c: adrp x10, 0xfffffff027101000           ; page @0xfffffff027101000
+  B fffffff0270c6c20: ldr x10, [x10, #0x380]                 ; MEM @0xfffffff027101380 = 0x0
+  B fffffff0270c6c24: ldrb w11, [x19, #0xc16]
+  B fffffff0270c6c28: add x11, x11, x11, lsl #1
+  B fffffff0270c6c2c: add x10, x10, x11, lsl #3
+  B fffffff0270c6c30: add x10, x10, #0x10
+  B fffffff0270c6c34: casab w9, w8, [x10]
+  B fffffff0270c6c38: cmp w9, #0x0
+  B fffffff0270c6c3c: b.ne 0xfffffff0270c8004 <__start+0x27c7c> ; @0xfffffff0270c8004
+  B fffffff0270c6c40: ldrb w8, [x19, #0xc10]
+  B fffffff0270c6c44: tbz w8, #0x0, 0xfffffff0270c7e90 <__start+0x27b08> ; @0xfffffff0270c7e90
+--- block 6 replace A[195:212] B[215:241]
+  A fffffff0270c6040: add x9, x8, x9, lsl #4
+  A fffffff0270c6044: ldrh w8, [x9, #0xe]
+  A fffffff0270c6048: add w10, w8, #0x1
+  A fffffff0270c604c: strh w10, [x9, #0xe]
+  A fffffff0270c6050: ldrh w9, [x9, #0xc]
+  A fffffff0270c6054: cmp w9, w10, uxth
+  A fffffff0270c6058: b.lo 0xfffffff0270c71e4 <__start+0x26e5c> ; @0xfffffff0270c71e4
+  A fffffff0270c605c: cbnz w8, 0xfffffff0270c6114 <__start+0x25d8c> ; @0xfffffff0270c6114
+  A fffffff0270c6060: ldr w8, [x19, #0xbc0]
+  A fffffff0270c6064: cbz w8, 0xfffffff0270c6114 <__start+0x25d8c> ; @0xfffffff0270c6114
+  A fffffff0270c6068: mov x8, #0x0
+  A fffffff0270c606c: mov w9, #0x78
+  A fffffff0270c6070: mov x10, #0x20
+  A fffffff0270c6074: madd x10, x20, x9, x10
+  A fffffff0270c6078: add x9, x25, x10
+  A fffffff0270c607c: eor x16, x25, x9
+  A fffffff0270c6080: tst x16, #0xffc0000000000000
+  B fffffff0270c6c54: add x9, x9, x9, lsl #1
+  B fffffff0270c6c58: add x8, x8, x9, lsl #3
+  B fffffff0270c6c5c: ldrh w9, [x8, #0xe]
+  B fffffff0270c6c60: ldrh w10, [x8, #0xc]
+  B fffffff0270c6c64: cmp w9, w10
+  B fffffff0270c6c68: b.hs 0xfffffff0270c7eb4 <__start+0x27b2c> ; @0xfffffff0270c7eb4
+  B fffffff0270c6c6c: add w10, w9, #0x1
+  B fffffff0270c6c70: strh w10, [x8, #0xe]
+  B fffffff0270c6c74: cbz w9, 0xfffffff0270c7778 <__start+0x273f0> ; @0xfffffff0270c7778
+  B fffffff0270c6c78: mrs x8, S3_6_C15_C8_0
+  B fffffff0270c6c7c: cbz x8, 0xfffffff0270c7834 <__start+0x274ac> ; @0xfffffff0270c7834
+  B fffffff0270c6c80: mrs x8, S3_6_C15_C11_1
+  B fffffff0270c6c84: mov w9, #0x14b8
+  B fffffff0270c6c88: add x8, x8, x9
+  B fffffff0270c6c8c: ldrb w8, [x8]
+  B fffffff0270c6c90: mov w9, #0x1
+  B fffffff0270c6c94: orr w8, w9, w8, lsl #1
+  B fffffff0270c6c98: adrp x9, 0xfffffff027101000            ; page @0xfffffff027101000
+  B fffffff0270c6c9c: ldr x9, [x9, #0x380]                   ; MEM @0xfffffff027101380 = 0x0
+  B fffffff0270c6ca0: ldrb w10, [x19, #0xc16]
+  B fffffff0270c6ca4: add x10, x10, x10, lsl #1
+  B fffffff0270c6ca8: add x9, x9, x10, lsl #3
+  B fffffff0270c6cac: add x9, x9, #0x10
+  B fffffff0270c6cb0: mov x10, x8
+  B fffffff0270c6cb4: caslb w10, wzr, [x9]
+  B fffffff0270c6cb8: cmp w10, w8, uxtb
+--- block 7 delete A[213:245] B[242:242]
+  A fffffff0270c6088: movk x9, #0xc8a2, lsl #48
+  A fffffff0270c608c: b 0xfffffff0270c60a0 <__start+0x25d18> ; @0xfffffff0270c60a0
+  A fffffff0270c6090: add x8, x8, #0x1
+  A fffffff0270c6094: ldr w10, [x19, #0xbc0]
+  A fffffff0270c6098: cmp x8, x10
+  A fffffff0270c609c: b.hs 0xfffffff0270c6114 <__start+0x25d8c> ; @0xfffffff0270c6114
+  A fffffff0270c60a0: ldr w10, [x9, x8, lsl #2]
+  A fffffff0270c60a4: cbz w10, 0xfffffff0270c6cf0 <__start+0x26968> ; @0xfffffff0270c6cf0
+  A fffffff0270c60a8: orr x11, x14, x8, lsl #4
+  A fffffff0270c60ac: ldr w11, [x24, x11]
+  A fffffff0270c60b0: cmp w10, w11
+  A fffffff0270c60b4: b.hs 0xfffffff0270c6d08 <__start+0x26980> ; @0xfffffff0270c6d08
+  A fffffff0270c60b8: lsl x11, x8, #4
+  A fffffff0270c60bc: ldr x11, [x24, x11]
+  A fffffff0270c60c0: cbz x11, 0xfffffff0270c6d38 <__start+0x269b0> ; @0xfffffff0270c6d38
+  A fffffff0270c60c4: lsl w10, w10, #6
+  A fffffff0270c60c8: add w10, w10, #0x100
+  A fffffff0270c60cc: lsr w12, w10, #2
+  A fffffff0270c60d0: ldr w10, [x11, w12, uxtw #2]
+  A fffffff0270c60d4: tbz w10, #0x1, 0xfffffff0270c6d54 <__start+0x269cc> ; @0xfffffff0270c6d54
+  A fffffff0270c60d8: ldrb w13, [x19, #0xc00]
+  A fffffff0270c60dc: tbnz w13, #0x0, 0xfffffff0270c60ec <__start+0x25d64> ; @0xfffffff0270c60ec
+  A fffffff0270c60e0: tbz w10, #0x4, 0xfffffff0270c60ec <__start+0x25d64> ; @0xfffffff0270c60ec
+  A fffffff0270c60e4: ldrb w13, [x19, #0xbfc]
+  A fffffff0270c60e8: tbz w13, #0x0, 0xfffffff0270c6e08 <__start+0x26a80> ; @0xfffffff0270c6e08
+  A fffffff0270c60ec: orr w10, w10, #0x10
+  A fffffff0270c60f0: str w10, [x11, w12, uxtw #2]
+  A fffffff0270c60f4: ldr x11, [x19, #0xc70]
+  A fffffff0270c60f8: cbz x11, 0xfffffff0270c6090 <__start+0x25d08> ; @0xfffffff0270c6090
+  A fffffff0270c60fc: ldr w12, [x9]
+  A fffffff0270c6100: str w10, [x11, x12, lsl #2]
+  A fffffff0270c6104: dmb ish
+--- block 8 replace A[268:269] B[265:266]
+  A fffffff0270c6164: add x16, x16, #0xc3c                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c2c3c+0x2ac3c
+  B fffffff0270c6d1c: add x16, x16, #0x800                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c3800+0x2b800
+--- block 9 replace A[273:274] B[270:271]
+  A fffffff0270c6178: add x16, x16, #0x548                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c7548+0x2f548
+  B fffffff0270c6d30: add x16, x16, #0x28c                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c828c+0x3028c
+--- block 10 replace A[279:280] B[276:277]
+  A fffffff0270c6190: add x16, x16, #0x474                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c7474+0x2f474
+  B fffffff0270c6d48: add x16, x16, #0x1b8                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c81b8+0x301b8
+--- block 11 replace A[284:285] B[281:282]
+  A fffffff0270c61a4: add x16, x16, #0xc20                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c5c20+0x2dc20
+  B fffffff0270c6d5c: add x16, x16, #0x7e4                   ; DATA __TEXT_EXEC,__text @0xfffffff0270c67e4+0x2e7e4
+--- block 12 replace A[418:425] B[415:422]
+  A fffffff0270c63bc: ldrh w9, [x19, #0xbf4]
+  A fffffff0270c63c0: cmp w9, #0x204
+  A fffffff0270c63c4: mov w8, #-0x3
+  A fffffff0270c63c8: csinv w23, w8, wzr, hs
+  A fffffff0270c63cc: ldr x8, [x19, #0xa38]
+  A fffffff0270c63d0: cbz x8, 0xfffffff0270c63e0 <__start+0x26058> ; @0xfffffff0270c63e0
+  A fffffff0270c63d4: mov w9, #0x0
+  B fffffff0270c6f74: ldrh w8, [x19, #0xbf4]
+  B fffffff0270c6f78: cmp w8, #0x204
+  B fffffff0270c6f7c: mov w9, #-0x3
+  B fffffff0270c6f80: csinv w23, w9, wzr, hs
+  B fffffff0270c6f84: ldr x9, [x19, #0xa38]
+  B fffffff0270c6f88: cbz x9, 0xfffffff0270c6f98 <__start+0x26c10> ; @0xfffffff0270c6f98
+  B fffffff0270c6f8c: mov w8, #0x0
+--- block 13 replace A[427:428] B[424:425]
+  A fffffff0270c63e0: ldr x8, [x19, #0xa40]
+  B fffffff0270c6f98: ldr x9, [x19, #0xa40]
+--- block 14 replace A[429:431] B[426:428]
+  A fffffff0270c63e8: cbz x8, 0xfffffff0270c6474 <__start+0x260ec> ; @0xfffffff0270c6474
+  A fffffff0270c63ec: mov w9, #0x40
+  B fffffff0270c6fa0: cbz x9, 0xfffffff0270c702c <__start+0x26ca4> ; @0xfffffff0270c702c
+  B fffffff0270c6fa4: mov w8, #0x40
+--- block 15 replace A[464:467] B[461:467]
+  A fffffff0270c6474: ldr x8, [x19, #0xa48]
+  A fffffff0270c6478: cbz x8, 0xfffffff0270c6568 <__start+0x261e0> ; @0xfffffff0270c6568
+  A fffffff0270c647c: mov w9, #0x80
+  B fffffff0270c702c: ldr x9, [x19, #0xa48]
+  B fffffff0270c7030: cbz x9, 0xfffffff0270c712c <__start+0x26da4> ; @0xfffffff0270c712c
+  B fffffff0270c7034: mov w8, #0x80
+  B fffffff0270c7038: b 0xfffffff0270c7138 <__start+0x26db0> ; @0xfffffff0270c7138
+  B fffffff0270c703c: ldr w8, [x19, #0xbc0]
+  B fffffff0270c7040: cbnz w8, 0xfffffff0270c7780 <__start+0x273f8> ; @0xfffffff0270c7780
+--- block 16 replace A[525:531] B[525:531]
+  A fffffff0270c6568: ldr x8, [x19, #0xa50]
+  A fffffff0270c656c: cbz x8, 0xfffffff0270c6778 <__start+0x263f0> ; @0xfffffff0270c6778
+  A fffffff0270c6570: mov w9, #0xc0
+  A fffffff0270c6574: rbit x8, x8
+  A fffffff0270c6578: clz x8, x8
+  A fffffff0270c657c: orr w26, w9, w8
+  B fffffff0270c712c: ldr x9, [x19, #0xa50]
+  B fffffff0270c7130: cbz x9, 0xfffffff0270c733c <__start+0x26fb4> ; @0xfffffff0270c733c
+  B fffffff0270c7134: mov w8, #0xc0
+  B fffffff0270c7138: rbit x9, x9
+  B fffffff0270c713c: clz x9, x9
+  B fffffff0270c7140: orr w26, w8, w9
+--- block 17 replace A[656:658] B[656:658]
+  A fffffff0270c6774: ldrh w9, [x19, #0xbf4]
+  A fffffff0270c6778: cmp w9, #0x204
+  B fffffff0270c7338: ldrh w8, [x19, #0xbf4]
+  B fffffff0270c733c: cmp w8, #0x203
+--- block 18 replace A[662:664] B[662:664]
+  A fffffff0270c678c: cmp w9, #0x202
+  A fffffff0270c6790: b.hs 0xfffffff0270c67ac <__start+0x26424> ; @0xfffffff0270c67ac
+  B fffffff0270c7350: cmp w8, #0x202
+  B fffffff0270c7354: b.eq 0xfffffff0270c737c <__start+0x26ff4> ; @0xfffffff0270c737c
+--- block 19 replace A[665:667] B[665:670]
+  A fffffff0270c6798: ldr w8, [x19, #0xbc4]
+  A fffffff0270c679c: cbnz w8, 0xfffffff0270c682c <__start+0x264a4> ; @0xfffffff0270c682c
+  B fffffff0270c735c: ldr w9, [x19, #0xbc4]
+  B fffffff0270c7360: cbz w9, 0xfffffff0270c7370 <__start+0x26fe8> ; @0xfffffff0270c7370
+  B fffffff0270c7364: cmp w8, #0x203
+  B fffffff0270c7368: b.ls 0xfffffff0270c73d0 <__start+0x27048> ; @0xfffffff0270c73d0
+  B fffffff0270c736c: b 0xfffffff0270c73fc <__start+0x27074> ; @0xfffffff0270c73fc
+--- block 20 insert A[688:688] B[691:692]
+  B fffffff0270c73c4: ldr x15, [sp, #0x78]
+--- block 21 delete A[689:690] B[693:693]
+  A fffffff0270c67f8: ldr x15, [sp, #0x78]
+--- block 22 insert A[702:702] B[705:722]
+  B fffffff0270c73fc: ldr x8, [x15, #0x10]
+  B fffffff0270c7400: cbnz x8, 0xfffffff0270c7448 <__start+0x270c0> ; @0xfffffff0270c7448
+  B fffffff0270c7404: b 0xfffffff0270c75c8 <__start+0x27240> ; @0xfffffff0270c75c8
+  B fffffff0270c7408: ldr w3, [x15, #0x4c]
+  B fffffff0270c740c: mov x0, x19
+  B fffffff0270c7410: mov x1, x20
+  B fffffff0270c7414: mov w2, #0x228
+  B fffffff0270c7418: mov x17, #0xf2e8
+  B fffffff0270c741c: blraa x27, x17
+  B fffffff0270c7420: ldr x8, [sp, #0x78]
+  B fffffff0270c7424: ldr w3, [x8, #0x50]
+  B fffffff0270c7428: mov x0, x19
+  B fffffff0270c742c: mov x1, x20
+  B fffffff0270c7430: mov w2, #0x22c
+  B fffffff0270c7434: mov x17, #0xf2e8
+  B fffffff0270c7438: blraa x27, x17
+  B fffffff0270c743c: ldr x15, [sp, #0x78]
+--- block 23 insert A[797:797] B[817:818]
+  B fffffff0270c75bc: ldr x22, [sp, #0x60]
+--- block 24 delete A[799:800] B[820:820]
+  A fffffff0270c69b0: ldr x22, [sp, #0x60]
+--- block 25 replace A[908:923] B[928:974]
+  A fffffff0270c6b64: ldr w3, [x15, #0x4c]
+  A fffffff0270c6b68: mov x0, x19
+  A fffffff0270c6b6c: mov x1, x20
+  A fffffff0270c6b70: mov w2, #0x228
+  A fffffff0270c6b74: mov x17, #0xf2e8
+  A fffffff0270c6b78: blraa x27, x17
+  A fffffff0270c6b7c: ldr x8, [sp, #0x78]
+  A fffffff0270c6b80: ldr w3, [x8, #0x50]
+  A fffffff0270c6b84: mov x0, x19
+  A fffffff0270c6b88: mov x1, x20
+  A fffffff0270c6b8c: mov w2, #0x22c
+  A fffffff0270c6b90: mov x17, #0xf2e8
+  A fffffff0270c6b94: blraa x27, x17
+  A fffffff0270c6b98: ldr x15, [sp, #0x78]
+  A fffffff0270c6b9c: ldr x8, [x15, #0x10]
+  B fffffff0270c7778: ldr w8, [x19, #0xbc0]
+  B fffffff0270c777c: cbz w8, 0xfffffff0270c782c <__start+0x274a4> ; @0xfffffff0270c782c
+  B fffffff0270c7780: mov x8, #0x0
+  B fffffff0270c7784: mov w9, #0x78
+  B fffffff0270c7788: mov x10, #0x20
+  B fffffff0270c778c: madd x10, x20, x9, x10
+  B fffffff0270c7790: add x9, x25, x10
+  B fffffff0270c7794: eor x16, x25, x9
+  B fffffff0270c7798: tst x16, #0xffc0000000000000
+  B fffffff0270c779c: b.eq 0xfffffff0270c77a4 <__start+0x2741c> ; @0xfffffff0270c77a4
+  B fffffff0270c77a0: movk x9, #0xc8a2, lsl #48
+  B fffffff0270c77a4: b 0xfffffff0270c77b8 <__start+0x27430> ; @0xfffffff0270c77b8
+  B fffffff0270c77a8: add x8, x8, #0x1
+  B fffffff0270c77ac: ldr w10, [x19, #0xbc0]
+  B fffffff0270c77b0: cmp x8, x10
+  B fffffff0270c77b4: b.hs 0xfffffff0270c7824 <__start+0x2749c> ; @0xfffffff0270c7824
+  B fffffff0270c77b8: ldr w10, [x9, x8, lsl #2]
+  B fffffff0270c77bc: cbz w10, 0xfffffff0270c798c <__start+0x27604> ; @0xfffffff0270c798c
+  B fffffff0270c77c0: orr x11, x14, x8, lsl #4
+  B fffffff0270c77c4: ldr w11, [x24, x11]
+  B fffffff0270c77c8: cmp w10, w11
+  B fffffff0270c77cc: b.hs 0xfffffff0270c79a4 <__start+0x2761c> ; @0xfffffff0270c79a4
+  B fffffff0270c77d0: lsl x11, x8, #4
+  B fffffff0270c77d4: ldr x11, [x24, x11]
+  B fffffff0270c77d8: cbz x11, 0xfffffff0270c79d4 <__start+0x2764c> ; @0xfffffff0270c79d4
+  B fffffff0270c77dc: lsl w10, w10, #6
+  B fffffff0270c77e0: add w10, w10, #0x100
+  B fffffff0270c77e4: lsr w12, w10, #2
+  B fffffff0270c77e8: ldr w10, [x11, w12, uxtw #2]
+  B fffffff0270c77ec: tbz w10, #0x1, 0xfffffff0270c79f0 <__start+0x27668> ; @0xfffffff0270c79f0
+  B fffffff0270c77f0: ldrb w13, [x19, #0xc00]
+  B fffffff0270c77f4: tbnz w13, #0x0, 0xfffffff0270c7804 <__start+0x2747c> ; @0xfffffff0270c7804
+  B fffffff0270c77f8: tbz w10, #0x4, 0xfffffff0270c7804 <__start+0x2747c> ; @0xfffffff0270c7804
+  B fffffff0270c77fc: ldrb w13, [x19, #0xbfc]
+  B fffffff0270c7800: tbz w13, #0x0, 0xfffffff0270c7aa4 <__start+0x2771c> ; @0xfffffff0270c7aa4
+  B fffffff0270c7804: orr w10, w10, #0x10
+  B fffffff0270c7808: str w10, [x11, w12, uxtw #2]
+  B fffffff0270c780c: ldr x11, [x19, #0xc70]
+  B fffffff0270c7810: cbz x11, 0xfffffff0270c77a8 <__start+0x27420> ; @0xfffffff0270c77a8
+  B fffffff0270c7814: ldr w12, [x9]
+  B fffffff0270c7818: str w10, [x11, x12, lsl #2]
+  B fffffff0270c781c: dmb ish
+  B fffffff0270c7820: b 0xfffffff0270c77a8 <__start+0x27420> ; @0xfffffff0270c77a8
+  B fffffff0270c7824: ldrb w8, [x19, #0xc10]
+  B fffffff0270c7828: tbz w8, #0x0, 0xfffffff0270c6ccc <__start+0x26944> ; @0xfffffff0270c6ccc
+  B fffffff0270c782c: mrs x8, S3_6_C15_C8_0
+--- block 26 insert A[924:924] B[975:976]
+  B fffffff0270c7834: mrs x8, TPIDR_EL2
+--- block 27 insert A[949:949] B[1001:1003]
+  B fffffff0270c789c: b 0xfffffff0270c7e28 <__start+0x27aa0> ; @0xfffffff0270c7e28
+  B fffffff0270c78a0: mrs x8, TPIDR_EL2
+--- block 28 replace A[985:986] B[1039:1040]
+  A fffffff0270c6c98: add x8, x8, #0x95a                     ; STR "t8110dart_write_piogw_reg" @0xfffffff02700e95a
+  B fffffff0270c7934: add x8, x8, #0xcdd                     ; STR "t8110dart_write_piogw_reg" @0xfffffff02700ecdd
+--- block 29 replace A[989:990] B[1043:1044]
+  A fffffff0270c6ca8: add x0, x0, #0x905                     ; STR "%s: dart %p (%s:%u): Invalid PIOGW instance %u" @0xfffffff02700e905
+  B fffffff0270c7944: add x0, x0, #0xc88                     ; STR "%s: dart %p (%s:%u): Invalid PIOGW instance %u" @0xfffffff02700ec88
+--- block 30 replace A[995:996] B[1049:1050]
+  A fffffff0270c6cc0: add x10, x10, #0x10e                   ; STR "t8110dart_write_dart_reg" @0xfffffff02700c10e
+  B fffffff0270c795c: add x10, x10, #0x436                   ; STR "t8110dart_write_dart_reg" @0xfffffff02700c436
+--- block 31 replace A[1001:1002] B[1055:1056]
+  A fffffff0270c6cd8: add x10, x10, #0xfd1                   ; STR "t8110dart_read_dart_reg" @0xfffffff02700bfd1
+  B fffffff0270c7974: add x10, x10, #0x2f9                   ; STR "t8110dart_read_dart_reg" @0xfffffff02700c2f9
+--- block 32 replace A[1005:1006] B[1059:1060]
+  A fffffff0270c6ce8: add x0, x0, #0xfe9                     ; STR "%s: dart %p (%s:%u): Invalid DART instance %u" @0xfffffff02700bfe9
+  B fffffff0270c7984: add x0, x0, #0x311                     ; STR "%s: dart %p (%s:%u): Invalid DART instance %u" @0xfffffff02700c311
+--- block 33 replace A[1010:1011] B[1064:1065]
+  A fffffff0270c6cfc: add x10, x10, #0xb2f                   ; STR "slice_index" @0xfffffff02700eb2f
+  B fffffff0270c7998: add x10, x10, #0xeed                   ; STR "slice_index" @0xfffffff02700eeed
+--- block 34 replace A[1016:1017] B[1070:1071]
+  A fffffff0270c6d14: add x11, x11, #0xb2f                   ; STR "slice_index" @0xfffffff02700eb2f
+  B fffffff0270c79b0: add x11, x11, #0xeed                   ; STR "slice_index" @0xfffffff02700eeed
+--- block 35 replace A[1019:1020] B[1073:1074]
+  A fffffff0270c6d20: add x10, x10, #0xb08                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700eb08
+  B fffffff0270c79bc: add x10, x10, #0xe8b                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+--- block 36 replace A[1023:1024] B[1077:1078]
+  A fffffff0270c6d30: add x0, x0, #0x708                     ; STR "%s: dart %p (%s:%u): Invalid '%s': %#x" @0xfffffff02700d708
+  B fffffff0270c79cc: add x0, x0, #0xa8b                     ; STR "%s: dart %p (%s:%u): Invalid '%s': %#x" @0xfffffff02700da8b
+--- block 37 replace A[1026:1027] B[1080:1081]
+  A fffffff0270c6d3c: add x8, x8, #0xe9                      ; STR "state->gapfs[instance].register_base" @0xfffffff02700c0e9
+  B fffffff0270c79d8: add x8, x8, #0x411                     ; STR "state->gapfs[instance].register_base" @0xfffffff02700c411
+--- block 38 replace A[1028:1029] B[1082:1083]
+  A fffffff0270c6d44: mov w8, #0x1a20
+  B fffffff0270c79e0: mov w8, #0x1a6d
+--- block 39 replace A[1030:1031] B[1084:1085]
+  A fffffff0270c6d4c: add x9, x9, #0xa3                      ; STR "t8110dart_read_gapf_reg" @0xfffffff02700c0a3
+  B fffffff0270c79e8: add x9, x9, #0x3cb                     ; STR "t8110dart_read_gapf_reg" @0xfffffff02700c3cb
+--- block 40 replace A[1035:1036] B[1089:1090]
+  A fffffff0270c6d60: add x11, x11, #0xb7f                   ; STR "power up" @0xfffffff02700eb7f
+  B fffffff0270c79fc: add x11, x11, #0xf3d                   ; STR "power up" @0xfffffff02700ef3d
+--- block 41 replace A[1038:1039] B[1092:1093]
+  A fffffff0270c6d6c: add x10, x10, #0xb08                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700eb08
+  B fffffff0270c7a08: add x10, x10, #0xe8b                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+--- block 42 replace A[1042:1051] B[1096:1097]
+  A fffffff0270c6d7c: add x0, x0, #0xb3b                     ; STR "%s: dart %p (%s:%u): Inconsistent %s GAPF filter slice control: %#x" @0xfffffff02700eb3b
+  A fffffff0270c6d80: bl 0xfffffff0270f47b4 <__start+0x5442c> ; @0xfffffff0270f47b4
+  A fffffff0270c6d84: and x8, x8, #0xff
+  A fffffff0270c6d88: adrp x9, 0xfffffff02700e000            ; page @0xfffffff02700e000
+  A fffffff0270c6d8c: add x9, x9, #0x9a9                     ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  A fffffff0270c6d90: stp x8, xzr, [sp, #0x8]
+  A fffffff0270c6d94: str x9, [sp]
+  A fffffff0270c6d98: adrp x0, 0xfffffff02700b000            ; page @0xfffffff02700b000
+  A fffffff0270c6d9c: add x0, x0, #0xcb0                     ; STR "%s: state_guard_release - %#llx, %#llx" @0xfffffff02700bcb0
+  B fffffff0270c7a18: add x0, x0, #0xef9                     ; STR "%s: dart %p (%s:%u): Inconsistent %s GAPF filter slice control: %#x" @0xfffffff02700eef9
+--- block 43 insert A[1055:1055] B[1101:1109]
+  B fffffff0270c7a2c: and x8, x8, #0xff
+  B fffffff0270c7a30: adrp x9, 0xfffffff02700e000            ; page @0xfffffff02700e000
+  B fffffff0270c7a34: add x9, x9, #0xd2c                     ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+  B fffffff0270c7a38: stp x8, xzr, [sp, #0x8]
+  B fffffff0270c7a3c: str x9, [sp]
+  B fffffff0270c7a40: adrp x0, 0xfffffff02700b000            ; page @0xfffffff02700b000
+  B fffffff0270c7a44: add x0, x0, #0xfdf                     ; STR "%s: state_guard_release - %#llx, %#llx" @0xfffffff02700bfdf
+  B fffffff0270c7a48: bl 0xfffffff0270f596c <__start+0x555e4> ; @0xfffffff0270f596c
+--- block 44 replace A[1056:1057] B[1110:1111]
+  A fffffff0270c6db4: add x8, x8, #0x934                     ; STR "state->piogws[instance].register_base" @0xfffffff02700e934
+  B fffffff0270c7a50: add x8, x8, #0xcb7                     ; STR "state->piogws[instance].register_base" @0xfffffff02700ecb7
+--- block 45 replace A[1058:1059] B[1112:1113]
+  A fffffff0270c6dbc: mov w8, #0x224
+  B fffffff0270c7a58: mov w8, #0x22b
+--- block 46 replace A[1060:1061] B[1114:1115]
+  A fffffff0270c6dc4: add x9, x9, #0x8ec                     ; STR "t8110dart_read_piogw_reg" @0xfffffff02700e8ec
+  B fffffff0270c7a60: add x9, x9, #0xc6f                     ; STR "t8110dart_read_piogw_reg" @0xfffffff02700ec6f
+--- block 47 replace A[1062:1063] B[1116:1117]
+  A fffffff0270c6dcc: add x10, x10, #0xda8                   ; STR "/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700ada8
+  B fffffff0270c7a68: add x10, x10, #0xd7                    ; STR "/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700b0d7
+--- block 48 replace A[1066:1067] B[1120:1121]
+  A fffffff0270c6ddc: add x0, x0, #0xe74                     ; STR "%s: dart %s:%s:%d: %s == NULL" @0xfffffff02700ae74
+  B fffffff0270c7a78: add x0, x0, #0x1a3                     ; STR "%s: dart %s:%s:%d: %s == NULL" @0xfffffff02700b1a3
+--- block 49 replace A[1071:1072] B[1125:1126]
+  A fffffff0270c6df0: add x10, x10, #0x9a9                   ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7a8c: add x10, x10, #0xd2c                   ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 50 replace A[1075:1076] B[1129:1130]
+  A fffffff0270c6e00: add x0, x0, #0x974                     ; STR "%s: dart %p (%s:%u): Client partitions not supported" @0xfffffff02700e974
+  B fffffff0270c7a9c: add x0, x0, #0xcf7                     ; STR "%s: dart %p (%s:%u): Client partitions not supported" @0xfffffff02700ecf7
+--- block 51 replace A[1080:1081] B[1134:1135]
+  A fffffff0270c6e14: add x11, x11, #0xbc8                   ; STR "up" @0xfffffff02700ebc8
+  B fffffff0270c7ab0: add x11, x11, #0xf86                   ; STR "up" @0xfffffff02700ef86
+--- block 52 replace A[1083:1084] B[1137:1138]
+  A fffffff0270c6e20: add x10, x10, #0xb08                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700eb08
+  B fffffff0270c7abc: add x10, x10, #0xe8b                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+--- block 53 replace A[1087:1088] B[1141:1142]
+  A fffffff0270c6e30: add x0, x0, #0xb88                     ; STR "%s: dart %p (%s:%u): Inconsistent power %s GAPF slice_ctrl: %#x" @0xfffffff02700eb88
+  B fffffff0270c7acc: add x0, x0, #0xf46                     ; STR "%s: dart %p (%s:%u): Inconsistent power %s GAPF slice_ctrl: %#x" @0xfffffff02700ef46
+--- block 54 replace A[1094:1095] B[1148:1149]
+  A fffffff0270c6e4c: add x8, x8, #0x9a9                     ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7ae8: add x8, x8, #0xd2c                     ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 55 replace A[1097:1098] B[1151:1152]
+  A fffffff0270c6e58: add x0, x0, #0x9c4                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x" @0xfffffff02700e9c4
+  B fffffff0270c7af4: add x0, x0, #0xd47                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x" @0xfffffff02700ed47
+--- block 56 replace A[1105:1106] B[1159:1160]
+  A fffffff0270c6e78: add x9, x9, #0x9a9                     ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7b14: add x9, x9, #0xd2c                     ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 57 replace A[1108:1109] B[1162:1163]
+  A fffffff0270c6e84: add x0, x0, #0x9c4                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x" @0xfffffff02700e9c4
+  B fffffff0270c7b20: add x0, x0, #0xd47                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x" @0xfffffff02700ed47
+--- block 58 replace A[1115:1116] B[1169:1170]
+  A fffffff0270c6ea0: add x10, x10, #0x9a9                   ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7b3c: add x10, x10, #0xd2c                   ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 59 replace A[1119:1120] B[1173:1174]
+  A fffffff0270c6eb0: add x0, x0, #0xa20                     ; STR "%s: dart %p (%s:%u): DART instance %u: TTBR must be invalid for remapped SID(%u)" @0xfffffff02700ea20
+  B fffffff0270c7b4c: add x0, x0, #0xda3                     ; STR "%s: dart %p (%s:%u): DART instance %u: TTBR must be invalid for remapped SID(%u)" @0xfffffff02700eda3
+--- block 60 replace A[1125:1126] B[1179:1180]
+  A fffffff0270c6ec8: add x8, x8, #0x8ec                     ; STR "t8110dart_read_piogw_reg" @0xfffffff02700e8ec
+  B fffffff0270c7b64: add x8, x8, #0xc6f                     ; STR "t8110dart_read_piogw_reg" @0xfffffff02700ec6f
+--- block 61 replace A[1130:1131] B[1184:1185]
+  A fffffff0270c6edc: add x10, x10, #0xdaa                   ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700edaa
+  B fffffff0270c7b78: add x10, x10, #0x1b2                   ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700f1b2
+--- block 62 replace A[1134:1135] B[1188:1189]
+  A fffffff0270c6eec: add x0, x0, #0xf6c                     ; STR "%s: dart %p (%s:%u): TZ Dead Page must be zero with build_params2.trustzone_tagger_supported" @0xfffffff02700ef6c
+  B fffffff0270c7b88: add x0, x0, #0x374                     ; STR "%s: dart %p (%s:%u): TZ Dead Page must be zero with build_params2.trustzone_tagger_supported" @0xfffffff02700f374
+--- block 63 replace A[1142:1143] B[1196:1197]
+  A fffffff0270c6f0c: add x8, x8, #0xdaa                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700edaa
+  B fffffff0270c7ba8: add x8, x8, #0x1b2                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700f1b2
+--- block 64 replace A[1145:1146] B[1199:1200]
+  A fffffff0270c6f18: add x0, x0, #0xd4f                     ; STR "%s: dart %p (%s:%u): instance %u WRITE_DISABLE_LOCK unlocked expected 0x%08x actual 0x%08x" @0xfffffff02700ed4f
+  B fffffff0270c7bb4: add x0, x0, #0x157                     ; STR "%s: dart %p (%s:%u): instance %u WRITE_DISABLE_LOCK unlocked expected 0x%08x actual 0x%08x" @0xfffffff02700f157
+--- block 65 replace A[1154:1155] B[1208:1209]
+  A fffffff0270c6f3c: add x8, x8, #0xdaa                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700edaa
+  B fffffff0270c7bd8: add x8, x8, #0x1b2                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700f1b2
+--- block 66 replace A[1157:1158] B[1211:1212]
+  A fffffff0270c6f48: add x0, x0, #0xdc5                     ; STR "%s: dart %p (%s:%u): instance %u WRITE_DISABLE enabled expected 0x%08x actual 0x%08x" @0xfffffff02700edc5
+  B fffffff0270c7be4: add x0, x0, #0x1cd                     ; STR "%s: dart %p (%s:%u): instance %u WRITE_DISABLE enabled expected 0x%08x actual 0x%08x" @0xfffffff02700f1cd
+--- block 67 replace A[1164:1165] B[1218:1219]
+  A fffffff0270c6f64: add x8, x8, #0xe64                     ; STR "(TZ_SELECT)" @0xfffffff02700ee64
+  B fffffff0270c7c00: add x8, x8, #0x26c                     ; STR "(TZ_SELECT)" @0xfffffff02700f26c
+--- block 68 replace A[1170:1171] B[1224:1225]
+  A fffffff0270c6f7c: add x8, x8, #0xe70                     ; STR "(TZ_CONFIG)" @0xfffffff02700ee70
+  B fffffff0270c7c18: add x8, x8, #0x278                     ; STR "(TZ_CONFIG)" @0xfffffff02700f278
+--- block 69 replace A[1176:1177] B[1230:1231]
+  A fffffff0270c6f94: add x8, x8, #0xe7c                     ; STR "(TZ_REGION0_START)" @0xfffffff02700ee7c
+  B fffffff0270c7c30: add x8, x8, #0x284                     ; STR "(TZ_REGION0_START)" @0xfffffff02700f284
+--- block 70 replace A[1182:1183] B[1236:1237]
+  A fffffff0270c6fac: add x8, x8, #0xe8f                     ; STR "(TZ_REGION0_END)" @0xfffffff02700ee8f
+  B fffffff0270c7c48: add x8, x8, #0x297                     ; STR "(TZ_REGION0_END)" @0xfffffff02700f297
+--- block 71 replace A[1188:1189] B[1242:1243]
+  A fffffff0270c6fc4: add x8, x8, #0xea0                     ; STR "(TZ_REGION0_OFFSET)" @0xfffffff02700eea0
+  B fffffff0270c7c60: add x8, x8, #0x2a8                     ; STR "(TZ_REGION0_OFFSET)" @0xfffffff02700f2a8
+--- block 72 replace A[1194:1195] B[1248:1249]
+  A fffffff0270c6fdc: add x8, x8, #0xeb4                     ; STR "(TZ_REGION1_START)" @0xfffffff02700eeb4
+  B fffffff0270c7c78: add x8, x8, #0x2bc                     ; STR "(TZ_REGION1_START)" @0xfffffff02700f2bc
+--- block 73 replace A[1200:1201] B[1254:1255]
+  A fffffff0270c6ff4: add x8, x8, #0xec7                     ; STR "(TZ_REGION1_END)" @0xfffffff02700eec7
+  B fffffff0270c7c90: add x8, x8, #0x2cf                     ; STR "(TZ_REGION1_END)" @0xfffffff02700f2cf
+--- block 74 replace A[1206:1207] B[1260:1261]
+  A fffffff0270c700c: add x8, x8, #0xed8                     ; STR "(TZ_REGION1_OFFSET)" @0xfffffff02700eed8
+  B fffffff0270c7ca8: add x8, x8, #0x2e0                     ; STR "(TZ_REGION1_OFFSET)" @0xfffffff02700f2e0
+--- block 75 replace A[1212:1213] B[1266:1267]
+  A fffffff0270c7024: add x8, x8, #0xeec                     ; STR "(TZ_REGION2_START)" @0xfffffff02700eeec
+  B fffffff0270c7cc0: add x8, x8, #0x2f4                     ; STR "(TZ_REGION2_START)" @0xfffffff02700f2f4
+--- block 76 replace A[1218:1219] B[1272:1273]
+  A fffffff0270c703c: add x8, x8, #0xeff                     ; STR "(TZ_REGION2_END)" @0xfffffff02700eeff
+  B fffffff0270c7cd8: add x8, x8, #0x307                     ; STR "(TZ_REGION2_END)" @0xfffffff02700f307
+--- block 77 replace A[1224:1225] B[1278:1279]
+  A fffffff0270c7054: add x8, x8, #0xf10                     ; STR "(TZ_REGION2_OFFSET)" @0xfffffff02700ef10
+  B fffffff0270c7cf0: add x8, x8, #0x318                     ; STR "(TZ_REGION2_OFFSET)" @0xfffffff02700f318
+--- block 78 replace A[1227:1228] B[1281:1282]
+  A fffffff0270c7060: add x8, x8, #0xdaa                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700edaa
+  B fffffff0270c7cfc: add x8, x8, #0x1b2                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700f1b2
+--- block 79 replace A[1230:1231] B[1284:1285]
+  A fffffff0270c706c: add x0, x0, #0xe1a                     ; STR "%s: dart %p (%s:%u): instance %u %s changed expected 0x%08x actual 0x%08x" @0xfffffff02700ee1a
+  B fffffff0270c7d08: add x0, x0, #0x222                     ; STR "%s: dart %p (%s:%u): instance %u %s changed expected 0x%08x actual 0x%08x" @0xfffffff02700f222
+--- block 80 replace A[1238:1239] B[1292:1293]
+  A fffffff0270c708c: add x8, x8, #0x9a9                     ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7d28: add x8, x8, #0xd2c                     ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 81 replace A[1241:1242] B[1295:1296]
+  A fffffff0270c7098: add x0, x0, #0xa71                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update TTBR[%u] 0x%08x->0x%08x" @0xfffffff02700ea71
+  B fffffff0270c7d34: add x0, x0, #0xdf4                     ; STR "%s: dart %p (%s:%u): DART instance %u: Locked register update TTBR[%u] 0x%08x->0x%08x" @0xfffffff02700edf4
+--- block 82 replace A[1247:1248] B[1301:1302]
+  A fffffff0270c70b0: add x10, x10, #0x389                   ; STR "xnu" @0xfffffff02700f389
+  B fffffff0270c7d4c: add x10, x10, #0x7c4                   ; STR "xnu" @0xfffffff02700f7c4
+--- block 83 replace A[1250:1251] B[1304:1305]
+  A fffffff0270c70bc: add x10, x10, #0x372                   ; STR "t8110dart_tlbi_request" @0xfffffff02700f372
+  B fffffff0270c7d58: add x10, x10, #0x7ad                   ; STR "t8110dart_tlbi_request" @0xfffffff02700f7ad
+--- block 84 replace A[1254:1255] B[1308:1309]
+  A fffffff0270c70cc: add x0, x0, #0x33d                     ; DATA __TEXT,__cstring @0xfffffff02700f33d+0xaa8d
+  B fffffff0270c7d68: add x0, x0, #0x778                     ; DATA __TEXT,__cstring @0xfffffff02700f778+0xaec8
+--- block 85 replace A[1260:1261] B[1314:1315]
+  A fffffff0270c70e4: add x8, x8, #0xdaa                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700edaa
+  B fffffff0270c7d80: add x8, x8, #0x1b2                     ; STR "t8110dart_verify_tz_tagger" @0xfffffff02700f1b2
+--- block 86 replace A[1264:1265] B[1318:1319]
+  A fffffff0270c70f4: add x0, x0, #0xf24                     ; STR "%s: dart %p (%s:%u): TZ Dead Page is not supported for hw version: %#hx" @0xfffffff02700ef24
+  B fffffff0270c7d90: add x0, x0, #0x32c                     ; STR "%s: dart %p (%s:%u): TZ Dead Page is not supported for hw version: %#hx" @0xfffffff02700f32c
+--- block 87 replace A[1269:1270] B[1323:1324]
+  A fffffff0270c7108: add x10, x10, #0xb08                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700eb08
+  B fffffff0270c7da4: add x10, x10, #0xe8b                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+--- block 88 replace A[1273:1274] B[1327:1328]
+  A fffffff0270c7118: add x0, x0, #0xac7                     ; STR "%s: dart %p (%s:%u): Inconsistent clock protection configuration" @0xfffffff02700eac7
+  B fffffff0270c7db4: add x0, x0, #0xe4a                     ; STR "%s: dart %p (%s:%u): Inconsistent clock protection configuration" @0xfffffff02700ee4a
+--- block 89 replace A[1276:1277] B[1330:1331]
+  A fffffff0270c7124: add x8, x8, #0xc04                     ; STR "dart_ps_wr_dis_map" @0xfffffff02700ec04
+  B fffffff0270c7dc0: add x8, x8, #0xfc2                     ; STR "dart_ps_wr_dis_map" @0xfffffff02700efc2
+--- block 90 replace A[1278:1279] B[1332:1333]
+  A fffffff0270c712c: mov w8, #0x1453
+  B fffffff0270c7dc8: mov w8, #0x1478
+--- block 91 replace A[1280:1281] B[1334:1335]
+  A fffffff0270c7134: add x9, x9, #0xbcb                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ebcb
+  B fffffff0270c7dd0: add x9, x9, #0xf89                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ef89
+--- block 92 replace A[1282:1283] B[1336:1337]
+  A fffffff0270c713c: mov w8, #0x1454
+  B fffffff0270c7dd8: mov w8, #0x1479
+--- block 93 replace A[1284:1285] B[1338:1339]
+  A fffffff0270c7144: add x9, x9, #0xbcb                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ebcb
+  B fffffff0270c7de0: add x9, x9, #0xf89                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ef89
+--- block 94 replace A[1286:1287] B[1340:1341]
+  A fffffff0270c714c: add x10, x10, #0xda8                   ; STR "/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700ada8
+  B fffffff0270c7de8: add x10, x10, #0xd7                    ; STR "/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700b0d7
+--- block 95 replace A[1290:1291] B[1344:1345]
+  A fffffff0270c715c: add x0, x0, #0xc17                     ; STR "%s: dart %s:%s:%d: Invalid ps wr_dis id" @0xfffffff02700ec17
+  B fffffff0270c7df8: add x0, x0, #0xfd5                     ; STR "%s: dart %s:%s:%d: Invalid ps wr_dis id" @0xfffffff02700efd5
+--- block 96 replace A[1292:1293] B[1346:1347]
+  A fffffff0270c7164: mov w8, #0x1457
+  B fffffff0270c7e00: mov w8, #0x147c
+--- block 97 replace A[1294:1295] B[1348:1349]
+  A fffffff0270c716c: add x9, x9, #0xbcb                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ebcb
+  B fffffff0270c7e08: add x9, x9, #0xf89                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ef89
+--- block 98 replace A[1296:1297] B[1350:1351]
+  A fffffff0270c7174: add x10, x10, #0xda8                   ; STR "/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700ada8
+  B fffffff0270c7e10: add x10, x10, #0xd7                    ; STR "/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c" @0xfffffff02700b0d7
+--- block 99 replace A[1300:1301] B[1354:1355]
+  A fffffff0270c7184: add x0, x0, #0xc3f                     ; STR "%s: dart %s:%s:%d: ps refcount overflow" @0xfffffff02700ec3f
+  B fffffff0270c7e20: add x0, x0, #0xffd                     ; STR "%s: dart %s:%s:%d: ps refcount overflow" @0xfffffff02700effd
+--- block 100 replace A[1304:1305] B[1358:1359]
+  A fffffff0270c7194: add x9, x9, #0xbcb                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ebcb
+  B fffffff0270c7e30: add x9, x9, #0xf89                     ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ef89
+--- block 101 replace A[1309:1310] B[1363:1364]
+  A fffffff0270c71a8: add x9, x9, #0xe68                     ; STR "dart_id" @0xfffffff02700ae68
+  B fffffff0270c7e44: add x9, x9, #0x197                     ; STR "dart_id" @0xfffffff02700b197
+--- block 102 replace A[1314:1315] B[1368:1369]
+  A fffffff0270c71bc: add x9, x9, #0x924                     ; STR "t8110dart_validation.h" @0xfffffff02700d924
+  B fffffff0270c7e58: add x9, x9, #0xca7                     ; STR "t8110dart_validation.h" @0xfffffff02700dca7
+--- block 103 replace A[1316:1317] B[1370:1371]
+  A fffffff0270c71c4: add x10, x10, #0x909                   ; STR "validate_t8110dart_dart_id" @0xfffffff02700d909
+  B fffffff0270c7e60: add x10, x10, #0xc8c                   ; STR "validate_t8110dart_dart_id" @0xfffffff02700dc8c
+--- block 104 replace A[1319:1320] B[1373:1374]
+  A fffffff0270c71d0: add x2, x2, #0x6ae                     ; DATA __TEXT,__cstring @0xfffffff0270176ae+0x12dfe
+  B fffffff0270c7e6c: add x2, x2, #0xb81                     ; DATA __TEXT,__cstring @0xfffffff027017b81+0x132d1
+--- block 105 delete A[1321:1332] B[1375:1375]
+  A fffffff0270c71d8: bl 0xfffffff0270f47f4 <__start+0x5446c> ; @0xfffffff0270f47f4
+  A fffffff0270c71dc: mrs x8, TPIDR_EL2
+  A fffffff0270c71e0: b 0xfffffff0270c5d88 <__start+0x25a00> ; @0xfffffff0270c5d88
+  A fffffff0270c71e4: ldr x8, [x19]
+  A fffffff0270c71e8: ldrb w9, [x19, #0xbf6]
+  A fffffff0270c71ec: adrp x10, 0xfffffff02700e000           ; page @0xfffffff02700e000
+  A fffffff0270c71f0: add x10, x10, #0xcd9                   ; STR "sptm_t8110dart_skip_enable_clock_protection_write" @0xfffffff02700ecd9
+  A fffffff0270c71f4: stp x8, x9, [sp, #0x10]
+  A fffffff0270c71f8: stp x10, x19, [sp]
+  A fffffff0270c71fc: adrp x0, 0xfffffff02700e000            ; page @0xfffffff02700e000
+  A fffffff0270c7200: add x0, x0, #0xd0b                     ; STR "%s: dart %p (%s:%u): Inconsistent unganged clock protection counter" @0xfffffff02700ed0b
+--- block 106 replace A[1337:1338] B[1380:1405]
+  A fffffff0270c7218: add x9, x9, #0xe0e                     ; STR "sptm_t8110dart_powerup" @0xfffffff02700be0e
+  B fffffff0270c7e88: add x9, x9, #0xe8b                     ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+  B fffffff0270c7e8c: b 0xfffffff0270c7a38 <__start+0x276b0> ; @0xfffffff0270c7a38
+  B fffffff0270c7e90: ldr x8, [x19]
+  B fffffff0270c7e94: ldrb w9, [x19, #0xbf6]
+  B fffffff0270c7e98: adrp x10, 0xfffffff02700f000           ; page @0xfffffff02700f000
+  B fffffff0270c7e9c: add x10, x10, #0xe1                    ; STR "sptm_t8110dart_skip_enable_clock_protection_write" @0xfffffff02700f0e1
+  B fffffff0270c7ea0: stp x8, x9, [sp, #0x10]
+  B fffffff0270c7ea4: stp x10, x19, [sp]
+  B fffffff0270c7ea8: adrp x0, 0xfffffff02700f000            ; page @0xfffffff02700f000
+  B fffffff0270c7eac: add x0, x0, #0x97                      ; STR "%s: dart %p (%s:%u): Inconsistent unganged clock protection configuration" @0xfffffff02700f097
+  B fffffff0270c7eb0: bl 0xfffffff0270f596c <__start+0x555e4> ; @0xfffffff0270f596c
+  B fffffff0270c7eb4: ldr x8, [x19]
+  B fffffff0270c7eb8: ldrb w9, [x19, #0xbf6]
+  B fffffff0270c7ebc: adrp x10, 0xfffffff02700f000           ; page @0xfffffff02700f000
+  B fffffff0270c7ec0: add x10, x10, #0xe1                    ; STR "sptm_t8110dart_skip_enable_clock_protection_write" @0xfffffff02700f0e1
+  B fffffff0270c7ec4: stp x8, x9, [sp, #0x10]
+  B fffffff0270c7ec8: stp x10, x19, [sp]
+  B fffffff0270c7ecc: adrp x0, 0xfffffff02700f000            ; page @0xfffffff02700f000
+  B fffffff0270c7ed0: add x0, x0, #0x113                     ; STR "%s: dart %p (%s:%u): Inconsistent unganged clock protection counter" @0xfffffff02700f113
+  B fffffff0270c7ed4: bl 0xfffffff0270f596c <__start+0x555e4> ; @0xfffffff0270f596c
+  B fffffff0270c7ed8: mrs x8, TPIDR_EL2
+  B fffffff0270c7edc: b 0xfffffff0270c78dc <__start+0x27554> ; @0xfffffff0270c78dc
+  B fffffff0270c7ee0: and x8, x8, #0xff
+  B fffffff0270c7ee4: adrp x9, 0xfffffff02700c000            ; page @0xfffffff02700c000
+  B fffffff0270c7ee8: add x9, x9, #0x136                     ; STR "sptm_t8110dart_powerup" @0xfffffff02700c136
+--- block 107 replace A[1342:1343] B[1409:1410]
+  A fffffff0270c722c: add x10, x10, #0xc90                   ; STR "_mga_lock" @0xfffffff02700bc90
+  B fffffff0270c7efc: add x10, x10, #0xfbf                   ; STR "_mga_lock" @0xfffffff02700bfbf
+--- block 108 replace A[1344:1345] B[1411:1412]
+  A fffffff0270c7234: add x11, x11, #0xc8e                   ; STR "0" @0xfffffff02700bc8e
+  B fffffff0270c7f04: add x11, x11, #0xfbd                   ; STR "0" @0xfffffff02700bfbd
+--- block 109 replace A[1347:1349] B[1414:1416]
+  A fffffff0270c7240: add x9, x9, #0xc74                     ; STR "(&state->sids[sid]->lock)" @0xfffffff02700bc74
+  A fffffff0270c7244: mov w11, #0x1610
+  B fffffff0270c7f10: add x9, x9, #0xfa3                     ; STR "(&state->sids[sid]->lock)" @0xfffffff02700bfa3
+  B fffffff0270c7f14: mov w11, #0x1653
+--- block 110 replace A[1350:1351] B[1417:1418]
+  A fffffff0270c724c: add x12, x12, #0xe5c                   ; STR "t8110dart.c" @0xfffffff02700ae5c
+  B fffffff0270c7f1c: add x12, x12, #0x18b                   ; STR "t8110dart.c" @0xfffffff02700b18b
+--- block 111 replace A[1353:1354] B[1420:1421]
+  A fffffff0270c7258: add x9, x9, #0x9a9                     ; STR "t8110dart_powerup_instance" @0xfffffff02700e9a9
+  B fffffff0270c7f28: add x9, x9, #0xd2c                     ; STR "t8110dart_powerup_instance" @0xfffffff02700ed2c
+--- block 112 replace A[1355:1356] B[1422:1423]
+  A fffffff0270c7260: add x2, x2, #0x6d0                     ; DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20
+  B fffffff0270c7f30: add x2, x2, #0xba3                     ; DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3
+--- block 113 replace A[1366:1367] B[1433:1434]
+  A fffffff0270c728c: add x10, x10, #0xc90                   ; STR "_mga_lock" @0xfffffff02700bc90
+  B fffffff0270c7f5c: add x10, x10, #0xfbf                   ; STR "_mga_lock" @0xfffffff02700bfbf
+--- block 114 replace A[1369:1370] B[1436:1437]
+  A fffffff0270c7298: add x11, x10, #0xc8e                   ; STR "0" @0xfffffff02700bc8e
+  B fffffff0270c7f68: add x11, x10, #0xfbd                   ; STR "0" @0xfffffff02700bfbd
+--- block 115 replace A[1374:1376] B[1441:1443]
+  A fffffff0270c72ac: add x10, x10, #0xbf2                   ; STR "(&ps_wr_dis_lock)" @0xfffffff02700ebf2
+  A fffffff0270c72b0: mov w11, #0x1451
+  B fffffff0270c7f7c: add x10, x10, #0xfb0                   ; STR "(&ps_wr_dis_lock)" @0xfffffff02700efb0
+  B fffffff0270c7f80: mov w11, #0x1476
+--- block 116 replace A[1378:1379] B[1445:1446]
+  A fffffff0270c72bc: add x10, x10, #0xe5c                   ; STR "t8110dart.c" @0xfffffff02700ae5c
+  B fffffff0270c7f8c: add x10, x10, #0x18b                   ; STR "t8110dart.c" @0xfffffff02700b18b
+--- block 117 replace A[1380:1381] B[1447:1448]
+  A fffffff0270c72c4: add x11, x11, #0xbcb                   ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ebcb
+  B fffffff0270c7f94: add x11, x11, #0xf89                   ; STR "t8110dart_ps_wr_dis_increment_refcount" @0xfffffff02700ef89
+--- block 118 replace A[1383:1384] B[1450:1451]
+  A fffffff0270c72d0: add x2, x2, #0x6d0                     ; DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20
+  B fffffff0270c7fa0: add x2, x2, #0xba3                     ; DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3
+--- block 119 replace A[1389:1390] B[1456:1457]
+  A fffffff0270c72e8: add x10, x10, #0xc90                   ; STR "_mga_lock" @0xfffffff02700bc90
+  B fffffff0270c7fb8: add x10, x10, #0xfbf                   ; STR "_mga_lock" @0xfffffff02700bfbf
+--- block 120 replace A[1391:1392] B[1458:1459]
+  A fffffff0270c72f0: add x11, x11, #0xc8e                   ; STR "0" @0xfffffff02700bc8e
+  B fffffff0270c7fc0: add x11, x11, #0xfbd                   ; STR "0" @0xfffffff02700bfbd
+--- block 121 replace A[1394:1396] B[1461:1463]
+  A fffffff0270c72fc: add x8, x8, #0xdff                     ; STR "(&state->lock)" @0xfffffff02700bdff
+  A fffffff0270c7300: mov w11, #0x17d5
+  B fffffff0270c7fcc: add x8, x8, #0x127                     ; STR "(&state->lock)" @0xfffffff02700c127
+  B fffffff0270c7fd0: mov w11, #0x1822
+--- block 122 replace A[1397:1398] B[1464:1465]
+  A fffffff0270c7308: add x12, x12, #0xe5c                   ; STR "t8110dart.c" @0xfffffff02700ae5c
+  B fffffff0270c7fd8: add x12, x12, #0x18b                   ; STR "t8110dart.c" @0xfffffff02700b18b
+--- block 123 replace A[1400:1401] B[1467:1468]
+  A fffffff0270c7314: add x8, x8, #0xe0e                     ; STR "sptm_t8110dart_powerup" @0xfffffff02700be0e
+  B fffffff0270c7fe4: add x8, x8, #0x136                     ; STR "sptm_t8110dart_powerup" @0xfffffff02700c136
+--- block 124 replace A[1402:1403] B[1469:1470]
+  A fffffff0270c731c: add x2, x2, #0x6d0                     ; DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20
+  B fffffff0270c7fec: add x2, x2, #0xba3                     ; DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3
+--- block 125 insert A[1408:1408] B[1475:1504]
+  B fffffff0270c8004: adrp x9, 0xfffffff027101000            ; page @0xfffffff027101000
+  B fffffff0270c8008: ldr x9, [x9, #0x380]                   ; MEM @0xfffffff027101380 = 0x0
+  B fffffff0270c800c: ldrb w10, [x19, #0xc16]
+  B fffffff0270c8010: add x10, x10, x10, lsl #1
+  B fffffff0270c8014: add x9, x9, x10, lsl #3
+  B fffffff0270c8018: add x9, x9, #0x10
+  B fffffff0270c801c: and x8, x8, #0xff
+  B fffffff0270c8020: mov w10, #0x1
+  B fffffff0270c8024: movk w10, #0x600, lsl #16
+  B fffffff0270c8028: str x8, [sp, #0x40]
+  B fffffff0270c802c: adrp x8, 0xfffffff02700b000            ; page @0xfffffff02700b000
+  B fffffff0270c8030: add x8, x8, #0xfbf                     ; STR "_mga_lock" @0xfffffff02700bfbf
+  B fffffff0270c8034: adrp x11, 0xfffffff02700b000           ; page @0xfffffff02700b000
+  B fffffff0270c8038: add x11, x11, #0xfbd                   ; STR "0" @0xfffffff02700bfbd
+  B fffffff0270c803c: stp xzr, x8, [sp, #0x30]
+  B fffffff0270c8040: adrp x8, 0xfffffff02700e000            ; page @0xfffffff02700e000
+  B fffffff0270c8044: add x8, x8, #0xeb2                     ; STR "(&dart_gapf_ungang_map[state->gapf_ungang_map_index].lock)" @0xfffffff02700eeb2
+  B fffffff0270c8048: mov w12, #0x14c4
+  B fffffff0270c804c: stp x12, x8, [sp, #0x10]
+  B fffffff0270c8050: adrp x8, 0xfffffff02700b000            ; page @0xfffffff02700b000
+  B fffffff0270c8054: add x8, x8, #0x18b                     ; STR "t8110dart.c" @0xfffffff02700b18b
+  B fffffff0270c8058: adrp x12, 0xfffffff02700e000           ; page @0xfffffff02700e000
+  B fffffff0270c805c: add x12, x12, #0xe8b                   ; STR "sptm_t8110dart_enable_clock_protection" @0xfffffff02700ee8b
+  B fffffff0270c8060: stp x12, x8, [sp]
+  B fffffff0270c8064: adrp x2, 0xfffffff027017000            ; page @0xfffffff027017000
+  B fffffff0270c8068: add x2, x2, #0xba3                     ; DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3
+  B fffffff0270c806c: add w0, w10, #0x27
+  B fffffff0270c8070: stp x9, x11, [sp, #0x20]
+  B fffffff0270c8074: bl 0xfffffff0270f59ac <__start+0x55624> ; @0xfffffff0270f59ac

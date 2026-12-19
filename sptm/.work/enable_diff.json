@@ -1,0 +1,5090 @@
+{
+  "a": {
+    "binary": "/tmp/opencode/sptm_d84/v2701/bin/sptm.t8122.release.bin",
+    "engine": "llvm",
+    "start": "0xfffffff0270c5d34",
+    "stop": "0xfffffff0270c7334",
+    "instructions": 1408
+  },
+  "b": {
+    "binary": "/tmp/opencode/sptm_d84/bin2721/sptm.t8122.release.bin",
+    "engine": "llvm",
+    "start": "0xfffffff0270c68f8",
+    "stop": "0xfffffff0270c8078",
+    "instructions": 1504
+  },
+  "ratio": 0.8173076923076923,
+  "changed_blocks": 126,
+  "blocks": [
+    {
+      "tag": "replace",
+      "a_indices": [
+        38,
+        39
+      ],
+      "b_indices": [
+        38,
+        39
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c5dcc",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xc61",
+          "note": "STR \"state->power_state\" @0xfffffff02700bc61"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6990",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xf90",
+          "note": "STR \"state->power_state\" @0xfffffff02700bf90"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        41,
+        43
+      ],
+      "b_indices": [
+        41,
+        43
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c5dd8",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xe68",
+          "note": "STR \"dart_id\" @0xfffffff02700ae68"
+        },
+        {
+          "addr": "0xfffffff0270c5ddc",
+          "mnemonic": "mov",
+          "text": "mov w10, #0x17da",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c699c",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x197",
+          "note": "STR \"dart_id\" @0xfffffff02700b197"
+        },
+        {
+          "addr": "0xfffffff0270c69a0",
+          "mnemonic": "mov",
+          "text": "mov w10, #0x1827",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        46,
+        47
+      ],
+      "b_indices": [
+        46,
+        47
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c5dec",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xe5c",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700ae5c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c69b0",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x18b",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700b18b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        48,
+        49
+      ],
+      "b_indices": [
+        48,
+        49
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c5df4",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe0e",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700be0e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c69b8",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x136",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700c136"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        50,
+        51
+      ],
+      "b_indices": [
+        50,
+        51
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c5dfc",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xd28",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017d28+0x13478"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c69c0",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0x1fb",
+          "note": "DATA __TEXT,__cstring @0xfffffff0270181fb+0x1394b"
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        192,
+        192
+      ],
+      "b_indices": [
+        192,
+        212
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6bf8",
+          "mnemonic": "mrs",
+          "text": "mrs x8, S3_6_C15_C8_0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6bfc",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c78a0 <__start+0x27518>",
+          "note": "@0xfffffff0270c78a0"
+        },
+        {
+          "addr": "0xfffffff0270c6c00",
+          "mnemonic": "mrs",
+          "text": "mrs x8, S3_6_C15_C11_1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c04",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c08",
+          "mnemonic": "mov",
+          "text": "mov w10, #0x14b8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c0c",
+          "mnemonic": "add",
+          "text": "add x8, x8, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c10",
+          "mnemonic": "ldrb",
+          "text": "ldrb w8, [x8]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c14",
+          "mnemonic": "mov",
+          "text": "mov w10, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c18",
+          "mnemonic": "orr",
+          "text": "orr w8, w10, w8, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c1c",
+          "mnemonic": "adrp",
+          "text": "adrp x10, 0xfffffff027101000",
+          "note": "page @0xfffffff027101000"
+        },
+        {
+          "addr": "0xfffffff0270c6c20",
+          "mnemonic": "ldr",
+          "text": "ldr x10, [x10, #0x380]",
+          "note": "MEM @0xfffffff027101380 = 0x0"
+        },
+        {
+          "addr": "0xfffffff0270c6c24",
+          "mnemonic": "ldrb",
+          "text": "ldrb w11, [x19, #0xc16]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c28",
+          "mnemonic": "add",
+          "text": "add x11, x11, x11, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c2c",
+          "mnemonic": "add",
+          "text": "add x10, x10, x11, lsl #3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c30",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c34",
+          "mnemonic": "casab",
+          "text": "casab w9, w8, [x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c38",
+          "mnemonic": "cmp",
+          "text": "cmp w9, #0x0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c3c",
+          "mnemonic": "b.ne",
+          "text": "b.ne 0xfffffff0270c8004 <__start+0x27c7c>",
+          "note": "@0xfffffff0270c8004"
+        },
+        {
+          "addr": "0xfffffff0270c6c40",
+          "mnemonic": "ldrb",
+          "text": "ldrb w8, [x19, #0xc10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c44",
+          "mnemonic": "tbz",
+          "text": "tbz w8, #0x0, 0xfffffff0270c7e90 <__start+0x27b08>",
+          "note": "@0xfffffff0270c7e90"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        195,
+        212
+      ],
+      "b_indices": [
+        215,
+        241
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6040",
+          "mnemonic": "add",
+          "text": "add x9, x8, x9, lsl #4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6044",
+          "mnemonic": "ldrh",
+          "text": "ldrh w8, [x9, #0xe]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6048",
+          "mnemonic": "add",
+          "text": "add w10, w8, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c604c",
+          "mnemonic": "strh",
+          "text": "strh w10, [x9, #0xe]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6050",
+          "mnemonic": "ldrh",
+          "text": "ldrh w9, [x9, #0xc]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6054",
+          "mnemonic": "cmp",
+          "text": "cmp w9, w10, uxth",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6058",
+          "mnemonic": "b.lo",
+          "text": "b.lo 0xfffffff0270c71e4 <__start+0x26e5c>",
+          "note": "@0xfffffff0270c71e4"
+        },
+        {
+          "addr": "0xfffffff0270c605c",
+          "mnemonic": "cbnz",
+          "text": "cbnz w8, 0xfffffff0270c6114 <__start+0x25d8c>",
+          "note": "@0xfffffff0270c6114"
+        },
+        {
+          "addr": "0xfffffff0270c6060",
+          "mnemonic": "ldr",
+          "text": "ldr w8, [x19, #0xbc0]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6064",
+          "mnemonic": "cbz",
+          "text": "cbz w8, 0xfffffff0270c6114 <__start+0x25d8c>",
+          "note": "@0xfffffff0270c6114"
+        },
+        {
+          "addr": "0xfffffff0270c6068",
+          "mnemonic": "mov",
+          "text": "mov x8, #0x0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c606c",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x78",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6070",
+          "mnemonic": "mov",
+          "text": "mov x10, #0x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6074",
+          "mnemonic": "madd",
+          "text": "madd x10, x20, x9, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6078",
+          "mnemonic": "add",
+          "text": "add x9, x25, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c607c",
+          "mnemonic": "eor",
+          "text": "eor x16, x25, x9",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6080",
+          "mnemonic": "tst",
+          "text": "tst x16, #0xffc0000000000000",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6c54",
+          "mnemonic": "add",
+          "text": "add x9, x9, x9, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c58",
+          "mnemonic": "add",
+          "text": "add x8, x8, x9, lsl #3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c5c",
+          "mnemonic": "ldrh",
+          "text": "ldrh w9, [x8, #0xe]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c60",
+          "mnemonic": "ldrh",
+          "text": "ldrh w10, [x8, #0xc]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c64",
+          "mnemonic": "cmp",
+          "text": "cmp w9, w10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c68",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c7eb4 <__start+0x27b2c>",
+          "note": "@0xfffffff0270c7eb4"
+        },
+        {
+          "addr": "0xfffffff0270c6c6c",
+          "mnemonic": "add",
+          "text": "add w10, w9, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c70",
+          "mnemonic": "strh",
+          "text": "strh w10, [x8, #0xe]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c74",
+          "mnemonic": "cbz",
+          "text": "cbz w9, 0xfffffff0270c7778 <__start+0x273f0>",
+          "note": "@0xfffffff0270c7778"
+        },
+        {
+          "addr": "0xfffffff0270c6c78",
+          "mnemonic": "mrs",
+          "text": "mrs x8, S3_6_C15_C8_0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c7c",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c7834 <__start+0x274ac>",
+          "note": "@0xfffffff0270c7834"
+        },
+        {
+          "addr": "0xfffffff0270c6c80",
+          "mnemonic": "mrs",
+          "text": "mrs x8, S3_6_C15_C11_1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c84",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x14b8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c88",
+          "mnemonic": "add",
+          "text": "add x8, x8, x9",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c8c",
+          "mnemonic": "ldrb",
+          "text": "ldrb w8, [x8]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c90",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c94",
+          "mnemonic": "orr",
+          "text": "orr w8, w9, w8, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6c98",
+          "mnemonic": "adrp",
+          "text": "adrp x9, 0xfffffff027101000",
+          "note": "page @0xfffffff027101000"
+        },
+        {
+          "addr": "0xfffffff0270c6c9c",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x9, #0x380]",
+          "note": "MEM @0xfffffff027101380 = 0x0"
+        },
+        {
+          "addr": "0xfffffff0270c6ca0",
+          "mnemonic": "ldrb",
+          "text": "ldrb w10, [x19, #0xc16]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6ca4",
+          "mnemonic": "add",
+          "text": "add x10, x10, x10, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6ca8",
+          "mnemonic": "add",
+          "text": "add x9, x9, x10, lsl #3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6cac",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6cb0",
+          "mnemonic": "mov",
+          "text": "mov x10, x8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6cb4",
+          "mnemonic": "caslb",
+          "text": "caslb w10, wzr, [x9]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6cb8",
+          "mnemonic": "cmp",
+          "text": "cmp w10, w8, uxtb",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "delete",
+      "a_indices": [
+        213,
+        245
+      ],
+      "b_indices": [
+        242,
+        242
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6088",
+          "mnemonic": "movk",
+          "text": "movk x9, #0xc8a2, lsl #48",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c608c",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c60a0 <__start+0x25d18>",
+          "note": "@0xfffffff0270c60a0"
+        },
+        {
+          "addr": "0xfffffff0270c6090",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6094",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x19, #0xbc0]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6098",
+          "mnemonic": "cmp",
+          "text": "cmp x8, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c609c",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c6114 <__start+0x25d8c>",
+          "note": "@0xfffffff0270c6114"
+        },
+        {
+          "addr": "0xfffffff0270c60a0",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x9, x8, lsl #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60a4",
+          "mnemonic": "cbz",
+          "text": "cbz w10, 0xfffffff0270c6cf0 <__start+0x26968>",
+          "note": "@0xfffffff0270c6cf0"
+        },
+        {
+          "addr": "0xfffffff0270c60a8",
+          "mnemonic": "orr",
+          "text": "orr x11, x14, x8, lsl #4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60ac",
+          "mnemonic": "ldr",
+          "text": "ldr w11, [x24, x11]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60b0",
+          "mnemonic": "cmp",
+          "text": "cmp w10, w11",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60b4",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c6d08 <__start+0x26980>",
+          "note": "@0xfffffff0270c6d08"
+        },
+        {
+          "addr": "0xfffffff0270c60b8",
+          "mnemonic": "lsl",
+          "text": "lsl x11, x8, #4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60bc",
+          "mnemonic": "ldr",
+          "text": "ldr x11, [x24, x11]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60c0",
+          "mnemonic": "cbz",
+          "text": "cbz x11, 0xfffffff0270c6d38 <__start+0x269b0>",
+          "note": "@0xfffffff0270c6d38"
+        },
+        {
+          "addr": "0xfffffff0270c60c4",
+          "mnemonic": "lsl",
+          "text": "lsl w10, w10, #6",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60c8",
+          "mnemonic": "add",
+          "text": "add w10, w10, #0x100",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60cc",
+          "mnemonic": "lsr",
+          "text": "lsr w12, w10, #2",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60d0",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x11, w12, uxtw #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60d4",
+          "mnemonic": "tbz",
+          "text": "tbz w10, #0x1, 0xfffffff0270c6d54 <__start+0x269cc>",
+          "note": "@0xfffffff0270c6d54"
+        },
+        {
+          "addr": "0xfffffff0270c60d8",
+          "mnemonic": "ldrb",
+          "text": "ldrb w13, [x19, #0xc00]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60dc",
+          "mnemonic": "tbnz",
+          "text": "tbnz w13, #0x0, 0xfffffff0270c60ec <__start+0x25d64>",
+          "note": "@0xfffffff0270c60ec"
+        },
+        {
+          "addr": "0xfffffff0270c60e0",
+          "mnemonic": "tbz",
+          "text": "tbz w10, #0x4, 0xfffffff0270c60ec <__start+0x25d64>",
+          "note": "@0xfffffff0270c60ec"
+        },
+        {
+          "addr": "0xfffffff0270c60e4",
+          "mnemonic": "ldrb",
+          "text": "ldrb w13, [x19, #0xbfc]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60e8",
+          "mnemonic": "tbz",
+          "text": "tbz w13, #0x0, 0xfffffff0270c6e08 <__start+0x26a80>",
+          "note": "@0xfffffff0270c6e08"
+        },
+        {
+          "addr": "0xfffffff0270c60ec",
+          "mnemonic": "orr",
+          "text": "orr w10, w10, #0x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60f0",
+          "mnemonic": "str",
+          "text": "str w10, [x11, w12, uxtw #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60f4",
+          "mnemonic": "ldr",
+          "text": "ldr x11, [x19, #0xc70]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c60f8",
+          "mnemonic": "cbz",
+          "text": "cbz x11, 0xfffffff0270c6090 <__start+0x25d08>",
+          "note": "@0xfffffff0270c6090"
+        },
+        {
+          "addr": "0xfffffff0270c60fc",
+          "mnemonic": "ldr",
+          "text": "ldr w12, [x9]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6100",
+          "mnemonic": "str",
+          "text": "str w10, [x11, x12, lsl #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6104",
+          "mnemonic": "dmb",
+          "text": "dmb ish",
+          "note": ""
+        }
+      ],
+      "b": []
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        268,
+        269
+      ],
+      "b_indices": [
+        265,
+        266
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6164",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0xc3c",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c2c3c+0x2ac3c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6d1c",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x800",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c3800+0x2b800"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        273,
+        274
+      ],
+      "b_indices": [
+        270,
+        271
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6178",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x548",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c7548+0x2f548"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6d30",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x28c",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c828c+0x3028c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        279,
+        280
+      ],
+      "b_indices": [
+        276,
+        277
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6190",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x474",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c7474+0x2f474"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6d48",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x1b8",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c81b8+0x301b8"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        284,
+        285
+      ],
+      "b_indices": [
+        281,
+        282
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c61a4",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0xc20",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c5c20+0x2dc20"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6d5c",
+          "mnemonic": "add",
+          "text": "add x16, x16, #0x7e4",
+          "note": "DATA __TEXT_EXEC,__text @0xfffffff0270c67e4+0x2e7e4"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        418,
+        425
+      ],
+      "b_indices": [
+        415,
+        422
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c63bc",
+          "mnemonic": "ldrh",
+          "text": "ldrh w9, [x19, #0xbf4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c63c0",
+          "mnemonic": "cmp",
+          "text": "cmp w9, #0x204",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c63c4",
+          "mnemonic": "mov",
+          "text": "mov w8, #-0x3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c63c8",
+          "mnemonic": "csinv",
+          "text": "csinv w23, w8, wzr, hs",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c63cc",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19, #0xa38]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c63d0",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c63e0 <__start+0x26058>",
+          "note": "@0xfffffff0270c63e0"
+        },
+        {
+          "addr": "0xfffffff0270c63d4",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x0",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6f74",
+          "mnemonic": "ldrh",
+          "text": "ldrh w8, [x19, #0xbf4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6f78",
+          "mnemonic": "cmp",
+          "text": "cmp w8, #0x204",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6f7c",
+          "mnemonic": "mov",
+          "text": "mov w9, #-0x3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6f80",
+          "mnemonic": "csinv",
+          "text": "csinv w23, w9, wzr, hs",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6f84",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x19, #0xa38]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6f88",
+          "mnemonic": "cbz",
+          "text": "cbz x9, 0xfffffff0270c6f98 <__start+0x26c10>",
+          "note": "@0xfffffff0270c6f98"
+        },
+        {
+          "addr": "0xfffffff0270c6f8c",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x0",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        427,
+        428
+      ],
+      "b_indices": [
+        424,
+        425
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c63e0",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19, #0xa40]",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6f98",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x19, #0xa40]",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        429,
+        431
+      ],
+      "b_indices": [
+        426,
+        428
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c63e8",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c6474 <__start+0x260ec>",
+          "note": "@0xfffffff0270c6474"
+        },
+        {
+          "addr": "0xfffffff0270c63ec",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x40",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c6fa0",
+          "mnemonic": "cbz",
+          "text": "cbz x9, 0xfffffff0270c702c <__start+0x26ca4>",
+          "note": "@0xfffffff0270c702c"
+        },
+        {
+          "addr": "0xfffffff0270c6fa4",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x40",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        464,
+        467
+      ],
+      "b_indices": [
+        461,
+        467
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6474",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19, #0xa48]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6478",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c6568 <__start+0x261e0>",
+          "note": "@0xfffffff0270c6568"
+        },
+        {
+          "addr": "0xfffffff0270c647c",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x80",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c702c",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x19, #0xa48]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7030",
+          "mnemonic": "cbz",
+          "text": "cbz x9, 0xfffffff0270c712c <__start+0x26da4>",
+          "note": "@0xfffffff0270c712c"
+        },
+        {
+          "addr": "0xfffffff0270c7034",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x80",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7038",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c7138 <__start+0x26db0>",
+          "note": "@0xfffffff0270c7138"
+        },
+        {
+          "addr": "0xfffffff0270c703c",
+          "mnemonic": "ldr",
+          "text": "ldr w8, [x19, #0xbc0]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7040",
+          "mnemonic": "cbnz",
+          "text": "cbnz w8, 0xfffffff0270c7780 <__start+0x273f8>",
+          "note": "@0xfffffff0270c7780"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        525,
+        531
+      ],
+      "b_indices": [
+        525,
+        531
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6568",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19, #0xa50]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c656c",
+          "mnemonic": "cbz",
+          "text": "cbz x8, 0xfffffff0270c6778 <__start+0x263f0>",
+          "note": "@0xfffffff0270c6778"
+        },
+        {
+          "addr": "0xfffffff0270c6570",
+          "mnemonic": "mov",
+          "text": "mov w9, #0xc0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6574",
+          "mnemonic": "rbit",
+          "text": "rbit x8, x8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6578",
+          "mnemonic": "clz",
+          "text": "clz x8, x8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c657c",
+          "mnemonic": "orr",
+          "text": "orr w26, w9, w8",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c712c",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x19, #0xa50]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7130",
+          "mnemonic": "cbz",
+          "text": "cbz x9, 0xfffffff0270c733c <__start+0x26fb4>",
+          "note": "@0xfffffff0270c733c"
+        },
+        {
+          "addr": "0xfffffff0270c7134",
+          "mnemonic": "mov",
+          "text": "mov w8, #0xc0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7138",
+          "mnemonic": "rbit",
+          "text": "rbit x9, x9",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c713c",
+          "mnemonic": "clz",
+          "text": "clz x9, x9",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7140",
+          "mnemonic": "orr",
+          "text": "orr w26, w8, w9",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        656,
+        658
+      ],
+      "b_indices": [
+        656,
+        658
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6774",
+          "mnemonic": "ldrh",
+          "text": "ldrh w9, [x19, #0xbf4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6778",
+          "mnemonic": "cmp",
+          "text": "cmp w9, #0x204",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7338",
+          "mnemonic": "ldrh",
+          "text": "ldrh w8, [x19, #0xbf4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c733c",
+          "mnemonic": "cmp",
+          "text": "cmp w8, #0x203",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        662,
+        664
+      ],
+      "b_indices": [
+        662,
+        664
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c678c",
+          "mnemonic": "cmp",
+          "text": "cmp w9, #0x202",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6790",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c67ac <__start+0x26424>",
+          "note": "@0xfffffff0270c67ac"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7350",
+          "mnemonic": "cmp",
+          "text": "cmp w8, #0x202",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7354",
+          "mnemonic": "b.eq",
+          "text": "b.eq 0xfffffff0270c737c <__start+0x26ff4>",
+          "note": "@0xfffffff0270c737c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        665,
+        667
+      ],
+      "b_indices": [
+        665,
+        670
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6798",
+          "mnemonic": "ldr",
+          "text": "ldr w8, [x19, #0xbc4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c679c",
+          "mnemonic": "cbnz",
+          "text": "cbnz w8, 0xfffffff0270c682c <__start+0x264a4>",
+          "note": "@0xfffffff0270c682c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c735c",
+          "mnemonic": "ldr",
+          "text": "ldr w9, [x19, #0xbc4]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7360",
+          "mnemonic": "cbz",
+          "text": "cbz w9, 0xfffffff0270c7370 <__start+0x26fe8>",
+          "note": "@0xfffffff0270c7370"
+        },
+        {
+          "addr": "0xfffffff0270c7364",
+          "mnemonic": "cmp",
+          "text": "cmp w8, #0x203",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7368",
+          "mnemonic": "b.ls",
+          "text": "b.ls 0xfffffff0270c73d0 <__start+0x27048>",
+          "note": "@0xfffffff0270c73d0"
+        },
+        {
+          "addr": "0xfffffff0270c736c",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c73fc <__start+0x27074>",
+          "note": "@0xfffffff0270c73fc"
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        688,
+        688
+      ],
+      "b_indices": [
+        691,
+        692
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c73c4",
+          "mnemonic": "ldr",
+          "text": "ldr x15, [sp, #0x78]",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "delete",
+      "a_indices": [
+        689,
+        690
+      ],
+      "b_indices": [
+        693,
+        693
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c67f8",
+          "mnemonic": "ldr",
+          "text": "ldr x15, [sp, #0x78]",
+          "note": ""
+        }
+      ],
+      "b": []
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        702,
+        702
+      ],
+      "b_indices": [
+        705,
+        722
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c73fc",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x15, #0x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7400",
+          "mnemonic": "cbnz",
+          "text": "cbnz x8, 0xfffffff0270c7448 <__start+0x270c0>",
+          "note": "@0xfffffff0270c7448"
+        },
+        {
+          "addr": "0xfffffff0270c7404",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c75c8 <__start+0x27240>",
+          "note": "@0xfffffff0270c75c8"
+        },
+        {
+          "addr": "0xfffffff0270c7408",
+          "mnemonic": "ldr",
+          "text": "ldr w3, [x15, #0x4c]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c740c",
+          "mnemonic": "mov",
+          "text": "mov x0, x19",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7410",
+          "mnemonic": "mov",
+          "text": "mov x1, x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7414",
+          "mnemonic": "mov",
+          "text": "mov w2, #0x228",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7418",
+          "mnemonic": "mov",
+          "text": "mov x17, #0xf2e8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c741c",
+          "mnemonic": "blraa",
+          "text": "blraa x27, x17",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7420",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [sp, #0x78]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7424",
+          "mnemonic": "ldr",
+          "text": "ldr w3, [x8, #0x50]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7428",
+          "mnemonic": "mov",
+          "text": "mov x0, x19",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c742c",
+          "mnemonic": "mov",
+          "text": "mov x1, x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7430",
+          "mnemonic": "mov",
+          "text": "mov w2, #0x22c",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7434",
+          "mnemonic": "mov",
+          "text": "mov x17, #0xf2e8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7438",
+          "mnemonic": "blraa",
+          "text": "blraa x27, x17",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c743c",
+          "mnemonic": "ldr",
+          "text": "ldr x15, [sp, #0x78]",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        797,
+        797
+      ],
+      "b_indices": [
+        817,
+        818
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c75bc",
+          "mnemonic": "ldr",
+          "text": "ldr x22, [sp, #0x60]",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "delete",
+      "a_indices": [
+        799,
+        800
+      ],
+      "b_indices": [
+        820,
+        820
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c69b0",
+          "mnemonic": "ldr",
+          "text": "ldr x22, [sp, #0x60]",
+          "note": ""
+        }
+      ],
+      "b": []
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        908,
+        923
+      ],
+      "b_indices": [
+        928,
+        974
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6b64",
+          "mnemonic": "ldr",
+          "text": "ldr w3, [x15, #0x4c]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b68",
+          "mnemonic": "mov",
+          "text": "mov x0, x19",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b6c",
+          "mnemonic": "mov",
+          "text": "mov x1, x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b70",
+          "mnemonic": "mov",
+          "text": "mov w2, #0x228",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b74",
+          "mnemonic": "mov",
+          "text": "mov x17, #0xf2e8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b78",
+          "mnemonic": "blraa",
+          "text": "blraa x27, x17",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b7c",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [sp, #0x78]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b80",
+          "mnemonic": "ldr",
+          "text": "ldr w3, [x8, #0x50]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b84",
+          "mnemonic": "mov",
+          "text": "mov x0, x19",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b88",
+          "mnemonic": "mov",
+          "text": "mov x1, x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b8c",
+          "mnemonic": "mov",
+          "text": "mov w2, #0x22c",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b90",
+          "mnemonic": "mov",
+          "text": "mov x17, #0xf2e8",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b94",
+          "mnemonic": "blraa",
+          "text": "blraa x27, x17",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b98",
+          "mnemonic": "ldr",
+          "text": "ldr x15, [sp, #0x78]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6b9c",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x15, #0x10]",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7778",
+          "mnemonic": "ldr",
+          "text": "ldr w8, [x19, #0xbc0]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c777c",
+          "mnemonic": "cbz",
+          "text": "cbz w8, 0xfffffff0270c782c <__start+0x274a4>",
+          "note": "@0xfffffff0270c782c"
+        },
+        {
+          "addr": "0xfffffff0270c7780",
+          "mnemonic": "mov",
+          "text": "mov x8, #0x0",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7784",
+          "mnemonic": "mov",
+          "text": "mov w9, #0x78",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7788",
+          "mnemonic": "mov",
+          "text": "mov x10, #0x20",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c778c",
+          "mnemonic": "madd",
+          "text": "madd x10, x20, x9, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7790",
+          "mnemonic": "add",
+          "text": "add x9, x25, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7794",
+          "mnemonic": "eor",
+          "text": "eor x16, x25, x9",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7798",
+          "mnemonic": "tst",
+          "text": "tst x16, #0xffc0000000000000",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c779c",
+          "mnemonic": "b.eq",
+          "text": "b.eq 0xfffffff0270c77a4 <__start+0x2741c>",
+          "note": "@0xfffffff0270c77a4"
+        },
+        {
+          "addr": "0xfffffff0270c77a0",
+          "mnemonic": "movk",
+          "text": "movk x9, #0xc8a2, lsl #48",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77a4",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c77b8 <__start+0x27430>",
+          "note": "@0xfffffff0270c77b8"
+        },
+        {
+          "addr": "0xfffffff0270c77a8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77ac",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x19, #0xbc0]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77b0",
+          "mnemonic": "cmp",
+          "text": "cmp x8, x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77b4",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c7824 <__start+0x2749c>",
+          "note": "@0xfffffff0270c7824"
+        },
+        {
+          "addr": "0xfffffff0270c77b8",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x9, x8, lsl #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77bc",
+          "mnemonic": "cbz",
+          "text": "cbz w10, 0xfffffff0270c798c <__start+0x27604>",
+          "note": "@0xfffffff0270c798c"
+        },
+        {
+          "addr": "0xfffffff0270c77c0",
+          "mnemonic": "orr",
+          "text": "orr x11, x14, x8, lsl #4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77c4",
+          "mnemonic": "ldr",
+          "text": "ldr w11, [x24, x11]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77c8",
+          "mnemonic": "cmp",
+          "text": "cmp w10, w11",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77cc",
+          "mnemonic": "b.hs",
+          "text": "b.hs 0xfffffff0270c79a4 <__start+0x2761c>",
+          "note": "@0xfffffff0270c79a4"
+        },
+        {
+          "addr": "0xfffffff0270c77d0",
+          "mnemonic": "lsl",
+          "text": "lsl x11, x8, #4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77d4",
+          "mnemonic": "ldr",
+          "text": "ldr x11, [x24, x11]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77d8",
+          "mnemonic": "cbz",
+          "text": "cbz x11, 0xfffffff0270c79d4 <__start+0x2764c>",
+          "note": "@0xfffffff0270c79d4"
+        },
+        {
+          "addr": "0xfffffff0270c77dc",
+          "mnemonic": "lsl",
+          "text": "lsl w10, w10, #6",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77e0",
+          "mnemonic": "add",
+          "text": "add w10, w10, #0x100",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77e4",
+          "mnemonic": "lsr",
+          "text": "lsr w12, w10, #2",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77e8",
+          "mnemonic": "ldr",
+          "text": "ldr w10, [x11, w12, uxtw #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77ec",
+          "mnemonic": "tbz",
+          "text": "tbz w10, #0x1, 0xfffffff0270c79f0 <__start+0x27668>",
+          "note": "@0xfffffff0270c79f0"
+        },
+        {
+          "addr": "0xfffffff0270c77f0",
+          "mnemonic": "ldrb",
+          "text": "ldrb w13, [x19, #0xc00]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c77f4",
+          "mnemonic": "tbnz",
+          "text": "tbnz w13, #0x0, 0xfffffff0270c7804 <__start+0x2747c>",
+          "note": "@0xfffffff0270c7804"
+        },
+        {
+          "addr": "0xfffffff0270c77f8",
+          "mnemonic": "tbz",
+          "text": "tbz w10, #0x4, 0xfffffff0270c7804 <__start+0x2747c>",
+          "note": "@0xfffffff0270c7804"
+        },
+        {
+          "addr": "0xfffffff0270c77fc",
+          "mnemonic": "ldrb",
+          "text": "ldrb w13, [x19, #0xbfc]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7800",
+          "mnemonic": "tbz",
+          "text": "tbz w13, #0x0, 0xfffffff0270c7aa4 <__start+0x2771c>",
+          "note": "@0xfffffff0270c7aa4"
+        },
+        {
+          "addr": "0xfffffff0270c7804",
+          "mnemonic": "orr",
+          "text": "orr w10, w10, #0x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7808",
+          "mnemonic": "str",
+          "text": "str w10, [x11, w12, uxtw #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c780c",
+          "mnemonic": "ldr",
+          "text": "ldr x11, [x19, #0xc70]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7810",
+          "mnemonic": "cbz",
+          "text": "cbz x11, 0xfffffff0270c77a8 <__start+0x27420>",
+          "note": "@0xfffffff0270c77a8"
+        },
+        {
+          "addr": "0xfffffff0270c7814",
+          "mnemonic": "ldr",
+          "text": "ldr w12, [x9]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7818",
+          "mnemonic": "str",
+          "text": "str w10, [x11, x12, lsl #2]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c781c",
+          "mnemonic": "dmb",
+          "text": "dmb ish",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7820",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c77a8 <__start+0x27420>",
+          "note": "@0xfffffff0270c77a8"
+        },
+        {
+          "addr": "0xfffffff0270c7824",
+          "mnemonic": "ldrb",
+          "text": "ldrb w8, [x19, #0xc10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7828",
+          "mnemonic": "tbz",
+          "text": "tbz w8, #0x0, 0xfffffff0270c6ccc <__start+0x26944>",
+          "note": "@0xfffffff0270c6ccc"
+        },
+        {
+          "addr": "0xfffffff0270c782c",
+          "mnemonic": "mrs",
+          "text": "mrs x8, S3_6_C15_C8_0",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        924,
+        924
+      ],
+      "b_indices": [
+        975,
+        976
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7834",
+          "mnemonic": "mrs",
+          "text": "mrs x8, TPIDR_EL2",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        949,
+        949
+      ],
+      "b_indices": [
+        1001,
+        1003
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c789c",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c7e28 <__start+0x27aa0>",
+          "note": "@0xfffffff0270c7e28"
+        },
+        {
+          "addr": "0xfffffff0270c78a0",
+          "mnemonic": "mrs",
+          "text": "mrs x8, TPIDR_EL2",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        985,
+        986
+      ],
+      "b_indices": [
+        1039,
+        1040
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6c98",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x95a",
+          "note": "STR \"t8110dart_write_piogw_reg\" @0xfffffff02700e95a"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7934",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xcdd",
+          "note": "STR \"t8110dart_write_piogw_reg\" @0xfffffff02700ecdd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        989,
+        990
+      ],
+      "b_indices": [
+        1043,
+        1044
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ca8",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x905",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid PIOGW instance %u\" @0xfffffff02700e905"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7944",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xc88",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid PIOGW instance %u\" @0xfffffff02700ec88"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        995,
+        996
+      ],
+      "b_indices": [
+        1049,
+        1050
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6cc0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x10e",
+          "note": "STR \"t8110dart_write_dart_reg\" @0xfffffff02700c10e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c795c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x436",
+          "note": "STR \"t8110dart_write_dart_reg\" @0xfffffff02700c436"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1001,
+        1002
+      ],
+      "b_indices": [
+        1055,
+        1056
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6cd8",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xfd1",
+          "note": "STR \"t8110dart_read_dart_reg\" @0xfffffff02700bfd1"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7974",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x2f9",
+          "note": "STR \"t8110dart_read_dart_reg\" @0xfffffff02700c2f9"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1005,
+        1006
+      ],
+      "b_indices": [
+        1059,
+        1060
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ce8",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xfe9",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid DART instance %u\" @0xfffffff02700bfe9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7984",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x311",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid DART instance %u\" @0xfffffff02700c311"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1010,
+        1011
+      ],
+      "b_indices": [
+        1064,
+        1065
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6cfc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xb2f",
+          "note": "STR \"slice_index\" @0xfffffff02700eb2f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7998",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xeed",
+          "note": "STR \"slice_index\" @0xfffffff02700eeed"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1016,
+        1017
+      ],
+      "b_indices": [
+        1070,
+        1071
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d14",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xb2f",
+          "note": "STR \"slice_index\" @0xfffffff02700eb2f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79b0",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xeed",
+          "note": "STR \"slice_index\" @0xfffffff02700eeed"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1019,
+        1020
+      ],
+      "b_indices": [
+        1073,
+        1074
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d20",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xb08",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700eb08"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79bc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1023,
+        1024
+      ],
+      "b_indices": [
+        1077,
+        1078
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d30",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x708",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid '%s': %#x\" @0xfffffff02700d708"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79cc",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xa8b",
+          "note": "STR \"%s: dart %p (%s:%u): Invalid '%s': %#x\" @0xfffffff02700da8b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1026,
+        1027
+      ],
+      "b_indices": [
+        1080,
+        1081
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d3c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe9",
+          "note": "STR \"state->gapfs[instance].register_base\" @0xfffffff02700c0e9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79d8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x411",
+          "note": "STR \"state->gapfs[instance].register_base\" @0xfffffff02700c411"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1028,
+        1029
+      ],
+      "b_indices": [
+        1082,
+        1083
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d44",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1a20",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79e0",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1a6d",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1030,
+        1031
+      ],
+      "b_indices": [
+        1084,
+        1085
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d4c",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xa3",
+          "note": "STR \"t8110dart_read_gapf_reg\" @0xfffffff02700c0a3"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79e8",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x3cb",
+          "note": "STR \"t8110dart_read_gapf_reg\" @0xfffffff02700c3cb"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1035,
+        1036
+      ],
+      "b_indices": [
+        1089,
+        1090
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d60",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xb7f",
+          "note": "STR \"power up\" @0xfffffff02700eb7f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c79fc",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xf3d",
+          "note": "STR \"power up\" @0xfffffff02700ef3d"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1038,
+        1039
+      ],
+      "b_indices": [
+        1092,
+        1093
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d6c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xb08",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700eb08"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a08",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1042,
+        1051
+      ],
+      "b_indices": [
+        1096,
+        1097
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6d7c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xb3b",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent %s GAPF filter slice control: %#x\" @0xfffffff02700eb3b"
+        },
+        {
+          "addr": "0xfffffff0270c6d80",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f47b4 <__start+0x5442c>",
+          "note": "@0xfffffff0270f47b4"
+        },
+        {
+          "addr": "0xfffffff0270c6d84",
+          "mnemonic": "and",
+          "text": "and x8, x8, #0xff",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6d88",
+          "mnemonic": "adrp",
+          "text": "adrp x9, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c6d8c",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        },
+        {
+          "addr": "0xfffffff0270c6d90",
+          "mnemonic": "stp",
+          "text": "stp x8, xzr, [sp, #0x8]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6d94",
+          "mnemonic": "str",
+          "text": "str x9, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c6d98",
+          "mnemonic": "adrp",
+          "text": "adrp x0, 0xfffffff02700b000",
+          "note": "page @0xfffffff02700b000"
+        },
+        {
+          "addr": "0xfffffff0270c6d9c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xcb0",
+          "note": "STR \"%s: state_guard_release - %#llx, %#llx\" @0xfffffff02700bcb0"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a18",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xef9",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent %s GAPF filter slice control: %#x\" @0xfffffff02700eef9"
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        1055,
+        1055
+      ],
+      "b_indices": [
+        1101,
+        1109
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a2c",
+          "mnemonic": "and",
+          "text": "and x8, x8, #0xff",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7a30",
+          "mnemonic": "adrp",
+          "text": "adrp x9, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c7a34",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        },
+        {
+          "addr": "0xfffffff0270c7a38",
+          "mnemonic": "stp",
+          "text": "stp x8, xzr, [sp, #0x8]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7a3c",
+          "mnemonic": "str",
+          "text": "str x9, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7a40",
+          "mnemonic": "adrp",
+          "text": "adrp x0, 0xfffffff02700b000",
+          "note": "page @0xfffffff02700b000"
+        },
+        {
+          "addr": "0xfffffff0270c7a44",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xfdf",
+          "note": "STR \"%s: state_guard_release - %#llx, %#llx\" @0xfffffff02700bfdf"
+        },
+        {
+          "addr": "0xfffffff0270c7a48",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f596c <__start+0x555e4>",
+          "note": "@0xfffffff0270f596c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1056,
+        1057
+      ],
+      "b_indices": [
+        1110,
+        1111
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6db4",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x934",
+          "note": "STR \"state->piogws[instance].register_base\" @0xfffffff02700e934"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a50",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xcb7",
+          "note": "STR \"state->piogws[instance].register_base\" @0xfffffff02700ecb7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1058,
+        1059
+      ],
+      "b_indices": [
+        1112,
+        1113
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6dbc",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x224",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a58",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x22b",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1060,
+        1061
+      ],
+      "b_indices": [
+        1114,
+        1115
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6dc4",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x8ec",
+          "note": "STR \"t8110dart_read_piogw_reg\" @0xfffffff02700e8ec"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a60",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xc6f",
+          "note": "STR \"t8110dart_read_piogw_reg\" @0xfffffff02700ec6f"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1062,
+        1063
+      ],
+      "b_indices": [
+        1116,
+        1117
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6dcc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xda8",
+          "note": "STR \"/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700ada8"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a68",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xd7",
+          "note": "STR \"/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700b0d7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1066,
+        1067
+      ],
+      "b_indices": [
+        1120,
+        1121
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ddc",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xe74",
+          "note": "STR \"%s: dart %s:%s:%d: %s == NULL\" @0xfffffff02700ae74"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a78",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x1a3",
+          "note": "STR \"%s: dart %s:%s:%d: %s == NULL\" @0xfffffff02700b1a3"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1071,
+        1072
+      ],
+      "b_indices": [
+        1125,
+        1126
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6df0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a8c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1075,
+        1076
+      ],
+      "b_indices": [
+        1129,
+        1130
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e00",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x974",
+          "note": "STR \"%s: dart %p (%s:%u): Client partitions not supported\" @0xfffffff02700e974"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7a9c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xcf7",
+          "note": "STR \"%s: dart %p (%s:%u): Client partitions not supported\" @0xfffffff02700ecf7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1080,
+        1081
+      ],
+      "b_indices": [
+        1134,
+        1135
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e14",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xbc8",
+          "note": "STR \"up\" @0xfffffff02700ebc8"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7ab0",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xf86",
+          "note": "STR \"up\" @0xfffffff02700ef86"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1083,
+        1084
+      ],
+      "b_indices": [
+        1137,
+        1138
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e20",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xb08",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700eb08"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7abc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1087,
+        1088
+      ],
+      "b_indices": [
+        1141,
+        1142
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e30",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xb88",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent power %s GAPF slice_ctrl: %#x\" @0xfffffff02700eb88"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7acc",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xf46",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent power %s GAPF slice_ctrl: %#x\" @0xfffffff02700ef46"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1094,
+        1095
+      ],
+      "b_indices": [
+        1148,
+        1149
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e4c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7ae8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1097,
+        1098
+      ],
+      "b_indices": [
+        1151,
+        1152
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e58",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x9c4",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x\" @0xfffffff02700e9c4"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7af4",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xd47",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x\" @0xfffffff02700ed47"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1105,
+        1106
+      ],
+      "b_indices": [
+        1159,
+        1160
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e78",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b14",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1108,
+        1109
+      ],
+      "b_indices": [
+        1162,
+        1163
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6e84",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x9c4",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x\" @0xfffffff02700e9c4"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b20",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xd47",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update SID_CONFIG[%u] 0x%08x->0x%08x\" @0xfffffff02700ed47"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1115,
+        1116
+      ],
+      "b_indices": [
+        1169,
+        1170
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ea0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b3c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1119,
+        1120
+      ],
+      "b_indices": [
+        1173,
+        1174
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6eb0",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xa20",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: TTBR must be invalid for remapped SID(%u)\" @0xfffffff02700ea20"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b4c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xda3",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: TTBR must be invalid for remapped SID(%u)\" @0xfffffff02700eda3"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1125,
+        1126
+      ],
+      "b_indices": [
+        1179,
+        1180
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ec8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x8ec",
+          "note": "STR \"t8110dart_read_piogw_reg\" @0xfffffff02700e8ec"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b64",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xc6f",
+          "note": "STR \"t8110dart_read_piogw_reg\" @0xfffffff02700ec6f"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1130,
+        1131
+      ],
+      "b_indices": [
+        1184,
+        1185
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6edc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xdaa",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700edaa"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b78",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x1b2",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700f1b2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1134,
+        1135
+      ],
+      "b_indices": [
+        1188,
+        1189
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6eec",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xf6c",
+          "note": "STR \"%s: dart %p (%s:%u): TZ Dead Page must be zero with build_params2.trustzone_tagger_supported\" @0xfffffff02700ef6c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7b88",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x374",
+          "note": "STR \"%s: dart %p (%s:%u): TZ Dead Page must be zero with build_params2.trustzone_tagger_supported\" @0xfffffff02700f374"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1142,
+        1143
+      ],
+      "b_indices": [
+        1196,
+        1197
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f0c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xdaa",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700edaa"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7ba8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1b2",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700f1b2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1145,
+        1146
+      ],
+      "b_indices": [
+        1199,
+        1200
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f18",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xd4f",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u WRITE_DISABLE_LOCK unlocked expected 0x%08x actual 0x%08x\" @0xfffffff02700ed4f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7bb4",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x157",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u WRITE_DISABLE_LOCK unlocked expected 0x%08x actual 0x%08x\" @0xfffffff02700f157"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1154,
+        1155
+      ],
+      "b_indices": [
+        1208,
+        1209
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f3c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xdaa",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700edaa"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7bd8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1b2",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700f1b2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1157,
+        1158
+      ],
+      "b_indices": [
+        1211,
+        1212
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f48",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xdc5",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u WRITE_DISABLE enabled expected 0x%08x actual 0x%08x\" @0xfffffff02700edc5"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7be4",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x1cd",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u WRITE_DISABLE enabled expected 0x%08x actual 0x%08x\" @0xfffffff02700f1cd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1164,
+        1165
+      ],
+      "b_indices": [
+        1218,
+        1219
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f64",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe64",
+          "note": "STR \"(TZ_SELECT)\" @0xfffffff02700ee64"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c00",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x26c",
+          "note": "STR \"(TZ_SELECT)\" @0xfffffff02700f26c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1170,
+        1171
+      ],
+      "b_indices": [
+        1224,
+        1225
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f7c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe70",
+          "note": "STR \"(TZ_CONFIG)\" @0xfffffff02700ee70"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c18",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x278",
+          "note": "STR \"(TZ_CONFIG)\" @0xfffffff02700f278"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1176,
+        1177
+      ],
+      "b_indices": [
+        1230,
+        1231
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6f94",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe7c",
+          "note": "STR \"(TZ_REGION0_START)\" @0xfffffff02700ee7c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c30",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x284",
+          "note": "STR \"(TZ_REGION0_START)\" @0xfffffff02700f284"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1182,
+        1183
+      ],
+      "b_indices": [
+        1236,
+        1237
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6fac",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe8f",
+          "note": "STR \"(TZ_REGION0_END)\" @0xfffffff02700ee8f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c48",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x297",
+          "note": "STR \"(TZ_REGION0_END)\" @0xfffffff02700f297"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1188,
+        1189
+      ],
+      "b_indices": [
+        1242,
+        1243
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6fc4",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xea0",
+          "note": "STR \"(TZ_REGION0_OFFSET)\" @0xfffffff02700eea0"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c60",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x2a8",
+          "note": "STR \"(TZ_REGION0_OFFSET)\" @0xfffffff02700f2a8"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1194,
+        1195
+      ],
+      "b_indices": [
+        1248,
+        1249
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6fdc",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xeb4",
+          "note": "STR \"(TZ_REGION1_START)\" @0xfffffff02700eeb4"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c78",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x2bc",
+          "note": "STR \"(TZ_REGION1_START)\" @0xfffffff02700f2bc"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1200,
+        1201
+      ],
+      "b_indices": [
+        1254,
+        1255
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c6ff4",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xec7",
+          "note": "STR \"(TZ_REGION1_END)\" @0xfffffff02700eec7"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7c90",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x2cf",
+          "note": "STR \"(TZ_REGION1_END)\" @0xfffffff02700f2cf"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1206,
+        1207
+      ],
+      "b_indices": [
+        1260,
+        1261
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c700c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xed8",
+          "note": "STR \"(TZ_REGION1_OFFSET)\" @0xfffffff02700eed8"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7ca8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x2e0",
+          "note": "STR \"(TZ_REGION1_OFFSET)\" @0xfffffff02700f2e0"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1212,
+        1213
+      ],
+      "b_indices": [
+        1266,
+        1267
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7024",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xeec",
+          "note": "STR \"(TZ_REGION2_START)\" @0xfffffff02700eeec"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7cc0",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x2f4",
+          "note": "STR \"(TZ_REGION2_START)\" @0xfffffff02700f2f4"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1218,
+        1219
+      ],
+      "b_indices": [
+        1272,
+        1273
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c703c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xeff",
+          "note": "STR \"(TZ_REGION2_END)\" @0xfffffff02700eeff"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7cd8",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x307",
+          "note": "STR \"(TZ_REGION2_END)\" @0xfffffff02700f307"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1224,
+        1225
+      ],
+      "b_indices": [
+        1278,
+        1279
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7054",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xf10",
+          "note": "STR \"(TZ_REGION2_OFFSET)\" @0xfffffff02700ef10"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7cf0",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x318",
+          "note": "STR \"(TZ_REGION2_OFFSET)\" @0xfffffff02700f318"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1227,
+        1228
+      ],
+      "b_indices": [
+        1281,
+        1282
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7060",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xdaa",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700edaa"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7cfc",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1b2",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700f1b2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1230,
+        1231
+      ],
+      "b_indices": [
+        1284,
+        1285
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c706c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xe1a",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u %s changed expected 0x%08x actual 0x%08x\" @0xfffffff02700ee1a"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d08",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x222",
+          "note": "STR \"%s: dart %p (%s:%u): instance %u %s changed expected 0x%08x actual 0x%08x\" @0xfffffff02700f222"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1238,
+        1239
+      ],
+      "b_indices": [
+        1292,
+        1293
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c708c",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d28",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1241,
+        1242
+      ],
+      "b_indices": [
+        1295,
+        1296
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7098",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xa71",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update TTBR[%u] 0x%08x->0x%08x\" @0xfffffff02700ea71"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d34",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xdf4",
+          "note": "STR \"%s: dart %p (%s:%u): DART instance %u: Locked register update TTBR[%u] 0x%08x->0x%08x\" @0xfffffff02700edf4"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1247,
+        1248
+      ],
+      "b_indices": [
+        1301,
+        1302
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c70b0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x389",
+          "note": "STR \"xnu\" @0xfffffff02700f389"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d4c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x7c4",
+          "note": "STR \"xnu\" @0xfffffff02700f7c4"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1250,
+        1251
+      ],
+      "b_indices": [
+        1304,
+        1305
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c70bc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x372",
+          "note": "STR \"t8110dart_tlbi_request\" @0xfffffff02700f372"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d58",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x7ad",
+          "note": "STR \"t8110dart_tlbi_request\" @0xfffffff02700f7ad"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1254,
+        1255
+      ],
+      "b_indices": [
+        1308,
+        1309
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c70cc",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x33d",
+          "note": "DATA __TEXT,__cstring @0xfffffff02700f33d+0xaa8d"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d68",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x778",
+          "note": "DATA __TEXT,__cstring @0xfffffff02700f778+0xaec8"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1260,
+        1261
+      ],
+      "b_indices": [
+        1314,
+        1315
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c70e4",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xdaa",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700edaa"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d80",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x1b2",
+          "note": "STR \"t8110dart_verify_tz_tagger\" @0xfffffff02700f1b2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1264,
+        1265
+      ],
+      "b_indices": [
+        1318,
+        1319
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c70f4",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xf24",
+          "note": "STR \"%s: dart %p (%s:%u): TZ Dead Page is not supported for hw version: %#hx\" @0xfffffff02700ef24"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7d90",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x32c",
+          "note": "STR \"%s: dart %p (%s:%u): TZ Dead Page is not supported for hw version: %#hx\" @0xfffffff02700f32c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1269,
+        1270
+      ],
+      "b_indices": [
+        1323,
+        1324
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7108",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xb08",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700eb08"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7da4",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1273,
+        1274
+      ],
+      "b_indices": [
+        1327,
+        1328
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7118",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xac7",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent clock protection configuration\" @0xfffffff02700eac7"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7db4",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xe4a",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent clock protection configuration\" @0xfffffff02700ee4a"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1276,
+        1277
+      ],
+      "b_indices": [
+        1330,
+        1331
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7124",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xc04",
+          "note": "STR \"dart_ps_wr_dis_map\" @0xfffffff02700ec04"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7dc0",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xfc2",
+          "note": "STR \"dart_ps_wr_dis_map\" @0xfffffff02700efc2"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1278,
+        1279
+      ],
+      "b_indices": [
+        1332,
+        1333
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c712c",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1453",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7dc8",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1478",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1280,
+        1281
+      ],
+      "b_indices": [
+        1334,
+        1335
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7134",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xbcb",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ebcb"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7dd0",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xf89",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ef89"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1282,
+        1283
+      ],
+      "b_indices": [
+        1336,
+        1337
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c713c",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1454",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7dd8",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1479",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1284,
+        1285
+      ],
+      "b_indices": [
+        1338,
+        1339
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7144",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xbcb",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ebcb"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7de0",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xf89",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ef89"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1286,
+        1287
+      ],
+      "b_indices": [
+        1340,
+        1341
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c714c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xda8",
+          "note": "STR \"/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700ada8"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7de8",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xd7",
+          "note": "STR \"/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700b0d7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1290,
+        1291
+      ],
+      "b_indices": [
+        1344,
+        1345
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c715c",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xc17",
+          "note": "STR \"%s: dart %s:%s:%d: Invalid ps wr_dis id\" @0xfffffff02700ec17"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7df8",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xfd5",
+          "note": "STR \"%s: dart %s:%s:%d: Invalid ps wr_dis id\" @0xfffffff02700efd5"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1292,
+        1293
+      ],
+      "b_indices": [
+        1346,
+        1347
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7164",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x1457",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e00",
+          "mnemonic": "mov",
+          "text": "mov w8, #0x147c",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1294,
+        1295
+      ],
+      "b_indices": [
+        1348,
+        1349
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c716c",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xbcb",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ebcb"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e08",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xf89",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ef89"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1296,
+        1297
+      ],
+      "b_indices": [
+        1350,
+        1351
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7174",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xda8",
+          "note": "STR \"/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700ada8"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e10",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xd7",
+          "note": "STR \"/Library/Caches/com.apple.xbs/DA043924-204F-486E-9EC6-E67E4BE3EEE0/TemporaryDirectory.mLH893/Sources/SPTM/sptm/iommu/dart/t8110dart.c\" @0xfffffff02700b0d7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1300,
+        1301
+      ],
+      "b_indices": [
+        1354,
+        1355
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7184",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xc3f",
+          "note": "STR \"%s: dart %s:%s:%d: ps refcount overflow\" @0xfffffff02700ec3f"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e20",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xffd",
+          "note": "STR \"%s: dart %s:%s:%d: ps refcount overflow\" @0xfffffff02700effd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1304,
+        1305
+      ],
+      "b_indices": [
+        1358,
+        1359
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7194",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xbcb",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ebcb"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e30",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xf89",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ef89"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1309,
+        1310
+      ],
+      "b_indices": [
+        1363,
+        1364
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c71a8",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xe68",
+          "note": "STR \"dart_id\" @0xfffffff02700ae68"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e44",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x197",
+          "note": "STR \"dart_id\" @0xfffffff02700b197"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1314,
+        1315
+      ],
+      "b_indices": [
+        1368,
+        1369
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c71bc",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x924",
+          "note": "STR \"t8110dart_validation.h\" @0xfffffff02700d924"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e58",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xca7",
+          "note": "STR \"t8110dart_validation.h\" @0xfffffff02700dca7"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1316,
+        1317
+      ],
+      "b_indices": [
+        1370,
+        1371
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c71c4",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x909",
+          "note": "STR \"validate_t8110dart_dart_id\" @0xfffffff02700d909"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e60",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xc8c",
+          "note": "STR \"validate_t8110dart_dart_id\" @0xfffffff02700dc8c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1319,
+        1320
+      ],
+      "b_indices": [
+        1373,
+        1374
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c71d0",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0x6ae",
+          "note": "DATA __TEXT,__cstring @0xfffffff0270176ae+0x12dfe"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e6c",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xb81",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017b81+0x132d1"
+        }
+      ]
+    },
+    {
+      "tag": "delete",
+      "a_indices": [
+        1321,
+        1332
+      ],
+      "b_indices": [
+        1375,
+        1375
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c71d8",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f47f4 <__start+0x5446c>",
+          "note": "@0xfffffff0270f47f4"
+        },
+        {
+          "addr": "0xfffffff0270c71dc",
+          "mnemonic": "mrs",
+          "text": "mrs x8, TPIDR_EL2",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c71e0",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c5d88 <__start+0x25a00>",
+          "note": "@0xfffffff0270c5d88"
+        },
+        {
+          "addr": "0xfffffff0270c71e4",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c71e8",
+          "mnemonic": "ldrb",
+          "text": "ldrb w9, [x19, #0xbf6]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c71ec",
+          "mnemonic": "adrp",
+          "text": "adrp x10, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c71f0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xcd9",
+          "note": "STR \"sptm_t8110dart_skip_enable_clock_protection_write\" @0xfffffff02700ecd9"
+        },
+        {
+          "addr": "0xfffffff0270c71f4",
+          "mnemonic": "stp",
+          "text": "stp x8, x9, [sp, #0x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c71f8",
+          "mnemonic": "stp",
+          "text": "stp x10, x19, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c71fc",
+          "mnemonic": "adrp",
+          "text": "adrp x0, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c7200",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0xd0b",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent unganged clock protection counter\" @0xfffffff02700ed0b"
+        }
+      ],
+      "b": []
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1337,
+        1338
+      ],
+      "b_indices": [
+        1380,
+        1405
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7218",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xe0e",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700be0e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7e88",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        },
+        {
+          "addr": "0xfffffff0270c7e8c",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c7a38 <__start+0x276b0>",
+          "note": "@0xfffffff0270c7a38"
+        },
+        {
+          "addr": "0xfffffff0270c7e90",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7e94",
+          "mnemonic": "ldrb",
+          "text": "ldrb w9, [x19, #0xbf6]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7e98",
+          "mnemonic": "adrp",
+          "text": "adrp x10, 0xfffffff02700f000",
+          "note": "page @0xfffffff02700f000"
+        },
+        {
+          "addr": "0xfffffff0270c7e9c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe1",
+          "note": "STR \"sptm_t8110dart_skip_enable_clock_protection_write\" @0xfffffff02700f0e1"
+        },
+        {
+          "addr": "0xfffffff0270c7ea0",
+          "mnemonic": "stp",
+          "text": "stp x8, x9, [sp, #0x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ea4",
+          "mnemonic": "stp",
+          "text": "stp x10, x19, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ea8",
+          "mnemonic": "adrp",
+          "text": "adrp x0, 0xfffffff02700f000",
+          "note": "page @0xfffffff02700f000"
+        },
+        {
+          "addr": "0xfffffff0270c7eac",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x97",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent unganged clock protection configuration\" @0xfffffff02700f097"
+        },
+        {
+          "addr": "0xfffffff0270c7eb0",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f596c <__start+0x555e4>",
+          "note": "@0xfffffff0270f596c"
+        },
+        {
+          "addr": "0xfffffff0270c7eb4",
+          "mnemonic": "ldr",
+          "text": "ldr x8, [x19]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7eb8",
+          "mnemonic": "ldrb",
+          "text": "ldrb w9, [x19, #0xbf6]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ebc",
+          "mnemonic": "adrp",
+          "text": "adrp x10, 0xfffffff02700f000",
+          "note": "page @0xfffffff02700f000"
+        },
+        {
+          "addr": "0xfffffff0270c7ec0",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe1",
+          "note": "STR \"sptm_t8110dart_skip_enable_clock_protection_write\" @0xfffffff02700f0e1"
+        },
+        {
+          "addr": "0xfffffff0270c7ec4",
+          "mnemonic": "stp",
+          "text": "stp x8, x9, [sp, #0x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ec8",
+          "mnemonic": "stp",
+          "text": "stp x10, x19, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ecc",
+          "mnemonic": "adrp",
+          "text": "adrp x0, 0xfffffff02700f000",
+          "note": "page @0xfffffff02700f000"
+        },
+        {
+          "addr": "0xfffffff0270c7ed0",
+          "mnemonic": "add",
+          "text": "add x0, x0, #0x113",
+          "note": "STR \"%s: dart %p (%s:%u): Inconsistent unganged clock protection counter\" @0xfffffff02700f113"
+        },
+        {
+          "addr": "0xfffffff0270c7ed4",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f596c <__start+0x555e4>",
+          "note": "@0xfffffff0270f596c"
+        },
+        {
+          "addr": "0xfffffff0270c7ed8",
+          "mnemonic": "mrs",
+          "text": "mrs x8, TPIDR_EL2",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7edc",
+          "mnemonic": "b",
+          "text": "b 0xfffffff0270c78dc <__start+0x27554>",
+          "note": "@0xfffffff0270c78dc"
+        },
+        {
+          "addr": "0xfffffff0270c7ee0",
+          "mnemonic": "and",
+          "text": "and x8, x8, #0xff",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c7ee4",
+          "mnemonic": "adrp",
+          "text": "adrp x9, 0xfffffff02700c000",
+          "note": "page @0xfffffff02700c000"
+        },
+        {
+          "addr": "0xfffffff0270c7ee8",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x136",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700c136"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1342,
+        1343
+      ],
+      "b_indices": [
+        1409,
+        1410
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c722c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xc90",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bc90"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7efc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xfbf",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bfbf"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1344,
+        1345
+      ],
+      "b_indices": [
+        1411,
+        1412
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7234",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xc8e",
+          "note": "STR \"0\" @0xfffffff02700bc8e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f04",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xfbd",
+          "note": "STR \"0\" @0xfffffff02700bfbd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1347,
+        1349
+      ],
+      "b_indices": [
+        1414,
+        1416
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7240",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xc74",
+          "note": "STR \"(&state->sids[sid]->lock)\" @0xfffffff02700bc74"
+        },
+        {
+          "addr": "0xfffffff0270c7244",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x1610",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f10",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xfa3",
+          "note": "STR \"(&state->sids[sid]->lock)\" @0xfffffff02700bfa3"
+        },
+        {
+          "addr": "0xfffffff0270c7f14",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x1653",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1350,
+        1351
+      ],
+      "b_indices": [
+        1417,
+        1418
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c724c",
+          "mnemonic": "add",
+          "text": "add x12, x12, #0xe5c",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700ae5c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f1c",
+          "mnemonic": "add",
+          "text": "add x12, x12, #0x18b",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700b18b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1353,
+        1354
+      ],
+      "b_indices": [
+        1420,
+        1421
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7258",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x9a9",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700e9a9"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f28",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0xd2c",
+          "note": "STR \"t8110dart_powerup_instance\" @0xfffffff02700ed2c"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1355,
+        1356
+      ],
+      "b_indices": [
+        1422,
+        1423
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7260",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0x6d0",
+          "note": "DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f30",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xba3",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1366,
+        1367
+      ],
+      "b_indices": [
+        1433,
+        1434
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c728c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xc90",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bc90"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f5c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xfbf",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bfbf"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1369,
+        1370
+      ],
+      "b_indices": [
+        1436,
+        1437
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7298",
+          "mnemonic": "add",
+          "text": "add x11, x10, #0xc8e",
+          "note": "STR \"0\" @0xfffffff02700bc8e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f68",
+          "mnemonic": "add",
+          "text": "add x11, x10, #0xfbd",
+          "note": "STR \"0\" @0xfffffff02700bfbd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1374,
+        1376
+      ],
+      "b_indices": [
+        1441,
+        1443
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72ac",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xbf2",
+          "note": "STR \"(&ps_wr_dis_lock)\" @0xfffffff02700ebf2"
+        },
+        {
+          "addr": "0xfffffff0270c72b0",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x1451",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f7c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xfb0",
+          "note": "STR \"(&ps_wr_dis_lock)\" @0xfffffff02700efb0"
+        },
+        {
+          "addr": "0xfffffff0270c7f80",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x1476",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1378,
+        1379
+      ],
+      "b_indices": [
+        1445,
+        1446
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72bc",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xe5c",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700ae5c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f8c",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0x18b",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700b18b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1380,
+        1381
+      ],
+      "b_indices": [
+        1447,
+        1448
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72c4",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xbcb",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ebcb"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7f94",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xf89",
+          "note": "STR \"t8110dart_ps_wr_dis_increment_refcount\" @0xfffffff02700ef89"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1383,
+        1384
+      ],
+      "b_indices": [
+        1450,
+        1451
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72d0",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0x6d0",
+          "note": "DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fa0",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xba3",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1389,
+        1390
+      ],
+      "b_indices": [
+        1456,
+        1457
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72e8",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xc90",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bc90"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fb8",
+          "mnemonic": "add",
+          "text": "add x10, x10, #0xfbf",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bfbf"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1391,
+        1392
+      ],
+      "b_indices": [
+        1458,
+        1459
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72f0",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xc8e",
+          "note": "STR \"0\" @0xfffffff02700bc8e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fc0",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xfbd",
+          "note": "STR \"0\" @0xfffffff02700bfbd"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1394,
+        1396
+      ],
+      "b_indices": [
+        1461,
+        1463
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c72fc",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xdff",
+          "note": "STR \"(&state->lock)\" @0xfffffff02700bdff"
+        },
+        {
+          "addr": "0xfffffff0270c7300",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x17d5",
+          "note": ""
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fcc",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x127",
+          "note": "STR \"(&state->lock)\" @0xfffffff02700c127"
+        },
+        {
+          "addr": "0xfffffff0270c7fd0",
+          "mnemonic": "mov",
+          "text": "mov w11, #0x1822",
+          "note": ""
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1397,
+        1398
+      ],
+      "b_indices": [
+        1464,
+        1465
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7308",
+          "mnemonic": "add",
+          "text": "add x12, x12, #0xe5c",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700ae5c"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fd8",
+          "mnemonic": "add",
+          "text": "add x12, x12, #0x18b",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700b18b"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1400,
+        1401
+      ],
+      "b_indices": [
+        1467,
+        1468
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c7314",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xe0e",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700be0e"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fe4",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x136",
+          "note": "STR \"sptm_t8110dart_powerup\" @0xfffffff02700c136"
+        }
+      ]
+    },
+    {
+      "tag": "replace",
+      "a_indices": [
+        1402,
+        1403
+      ],
+      "b_indices": [
+        1469,
+        1470
+      ],
+      "a": [
+        {
+          "addr": "0xfffffff0270c731c",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0x6d0",
+          "note": "DATA __TEXT,__cstring @0xfffffff0270176d0+0x12e20"
+        }
+      ],
+      "b": [
+        {
+          "addr": "0xfffffff0270c7fec",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xba3",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3"
+        }
+      ]
+    },
+    {
+      "tag": "insert",
+      "a_indices": [
+        1408,
+        1408
+      ],
+      "b_indices": [
+        1475,
+        1504
+      ],
+      "a": [],
+      "b": [
+        {
+          "addr": "0xfffffff0270c8004",
+          "mnemonic": "adrp",
+          "text": "adrp x9, 0xfffffff027101000",
+          "note": "page @0xfffffff027101000"
+        },
+        {
+          "addr": "0xfffffff0270c8008",
+          "mnemonic": "ldr",
+          "text": "ldr x9, [x9, #0x380]",
+          "note": "MEM @0xfffffff027101380 = 0x0"
+        },
+        {
+          "addr": "0xfffffff0270c800c",
+          "mnemonic": "ldrb",
+          "text": "ldrb w10, [x19, #0xc16]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8010",
+          "mnemonic": "add",
+          "text": "add x10, x10, x10, lsl #1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8014",
+          "mnemonic": "add",
+          "text": "add x9, x9, x10, lsl #3",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8018",
+          "mnemonic": "add",
+          "text": "add x9, x9, #0x10",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c801c",
+          "mnemonic": "and",
+          "text": "and x8, x8, #0xff",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8020",
+          "mnemonic": "mov",
+          "text": "mov w10, #0x1",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8024",
+          "mnemonic": "movk",
+          "text": "movk w10, #0x600, lsl #16",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8028",
+          "mnemonic": "str",
+          "text": "str x8, [sp, #0x40]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c802c",
+          "mnemonic": "adrp",
+          "text": "adrp x8, 0xfffffff02700b000",
+          "note": "page @0xfffffff02700b000"
+        },
+        {
+          "addr": "0xfffffff0270c8030",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xfbf",
+          "note": "STR \"_mga_lock\" @0xfffffff02700bfbf"
+        },
+        {
+          "addr": "0xfffffff0270c8034",
+          "mnemonic": "adrp",
+          "text": "adrp x11, 0xfffffff02700b000",
+          "note": "page @0xfffffff02700b000"
+        },
+        {
+          "addr": "0xfffffff0270c8038",
+          "mnemonic": "add",
+          "text": "add x11, x11, #0xfbd",
+          "note": "STR \"0\" @0xfffffff02700bfbd"
+        },
+        {
+          "addr": "0xfffffff0270c803c",
+          "mnemonic": "stp",
+          "text": "stp xzr, x8, [sp, #0x30]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8040",
+          "mnemonic": "adrp",
+          "text": "adrp x8, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c8044",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0xeb2",
+          "note": "STR \"(&dart_gapf_ungang_map[state->gapf_ungang_map_index].lock)\" @0xfffffff02700eeb2"
+        },
+        {
+          "addr": "0xfffffff0270c8048",
+          "mnemonic": "mov",
+          "text": "mov w12, #0x14c4",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c804c",
+          "mnemonic": "stp",
+          "text": "stp x12, x8, [sp, #0x10]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8050",
+          "mnemonic": "adrp",
+          "text": "adrp x8, 0xfffffff02700b000",
+          "note": "page @0xfffffff02700b000"
+        },
+        {
+          "addr": "0xfffffff0270c8054",
+          "mnemonic": "add",
+          "text": "add x8, x8, #0x18b",
+          "note": "STR \"t8110dart.c\" @0xfffffff02700b18b"
+        },
+        {
+          "addr": "0xfffffff0270c8058",
+          "mnemonic": "adrp",
+          "text": "adrp x12, 0xfffffff02700e000",
+          "note": "page @0xfffffff02700e000"
+        },
+        {
+          "addr": "0xfffffff0270c805c",
+          "mnemonic": "add",
+          "text": "add x12, x12, #0xe8b",
+          "note": "STR \"sptm_t8110dart_enable_clock_protection\" @0xfffffff02700ee8b"
+        },
+        {
+          "addr": "0xfffffff0270c8060",
+          "mnemonic": "stp",
+          "text": "stp x12, x8, [sp]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8064",
+          "mnemonic": "adrp",
+          "text": "adrp x2, 0xfffffff027017000",
+          "note": "page @0xfffffff027017000"
+        },
+        {
+          "addr": "0xfffffff0270c8068",
+          "mnemonic": "add",
+          "text": "add x2, x2, #0xba3",
+          "note": "DATA __TEXT,__cstring @0xfffffff027017ba3+0x132f3"
+        },
+        {
+          "addr": "0xfffffff0270c806c",
+          "mnemonic": "add",
+          "text": "add w0, w10, #0x27",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8070",
+          "mnemonic": "stp",
+          "text": "stp x9, x11, [sp, #0x20]",
+          "note": ""
+        },
+        {
+          "addr": "0xfffffff0270c8074",
+          "mnemonic": "bl",
+          "text": "bl 0xfffffff0270f59ac <__start+0x55624>",
+          "note": "@0xfffffff0270f59ac"
+        }
+      ]
+    }
+  ]
+}

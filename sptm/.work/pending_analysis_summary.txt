@@ -1,0 +1,533 @@
+SPTM T8110 DART GAPF - pending static analysis summary
+======================================================
+
+Scope and labels
+----------------
+Target: iPhone 15 Pro Max (iPhone16,2), D84AP, A17 Pro, iOS 27.0.1 (24A446),
+SPTM 820.0.22. Comparison: D84AP iOS 27.2.1 (24B119). All addresses are
+link-time static VAs from the supplied D84AP firmware unless explicitly marked
+runtime. No live device was contacted. There is no live kread64/kwrite64/kcall,
+no KASLR slide, no runtime state/heap pointer, and no validated runtime value
+in this work.
+
+Sections below separate:
+- [STATIC] facts re-derived from supplied images/extracts;
+- [MODEL] facts demonstrated only by the host GAPF model;
+- [HYPOTHESIS] unproven interpretations or candidate bypass steps;
+- FILL: runtime unknowns and their required derivation procedures.
+
+Sources in this directory: mapinit_full_2701_annot.txt,
+annot_2701_init_globals.txt, annot_2701_inst_globals.txt,
+bootstrap_instance_2701_annot.txt, pending_controller_like_2701.txt,
+pending_state_init_2701.txt, pending_class_init_2701.txt,
+pending_class_init_b_2701.txt, poller_2701_annot.txt, q_2478_2701.txt,
+q_3340_2701.txt, q_8d8c_2701.txt, q_bbac_2701.txt, powerup_2701.txt,
+powerdown_2701.txt, loop_analysis.txt, resolver_2701.txt, resolver_2721.txt,
+stage_writer_semantics.txt, stage_writers_report.txt, stage_refs_detail.txt,
+verify_helpers_2701_full.txt, and the raw LLVM disassembly extracts.
+
+1. Core GAPF finding [STATIC]
+-----------------------------
+27.0.1 enable 0xfffffff0270c5d34..0xfffffff0270c7334 (1408 insns) and disable
+0xfffffff0270c7620..0xfffffff0270c80c4 (681 insns):
+- per-state lock byte at state+0xbf7;
+- global gate byte read at 0xfffffff027101369 (file zero in __DATA,__bss);
+- state config gate bit at state+0xc10 bit0;
+- map index byte at state+0xc16;
+- shared global map pointer slot at 0xfffffff027101380 (file zero);
+- map stride 0x10; entry max u16 at entry+0xc; active u16 at entry+0xe;
+- no per-entry lock byte;
+- enable: read active, add 1, store active before checking max; if max < new
+  branch to noreturn panic;
+- disable: read active, subtract 1 without zero check, store wrapped u16
+  (0 -> 0xffff).
+
+27.2.1 corresponding ranges 0xfffffff0270c68f8..0xfffffff0270c8078 (1504
+insns) and 0xfffffff0270c8364..0xfffffff0270c8fc4 (792 insns):
+- retains per-state lock state+0xbf7 and state gate state+0xc10 bit0;
+- map stride 0x18 and adds per-entry lock byte at entry+0x10 via
+  casab/caslb;
+- enable checks old >= limit before storing; disable checks active == 0 and
+  branches to a noreturn counter-zero path instead of wrapping;
+- pre-entry-lock gate clear is a benign skip; a clear gate observed in the
+  post-entry-lock recheck is treated as a fatal configuration inconsistency;
+- violation call site 0xfffffff0270c8000 targets 0xfffffff0270f59ac; class 6
+  index 40 resolves in static table/string evidence to
+  VIOLATION_T8110_DART_UNGANG_GAPF_RACE.
+
+Both images read global gate byte 0xfffffff027101369 before state+0xc10. The
+byte is zero in the file image only; runtime value is FILL:.
+
+Cross-state contention feasibility [STATIC]: map-init can assign multiple
+states to an existing matching map entry. Matching/test fields observed:
+entry+0 == x23, entry+8 == w11; on match it increments entry max at entry+0xc
+and stores a slot index into state+0xc16. Predicate/key values are runtime
+FILL:, and actual shared-entry runtime contention remains unproven.
+
+2. State lifecycle and queue/controller architecture [STATIC]
+-------------------------------------------------------------
+State lifecycle byte state+0xbf8:
+- init requires 0; successful init writes 1;
+- POWERUP success writes 3;
+- POWERDOWN success writes 2;
+- controller treats state+0xbf8 == 2 as a fast path (returns 1 without normal
+  queue processing).
+
+State init inline block at 0xfffffff0270c5190 (within giant init 0xfffffff0270c46c8..0xfffffff0270c59ec):
+- writes state+0xbf8=1;
+- zeroes c6a, c68 (u16), bfa (byte), bf9 (byte);
+- zeroes 0x50 bytes at state+0xc18 (two 0x28-byte queue slots at c18/c40);
+- checks CPU-private token S3_6_C15_C8_0 nonzero (else fatal) and reads
+  [S3_6_C15_C11_1 + 0x14b8], models token (1 | (byte << 1));
+- compares/acquires state+0xbf7 lock token.
+
+Giant init/verify at 0xfffffff0270c46c8..0xfffffff0270c59ec (1225 insns):
+- requires bf8 == 0, validates all instances at stride 0x78 while
+  state+0xbbc != 0, then initializes queue state as above;
+- performs CPU-token check against bf7;
+- helper ranges 0xfffffff0270c59ec..0x5b04, 0x5b04..0x5c20, 0x5c20..0x5d34
+  (H1/H2/H3), each shifted +0xbc4 in 27.2.1; H4 0xfffffff0270c37f4..0x397c
+  also shifted +0xbc4.
+
+Queue/controller function 0xfffffff0270c2640 (211 insns, 0 reachable loops in
+CFG analysis):
+- reads bf8; if == 2 returns 1 immediately;
+- spin-test-and-set bfa using swpalb; if already set returns 0;
+- chooses selected slot: if c6a nonzero uses c6c index; else starts at 0;
+- polls instances (loop over instance count state+0xbbc calling poller
+  0xfffffff0270c298c with w3=1) until one returns nonzero or all checked;
+- activates selected bit in c6a via ldclralh, clears selected bit in c68,
+  handles fairness toggle bf9, and for selected slot at state+0xc18:
+  * slot word +0x20 bits 8..10 select dispatch type 0,1,2,4; other type ->
+    fatal 0xfffffff0270c2964;
+  * type 0 and 4 write slot word +0x20 to instance+0x80 for every instance;
+  * when bit14 is set, type 1 writes (slot+8)<<2 to instance+0x98 and
+    (slot+0x10)<<2 to instance+0xa0; it writes slot word to instance+0x80;
+  * type 2 validates target index (slot+0x1c) < state+0xbbc and writes
+    slot+0x18 to target instance+0x84 and slot+0x20 to target +0x80;
+  * slot dispatch only runs when bf8 == 3; if slot word bit15 set, bits 9..10
+    clear, and state+0xc06 bit0 set, zeroes instance+0x600 for all instances;
+- clears bfa afterward and sets c6c selected index.
+Callers loop while controller returns w0 == 0.
+
+Submit-path slots [STATIC]:
+- slot0 at state+0xc18, bit0 (via c68 atomic bit set);
+- slot1 at state+0xc40, bit1;
+- controller called as 0xfffffff0270c2640(state, 0|1).
+Queue fields: c68 pending bitmask u16, c6a in-service/ack bitmask u16, c6c
+selected/current index, bf9 fairness toggle, bfa spin bit, c06 flag byte.
+
+Poller 0xfffffff0270c298c (157 insns, 1 loop):
+- validates state nonnull and poller type w2 < 3;
+- per-type table at 0xfffffff02701e638 stride 0x20; type byte +0x18;
+- computes instance pointer state+8 + instance*0x78;
+- timeout count 0x270f = 9999 polls;
+- per-type checks: poller type 0 and 2 check instance+0x80 bit31; poller type
+  1 checks instance+0x604 bit0; invalid instance/type paths fatal via
+  0xfffffff0270f47b4;
+- busy-waits use dsb sy, CNTVCTSS_EL0, CNTFRQ_EL0, wfe, repeated dsb sy and
+  time compare; timeout fatal through 0xfffffff0270f47b4.
+
+3. TLB/queue helper static facts [STATIC]
+-----------------------------------------
+- t8110dart_tlb_flush_unlock 0xfffffff0270c2478:
+  * validates (state+0xbf4 & 0xfffe) == 0x100 else fatal string
+    "Flush Unlock not supported";
+  * acquires state+0xbf7;
+  * fast-paths when bf8 == 2;
+  * otherwise copies/submits slot0 at state+0xc18 with bit0 set, calls
+    controller 0xfffffff0270c2640(state, 0) in loop until w0 != 0;
+  * releases state+0xbf7.
+- sptm_t8110dart_query_tlb 0xfffffff0270c3340:
+  * validates DART id < 0x100 via table 0xfffffff027090910 sentinel 0xffff;
+  * instance index < state+0xbbc;
+  * acquires state lock, reads instance regs +0x88/+0x8c or +0x90/+0x94
+    depending on gate/version path;
+  * writes S3_6_C15_C11_1+0x1630;
+  * sets slot bit0 in c68 (pending), calls controller until w0 != 0.
+- sptm_t8110dart_sk_tlbi_request 0xfffffff0270cbbac:
+  * checks bf4 >= 0x202, sets slot word bit15;
+  * uses state+0xc0a bit0 callback selection;
+  * schedules slot1 at state+0xc40/bit1 and calls controller until w0 != 0.
+- t8110dart_invalidate_tlb_by_dva 0xfffffff0270c8d8c: checks state nonnull and
+  state+0xc04 bit0; builds slot word; checks bf4 >= 0x202 to set bit15;
+  acquires state lock; calls controller loop; releases.
+- 27.2.1 analog regions: controller 0xfffffff0270c3204..0x3550, poller
+  0xfffffff0270c3550..0x37c8, POWERUP 0xfffffff0270c68f8..0x8078, POWERDOWN
+  0xfffffff0270c8364..0x8fc4, giant verify 0xfffffff0270c528c..0x65b0.
+
+4. Map-init globals and SecureDT paths [STATIC]
+-----------------------------------------------
+Map-init uses runtime SecureDT through global pointer slot
+0xfffffff027090600 and first resolves /chosen. The supplied D84AP
+DeviceTrees contain /chosen/debug-enabled but lack:
+- dart-clock-protection
+- dart-ps-wr-dis-entries
+- dart-clock-gapf-ungang-count
+- dart-gapf-sr-region
+- dart-clock-gapf-ungang-entries
+- clock-protection-slice-index
+
+Observed map-init global writes (27.0.1; 27.2.1 map-init region shifted by
++0xe5c):
+- 0xfffffff027101368: written from /chosen/debug-enabled bit0 at
+  0xfffffff0270ccb10.
+- 0xfffffff027101369: written at 0xfffffff0270ccb4c (27.2.1
+  0xfffffff0270cd9a8) when dart-clock-protection lookup succeeds. File byte
+  zero; runtime value FILL:.
+- 0xfffffff02710136c: receives count/6 (w9) at 0xfffffff0270ccba4 after
+  dart-ps-wr-dis-entries validation: count > 5, count < 0x4002, divisible by 6
+  (umull 0xaaaaaaab >>34 yields /6).
+- arena globals 0xfffffff027101358 (base) and 0xfffffff027101360 (cursor):
+  allocations from arena; allocation request path also calls
+  0xfffffff0270e036c/0xfffffff0270a74e8; copy buffer pointer stored at
+  0xfffffff027101370; global byte 0xfffffff027101378 zeroed.
+- 0xfffffff027101379: written 1 at 0xfffffff0270ccc18 (27.2.1
+  0xfffffff0270cda74) after dart-ps-wr-dis-entries processing/copy completes.
+  File byte zero; runtime value FILL:.
+- 0xfffffff02710137c: receives u32 from dart-clock-gapf-ungang-count.
+- dart-gapf-sr-region requires length 8 and calls
+  0xfffffff0270e0544.
+- dart-clock-gapf-ungang-entries requires length count*0x10 with count <
+  0x401; allocates from same arena; stores map pointer at global slot
+  0xfffffff027101380.
+- 0xfffffff027090910 is the 512-byte sentinel/instance-id table read through
+  global base; entries initialized to 0xffff sentinels in map-init.
+- Later map-init scans arm-io compatible "dart,t8110" and invokes
+  bootstrap-instance 0xfffffff0270cd018.
+File-zero 0xfffffff027101369/0x101379/0x101380 and other globals must never
+be treated as runtime zeros or null pointers. FILL:
+
+5. Bootstrap-instance 0xfffffff0270cd018 [STATIC]
+-------------------------------------------------
+Function has exactly one normal return: retab at 0xfffffff0270cf314. All other
+exits are fatal/noreturn loggers, including canary mismatch path
+0xfffffff0270cf2e0 -> 0xfffffff0270a77e4 -> noreturn log
+0xfffffff0270d0480..0xfffffff0270d04a4. Helper 0xfffffff0270d04a8 is a
+separate normal-call helper on the vm-reserve path (called at
+0xfffffff0270d0038; execution continues at 0xfffffff0270d003c), not a
+tail-call exit.
+
+Input/validation:
+- requires nonzero context x1; parses dart-options size 4; requires DART id
+  < 0x100; requires sentinel table 0xfffffff027090910[id] == 0xffff;
+- parses "instance" string, calls 0xfffffff0270e03c0, stores u16 id into
+  table; allocates 0xc80 bytes from arena 0xfffffff027101358/0x101360; base
+  offset state = arena base + prior cursor; stores name/id/context fields;
+- computes state+0xc0f from helper 0xfffffff0270a7760 with length 8;
+- parses property helper 0xfffffff0270b17d4 returns 1 on found, size in
+  [x29-0xf4], payload in [x29-0xf0];
+- SID properties via helper 0xfffffff0270d054c into state fields 0xa78, 0xa98,
+  0xab8, 0xad8; ignore-sid-count-mismatch -> state+0xc11;
+  max-sids-in-mismatch -> state+0xbf0; remap, exclave-sids-only, sid,
+  exclave-sid validated through 0xfffffff0270d0678;
+- bb0 is sid-count max 0x100 default 0x10; final SID mask loop
+  0xfffffff0270cf260..0xfffffff0270cf2dc ORs 1<<i into
+  state+8 + instance*0x78 + 0x2c + (i>>5)*4;
+- dart-tunables-instance-%u parsed via 0xfffffff0270b17d4 and 0xfffffff0270d0678;
+  dual-vc-llt-workaround-%d requires size 8, writes state+0xb88/0xb8c;
+- dapf-instance-%d and allow-dram-apf-slices-%d: per-instance slice count at
+  state+8 + instance*0x78 + 8; slice descriptors at +0x10 stride 0x40;
+  allow-dram-apf-slices marks byte +0x38; fatal range/limit/DRAM-combination
+  strings at 0xfffffff0270d032f, 0xfffffff0270d0390, 0xfffffff0270d04f6,
+  0xfffffff0270d0d1, 0xfffffff0270d01e, 0xfffffff0270d429;
+- piogw-ps-protection: size nonzero, multiple of 0xc, <=0x3b (up to 4
+  records); record count at state+0xbcc; parsed u32 fields occupy
+  state+0xb58..0xb84 in 12-byte groups (b58/b5c/b60, b64/b68/b6c, b70/b74/b78,
+  b7c/b80/b84);
+- clock-protection-slice-index: requires state+0xbbc * count * 4 bytes; scans
+  global table 0xfffffff027101380 entries stride 0x10 (qword key +0, u32
+  slice +8, u16 count +0xc); matches (address, slice), increments count,
+  stores entry index in state+0xc16; writes 2 to state+0xc70 sr region at
+  slice index under dmb ish;
+- clock-protection-wr-dis-id requires state+0xbbc*2 bytes;
+  clock-protection-dart-state requires state+0xbbc bytes; fills per-instance
+  bytes +0x28/+0x29/+0x2a; optional entries mapped through 0xfffffff0270e2544
+  and 0xfffffff0270e0544(w1=1,w2=0) into [instance+0x228+i*8];
+- dart-ungang-shared-ps sets state+0xc10=1;
+- PS write-disable/GAPF consistency checks:
+  * 0xfffffff027101379 == 1 and GAPF count nonzero -> fatal
+    "PS write disable: %s GAPF configuration" at
+    0xfffffff0270ceae8..0xfffffff0270ceb2c;
+  * 0xfffffff027101379 != 1 and 0xfffffff027101369 clear with count nonzero
+    -> "Inconsistent" fatal at 0xfffffff0270d0318;
+  * 0xfffffff027101369 set with count zero -> "Missing" fatal at
+    0xfffffff0270d03a8;
+- vm-reserve with allow-vm-reserve-mapping (state+0xc13) calls
+  0xfffffff0270d04a8, copies [x29-0xf0] qwords to state+0xba0/0xba8, requires
+  start < end else fatal 0xfffffff0270d0058; without c13 zeroes ba8/ba0 at
+  0xfffffff0270cd208/20c; retention/no-sleep mutually exclusive fatal at
+  0xfffffff0270d007c;
+- other gates/fields:
+  * 0x101368 gates enable-perf-counters;
+  * ioa-parent size 0x10 -> b30;
+  * vm-size/vm-base range checks and b94/b90 stores;
+  * vm-alignment power-of-two normalization;
+  * ignore-secondary / allow-apf-sid-remap / relaxed-rw-protections ->
+    c0c/c0a/c15;
+  * tz 0x38-byte block -> af8;
+  * inclusive-tz-range -> c0d;
+  * sid-count default 0x10 or present <0x101 -> bb0;
+  * dart-options bits: bfe bit4; c01 bits6/7; c08 allow-pte-remap; c09
+    pte-remap-carveout-only; c03/c04 flush-by-dva; c12 txm-secure-channel;
+    c14 avoid-tlbi-in-map; c02 allow-mixed-bypass; c05 noncompliant-dead-mappings;
+    c07 clamp-tlimits;
+  * bf6 dart-id; bfb retention; bfc no-sleep; bfd enable-perf-counters;
+    bff real-time.
+
+6. Big bootstrap init and class-init callback [STATIC]
+------------------------------------------------------
+Big bootstrap init range 0xfffffff0270d9968..0xfffffff0270dcca0 (27.2.1
+0xfffffff0270da804..0xfffffff0270ddb3c, shift +0xe9c):
+- checks bootstrap-stage global 0xfffffff0271061c0 bits 9 and 11 with fatal
+  paths if already set;
+- validates argument x1 page alignment ((x1 & 0x3fff)==0) and x1>>46==0;
+- initializes 8-slot table at 0xfffffff027091110 via 0xfffffff0270e0018;
+- performs ldsetl bits on 0xfffffff0271061c0 (including bit20 0x100000 at
+  0xfffffff0270dbc68 and bit7 0x80 at 0xfffffff0270dbcac in observed path);
+- invokes class-init callback 0xfffffff0270e236c only from call sites
+  0xfffffff0270dbc84, 0x...8c, 0x...94, 0x...9c, 0x...a4 with zero-based
+  descriptor indexes 1, 2, 3, 5, 7 (classes 2, 3, 4, 6, 8); 27.2.1 call sites
+  0xfffffff0270dcb20/28/30/38/40.
+
+Class-init callback 0xfffffff0270e236c (27.2.1 0xfffffff0270e3230, +0xec4):
+- checks bootstrap-stage word 0xfffffff0271061c0 bit7; fatal if set;
+- derives descriptor 0xfffffff0270913a0 + index*0x20;
+- loads callback pointer at [[desc+8]+8], invokes blraa with modifier 0xa51f;
+- stores return byte at [desc+0] flag; if no callback stores 1;
+- if flag bit0 clear, logs enforce_iommu_id_valid path;
+- if set, treats [desc+8] as metadata pointer: +0x50 u16, +0x58 u64, +0x10
+  callback, +0x40 dispatch table, +0x48, +0x38, uses helper
+  0xfffffff0270e3748; CPU-private S3_6_C15_C8_0/C11_1 token bytes
+  (TPIDR_EL2 fallback if C8_0 zero) writes [C11_1+0xb08] and
+  [C11_1+0xa];
+- fatal log strings include:
+  iommu_init_driver,
+  IOMMU "%s" does not provide an XNU-facing dispatch table,
+  IOMMU "%s" bootstrap failure,
+  Unexpected bootstrap stages...
+- descriptor file words [desc+8] contain encoded values such as
+  0x8000000001b208 (high32 flags + low32 offset). Resolver 0xfffffff0270f46b0
+  tests [desc+0] bit0, loads [desc+8], adds 0x60, and indexes low24 violation
+  index. Exact runtime relocation/fixup of [desc+8] into a canonical pointer
+  is unresolved FILL:.
+
+Violation resolver 0xfffffff0270f46b0 (27.2.1 0xfffffff0270f5868):
+- reads bootstrap-stage word 0xfffffff0271061c0; bit18 selects early-boot
+  violation log before logging through noreturn 0xfffffff0270f47b4;
+- class top byte 0 -> table 0xfffffff02701e8b8;
+- top byte 0xff -> table 0xfffffff02701ec40;
+- else topbyte-1 <= 8 -> descriptor table 0xfffffff0270913a0 +
+  (topbyte-1)*0x20; requires flag bit0 else logs
+  "IOMMU with id %d not supported";
+- otherwise resolves string pointer table[index] and logs via noreturn
+  0xfffffff0270f47b4.
+- All descriptor flag bytes are zero in both supplied file images; runtime
+  initialization is unresolved FILL:.
+
+7. Noreturn helpers and stage-writer verification [STATIC]
+---------------------------------------------------------
+Known noreturn call targets:
+- 27.0.1: 0xfffffff0270f448c, 0xfffffff0270f46b0, 0xfffffff0270f47b4,
+  0xfffffff0270f47d4, 0xfffffff0270f47e4, 0xfffffff0270f47f4;
+- 27.2.1: 0xfffffff0270f5644, 0xfffffff0270f5868, 0xfffffff0270f596c,
+  0xfffffff0270f598c, 0xfffffff0270f599c, 0xfffffff0270f59ac.
+0xfffffff0270f448c observed paths end in infinite wfe; b . at
+0xfffffff0270f4688 or brk #1 after 0xfffffff0270f46ac; paths after calls to
+fatal helpers are treated as unreachable unless a return mechanism is proven.
+
+Stage-writer scan verified 24 ldsetl writers to 0xfffffff0271061c0 per build:
+- bits cover bootstrap-stage announcements/checks, including bit0 (root/table
+  setup), bit1->bit2 progression, bit3, bit4, bit5/6, bit7, bit8, bit9, bit12,
+  bit13, bit14, bit15, bit16, bit17, bit18, bit23, bit24 and dynamic leaf
+  writers 0xfffffff0270d38f8/0xfffffff0270d4794 called with mask 0x1000 from
+  0xfffffff0270b585c/5860 and 0xfffffff0270b62ec/62f0 (27.2.1 analogs).
+- Bit meanings are partial; full runtime state of 0xfffffff0271061c0 is FILL:.
+
+8. Host model coverage and limits [MODEL]
+-----------------------------------------
+Existing host model (346 checks normal + 346 sanitizer) models only:
+- GAPF enable/disable instruction ordering for 27.0.1 and 27.2.1;
+- state lock/entry lock token behavior using synthetic CPU-private values;
+- state gate pre/post checks, limit, zero-counter, panic/violation statuses;
+- deterministic cooperative hook scheduler at six boundaries;
+- simulated byte-array backend and FILL validation.
+
+It does NOT model:
+- bootstrap stage bits/0xfffffff0271061c0;
+- map-init, SecureDT properties, runtime global initialization, arena;
+- bootstrap-instance property parsing, DAPF/SID/PIOGW/clock-protection setup;
+- queue/controller/poller or TLB helpers;
+- big bootstrap init or class-init callback;
+- violation descriptor runtime flags or resolver dispatch;
+- global gate bytes 0xfffffff027101369/0xfffffff027101379 (the host GAPF
+  model does not model them; the device exploit driver only cross-checks them
+  as strict FILL expectations);
+- real concurrency, hardware CAS/ordering, exceptions, or live device.
+
+Device skeleton (2,781 checks total across 13 sections: 8 original + 5
+exploit sections) contains a fail-closed FILL layer, read-only probe plan, and
+a 27.0.1-only controlled exploit orchestrator with synthetic/fake backend and
+fake trigger; no live adapter or live SPTM trigger.
+
+Exploit driver implementation [host-tested only]:
+- sptm/device/include/sptm_exploit.h + sptm/device/src/sptm_exploit.c implement
+  a 15-read target/peer/shared-entry snapshot and preflight: map pointer,
+  target/peer state+0xc16 indexes, target/peer lifecycle/lock/gate bytes,
+  global gate/completion bytes, and shared entry key/match/max/active. It
+  requires exact 27.0.1 profile, distinct state VAs, equal computed shared
+  entry, max!=0, index<max, active<=max, both gates bit0 set, lifecycle 3,
+  lock 0, global gate bit0 set, and completion != 1.
+- SPTM_FILL_MASK_EXPLOIT adds six strict expected-value FILL fields:
+  PEER_STATE_VA, PEER_MAP_INDEX, GLOBAL_GATE_BYTE, GLOBAL_COMPLETION_BYTE,
+  TARGET_STATE_GATE, PEER_STATE_GATE. All are validated before reads and
+  cross-checked against runtime reads; file zeros are never defaults.
+- Explicit trigger boundary contract version 1: validate must report nonempty
+  mechanism name, supports_single, max_calls>=1, and for races
+  supports_concurrent_pair/supports_distinct_cpus/max_calls>=2; invoke reports
+  started/completed masks, CPU IDs, overlap, fatal/noreturn. The driver uses
+  only abstract kread64-backed reads and never calls kwrite64/kcall or
+  sptm_write8/16/32/kwrite_bytes; all state transitions come from the trigger.
+- sptm_exploit_run bounds attempts 1..8, checks enable headroom active+2<=max
+  or disable active>=2, runs sequential baseline or concurrent pair, verifies
+  post-run invariants, and classifies delta +2/-2:
+  BASELINE_MATCHED/MISMATCH, RACE_ANOMALY, RACE_NO_ANOMALY, RACE_NO_OVERLAP,
+  FATAL_OBSERVED, TRIGGER_INCOMPLETE, ABORTED. Fatal/incomplete reports return
+  SPTM_FAULT without post-fatal reads; no overlap is never an anomaly.
+- Host tests cover exploit FILL validation (523), preflight (556), trigger
+  contract (245), baseline/race (348), trigger errors/drift (286); all assert
+  zero kwrite64/kcall calls and use synthetic fixtures plus a fake trigger.
+  Counter anomaly under the fake trigger is orchestration evidence only, not a
+  live anomaly, protection bypass, or jailbreak. No live trigger exists and
+  raw kernel kcall into internal SPTM VAs is not assumed.
+- Recent cleanup fixed a test-order interaction: an added baseline
+  incomplete-mask case left config.experiment=BASELINE before the
+  same-CPU-overlap case, so the fake trigger reported non-concurrent overlap
+  and the driver accepted it (3 failing checks at test_sptm_device.c:3168,
+  3171, 3172). The test now resets config to CONCURRENT_RACE before that
+  case; all 2,781 checks pass. This supersedes stale 2,715/238/247 doc counts.
+
+9. Runtime unknowns FILL: and required derivation procedures
+-------------------------------------------------------------
+Every value below is unknown at runtime and must be marked FILL: until
+derived with a separately validated live mechanism. No live primitive or
+KASLR disclosure exists now.
+
+- FILL: SPTM KASLR slide -> derive only from a future validated live SPTM base
+  disclosure; require 4 KiB alignment; compute runtime address as
+  static_va + slide for all static VAs; verify canonical high-half VA.
+- FILL: runtime state VA for target T8110 DART instance -> derive from a
+  validated live AppleT8110DART instance->state pointer or equivalent traced
+  kernel object graph; require 8-byte alignment and readable room through
+  state+0xc17.
+- FILL: runtime map pointer at 0xfffffff027101380 + slide -> read 8 bytes
+  with validated kread64; require nonzero canonical 8-byte-aligned heap VA;
+  cross-check slice key/entry contents.
+- FILL: state+0xc16 map index -> read byte at runtime state VA+0xc16 with
+  validated kread64/kread8; require index < runtime instance count/entry
+  bounds; cross-check against map table entry key.
+- FILL: state+0xc10 config gate byte -> read byte at runtime state VA+0xc10;
+  require bit0 interpretation (0/1) and observe before/after operations.
+- FILL: global gate byte at 0xfffffff027101369 + slide -> derive from runtime
+  map-init execution/SecureDT resolution (presence and parse result of
+  dart-clock-protection); read runtime global and validate against observed
+  map-init trace; never use file zero.
+- FILL: global 0xfffffff027101368 + slide (debug-enabled) -> derive from
+  runtime /chosen/debug-enabled lookup result and read runtime global.
+- FILL: global 0xfffffff027101379 + slide (ps wr-dis completion) -> derive
+  from runtime dart-ps-wr-dis-entries presence/validation and read global;
+  validate consistency with 0x101369 and GAPF count checks.
+- FILL: global 0xfffffff02710136c + slide (ps wr-dis count/6) -> read u32
+  after runtime map-init; validate equals runtime count/6 and bounds.
+- FILL: global 0xfffffff02710137c + slide (GAPF ungang count) -> read u32
+  after map-init; validate count < 0x401 and matches table allocation.
+- FILL: global 0xfffffff027101370 (arena copy pointer), 0x101358/0x101360
+  (arena base/cursor), 0x101378 byte, 0xfffffff027090600 SecureDT pointer,
+  0xfffffff027090910 sentinel table contents, 0xfffffff027091110 8-slot
+  table -> read only after resolving runtime globals with validated kread64;
+  validate canonical/alignment and range consistency with map-init paths.
+- FILL: runtime map entry fields for selected index: key qword at entry+0,
+  matching field entry+8, max u16 entry+0xc, active u16 entry+0xe, active
+  bytes; 27.2.1 entry lock byte entry+0x10. Derive via validated reads from
+  runtime map pointer + index*stride; validate max/active invariants.
+- FILL: state+0xbf7 lock byte/token, state+0xbf8 lifecycle byte, state+0xbf9
+  fairness, state+0xbfa spin, state+0xbf4 mode/version word, state+0xbf6
+  log tag, state+0xc06 flag, state+0xc0a..c15 feature/gate bytes,
+  state+0xc18/c40 queue slot contents, state+0xc68/c6a/c6c queue fields,
+  state+0xbbc instance count, state+0xbb0 sid count, state+0xbf0 max SID
+  mismatch, state+0xaf8/0xae8..0xaf0, state+0x238/0x228/0x28/0x29/0x2a,
+  state+0xb58..0xb84 PIOGW records, state+0xbcc PIOGW count, state+0xc70
+  slice region, state+0xc0f check byte, state+0xba0/0xba8 vm-reserve fields
+  -> derive by validated runtime reads after state map/secureDT bootstrap;
+  validate against static property/gate layouts and observed bootstrap path.
+- FILL: CPU-private S3_6_C15_C8_0 nonce and byte [S3_6_C15_C11_1+0x14b8]
+  (or TPIDR_EL2 fallback) -> derive only via a future validated in-SPTM/EL2
+  context observation or adapter; require C8_0 nonzero and byte 0..255; token
+  = (1 | (byte << 1)) & 0xff.
+- FILL: runtime descriptor flag bytes [descriptor+0] and relocated metadata
+  pointer [descriptor+8] (currently file-encoded 0x8000000001b208-style
+  words) -> derive by reading runtime descriptor table at
+  0xfffffff0270913a0 + slide after class-init; validate canonical pointer,
+  callback pointer/callable validity, flag bit0, and observed dispatch; do
+  not assume file encodings are runtime pointers.
+- FILL: class-init callback return bytes and bootstrap-stage word
+  0xfffffff0271061c0 runtime bits -> derive from runtime execution trace and
+  validated reads; validate bit7/9/11/18/20 transitions and no fatal path.
+- FILL: SmartIO/kernel DART binding and runtime SecureDT properties
+  (whether dart-clock-protection, dart-ps-wr-dis-entries, dart-clock-gapf-
+  ungang-count, dart-gapf-sr-region, dart-clock-gapf-ungang-entries,
+  clock-protection-slice-index exist at runtime, and whether SmartIO driver
+  registration reaches SPTM) -> derive from live runtime SecureDT/trace only;
+  supplied DeviceTrees omit those keys, which is not proof of runtime absence.
+
+10. Unvalidated hypotheses / open questions [HYPOTHESIS]
+--------------------------------------------------------
+H1: Two distinct runtime state objects can resolve to the same shared map
+entry and execute 27.0.1 enable/disable concurrently on different CPUs,
+despite per-state lock state+0xbf7.
+H2: A future validated 0x1Break adapter could reach/trigger the relevant SPTM
+state paths and observe or manipulate the counter anomaly (no live primitive
+or KASLR leak currently exists).
+H3: The counter anomaly (lost update, underflow, or limit-before-store
+behavior) can cause a real T8110 DART protection state change or grant/deny
+difference (bypass), rather than only a counter inconsistency/panic/log.
+H4: Runtime bootstrap globals/gates enable rather than skip the relevant map
+and state paths; class-init and violation dispatch flags are initialized to
+usable values; SmartIO/kernel path reaches SPTM.
+H5 (secondary only): A18 Pro/iPhone17,2 behavior may differ; no such binaries
+are available locally and no extrapolation is validated. Do not use as proof
+for D84AP.
+
+Falsifiable bypass criterion TBP-1 (theoretical):
+On D84AP 27.0.1, a race-induced GAPF counter anomaly on one shared map entry
+must (a) be reproducibly reachable from a non-SPTM actor under live conditions,
+(b) be causally attributable to the per-state vs shared-entry locking defect
+with controlled two-state interleaving, and (c) change an actual T8110 DART
+memory-protection outcome versus a deterministic baseline. Falsifiers include:
+runtime gates skip all paths, no shared entries are reachable, no two-state
+concurrency is attainable, anomaly is only panic/log/self-consistent
+accounting, protection outcome is unchanged, or observed effect reproduces
+without the race/defect. Until all pass on live device, no exploit or bypass is
+claimed.
+
+11. Evidence/reference map
+--------------------------
+- Deterministic evidence bundle remains 10 verified inputs / 9 generated
+  files + manifest (14,995 independent verifier checks).
+- Host tests: 346 checks normal and sanitizer (16 sections); device skeleton:
+  2,781 checks across 13 sections (8 original + 5 exploit sections). The
+  deterministic evidence bundle (10 inputs / 9 generated files + manifest,
+  14,995 verifier checks) is unchanged by the host-tested exploit layer; only
+  sptm/device and sptm/docs changed.
+- Relevant anchors: 27.0.1 enable 0xfffffff0270c5d34, disable
+  0xfffffff0270c7620, controller 0xfffffff0270c2640, poller
+  0xfffffff0270c298c, giant init 0xfffffff0270c46c8, tlb flush unlock
+  0xfffffff0270c2478, query tlb 0xfffffff0270c3340, sk tlbi request
+  0xfffffff0270cbbac, bootstrap-instance 0xfffffff0270cd018, class-init
+  0xfffffff0270e236c, big bootstrap init 0xfffffff0270d9968, resolver
+  0xfffffff0270f46b0, logger 0xfffffff0270f47b4, dispatch
+  0xfffffff0270f47f4. 27.2.1 shifts: GAPF/verify/controller/poller/giant
+  +0xbc4, disable +0xd44, map-init +0xe5c, bootstrap-instance +0xe64,
+  class-init +0xec4, big bootstrap +0xe9c.
+- Robustness note: view.py instruction ops strings may contain inline LLVM
+  comments with " ; ", so stage catalogs use "|| " delimiter.

@@ -1,0 +1,668 @@
+{
+  "notes": [
+    "All addresses are static link-time VAs. Runtime addresses require an unknown SPTM KASLR slide.",
+    "Global gate byte and global map slot are zero in both file images; they are not interpreted as runtime values.",
+    "27.0.1 uses stride 0x10 and has no per-entry lock; 27.2.1 uses stride 0x18 and per-entry lock at entry+0x10.",
+    "Static gate byte semantics and runtime value are unresolved and are not modeled."
+  ],
+  "schema": "sptm.sptm_gapf.v1",
+  "scope": {
+    "kaslr_leak_available": false,
+    "kernel_rw_primitive_available": false,
+    "live_device_validation": false,
+    "no_runtime_value_is_asserted": true,
+    "runtime_values": "unknown; see docs/fill.md",
+    "static_analysis_only": true
+  },
+  "static_layout": {
+    "entry_active_offset": "0xe",
+    "entry_lock_offset_2721": "0x10",
+    "entry_max_offset": "0xc",
+    "global_gate_offset_from_image_base": "0xfd369",
+    "global_gate_va": "0xfffffff027101369",
+    "global_map_slot_offset_from_image_base": "0xfd380",
+    "global_map_slot_va": "0xfffffff027101380",
+    "image_base": "0xfffffff027004000",
+    "state_gate_offset": "0xc10",
+    "state_lock_offset": "0xbf7",
+    "state_map_index_offset": "0xc16",
+    "violation_dispatch_wrapper_2721": "0xfffffff0270f59ac"
+  },
+  "target": {
+    "apple_model": "iPhone16,2",
+    "appleave2_version": "913.43.1",
+    "board": "D84AP",
+    "device": "iPhone 15 Pro Max",
+    "ios": "27.0.1 (24A446)",
+    "mte": false,
+    "soc": "A17 Pro (H15.h)",
+    "sptm_version": "820.0.22"
+  },
+  "versions": {
+    "27.0.1": {
+      "disable": {
+        "first_word_bytes": "7f2303d5",
+        "following_word_bytes": "7f2303d5",
+        "instruction_count": 681,
+        "last_word_bytes": "cdb10094",
+        "preceding_word_bytes": "66b40094",
+        "start": "0xfffffff0270c7620",
+        "stop": "0xfffffff0270c80c4"
+      },
+      "enable": {
+        "first_word_bytes": "7f2303d5",
+        "following_word_bytes": "7f2303d5",
+        "instruction_count": 1408,
+        "last_word_bytes": "31b50094",
+        "preceding_word_bytes": "a1ba0094",
+        "start": "0xfffffff0270c5d34",
+        "stop": "0xfffffff0270c7334"
+      },
+      "entry_lock_offset": null,
+      "entry_stride": "0x10",
+      "file_bytes": {
+        "global_gate_byte_hex": "00",
+        "global_gate_byte_va": "0xfffffff027101369",
+        "global_map_slot_hex": "0000000000000000",
+        "global_map_slot_va": "0xfffffff027101380"
+      },
+      "has_entry_lock": false,
+      "log_targets": {},
+      "path": "inputs/d84ap/v2701/sptm.t8122.release.bin",
+      "sections": {
+        "__DATA,__bss": {
+          "addr": "0xfffffff027100080",
+          "flags": "0x0",
+          "offset": "0xfc080",
+          "sha256": "fab169c1d078982af9588e403f44c3a6a439eb48cd3e23d31cb318836695c58e",
+          "size": "0x6128"
+        },
+        "__DATA,__data": {
+          "addr": "0xfffffff027100000",
+          "flags": "0x0",
+          "offset": "0xfc000",
+          "sha256": "19e4507360b4447be5d0e175ca4c36014495cca39af824ef7eb39a42e51890dc",
+          "size": "0xf"
+        },
+        "__TEXT,__cstring": {
+          "addr": "0xfffffff0270048b0",
+          "flags": "0x2",
+          "offset": "0x8b0",
+          "sha256": "1d7bba395dd18a0647fbd3a5825d53871ac4e1e5e131b48f8e2dcf47e7e38de1",
+          "size": "0x14de8"
+        },
+        "__TEXT_EXEC,__text": {
+          "addr": "0xfffffff027098000",
+          "flags": "0x80000400",
+          "offset": "0x94000",
+          "sha256": "64848deb8bde2c845993d70cd3b4029110cdd2c2fdb83aad838b06264905bcda",
+          "size": "0x5ca68"
+        }
+      },
+      "sha256": "057ebf185f43c6eee453f868cee4791a1ae2076497d1bc4bf73c0f837ca0e839",
+      "size": 1212448,
+      "uuid": "ECD42FC1-59A0-3594-ABD1-9755A0A5D2DA",
+      "verified_instructions": [
+        {
+          "bytes": "08f83ed5",
+          "role": "enable: mrs x8,S3_6_C15_C8_0",
+          "va": "0xfffffff0270c5d7c"
+        },
+        {
+          "bytes": "e8a200b4",
+          "role": "enable: cbz x8,0xfffffff0270c71dc",
+          "va": "0xfffffff0270c5d80"
+        },
+        {
+          "bytes": "28fb3ed5",
+          "role": "enable: mrs x8,S3_6_C15_C11_1",
+          "va": "0xfffffff0270c5d84"
+        },
+        {
+          "bytes": "68de2f91",
+          "role": "enable: add x8,x19,#0xbf7 (state lock byte)",
+          "va": "0xfffffff0270c5da0"
+        },
+        {
+          "bytes": "097dea08",
+          "role": "enable: casab w10,w9,[x8]",
+          "va": "0xfffffff0270c5da4"
+        },
+        {
+          "bytes": "5f010071",
+          "role": "enable: cmp w10,#0",
+          "va": "0xfffffff0270c5da8"
+        },
+        {
+          "bytes": "a1a90054",
+          "role": "enable: b.ne 0xfffffff0270c72e0",
+          "va": "0xfffffff0270c5dac"
+        },
+        {
+          "bytes": "08a54d39",
+          "role": "enable: ldrb w8,[x8,#0x369] (global gate byte)",
+          "va": "0xfffffff0270c6024"
+        },
+        {
+          "bytes": "28070036",
+          "role": "enable: tbz w8,#0 -> 0xfffffff0270c610c",
+          "va": "0xfffffff0270c6028"
+        },
+        {
+          "bytes": "68427039",
+          "role": "enable: ldrb w8,[x19,#0xc10] (per-state gate bit)",
+          "va": "0xfffffff0270c602c"
+        },
+        {
+          "bytes": "88010036",
+          "role": "enable: tbz w8,#0 -> 0xfffffff0270c6060",
+          "va": "0xfffffff0270c6030"
+        },
+        {
+          "bytes": "08c141f9",
+          "role": "enable: ldr x8,[x8,#0x380] (global map pointer)",
+          "va": "0xfffffff0270c6038"
+        },
+        {
+          "bytes": "695a7039",
+          "role": "enable: ldrb w9,[x19,#0xc16] (map index)",
+          "va": "0xfffffff0270c603c"
+        },
+        {
+          "bytes": "0911098b",
+          "role": "enable: add x9,x8,x9,lsl#4 (stride 0x10)",
+          "va": "0xfffffff0270c6040"
+        },
+        {
+          "bytes": "281d4079",
+          "role": "enable: ldrh w8,[x9,#0xe] (entry active count)",
+          "va": "0xfffffff0270c6044"
+        },
+        {
+          "bytes": "0a050011",
+          "role": "enable: add w10,w8,#1",
+          "va": "0xfffffff0270c6048"
+        },
+        {
+          "bytes": "2a1d0079",
+          "role": "enable: strh w10,[x9,#0xe]",
+          "va": "0xfffffff0270c604c"
+        },
+        {
+          "bytes": "29194079",
+          "role": "enable: ldrh w9,[x9,#0xc] (entry max)",
+          "va": "0xfffffff0270c6050"
+        },
+        {
+          "bytes": "3f212a6b",
+          "role": "enable: cmp w9,w10,uxth",
+          "va": "0xfffffff0270c6054"
+        },
+        {
+          "bytes": "638c0054",
+          "role": "enable: b.lo 0xfffffff0270c71e4",
+          "va": "0xfffffff0270c6058"
+        },
+        {
+          "bytes": "c8050035",
+          "role": "enable: cbnz w8,0xfffffff0270c6114",
+          "va": "0xfffffff0270c605c"
+        },
+        {
+          "bytes": "08a54d39",
+          "role": "disable: ldrb w8,[x8,#0x369] (global gate byte)",
+          "va": "0xfffffff0270c7b7c"
+        },
+        {
+          "bytes": "88060036",
+          "role": "disable: tbz w8,#0 -> 0xfffffff0270c7c50",
+          "va": "0xfffffff0270c7b80"
+        },
+        {
+          "bytes": "68427039",
+          "role": "disable: ldrb w8,[x19,#0xc10] (per-state gate bit)",
+          "va": "0xfffffff0270c7b84"
+        },
+        {
+          "bytes": "48010036",
+          "role": "disable: tbz w8,#0 -> 0xfffffff0270c7bb0",
+          "va": "0xfffffff0270c7b88"
+        },
+        {
+          "bytes": "08c141f9",
+          "role": "disable: ldr x8,[x8,#0x380] (global map pointer)",
+          "va": "0xfffffff0270c7b90"
+        },
+        {
+          "bytes": "695a7039",
+          "role": "disable: ldrb w9,[x19,#0xc16] (map index)",
+          "va": "0xfffffff0270c7b94"
+        },
+        {
+          "bytes": "0811098b",
+          "role": "disable: add x8,x8,x9,lsl#4 (stride 0x10)",
+          "va": "0xfffffff0270c7b98"
+        },
+        {
+          "bytes": "091d4079",
+          "role": "disable: ldrh w9,[x8,#0xe] (entry active count)",
+          "va": "0xfffffff0270c7b9c"
+        },
+        {
+          "bytes": "29050051",
+          "role": "disable: sub w9,w9,#1",
+          "va": "0xfffffff0270c7ba0"
+        },
+        {
+          "bytes": "091d0079",
+          "role": "disable: strh w9,[x8,#0xe]",
+          "va": "0xfffffff0270c7ba4"
+        },
+        {
+          "bytes": "3f3d0072",
+          "role": "disable: tst w9,#0xffff",
+          "va": "0xfffffff0270c7ba8"
+        },
+        {
+          "bytes": "41daff54",
+          "role": "disable: b.ne 0xfffffff0270c76f4",
+          "va": "0xfffffff0270c7bac"
+        }
+      ]
+    },
+    "27.2.1": {
+      "disable": {
+        "first_word_bytes": "7f2303d5",
+        "following_word_bytes": "7f2303d5",
+        "instruction_count": 792,
+        "last_word_bytes": "7bb20094",
+        "preceding_word_bytes": "83b50094",
+        "start": "0xfffffff0270c8364",
+        "stop": "0xfffffff0270c8fc4"
+      },
+      "enable": {
+        "first_word_bytes": "7f2303d5",
+        "following_word_bytes": "7f2303d5",
+        "instruction_count": 1504,
+        "last_word_bytes": "4eb60094",
+        "preceding_word_bytes": "1ebc0094",
+        "start": "0xfffffff0270c68f8",
+        "stop": "0xfffffff0270c8078"
+      },
+      "entry_lock_offset": "0x10",
+      "entry_stride": "0x18",
+      "file_bytes": {
+        "global_gate_byte_hex": "00",
+        "global_gate_byte_va": "0xfffffff027101369",
+        "global_map_slot_hex": "0000000000000000",
+        "global_map_slot_va": "0xfffffff027101380"
+      },
+      "has_entry_lock": true,
+      "log_targets": {
+        "0xfffffff0270c7e90": {
+          "bytes": "680240f9",
+          "role": "27.2.1 max-inconsistency log target"
+        },
+        "0xfffffff0270c8e54": {
+          "bytes": "680240f9",
+          "role": "27.2.1 config-inconsistency log target"
+        },
+        "0xfffffff0270c8e78": {
+          "bytes": "680240f9",
+          "role": "27.2.1 counter-zero inconsistency log target"
+        }
+      },
+      "path": "inputs/d84ap/v2721/sptm.t8122.release.bin",
+      "sections": {
+        "__DATA,__bss": {
+          "addr": "0xfffffff027100080",
+          "flags": "0x0",
+          "offset": "0xfc080",
+          "sha256": "fab169c1d078982af9588e403f44c3a6a439eb48cd3e23d31cb318836695c58e",
+          "size": "0x6128"
+        },
+        "__DATA,__data": {
+          "addr": "0xfffffff027100000",
+          "flags": "0x0",
+          "offset": "0xfc000",
+          "sha256": "19e4507360b4447be5d0e175ca4c36014495cca39af824ef7eb39a42e51890dc",
+          "size": "0xf"
+        },
+        "__TEXT,__cstring": {
+          "addr": "0xfffffff0270048b0",
+          "flags": "0x2",
+          "offset": "0x8b0",
+          "sha256": "e07ac1eaa556da59c6903a219517fe2d3f753ba223c54823a27473df72fa6f88",
+          "size": "0x152bc"
+        },
+        "__TEXT_EXEC,__text": {
+          "addr": "0xfffffff027098000",
+          "flags": "0x80000400",
+          "offset": "0x94000",
+          "sha256": "23e62197a29d9c973dd40a34956de4188e01e5becc037dc3cd869e67fa7f6da9",
+          "size": "0x5dc20"
+        }
+      },
+      "sha256": "d96bd1c8f454235051b9cca7802f6415c1838febe460a68f190888f029c7af55",
+      "size": 1212448,
+      "uuid": "1A61BD1C-B182-305B-AF5B-7BF1DF6A584C",
+      "verified_instructions": [
+        {
+          "bytes": "08f83ed5",
+          "role": "enable: mrs x8,S3_6_C15_C8_0",
+          "va": "0xfffffff0270c6940"
+        },
+        {
+          "bytes": "a8a900b4",
+          "role": "enable: cbz x8,0xfffffff0270c7e78",
+          "va": "0xfffffff0270c6944"
+        },
+        {
+          "bytes": "28fb3ed5",
+          "role": "enable: mrs x8,S3_6_C15_C11_1",
+          "va": "0xfffffff0270c6948"
+        },
+        {
+          "bytes": "08a54d39",
+          "role": "enable: ldrb w8,[x8,#0x369] (global gate byte)",
+          "va": "0xfffffff0270c6be8"
+        },
+        {
+          "bytes": "c8060036",
+          "role": "enable: tbz w8,#0 -> 0xfffffff0270c6cc4",
+          "va": "0xfffffff0270c6bec"
+        },
+        {
+          "bytes": "68427039",
+          "role": "enable: ldrb w8,[x19,#0xc10] (per-state gate bit)",
+          "va": "0xfffffff0270c6bf0"
+        },
+        {
+          "bytes": "48220036",
+          "role": "enable: tbz w8,#0 -> 0xfffffff0270c703c",
+          "va": "0xfffffff0270c6bf4"
+        },
+        {
+          "bytes": "08f83ed5",
+          "role": "enable: mrs x8,S3_6_C15_C8_0",
+          "va": "0xfffffff0270c6bf8"
+        },
+        {
+          "bytes": "286500b4",
+          "role": "enable: cbz x8,0xfffffff0270c78a0",
+          "va": "0xfffffff0270c6bfc"
+        },
+        {
+          "bytes": "28fb3ed5",
+          "role": "enable: mrs x8,S3_6_C15_C11_1",
+          "va": "0xfffffff0270c6c00"
+        },
+        {
+          "bytes": "4ac141f9",
+          "role": "enable: ldr x10,[x10,#0x380] (global map pointer)",
+          "va": "0xfffffff0270c6c20"
+        },
+        {
+          "bytes": "6b5a7039",
+          "role": "enable: ldrb w11,[x19,#0xc16] (map index)",
+          "va": "0xfffffff0270c6c24"
+        },
+        {
+          "bytes": "6b050b8b",
+          "role": "enable: add x11,x11,x11,lsl#1 (index*3)",
+          "va": "0xfffffff0270c6c28"
+        },
+        {
+          "bytes": "4a0d0b8b",
+          "role": "enable: add x10,x10,x11,lsl#3 (stride 0x18)",
+          "va": "0xfffffff0270c6c2c"
+        },
+        {
+          "bytes": "4a410091",
+          "role": "enable: add x10,x10,#0x10 (per-entry lock)",
+          "va": "0xfffffff0270c6c30"
+        },
+        {
+          "bytes": "487de908",
+          "role": "enable: casab w9,w8,[x10]",
+          "va": "0xfffffff0270c6c34"
+        },
+        {
+          "bytes": "3f010071",
+          "role": "enable: cmp w9,#0",
+          "va": "0xfffffff0270c6c38"
+        },
+        {
+          "bytes": "419e0054",
+          "role": "enable: b.ne 0xfffffff0270c8004",
+          "va": "0xfffffff0270c6c3c"
+        },
+        {
+          "bytes": "68427039",
+          "role": "enable: ldrb w8,[x19,#0xc10] (post-entry-lock gate)",
+          "va": "0xfffffff0270c6c40"
+        },
+        {
+          "bytes": "68920036",
+          "role": "enable: tbz w8,#0 -> 0xfffffff0270c7e90",
+          "va": "0xfffffff0270c6c44"
+        },
+        {
+          "bytes": "08c141f9",
+          "role": "enable: ldr x8,[x8,#0x380]",
+          "va": "0xfffffff0270c6c4c"
+        },
+        {
+          "bytes": "695a7039",
+          "role": "enable: ldrb w9,[x19,#0xc16]",
+          "va": "0xfffffff0270c6c50"
+        },
+        {
+          "bytes": "2905098b",
+          "role": "enable: add x9,x9,x9,lsl#1 (index*3)",
+          "va": "0xfffffff0270c6c54"
+        },
+        {
+          "bytes": "080d098b",
+          "role": "enable: add x8,x8,x9,lsl#3 (stride 0x18)",
+          "va": "0xfffffff0270c6c58"
+        },
+        {
+          "bytes": "091d4079",
+          "role": "enable: ldrh w9,[x8,#0xe] (active)",
+          "va": "0xfffffff0270c6c5c"
+        },
+        {
+          "bytes": "0a194079",
+          "role": "enable: ldrh w10,[x8,#0xc] (max)",
+          "va": "0xfffffff0270c6c60"
+        },
+        {
+          "bytes": "3f010a6b",
+          "role": "enable: cmp w9,w10",
+          "va": "0xfffffff0270c6c64"
+        },
+        {
+          "bytes": "62920054",
+          "role": "enable: b.hs 0xfffffff0270c7eb4",
+          "va": "0xfffffff0270c6c68"
+        },
+        {
+          "bytes": "2a050011",
+          "role": "enable: add w10,w9,#1",
+          "va": "0xfffffff0270c6c6c"
+        },
+        {
+          "bytes": "0a1d0079",
+          "role": "enable: strh w10,[x8,#0xe]",
+          "va": "0xfffffff0270c6c70"
+        },
+        {
+          "bytes": "29580034",
+          "role": "enable: cbz w9,0xfffffff0270c7778",
+          "va": "0xfffffff0270c6c74"
+        },
+        {
+          "bytes": "29410091",
+          "role": "enable: add x9,x9,#0x10 (entry lock)",
+          "va": "0xfffffff0270c6cac"
+        },
+        {
+          "bytes": "ea0308aa",
+          "role": "enable: mov x10,x8",
+          "va": "0xfffffff0270c6cb0"
+        },
+        {
+          "bytes": "3ffdaa08",
+          "role": "enable: caslb w10,wzr,[x9]",
+          "va": "0xfffffff0270c6cb4"
+        },
+        {
+          "bytes": "00c0a052",
+          "role": "enable: mov w0,#0x6000000 (violation arg)",
+          "va": "0xfffffff0270c7ffc"
+        },
+        {
+          "bytes": "6bb60094",
+          "role": "enable: bl 0xfffffff0270f59ac (violation logger wrapper)",
+          "va": "0xfffffff0270c8000"
+        },
+        {
+          "bytes": "68de2f91",
+          "role": "enable: add x8,x19,#0xbf7 (state lock byte)",
+          "va": "0xfffffff0270c83e0"
+        },
+        {
+          "bytes": "097dea08",
+          "role": "enable: casab w10,w9,[x8]",
+          "va": "0xfffffff0270c83e4"
+        },
+        {
+          "bytes": "08a54d39",
+          "role": "disable: ldrb w8,[x8,#0x369] (global gate byte)",
+          "va": "0xfffffff0270c88c0"
+        },
+        {
+          "bytes": "68050036",
+          "role": "disable: tbz w8,#0 -> 0xfffffff0270c8970",
+          "va": "0xfffffff0270c88c4"
+        },
+        {
+          "bytes": "68427039",
+          "role": "disable: ldrb w8,[x19,#0xc10] (per-state gate bit)",
+          "va": "0xfffffff0270c88c8"
+        },
+        {
+          "bytes": "88050036",
+          "role": "disable: tbz w8,#0 -> 0xfffffff0270c897c",
+          "va": "0xfffffff0270c88cc"
+        },
+        {
+          "bytes": "08f83ed5",
+          "role": "disable: mrs x8,S3_6_C15_C8_0",
+          "va": "0xfffffff0270c88d0"
+        },
+        {
+          "bytes": "480e00b4",
+          "role": "disable: cbz x8,0xfffffff0270c8a9c",
+          "va": "0xfffffff0270c88d4"
+        },
+        {
+          "bytes": "28fb3ed5",
+          "role": "disable: mrs x8,S3_6_C15_C11_1",
+          "va": "0xfffffff0270c88d8"
+        },
+        {
+          "bytes": "8ac141f9",
+          "role": "disable: ldr x10,[x10,#0x380]",
+          "va": "0xfffffff0270c88f8"
+        },
+        {
+          "bytes": "6b5a7039",
+          "role": "disable: ldrb w11,[x19,#0xc16]",
+          "va": "0xfffffff0270c88fc"
+        },
+        {
+          "bytes": "4a410091",
+          "role": "disable: add x10,x10,#0x10 (entry lock)",
+          "va": "0xfffffff0270c8908"
+        },
+        {
+          "bytes": "487de908",
+          "role": "disable: casab w9,w8,[x10]",
+          "va": "0xfffffff0270c890c"
+        },
+        {
+          "bytes": "3f010071",
+          "role": "disable: cmp w9,#0",
+          "va": "0xfffffff0270c8910"
+        },
+        {
+          "bytes": "01320054",
+          "role": "disable: b.ne 0xfffffff0270c8f54",
+          "va": "0xfffffff0270c8914"
+        },
+        {
+          "bytes": "68427039",
+          "role": "disable: ldrb w8,[x19,#0xc10] (post-lock gate)",
+          "va": "0xfffffff0270c8918"
+        },
+        {
+          "bytes": "c8290036",
+          "role": "disable: tbz w8,#0 -> 0xfffffff0270c8e54",
+          "va": "0xfffffff0270c891c"
+        },
+        {
+          "bytes": "88c141f9",
+          "role": "disable: ldr x8,[x8,#0x380]",
+          "va": "0xfffffff0270c8920"
+        },
+        {
+          "bytes": "695a7039",
+          "role": "disable: ldrb w9,[x19,#0xc16]",
+          "va": "0xfffffff0270c8924"
+        },
+        {
+          "bytes": "2905098b",
+          "role": "disable: add x9,x9,x9,lsl#1",
+          "va": "0xfffffff0270c8928"
+        },
+        {
+          "bytes": "080d098b",
+          "role": "disable: add x8,x8,x9,lsl#3 (stride 0x18)",
+          "va": "0xfffffff0270c892c"
+        },
+        {
+          "bytes": "09ed4078",
+          "role": "disable: ldrh w9,[x8,#0xe]!",
+          "va": "0xfffffff0270c8930"
+        },
+        {
+          "bytes": "292a0034",
+          "role": "disable: cbz w9,0xfffffff0270c8e78",
+          "va": "0xfffffff0270c8934"
+        },
+        {
+          "bytes": "29050051",
+          "role": "disable: sub w9,w9,#1",
+          "va": "0xfffffff0270c8938"
+        },
+        {
+          "bytes": "09010079",
+          "role": "disable: strh w9,[x8]",
+          "va": "0xfffffff0270c893c"
+        },
+        {
+          "bytes": "3f3d0072",
+          "role": "disable: tst w9,#0xffff",
+          "va": "0xfffffff0270c8940"
+        },
+        {
+          "bytes": "3ffdaa08",
+          "role": "disable: caslb w10,wzr,[x9]",
+          "va": "0xfffffff0270c8a6c"
+        }
+      ]
+    }
+  }
+}

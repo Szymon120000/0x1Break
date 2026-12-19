@@ -1,0 +1,917 @@
+2701 0xfffffff0270cd018..0xfffffff0270d04a8 insns=3364 bbs=550
+BB000 0xfffffff0270cd018-0xfffffff0270cd04c ( 14) end: cbz x1, 0xfffffff0270cfc78 <__start+0x2f8f0>
+   strs: 'D'
+   wr: 0xfffffff0270cd048:stur x8, [x29, #-0x60]
+BB001 0xfffffff0270cd050-0xfffffff0270cd088 ( 15) end: b.ne 0xfffffff0270cfc94 <__start+0x2f90c>
+   calls: 0xfffffff0270cd080->fffffff0270b17d4
+   strs: 'dart-id'
+   wr: 0xfffffff0270cd05c:stur xzr, [x29, #-0xf0]; 0xfffffff0270cd060:stur wzr, [x29, #-0xf4]
+BB002 0xfffffff0270cd08c-0xfffffff0270cd094 (  3) end: b.ne 0xfffffff0270cfcc0 <__start+0x2f938>
+BB003 0xfffffff0270cd098-0xfffffff0270cd0a4 (  4) end: b.hs 0xfffffff0270cfcf4 <__start+0x2f96c>
+BB004 0xfffffff0270cd0a8-0xfffffff0270cd0b8 (  5) end: b.ne 0xfffffff0270cfd24 <__start+0x2f99c>
+BB005 0xfffffff0270cd0bc-0xfffffff0270cd0dc (  9) end: b.ne 0xfffffff0270cfd50 <__start+0x2f9c8>
+   calls: 0xfffffff0270cd0d4->fffffff0270b17d4
+   strs: 'name'
+BB006 0xfffffff0270cd0e0-0xfffffff0270cd0fc (  8) end: cbz x9, 0xfffffff0270cfd84 <__start+0x2f9fc>
+   calls: 0xfffffff0270cd0e8->fffffff0270e03c0; 0xfffffff0270cd0f0->fffffff0270e0d58
+   wr: 0xfffffff0270cd0ec:strh w0, [x19, x21, lsl #1]
+BB007 0xfffffff0270cd100-0xfffffff0270cd110 (  5) end: b.lo 0xfffffff0270cfd84 <__start+0x2f9fc>
+BB008 0xfffffff0270cd114-0xfffffff0270cd118 (  2) end: ldr x8, [x8, #0x358]
+BB009 0xfffffff0270cd11c-0xfffffff0270cd174 ( 23) end: b.ne 0xfffffff0270cd1a4 <__start+0x2ce1c>
+   calls: 0xfffffff0270cd144->fffffff0270a7760; 0xfffffff0270cd16c->fffffff0270b17d4
+   strs: 'dart-sep' | 'txm-secure-channel-base'
+   wr: 0xfffffff0270cd120:str x10, [x11, #0x360]; 0xfffffff0270cd128:str x19, [x0, #0x10]; 0xfffffff0270cd12c:str x22, [x19, #0xc70]; 0xfffffff0270cd130:str x23, [x19]; 0xfffffff0270cd150:strb w8, [x19, #0xc0f]
+BB010 0xfffffff0270cd178-0xfffffff0270cd198 (  9) end: b.ne 0xfffffff0270cd1a4 <__start+0x2ce1c>
+   calls: 0xfffffff0270cd190->fffffff0270b17d4
+   strs: 'txm-secure-channel-size'
+BB011 0xfffffff0270cd19c-0xfffffff0270cd1a0 (  2) end: b 0xfffffff0270cd1a8 <__start+0x2ce20>
+BB012 0xfffffff0270cd1a4-0xfffffff0270cd1a4 (  1) end: mov w8, #0x0        ; =0
+BB013 0xfffffff0270cd1a8-0xfffffff0270cd1f8 ( 21) end: b.ne 0xfffffff0270cd204 <__start+0x2ce7c>
+   calls: 0xfffffff0270cd1c8->fffffff0270b17d4; 0xfffffff0270cd1f0->fffffff0270b17d4
+   strs: 'allow-vm-reserve-mapping' | 'vm-reserve'
+   wr: 0xfffffff0270cd1ac:strb w8, [x19, #0xc12]; 0xfffffff0270cd1d4:strb w8, [x19, #0xc13]
+BB014 0xfffffff0270cd1fc-0xfffffff0270cd200 (  2) end: tbnz w8, #0x0, 0xfffffff0270d0030 <__start+0x2fca8>
+BB015 0xfffffff0270cd204-0xfffffff0270cd20c (  3) end: str xzr, [x19, #0xba0]
+   wr: 0xfffffff0270cd208:str xzr, [x19, #0xba8]; 0xfffffff0270cd20c:str xzr, [x19, #0xba0]
+BB016 0xfffffff0270cd210-0xfffffff0270cd23c ( 12) end: b.eq 0xfffffff0270cfd7c <__start+0x2f9f4>
+   calls: 0xfffffff0270cd234->fffffff0270b17d4
+   strs: 'dart-options'
+   wr: 0xfffffff0270cd210:strb w21, [x19, #0xbf6]; 0xfffffff0270cd214:strb wzr, [x19, #0xbf7]
+BB017 0xfffffff0270cd240-0xfffffff0270cd248 (  3) end: b.ne 0xfffffff0270cfc18 <__start+0x2f890>
+BB018 0xfffffff0270cd24c-0xfffffff0270cd250 (  2) end: ldr w8, [x8]
+BB019 0xfffffff0270cd254-0xfffffff0270cd2c4 ( 29) end: b.ne 0xfffffff0270cd2d0 <__start+0x2cf48>
+   calls: 0xfffffff0270cd288->fffffff0270b17d4; 0xfffffff0270cd2b4->fffffff0270b17d4
+   strs: 'retention' | 'no-sleep'
+   wr: 0xfffffff0270cd258:strb w9, [x19, #0xbfe]; 0xfffffff0270cd268:strb w8, [x19, #0xc01]; 0xfffffff0270cd294:strb w8, [x19, #0xbfb]; 0xfffffff0270cd2c0:strb w8, [x19, #0xbfc]
+BB020 0xfffffff0270cd2c8-0xfffffff0270cd2cc (  2) end: tbnz w8, #0x0, 0xfffffff0270d007c <__start+0x2fcf4>
+BB021 0xfffffff0270cd2d0-0xfffffff0270cd2d8 (  3) end: tbz w8, #0x0, 0xfffffff0270cd304 <__start+0x2cf7c>
+BB022 0xfffffff0270cd2dc-0xfffffff0270cd300 ( 10) end: b 0xfffffff0270cd308 <__start+0x2cf80>
+   calls: 0xfffffff0270cd2f4->fffffff0270b17d4
+   strs: 'enable-perf-counters'
+BB023 0xfffffff0270cd304-0xfffffff0270cd304 (  1) end: mov w8, #0x0        ; =0
+BB024 0xfffffff0270cd308-0xfffffff0270cd330 ( 11) end: b.ne 0xfffffff0270cd34c <__start+0x2cfc4>
+   calls: 0xfffffff0270cd328->fffffff0270b17d4
+   strs: 'ioa-parent'
+   wr: 0xfffffff0270cd308:strb w8, [x19, #0xbfd]
+BB025 0xfffffff0270cd334-0xfffffff0270cd33c (  3) end: b.ne 0xfffffff0270d00a4 <__start+0x2fd1c>
+BB026 0xfffffff0270cd340-0xfffffff0270cd348 (  3) end: str x8, [x19, #0xb30]
+   wr: 0xfffffff0270cd348:str x8, [x19, #0xb30]
+BB027 0xfffffff0270cd34c-0xfffffff0270cd3c0 ( 30) end: b.ne 0xfffffff0270cd3ec <__start+0x2d064>
+   calls: 0xfffffff0270cd364->fffffff0270b17d4; 0xfffffff0270cd38c->fffffff0270b17d4; 0xfffffff0270cd3b8->fffffff0270b17d4
+   strs: 'real-time' | 'allow-mixed-bypass-mode' | 'flush-by-dva'
+   wr: 0xfffffff0270cd370:strb w8, [x19, #0xbff]; 0xfffffff0270cd398:strb w8, [x19, #0xc02]
+BB028 0xfffffff0270cd3c4-0xfffffff0270cd3cc (  3) end: b.ne 0xfffffff0270cfc18 <__start+0x2f890>
+BB029 0xfffffff0270cd3d0-0xfffffff0270cd3e8 (  7) end: b 0xfffffff0270cd3f0 <__start+0x2d068>
+   wr: 0xfffffff0270cd3e0:strb w8, [x19, #0xc04]
+BB030 0xfffffff0270cd3ec-0xfffffff0270cd3ec (  1) end: mov w8, #0x0        ; =0
+BB031 0xfffffff0270cd3f0-0xfffffff0270cd490 ( 41) end: b.ne 0xfffffff0270cfb88 <__start+0x2f800>
+   calls: 0xfffffff0270cd40c->fffffff0270b17d4; 0xfffffff0270cd434->fffffff0270b17d4; 0xfffffff0270cd45c->fffffff0270b17d4; 0xfffffff0270cd488->fffffff0270b17d4
+   strs: 'avoid-tlbi-in-map' | 'noncompliant-dead-mappings' | 'clamp-tlimits' | 'vm-size'
+   wr: 0xfffffff0270cd3f0:strb w8, [x19, #0xc03]; 0xfffffff0270cd418:strb w8, [x19, #0xc14]; 0xfffffff0270cd440:strb w8, [x19, #0xc05]; 0xfffffff0270cd468:strb w8, [x19, #0xc07]
+BB032 0xfffffff0270cd494-0xfffffff0270cd49c (  3) end: b.ne 0xfffffff0270cfbb0 <__start+0x2f828>
+BB033 0xfffffff0270cd4a0-0xfffffff0270cd4a8 (  3) end: cbz x21, 0xfffffff0270cfdac <__start+0x2fa24>
+BB034 0xfffffff0270cd4ac-0xfffffff0270cd4b0 (  2) end: cbz x8, 0xfffffff0270cfdd4 <__start+0x2fa4c>
+BB035 0xfffffff0270cd4b4-0xfffffff0270cd4d8 ( 10) end: b.ne 0xfffffff0270cfb88 <__start+0x2f800>
+   calls: 0xfffffff0270cd4d0->fffffff0270b17d4
+   strs: 'vm-base'
+BB036 0xfffffff0270cd4dc-0xfffffff0270cd4e4 (  3) end: b.ne 0xfffffff0270cfbb0 <__start+0x2f828>
+BB037 0xfffffff0270cd4e8-0xfffffff0270cd510 ( 11) end: b.hs 0xfffffff0270cfdfc <__start+0x2fa74>
+BB038 0xfffffff0270cd514-0xfffffff0270cd518 (  2) end: b.hi 0xfffffff0270cfe24 <__start+0x2fa9c>
+BB039 0xfffffff0270cd51c-0xfffffff0270cd524 (  3) end: b.hi 0xfffffff0270cfe4c <__start+0x2fac4>
+BB040 0xfffffff0270cd528-0xfffffff0270cd55c ( 14) end: b.ne 0xfffffff0270cd5c0 <__start+0x2d238>
+   calls: 0xfffffff0270cd550->fffffff0270b17d4
+   strs: 'vm-alignment'
+   wr: 0xfffffff0270cd52c:str w8, [x19, #0xb94]; 0xfffffff0270cd534:str w8, [x19, #0xb90]
+BB041 0xfffffff0270cd560-0xfffffff0270cd56c (  4) end: b.hs 0xfffffff0270d00e8 <__start+0x2fd60>
+BB042 0xfffffff0270cd570-0xfffffff0270cd580 (  5) end: b.hi 0xfffffff0270cfc2c <__start+0x2f8a4>
+BB043 0xfffffff0270cd584-0xfffffff0270cd588 (  2) end: cbnz w8, 0xfffffff0270cfc2c <__start+0x2f8a4>
+BB044 0xfffffff0270cd58c-0xfffffff0270cd590 (  2) end: b.lo 0xfffffff0270cd5cc <__start+0x2d244>
+BB045 0xfffffff0270cd594-0xfffffff0270cd5a0 (  4) end: cbz w23, 0xfffffff0270cd5d4 <__start+0x2d24c>
+BB046 0xfffffff0270cd5a4-0xfffffff0270cd5bc (  7) end: b 0xfffffff0270cd5d4 <__start+0x2d24c>
+   wr: 0xfffffff0270cd5ac:str w8, [x19, #0xb94]; 0xfffffff0270cd5b8:str w8, [x19, #0xb90]
+BB047 0xfffffff0270cd5c0-0xfffffff0270cd5c8 (  3) end: b 0xfffffff0270cd5d4 <__start+0x2d24c>
+BB048 0xfffffff0270cd5cc-0xfffffff0270cd5d0 (  2) end: mov w20, #0x1       ; =1
+BB049 0xfffffff0270cd5d4-0xfffffff0270cd654 ( 33) end: cbz x21, 0xfffffff0270cfe74 <__start+0x2faec>
+   calls: 0xfffffff0270cd5f0->fffffff0270b17d4; 0xfffffff0270cd61c->fffffff0270b17d4; 0xfffffff0270cd644->fffffff0270b17d4
+   strs: 'ignore-secondary' | 'allow-apf-sid-remap' | 'relaxed-rw-protections'
+   wr: 0xfffffff0270cd600:strb w8, [x21, #0xc0c]; 0xfffffff0270cd628:strb w8, [x21, #0xc0a]; 0xfffffff0270cd650:strb w8, [x21, #0xc15]
+BB050 0xfffffff0270cd658-0xfffffff0270cd688 ( 13) end: b.ne 0xfffffff0270cd6d4 <__start+0x2d34c>
+   calls: 0xfffffff0270cd67c->fffffff0270b17d4
+   strs: 'tz'
+   wr: 0xfffffff0270cd658:stur xzr, [x29, #-0x80]; 0xfffffff0270cd65c:stur wzr, [x29, #-0x90]
+BB051 0xfffffff0270cd68c-0xfffffff0270cd694 (  3) end: b.ne 0xfffffff0270d0110 <__start+0x2fd88>
+BB052 0xfffffff0270cd698-0xfffffff0270cd6d0 ( 15) end: strb w8, [x21, #0xc0d]
+   calls: 0xfffffff0270cd6a4->fffffff0270a74e8; 0xfffffff0270cd6c4->fffffff0270b17d4
+   strs: 'inclusive-tz-range'
+   wr: 0xfffffff0270cd6d0:strb w8, [x21, #0xc0d]
+BB053 0xfffffff0270cd6d4-0xfffffff0270cd6dc (  3) end: b.hs 0xfffffff0270cfe90 <__start+0x2fb08>
+BB054 0xfffffff0270cd6e0-0xfffffff0270cd6e8 (  3) end: b.hi 0xfffffff0270cfeb4 <__start+0x2fb2c>
+BB055 0xfffffff0270cd6ec-0xfffffff0270cd6f8 (  4) end: tbnz w12, #0x0, 0xfffffff0270cd71c <__start+0x2d394>
+BB056 0xfffffff0270cd6fc-0xfffffff0270cd700 (  2) end: cbnz w11, 0xfffffff0270cfed8 <__start+0x2fb50>
+BB057 0xfffffff0270cd704-0xfffffff0270cd708 (  2) end: cbz w9, 0xfffffff0270cd744 <__start+0x2d3bc>
+BB058 0xfffffff0270cd70c-0xfffffff0270cd718 (  4) end: b 0xfffffff0270cfedc <__start+0x2fb54>
+BB059 0xfffffff0270cd71c-0xfffffff0270cd720 (  2) end: cbz w9, 0xfffffff0270cff20 <__start+0x2fb98>
+BB060 0xfffffff0270cd724-0xfffffff0270cd724 (  1) end: cbz w10, 0xfffffff0270cff20 <__start+0x2fb98>
+BB061 0xfffffff0270cd728-0xfffffff0270cd72c (  2) end: cbnz w11, 0xfffffff0270cff0c <__start+0x2fb84>
+BB062 0xfffffff0270cd730-0xfffffff0270cd740 (  5) end: b.hs 0xfffffff0270cff0c <__start+0x2fb84>
+BB063 0xfffffff0270cd744-0xfffffff0270cd750 (  4) end: tbnz w12, #0x1, 0xfffffff0270cd774 <__start+0x2d3ec>
+BB064 0xfffffff0270cd754-0xfffffff0270cd758 (  2) end: cbnz w11, 0xfffffff0270cd76c <__start+0x2d3e4>
+BB065 0xfffffff0270cd75c-0xfffffff0270cd760 (  2) end: cbz w9, 0xfffffff0270cd79c <__start+0x2d414>
+BB066 0xfffffff0270cd764-0xfffffff0270cd768 (  2) end: mov w10, #0x0       ; =0
+BB067 0xfffffff0270cd76c-0xfffffff0270cd770 (  2) end: b 0xfffffff0270cfedc <__start+0x2fb54>
+BB068 0xfffffff0270cd774-0xfffffff0270cd778 (  2) end: cbz w9, 0xfffffff0270cff20 <__start+0x2fb98>
+BB069 0xfffffff0270cd77c-0xfffffff0270cd77c (  1) end: cbz w10, 0xfffffff0270cff20 <__start+0x2fb98>
+BB070 0xfffffff0270cd780-0xfffffff0270cd784 (  2) end: cbnz w11, 0xfffffff0270cff14 <__start+0x2fb8c>
+BB071 0xfffffff0270cd788-0xfffffff0270cd798 (  5) end: b.hs 0xfffffff0270cff14 <__start+0x2fb8c>
+BB072 0xfffffff0270cd79c-0xfffffff0270cd7ac (  5) end: b.hs 0xfffffff0270cd7d0 <__start+0x2d448>
+BB073 0xfffffff0270cd7b0-0xfffffff0270cd7b4 (  2) end: cbnz w11, 0xfffffff0270cd7c8 <__start+0x2d440>
+BB074 0xfffffff0270cd7b8-0xfffffff0270cd7bc (  2) end: cbz w9, 0xfffffff0270cd7f8 <__start+0x2d470>
+BB075 0xfffffff0270cd7c0-0xfffffff0270cd7c4 (  2) end: mov w10, #0x0       ; =0
+BB076 0xfffffff0270cd7c8-0xfffffff0270cd7cc (  2) end: b 0xfffffff0270cfedc <__start+0x2fb54>
+BB077 0xfffffff0270cd7d0-0xfffffff0270cd7d4 (  2) end: cbz w9, 0xfffffff0270cff20 <__start+0x2fb98>
+BB078 0xfffffff0270cd7d8-0xfffffff0270cd7d8 (  1) end: cbz w10, 0xfffffff0270cff20 <__start+0x2fb98>
+BB079 0xfffffff0270cd7dc-0xfffffff0270cd7e0 (  2) end: cbnz w11, 0xfffffff0270cff1c <__start+0x2fb94>
+BB080 0xfffffff0270cd7e4-0xfffffff0270cd7f4 (  5) end: b.hs 0xfffffff0270cff1c <__start+0x2fb94>
+BB081 0xfffffff0270cd7f8-0xfffffff0270cd828 ( 13) end: b.ne 0xfffffff0270cd878 <__start+0x2d4f0>
+   calls: 0xfffffff0270cd820->fffffff0270b17d4
+   strs: 'sid-count'
+   wr: 0xfffffff0270cd7f8:stur xzr, [x29, #-0x90]; 0xfffffff0270cd7fc:stur wzr, [x29, #-0xb0]
+BB082 0xfffffff0270cd82c-0xfffffff0270cd834 (  3) end: b.ne 0xfffffff0270d013c <__start+0x2fdb4>
+BB083 0xfffffff0270cd838-0xfffffff0270cd848 (  5) end: b.lo 0xfffffff0270cd880 <__start+0x2d4f8>
+   wr: 0xfffffff0270cd840:str w8, [x21, #0xbb0]
+BB084 0xfffffff0270cd84c-0xfffffff0270cd874 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cd874->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): sid-count %u is greater than max permitted sids %u'
+BB085 0xfffffff0270cd878-0xfffffff0270cd87c (  2) end: str w8, [x21, #0xbb0]
+   wr: 0xfffffff0270cd87c:str w8, [x21, #0xbb0]
+BB086 0xfffffff0270cd880-0xfffffff0270cd944 ( 50) end: b.ne 0xfffffff0270cd954 <__start+0x2d5cc>
+   calls: 0xfffffff0270cd8a0->fffffff0270d054c; 0xfffffff0270cd8bc->fffffff0270d054c; 0xfffffff0270cd8d8->fffffff0270d054c; 0xfffffff0270cd8f4->fffffff0270d054c; 0xfffffff0270cd910->fffffff0270b17d4; 0xfffffff0270cd938->fffffff0270b17d4
+   strs: 'sid-trace' | 'sid-mcw' | 'sid-ocla' | 'sid-lft' | 'ignore-sid-count-mismatch' | 'max-sids-in-mismatch'
+   wr: 0xfffffff0270cd91c:strb w8, [x21, #0xc11]
+BB087 0xfffffff0270cd948-0xfffffff0270cd950 (  3) end: b 0xfffffff0270cd958 <__start+0x2d5d0>
+BB088 0xfffffff0270cd954-0xfffffff0270cd954 (  1) end: mov w8, #0x0        ; =0
+BB089 0xfffffff0270cd958-0xfffffff0270cd98c ( 14) end: b.ne 0xfffffff0270cd9ac <__start+0x2d624>
+   calls: 0xfffffff0270cd980->fffffff0270b17d4
+   strs: 'remap'
+   wr: 0xfffffff0270cd95c:str w8, [x19, #0xbf0]
+BB090 0xfffffff0270cd990-0xfffffff0270cd994 (  2) end: tbnz w8, #0x0, 0xfffffff0270d0158 <__start+0x2fdd0>
+BB091 0xfffffff0270cd998-0xfffffff0270cd9a0 (  3) end: b.ne 0xfffffff0270d017c <__start+0x2fdf4>
+BB092 0xfffffff0270cd9a4-0xfffffff0270cd9a8 (  2) end: b.hs 0xfffffff0270cdbfc <__start+0x2d874>
+BB093 0xfffffff0270cd9ac-0xfffffff0270cd9e4 ( 15) end: b.eq 0xfffffff0270cdae8 <__start+0x2d760>
+   calls: 0xfffffff0270cd9cc->fffffff0270b17d4
+   strs: 'exclave-sids-only'
+BB094 0xfffffff0270cd9e8-0xfffffff0270cda0c ( 10) end: b.eq 0xfffffff0270cda18 <__start+0x2d690>
+   calls: 0xfffffff0270cda04->fffffff0270b17d4
+   strs: 'sid'
+BB095 0xfffffff0270cda10-0xfffffff0270cda14 (  2) end: tbz w8, #0x0, 0xfffffff0270d02d8 <__start+0x2ff50>
+BB096 0xfffffff0270cda18-0xfffffff0270cda24 (  4) end: b.hs 0xfffffff0270d01a0 <__start+0x2fe18>
+BB097 0xfffffff0270cda28-0xfffffff0270cda2c (  2) end: b.hi 0xfffffff0270cda38 <__start+0x2d6b0>
+BB098 0xfffffff0270cda30-0xfffffff0270cda34 (  2) end: tbz w9, #0x0, 0xfffffff0270d02f0 <__start+0x2ff68>
+BB099 0xfffffff0270cda38-0xfffffff0270cda3c (  2) end: b.ne 0xfffffff0270d01f4 <__start+0x2fe6c>
+BB100 0xfffffff0270cda40-0xfffffff0270cda48 (  3) end: b.hi 0xfffffff0270d021c <__start+0x2fe94>
+BB101 0xfffffff0270cda4c-0xfffffff0270cda50 (  2) end: b.lo 0xfffffff0270cda90 <__start+0x2d708>
+BB102 0xfffffff0270cda54-0xfffffff0270cda58 (  2) end: ldur x23, [x29, #-0x90]
+BB103 0xfffffff0270cda5c-0xfffffff0270cda8c ( 13) end: b.ne 0xfffffff0270cda5c <__start+0x2d6d4>
+   calls: 0xfffffff0270cda80->fffffff0270d0678
+BB104 0xfffffff0270cda90-0xfffffff0270cda94 (  2) end: tbz w8, #0x0, 0xfffffff0270cdae8 <__start+0x2d760>
+BB105 0xfffffff0270cda98-0xfffffff0270cdaa0 (  3) end: b.lo 0xfffffff0270cdae8 <__start+0x2d760>
+BB106 0xfffffff0270cdaa4-0xfffffff0270cdaac (  3) end: b 0xfffffff0270cdabc <__start+0x2d734>
+BB107 0xfffffff0270cdab0-0xfffffff0270cdab8 (  3) end: b.hs 0xfffffff0270cdae8 <__start+0x2d760>
+BB108 0xfffffff0270cdabc-0xfffffff0270cdacc (  5) end: tbnz w9, #0x0, 0xfffffff0270cdab0 <__start+0x2d728>
+BB109 0xfffffff0270cdad0-0xfffffff0270cdae4 (  6) end: b 0xfffffff0270cdab0 <__start+0x2d728>
+   calls: 0xfffffff0270cdadc->fffffff0270d11b8
+BB110 0xfffffff0270cdae8-0xfffffff0270cdb08 (  9) end: b.ne 0xfffffff0270cdb9c <__start+0x2d814>
+   calls: 0xfffffff0270cdb00->fffffff0270b17d4
+   strs: 'exclave-sid'
+BB111 0xfffffff0270cdb0c-0xfffffff0270cdb18 (  4) end: b.hs 0xfffffff0270d01c8 <__start+0x2fe40>
+BB112 0xfffffff0270cdb1c-0xfffffff0270cdb2c (  5) end: b.lo 0xfffffff0270cdb9c <__start+0x2d814>
+BB113 0xfffffff0270cdb30-0xfffffff0270cdb40 (  5) end: add x25, x19, #0x238
+BB114 0xfffffff0270cdb44-0xfffffff0270cdb98 ( 22) end: b.ne 0xfffffff0270cdb44 <__start+0x2d7bc>
+   calls: 0xfffffff0270cdb78->fffffff0270d0678
+   wr: 0xfffffff0270cdb88:strb w10, [x8, #0x25]
+BB115 0xfffffff0270cdb9c-0xfffffff0270cdbd0 ( 14) end: cbz x8, 0xfffffff0270cdbe4 <__start+0x2d85c>
+BB116 0xfffffff0270cdbd4-0xfffffff0270cdbe0 (  4) end: b 0xfffffff0270cdc3c <__start+0x2d8b4>
+BB117 0xfffffff0270cdbe4-0xfffffff0270cdbf0 (  4) end: cbz x8, 0xfffffff0270cdc20 <__start+0x2d898>
+BB118 0xfffffff0270cdbf4-0xfffffff0270cdbf8 (  2) end: b 0xfffffff0270cdc3c <__start+0x2d8b4>
+BB119 0xfffffff0270cdbfc-0xfffffff0270cdc1c (  9) end: b 0xfffffff0270cf910 <__start+0x2f588>
+BB120 0xfffffff0270cdc20-0xfffffff0270cdc24 (  2) end: cbz x8, 0xfffffff0270cdc30 <__start+0x2d8a8>
+BB121 0xfffffff0270cdc28-0xfffffff0270cdc2c (  2) end: b 0xfffffff0270cdc3c <__start+0x2d8b4>
+BB122 0xfffffff0270cdc30-0xfffffff0270cdc34 (  2) end: cbz x8, 0xfffffff0270cdcfc <__start+0x2d974>
+BB123 0xfffffff0270cdc38-0xfffffff0270cdc38 (  1) end: mov w9, #0xc0       ; =192
+BB124 0xfffffff0270cdc3c-0xfffffff0270cdc54 (  7) end: b 0xfffffff0270cdc64 <__start+0x2d8dc>
+BB125 0xfffffff0270cdc58-0xfffffff0270cdc60 (  3) end: tbnz w27, #0x1f, 0xfffffff0270cdcfc <__start+0x2d974>
+BB126 0xfffffff0270cdc64-0xfffffff0270cdc6c (  3) end: b.hs 0xfffffff0270cdcfc <__start+0x2d974>
+BB127 0xfffffff0270cdc70-0xfffffff0270cdc74 (  2) end: cbz x8, 0xfffffff0270cfa10 <__start+0x2f688>
+BB128 0xfffffff0270cdc78-0xfffffff0270cdc7c (  2) end: tbz w8, #0x7, 0xfffffff0270cdc98 <__start+0x2d910>
+BB129 0xfffffff0270cdc80-0xfffffff0270cdc94 (  6) end: tbz w0, #0x0, 0xfffffff0270cfbf0 <__start+0x2f868>
+   calls: 0xfffffff0270cdc90->x21, x17
+BB130 0xfffffff0270cdc98-0xfffffff0270cdc9c (  2) end: b.hi 0xfffffff0270cdcfc <__start+0x2d974>
+BB131 0xfffffff0270cdca0-0xfffffff0270cdcc0 (  9) end: tbz w10, #0x1f, 0xfffffff0270cdc58 <__start+0x2d8d0>
+BB132 0xfffffff0270cdcc4-0xfffffff0270cdcc8 (  2) end: b.eq 0xfffffff0270cdcfc <__start+0x2d974>
+BB133 0xfffffff0270cdccc-0xfffffff0270cdccc (  1) end: add x9, x8, #0x1
+BB134 0xfffffff0270cdcd0-0xfffffff0270cdcd8 (  3) end: cbnz x10, 0xfffffff0270cdcec <__start+0x2d964>
+BB135 0xfffffff0270cdcdc-0xfffffff0270cdce4 (  3) end: b.ne 0xfffffff0270cdcd0 <__start+0x2d948>
+BB136 0xfffffff0270cdce8-0xfffffff0270cdce8 (  1) end: b 0xfffffff0270cdcfc <__start+0x2d974>
+BB137 0xfffffff0270cdcec-0xfffffff0270cdcf8 (  4) end: tbz w27, #0x1f, 0xfffffff0270cdc64 <__start+0x2d8dc>
+BB138 0xfffffff0270cdcfc-0xfffffff0270cdd34 ( 15) end: b.ne 0xfffffff0270cff5c <__start+0x2fbd4>
+   calls: 0xfffffff0270cdd20->fffffff0270b17d4
+   strs: 'instance'
+   wr: 0xfffffff0270cdcfc:stur xzr, [x29, #-0xe0]; 0xfffffff0270cdd00:stur wzr, [x29, #-0xe4]
+BB139 0xfffffff0270cdd38-0xfffffff0270cdd40 (  3) end: b.hs 0xfffffff0270cff80 <__start+0x2fbf8>
+BB140 0xfffffff0270cdd44-0xfffffff0270cddc8 ( 34) end: b 0xfffffff0270cddd8 <__start+0x2da50>
+   wr: 0xfffffff0270cdd64:stp xzr, xzr, [x29, #-0x90]; 0xfffffff0270cdd78:stp xzr, xzr, [x29, #-0xa0]; 0xfffffff0270cdd94:stp xzr, xzr, [x29, #-0xb0]; 0xfffffff0270cdda4:stp xzr, xzr, [x29, #-0xc0]; 0xfffffff0270cddc0:stur xzr, [x29, #-0xc8]
+BB141 0xfffffff0270cddcc-0xfffffff0270cddd4 (  3) end: b.eq 0xfffffff0270cde90 <__start+0x2db08>
+BB142 0xfffffff0270cddd8-0xfffffff0270cdde4 (  4) end: b.gt 0xfffffff0270cde14 <__start+0x2da8c>
+BB143 0xfffffff0270cdde8-0xfffffff0270cddec (  2) end: b.eq 0xfffffff0270cde68 <__start+0x2dae0>
+BB144 0xfffffff0270cddf0-0xfffffff0270cddf4 (  2) end: b.eq 0xfffffff0270cde40 <__start+0x2dab8>
+BB145 0xfffffff0270cddf8-0xfffffff0270cddfc (  2) end: b.ne 0xfffffff0270d0428 <__start+0x300a0>
+BB146 0xfffffff0270cde00-0xfffffff0270cde04 (  2) end: b.hs 0xfffffff0270cf6e0 <__start+0x2f358>
+BB147 0xfffffff0270cde08-0xfffffff0270cde10 (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde08:str w8, [x15, w28, uxtw #2]
+BB148 0xfffffff0270cde14-0xfffffff0270cde18 (  2) end: b.eq 0xfffffff0270cde7c <__start+0x2daf4>
+BB149 0xfffffff0270cde1c-0xfffffff0270cde20 (  2) end: b.eq 0xfffffff0270cde54 <__start+0x2dacc>
+BB150 0xfffffff0270cde24-0xfffffff0270cde28 (  2) end: b.ne 0xfffffff0270d0428 <__start+0x300a0>
+BB151 0xfffffff0270cde2c-0xfffffff0270cde30 (  2) end: b.hs 0xfffffff0270cf690 <__start+0x2f308>
+BB152 0xfffffff0270cde34-0xfffffff0270cde3c (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde34:str w8, [x3, x21, lsl #2]
+BB153 0xfffffff0270cde40-0xfffffff0270cde44 (  2) end: b.hs 0xfffffff0270cf6a4 <__start+0x2f31c>
+BB154 0xfffffff0270cde48-0xfffffff0270cde50 (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde48:str w8, [x13, x23, lsl #2]
+BB155 0xfffffff0270cde54-0xfffffff0270cde58 (  2) end: b.hs 0xfffffff0270cf6cc <__start+0x2f344>
+BB156 0xfffffff0270cde5c-0xfffffff0270cde64 (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde5c:str w8, [x1, x27, lsl #2]
+BB157 0xfffffff0270cde68-0xfffffff0270cde6c (  2) end: b.hs 0xfffffff0270cf6f4 <__start+0x2f36c>
+BB158 0xfffffff0270cde70-0xfffffff0270cde78 (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde70:str w8, [x11, x7, lsl #2]
+BB159 0xfffffff0270cde7c-0xfffffff0270cde80 (  2) end: b.hs 0xfffffff0270cf6b8 <__start+0x2f330>
+BB160 0xfffffff0270cde84-0xfffffff0270cde8c (  3) end: b 0xfffffff0270cddcc <__start+0x2da44>
+   wr: 0xfffffff0270cde84:str w8, [x17, x5, lsl #2]
+BB161 0xfffffff0270cde90-0xfffffff0270cded0 ( 17) end: b.ne 0xfffffff0270cffa8 <__start+0x2fc20>
+   calls: 0xfffffff0270cdec8->fffffff0270b17d4
+   strs: 'reg'
+   wr: 0xfffffff0270cde98:str w23, [x19, #0xbbc]; 0xfffffff0270cde9c:str w28, [x19, #0xbc0]; 0xfffffff0270cdea0:str w21, [x19, #0xbc4]; 0xfffffff0270cdea4:str w5, [x19, #0xbc8]; 0xfffffff0270cdea8:str w27, [x19, #0xbd0]
+BB162 0xfffffff0270cded4-0xfffffff0270cdedc (  3) end: b.ne 0xfffffff0270cffc0 <__start+0x2fc38>
+BB163 0xfffffff0270cdee0-0xfffffff0270cdee4 (  2) end: b.ne 0xfffffff0270cffe4 <__start+0x2fc5c>
+BB164 0xfffffff0270cdee8-0xfffffff0270cdf00 (  7) end: cbz x23, 0xfffffff0270ce1c0 <__start+0x2de38>
+   wr: 0xfffffff0270cdef4:stur xzr, [x29, #-0xd0]; 0xfffffff0270cdef8:stur wzr, [x29, #-0xd4]
+BB165 0xfffffff0270cdf04-0xfffffff0270cdf18 (  6) end: b 0xfffffff0270cdf2c <__start+0x2dba4>
+   wr: 0xfffffff0270cdf0c:stp xzr, xzr, [x29, #-0x70]; 0xfffffff0270cdf14:stp xzr, xzr, [x29, #-0x80]
+BB166 0xfffffff0270cdf1c-0xfffffff0270cdf28 (  4) end: b.eq 0xfffffff0270ce1c0 <__start+0x2de38>
+BB167 0xfffffff0270cdf2c-0xfffffff0270cdf40 (  6) end: b.eq 0xfffffff0270cdf48 <__start+0x2dbc0>
+BB168 0xfffffff0270cdf44-0xfffffff0270cdf44 (  1) end: movk x8, #0xc8a2, lsl #48
+BB169 0xfffffff0270cdf48-0xfffffff0270cdf50 (  3) end: b.ne 0xfffffff0270cf4e0 <__start+0x2f158>
+BB170 0xfffffff0270cdf54-0xfffffff0270cdf5c (  3) end: b.ne 0xfffffff0270cf508 <__start+0x2f180>
+BB171 0xfffffff0270cdf60-0xfffffff0270cdf74 (  6) end: b.eq 0xfffffff0270cdf7c <__start+0x2dbf4>
+   calls: 0xfffffff0270cdf64->fffffff0270e2544
+BB172 0xfffffff0270cdf78-0xfffffff0270cdf78 (  1) end: movk x8, #0xc8a2, lsl #48
+BB173 0xfffffff0270cdf7c-0xfffffff0270cdf84 (  3) end: cbnz x9, 0xfffffff0270cf3a0 <__start+0x2f018>
+BB174 0xfffffff0270cdf88-0xfffffff0270cdfa8 (  9) end: b.eq 0xfffffff0270cdfb0 <__start+0x2dc28>
+   calls: 0xfffffff0270cdf90->fffffff0270e0544
+BB175 0xfffffff0270cdfac-0xfffffff0270cdfac (  1) end: movk x28, #0xc8a2, lsl #48
+BB176 0xfffffff0270cdfb0-0xfffffff0270cdfbc (  4) end: b.eq 0xfffffff0270cf530 <__start+0x2f1a8>
+   wr: 0xfffffff0270cdfb0:str x0, [x28]
+BB177 0xfffffff0270cdfc0-0xfffffff0270cdff0 ( 13) end: b.ne 0xfffffff0270cdf1c <__start+0x2db94>
+   calls: 0xfffffff0270cdfd0->fffffff0270b11a8; 0xfffffff0270cdfe8->fffffff0270b17d4
+   strs: 'dart-tunables-instance-%d'
+BB178 0xfffffff0270cdff4-0xfffffff0270cdff8 (  2) end: cbz x22, 0xfffffff0270cdf1c <__start+0x2db94>
+BB179 0xfffffff0270cdffc-0xfffffff0270ce004 (  3) end: cbz x8, 0xfffffff0270ce180 <__start+0x2ddf8>
+BB180 0xfffffff0270ce008-0xfffffff0270ce018 (  5) end: b.lo 0xfffffff0270ce180 <__start+0x2ddf8>
+BB181 0xfffffff0270ce01c-0xfffffff0270ce020 (  2) end: ldr x0, [x9, #0x358]
+BB182 0xfffffff0270ce024-0xfffffff0270ce054 ( 13) end: b.ne 0xfffffff0270cf5f4 <__start+0x2f26c>
+   wr: 0xfffffff0270ce02c:str x11, [x13, #0x360]; 0xfffffff0270ce030:str x10, [x28, #0x18]; 0xfffffff0270ce044:str w8, [x10]
+BB183 0xfffffff0270ce058-0xfffffff0270ce05c (  2) end: b.ls 0xfffffff0270cf61c <__start+0x2f294>
+BB184 0xfffffff0270ce060-0xfffffff0270ce068 (  3) end: b.hs 0xfffffff0270cf644 <__start+0x2f2bc>
+BB185 0xfffffff0270ce06c-0xfffffff0270ce070 (  2) end: cbz x11, 0xfffffff0270ce19c <__start+0x2de14>
+BB186 0xfffffff0270ce074-0xfffffff0270ce07c (  3) end: b.hi 0xfffffff0270ce19c <__start+0x2de14>
+BB187 0xfffffff0270ce080-0xfffffff0270ce090 (  5) end: cbz x8, 0xfffffff0270cdf1c <__start+0x2db94>
+   wr: 0xfffffff0270ce088:str x11, [x13, #0x360]; 0xfffffff0270ce08c:str x9, [x10, #0x8]
+BB188 0xfffffff0270ce094-0xfffffff0270ce098 (  2) end: cbz x10, 0xfffffff0270cf674 <__start+0x2f2ec>
+BB189 0xfffffff0270ce09c-0xfffffff0270ce0a0 (  2) end: b 0xfffffff0270ce0ec <__start+0x2dd64>
+BB190 0xfffffff0270ce0a4-0xfffffff0270ce0b0 (  4) end: b.eq 0xfffffff0270ce0b8 <__start+0x2dd30>
+BB191 0xfffffff0270ce0b4-0xfffffff0270ce0b4 (  1) end: movk x15, #0xc8a2, lsl #48
+BB192 0xfffffff0270ce0b8-0xfffffff0270ce0e8 ( 13) end: b.eq 0xfffffff0270cdf1c <__start+0x2db94>
+   wr: 0xfffffff0270ce0b8:str w12, [x15]; 0xfffffff0270ce0dc:stp w12, w13, [x15, #0x4]
+BB193 0xfffffff0270ce0ec-0xfffffff0270ce0fc (  5) end: b.eq 0xfffffff0270ce104 <__start+0x2dd7c>
+BB194 0xfffffff0270ce100-0xfffffff0270ce100 (  1) end: movk x13, #0xc8a2, lsl #48
+BB195 0xfffffff0270ce104-0xfffffff0270ce120 (  8) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB196 0xfffffff0270ce124-0xfffffff0270ce124 (  1) end: tbnz w15, #0x0, 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB197 0xfffffff0270ce128-0xfffffff0270ce128 (  1) end: cbz x26, 0xfffffff0270d028c <__start+0x2ff04>
+BB198 0xfffffff0270ce12c-0xfffffff0270ce134 (  3) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB199 0xfffffff0270ce138-0xfffffff0270ce13c (  2) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB200 0xfffffff0270ce140-0xfffffff0270ce148 (  3) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB201 0xfffffff0270ce14c-0xfffffff0270ce150 (  2) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB202 0xfffffff0270ce154-0xfffffff0270ce160 (  4) end: b.lo 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB203 0xfffffff0270ce164-0xfffffff0270ce16c (  3) end: b.lo 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB204 0xfffffff0270ce170-0xfffffff0270ce178 (  3) end: b.eq 0xfffffff0270ce0a4 <__start+0x2dd1c>
+BB205 0xfffffff0270ce17c-0xfffffff0270ce17c (  1) end: b 0xfffffff0270d028c <__start+0x2ff04>
+BB206 0xfffffff0270ce180-0xfffffff0270ce198 (  7) end: b 0xfffffff0270ce024 <__start+0x2dc9c>
+   calls: 0xfffffff0270ce184->fffffff0270e036c
+   wr: 0xfffffff0270ce194:str x0, [x9, #0x358]
+BB207 0xfffffff0270ce19c-0xfffffff0270ce1bc (  9) end: b 0xfffffff0270ce080 <__start+0x2dcf8>
+   calls: 0xfffffff0270ce1a0->fffffff0270e036c
+   wr: 0xfffffff0270ce1b0:str x0, [x8, #0x358]
+BB208 0xfffffff0270ce1c0-0xfffffff0270ce1c0 (  1) end: cbz x21, 0xfffffff0270ce294 <__start+0x2df0c>
+BB209 0xfffffff0270ce1c4-0xfffffff0270ce1d0 (  4) end: mov w25, #0xffffff  ; =16777215
+BB210 0xfffffff0270ce1d4-0xfffffff0270ce1e8 (  6) end: b.eq 0xfffffff0270ce1f0 <__start+0x2de68>
+BB211 0xfffffff0270ce1ec-0xfffffff0270ce1ec (  1) end: movk x8, #0xc8a2, lsl #48
+BB212 0xfffffff0270ce1f0-0xfffffff0270ce208 (  7) end: b.eq 0xfffffff0270ce210 <__start+0x2de88>
+BB213 0xfffffff0270ce20c-0xfffffff0270ce20c (  1) end: movk x26, #0xc8a2, lsl #48
+BB214 0xfffffff0270ce210-0xfffffff0270ce214 (  2) end: cbz x9, 0xfffffff0270cf544 <__start+0x2f1bc>
+BB215 0xfffffff0270ce218-0xfffffff0270ce224 (  4) end: b.eq 0xfffffff0270ce22c <__start+0x2dea4>
+BB216 0xfffffff0270ce228-0xfffffff0270ce228 (  1) end: movk x8, #0xc8a2, lsl #48
+BB217 0xfffffff0270ce22c-0xfffffff0270ce234 (  3) end: b.ne 0xfffffff0270cf56c <__start+0x2f1e4>
+BB218 0xfffffff0270ce238-0xfffffff0270ce240 (  3) end: b.ne 0xfffffff0270cf594 <__start+0x2f20c>
+BB219 0xfffffff0270ce244-0xfffffff0270ce25c (  7) end: b.eq 0xfffffff0270ce264 <__start+0x2dedc>
+   calls: 0xfffffff0270ce24c->fffffff0270e2544
+BB220 0xfffffff0270ce260-0xfffffff0270ce260 (  1) end: movk x8, #0xc8a2, lsl #48
+BB221 0xfffffff0270ce264-0xfffffff0270ce26c (  3) end: cbnz x9, 0xfffffff0270cf3a0 <__start+0x2f018>
+BB222 0xfffffff0270ce270-0xfffffff0270ce284 (  6) end: b.eq 0xfffffff0270cf5bc <__start+0x2f234>
+   calls: 0xfffffff0270ce278->fffffff0270e0544
+   wr: 0xfffffff0270ce27c:str x0, [x26, #0x8]
+BB223 0xfffffff0270ce288-0xfffffff0270ce290 (  3) end: b.ne 0xfffffff0270ce1d4 <__start+0x2de4c>
+BB224 0xfffffff0270ce294-0xfffffff0270ce2c0 ( 12) end: b.ne 0xfffffff0270ce2cc <__start+0x2df44>
+   calls: 0xfffffff0270ce2b0->fffffff0270b17d4
+   strs: 'allow-pte-remap'
+   wr: 0xfffffff0270ce2bc:strb w8, [x19, #0xc08]
+BB225 0xfffffff0270ce2c4-0xfffffff0270ce2c8 (  2) end: cbz w8, 0xfffffff0270d0244 <__start+0x2febc>
+BB226 0xfffffff0270ce2cc-0xfffffff0270ce2f4 ( 11) end: b.ne 0xfffffff0270ce300 <__start+0x2df78>
+   calls: 0xfffffff0270ce2e4->fffffff0270b17d4
+   strs: 'pte-remap-carveout-only'
+   wr: 0xfffffff0270ce2f0:strb w8, [x19, #0xc09]
+BB227 0xfffffff0270ce2f8-0xfffffff0270ce2fc (  2) end: tbz w8, #0x0, 0xfffffff0270d0268 <__start+0x2fee0>
+BB228 0xfffffff0270ce300-0xfffffff0270ce324 ( 10) end: b.eq 0xfffffff0270ce334 <__start+0x2dfac>
+   wr: 0xfffffff0270ce300:stp xzr, xzr, [x29, #-0x70]; 0xfffffff0270ce304:stp xzr, xzr, [x29, #-0x80]; 0xfffffff0270ce308:stur xzr, [x29, #-0xd0]; 0xfffffff0270ce30c:stur wzr, [x29, #-0xd4]
+BB229 0xfffffff0270ce328-0xfffffff0270ce330 (  3) end: b.ne 0xfffffff0270d0484 <__start+0x300fc>
+BB230 0xfffffff0270ce334-0xfffffff0270ce33c (  3) end: cbz x8, 0xfffffff0270ceae0 <__start+0x2e758>
+BB231 0xfffffff0270ce340-0xfffffff0270ce35c (  8) end: b 0xfffffff0270ce378 <__start+0x2dff0>
+BB232 0xfffffff0270ce360-0xfffffff0270ce374 (  6) end: b.eq 0xfffffff0270ceae0 <__start+0x2e758>
+BB233 0xfffffff0270ce378-0xfffffff0270ce38c (  6) end: b.eq 0xfffffff0270ce394 <__start+0x2e00c>
+BB234 0xfffffff0270ce390-0xfffffff0270ce390 (  1) end: movk x8, #0xc8a2, lsl #48
+BB235 0xfffffff0270ce394-0xfffffff0270ce398 (  2) end: tbnz w9, #0x0, 0xfffffff0270cf5d0 <__start+0x2f248>
+BB236 0xfffffff0270ce39c-0xfffffff0270ce3d0 ( 14) end: b.ne 0xfffffff0270ce4bc <__start+0x2e134>
+   calls: 0xfffffff0270ce3b0->fffffff0270b11a8; 0xfffffff0270ce3c8->fffffff0270b17d4
+   strs: 'dual-vc-llt-workaround-%d'
+BB237 0xfffffff0270ce3d4-0xfffffff0270ce3d8 (  2) end: cbnz w8, 0xfffffff0270cf724 <__start+0x2f39c>
+BB238 0xfffffff0270ce3dc-0xfffffff0270ce3e4 (  3) end: b.ne 0xfffffff0270cf748 <__start+0x2f3c0>
+BB239 0xfffffff0270ce3e8-0xfffffff0270ce3f0 (  3) end: b.hs 0xfffffff0270cf794 <__start+0x2f40c>
+BB240 0xfffffff0270ce3f4-0xfffffff0270ce400 (  4) end: cbz w11, 0xfffffff0270ce4bc <__start+0x2e134>
+   wr: 0xfffffff0270ce3f4:str w8, [x19, #0xb88]; 0xfffffff0270ce3fc:str w22, [x19, #0xb8c]
+BB241 0xfffffff0270ce404-0xfffffff0270ce43c ( 15) end: b.ne 0xfffffff0270d0454 <__start+0x300cc>
+   wr: 0xfffffff0270ce42c:str x13, [x14, #0x8]; 0xfffffff0270ce434:str x13, [x14]
+BB242 0xfffffff0270ce440-0xfffffff0270ce444 (  2) end: b.lo 0xfffffff0270d0454 <__start+0x300cc>
+BB243 0xfffffff0270ce448-0xfffffff0270ce448 (  1) end: cbz x10, 0xfffffff0270d0454 <__start+0x300cc>
+BB244 0xfffffff0270ce44c-0xfffffff0270ce450 (  2) end: b.ls 0xfffffff0270d0454 <__start+0x300cc>
+BB245 0xfffffff0270ce454-0xfffffff0270ce458 (  2) end: cbnz x13, 0xfffffff0270d0454 <__start+0x300cc>
+BB246 0xfffffff0270ce45c-0xfffffff0270ce460 (  2) end: b.eq 0xfffffff0270ce4bc <__start+0x2e134>
+BB247 0xfffffff0270ce464-0xfffffff0270ce49c ( 15) end: b.ne 0xfffffff0270d0454 <__start+0x300cc>
+   wr: 0xfffffff0270ce488:str x9, [x11, #0x8]; 0xfffffff0270ce490:str x9, [x11]
+BB248 0xfffffff0270ce4a0-0xfffffff0270ce4a4 (  2) end: b.lo 0xfffffff0270d0454 <__start+0x300cc>
+BB249 0xfffffff0270ce4a8-0xfffffff0270ce4a8 (  1) end: cbz x10, 0xfffffff0270d0454 <__start+0x300cc>
+BB250 0xfffffff0270ce4ac-0xfffffff0270ce4b0 (  2) end: b.ls 0xfffffff0270d0454 <__start+0x300cc>
+BB251 0xfffffff0270ce4b4-0xfffffff0270ce4b8 (  2) end: cbnz x11, 0xfffffff0270d0454 <__start+0x300cc>
+BB252 0xfffffff0270ce4bc-0xfffffff0270ce4ec ( 13) end: b.ne 0xfffffff0270ce360 <__start+0x2dfd8>
+   calls: 0xfffffff0270ce4cc->fffffff0270b11a8; 0xfffffff0270ce4e4->fffffff0270b17d4
+   strs: 'dapf-instance-%d'
+BB253 0xfffffff0270ce4f0-0xfffffff0270ce50c (  8) end: b.ne 0xfffffff0270cf76c <__start+0x2f3e4>
+BB254 0xfffffff0270ce510-0xfffffff0270ce514 (  2) end: b.ls 0xfffffff0270cf7c0 <__start+0x2f438>
+BB255 0xfffffff0270ce518-0xfffffff0270ce51c (  2) end: b.hs 0xfffffff0270cf7e8 <__start+0x2f460>
+BB256 0xfffffff0270ce520-0xfffffff0270ce538 (  7) end: b.eq 0xfffffff0270ce540 <__start+0x2e1b8>
+BB257 0xfffffff0270ce53c-0xfffffff0270ce53c (  1) end: movk x25, #0xc8a2, lsl #48
+BB258 0xfffffff0270ce540-0xfffffff0270ce544 (  2) end: cbz x8, 0xfffffff0270cf814 <__start+0x2f48c>
+BB259 0xfffffff0270ce548-0xfffffff0270ce550 (  3) end: cbz x8, 0xfffffff0270ceaa4 <__start+0x2e71c>
+BB260 0xfffffff0270ce554-0xfffffff0270ce564 (  5) end: b.lo 0xfffffff0270ceaa4 <__start+0x2e71c>
+BB261 0xfffffff0270ce568-0xfffffff0270ce56c (  2) end: ldr x0, [x9, #0x358]
+BB262 0xfffffff0270ce570-0xfffffff0270ce590 (  9) end: b.eq 0xfffffff0270ce598 <__start+0x2e210>
+   wr: 0xfffffff0270ce578:str x8, [x10, #0x360]; 0xfffffff0270ce57c:str x9, [x25, #0x10]
+BB263 0xfffffff0270ce594-0xfffffff0270ce594 (  1) end: movk x8, #0xc8a2, lsl #48
+BB264 0xfffffff0270ce598-0xfffffff0270ce5a0 (  3) end: b.ne 0xfffffff0270cf83c <__start+0x2f4b4>
+BB265 0xfffffff0270ce5a4-0xfffffff0270ce5ac (  3) end: b.ne 0xfffffff0270cf864 <__start+0x2f4dc>
+BB266 0xfffffff0270ce5b0-0xfffffff0270ce5cc (  8) end: b.eq 0xfffffff0270ce5d4 <__start+0x2e24c>
+   calls: 0xfffffff0270ce5b8->fffffff0270e2544
+BB267 0xfffffff0270ce5d0-0xfffffff0270ce5d0 (  1) end: movk x8, #0xc8a2, lsl #48
+BB268 0xfffffff0270ce5d4-0xfffffff0270ce5dc (  3) end: cbnz x9, 0xfffffff0270cf3a0 <__start+0x2f018>
+BB269 0xfffffff0270ce5e0-0xfffffff0270ce604 ( 10) end: b.eq 0xfffffff0270cf88c <__start+0x2f504>
+   calls: 0xfffffff0270ce5f0->fffffff0270e0544
+   wr: 0xfffffff0270ce5e8:str w28, [x8, #0x8]; 0xfffffff0270ce5f8:str x0, [x8]
+BB270 0xfffffff0270ce608-0xfffffff0270ce614 (  4) end: cbz x9, 0xfffffff0270ceac0 <__start+0x2e738>
+BB271 0xfffffff0270ce618-0xfffffff0270ce620 (  3) end: b.hi 0xfffffff0270ceac0 <__start+0x2e738>
+BB272 0xfffffff0270ce624-0xfffffff0270ce628 (  2) end: ldr x0, [x10, #0x358]
+BB273 0xfffffff0270ce62c-0xfffffff0270ce674 ( 19) end: b.ne 0xfffffff0270ce6d0 <__start+0x2e348>
+   calls: 0xfffffff0270ce650->fffffff0270b11a8; 0xfffffff0270ce668->fffffff0270b17d4
+   strs: 'allow-dram-apf-slices-%d'
+   wr: 0xfffffff0270ce634:str x9, [x11, #0x360]; 0xfffffff0270ce638:str x10, [x8, #0x10]
+BB274 0xfffffff0270ce678-0xfffffff0270ce680 (  3) end: b.ne 0xfffffff0270cfa38 <__start+0x2f6b0>
+BB275 0xfffffff0270ce684-0xfffffff0270ce688 (  2) end: b.lo 0xfffffff0270cfa60 <__start+0x2f6d8>
+BB276 0xfffffff0270ce68c-0xfffffff0270ce694 (  3) end: lsr x10, x10, #2
+BB277 0xfffffff0270ce698-0xfffffff0270ce6a0 (  3) end: b.hs 0xfffffff0270cf370 <__start+0x2efe8>
+BB278 0xfffffff0270ce6a4-0xfffffff0270ce6b8 (  6) end: b.eq 0xfffffff0270ce6c0 <__start+0x2e338>
+BB279 0xfffffff0270ce6bc-0xfffffff0270ce6bc (  1) end: movk x13, #0xc8a2, lsl #48
+BB280 0xfffffff0270ce6c0-0xfffffff0270ce6cc (  4) end: b.ne 0xfffffff0270ce698 <__start+0x2e310>
+   wr: 0xfffffff0270ce6c0:strb w14, [x13, #0x38]
+BB281 0xfffffff0270ce6d0-0xfffffff0270ce6d0 (  1) end: mov x21, #0x0       ; =0
+BB282 0xfffffff0270ce6d4-0xfffffff0270ce6ec (  7) end: b.eq 0xfffffff0270ce6f4 <__start+0x2e36c>
+BB283 0xfffffff0270ce6f0-0xfffffff0270ce6f0 (  1) end: movk x9, #0xc8a2, lsl #48
+BB284 0xfffffff0270ce6f4-0xfffffff0270ce704 (  5) end: b.eq 0xfffffff0270ce70c <__start+0x2e384>
+BB285 0xfffffff0270ce708-0xfffffff0270ce708 (  1) end: movk x8, #0xc8a2, lsl #48
+BB286 0xfffffff0270ce70c-0xfffffff0270ce90c (129) end: b.lo 0xfffffff0270cf318 <__start+0x2ef90>
+   wr: 0xfffffff0270ce714:str w10, [x8]; 0xfffffff0270ce720:str w10, [x8]; 0xfffffff0270ce730:str w10, [x8]; 0xfffffff0270ce73c:str w10, [x8]; 0xfffffff0270ce788:str x10, [x8, #0x8]; 0xfffffff0270ce7d4:str x11, [x8, #0x10]; 0xfffffff0270ce820:str x12, [x8, #0x18]; 0xfffffff0270ce86c:str x12, [x8, #0x20]; 0xfffffff0270ce8b8:str x12, [x8, #0x28]; 0xfffffff0270ce904:str x12, [x8, #0x30]
+BB287 0xfffffff0270ce910-0xfffffff0270ce9a4 ( 38) end: b.hs 0xfffffff0270ce9c8 <__start+0x2e640>
+BB288 0xfffffff0270ce9a8-0xfffffff0270ce9ac (  2) end: b.hs 0xfffffff0270ce9c8 <__start+0x2e640>
+BB289 0xfffffff0270ce9b0-0xfffffff0270ce9b4 (  2) end: tbnz w8, #0x0, 0xfffffff0270cf344 <__start+0x2efbc>
+BB290 0xfffffff0270ce9b8-0xfffffff0270ce9c0 (  3) end: b.ne 0xfffffff0270ce6d4 <__start+0x2e34c>
+BB291 0xfffffff0270ce9c4-0xfffffff0270ce9c4 (  1) end: b 0xfffffff0270ce360 <__start+0x2dfd8>
+BB292 0xfffffff0270ce9c8-0xfffffff0270ce9cc (  2) end: b.hs 0xfffffff0270cea6c <__start+0x2e6e4>
+BB293 0xfffffff0270ce9d0-0xfffffff0270ce9d4 (  2) end: cbz w10, 0xfffffff0270cea3c <__start+0x2e6b4>
+BB294 0xfffffff0270ce9d8-0xfffffff0270ce9f0 (  7) end: b 0xfffffff0270cea00 <__start+0x2e678>
+BB295 0xfffffff0270ce9f4-0xfffffff0270ce9fc (  3) end: b.eq 0xfffffff0270cea3c <__start+0x2e6b4>
+BB296 0xfffffff0270cea00-0xfffffff0270cea10 (  5) end: b.eq 0xfffffff0270cea18 <__start+0x2e690>
+BB297 0xfffffff0270cea14-0xfffffff0270cea14 (  1) end: movk x14, #0xc8a2, lsl #48
+BB298 0xfffffff0270cea18-0xfffffff0270cea20 (  3) end: b.ne 0xfffffff0270ce9f4 <__start+0x2e66c>
+BB299 0xfffffff0270cea24-0xfffffff0270cea2c (  3) end: b.ne 0xfffffff0270ce9f4 <__start+0x2e66c>
+BB300 0xfffffff0270cea30-0xfffffff0270cea34 (  2) end: tbz w8, #0x0, 0xfffffff0270ce9b8 <__start+0x2e630>
+BB301 0xfffffff0270cea38-0xfffffff0270cea38 (  1) end: b 0xfffffff0270d0400 <__start+0x30078>
+BB302 0xfffffff0270cea3c-0xfffffff0270cea40 (  2) end: tbz w8, #0x0, 0xfffffff0270d036c <__start+0x2ffe4>
+BB303 0xfffffff0270cea44-0xfffffff0270cea48 (  2) end: cbnz x8, 0xfffffff0270d0398 <__start+0x30010>
+BB304 0xfffffff0270cea4c-0xfffffff0270cea50 (  2) end: cbnz x8, 0xfffffff0270d03a0 <__start+0x30018>
+BB305 0xfffffff0270cea54-0xfffffff0270cea68 (  6) end: b 0xfffffff0270ce9b8 <__start+0x2e630>
+   calls: 0xfffffff0270cea64->fffffff0270e0544
+BB306 0xfffffff0270cea6c-0xfffffff0270cea80 (  6) end: b 0xfffffff0270cea90 <__start+0x2e708>
+BB307 0xfffffff0270cea84-0xfffffff0270cea8c (  3) end: b.lo 0xfffffff0270ce9d0 <__start+0x2e648>
+BB308 0xfffffff0270cea90-0xfffffff0270cea94 (  2) end: b.lo 0xfffffff0270cea84 <__start+0x2e6fc>
+BB309 0xfffffff0270cea98-0xfffffff0270cea9c (  2) end: b.hs 0xfffffff0270cea84 <__start+0x2e6fc>
+BB310 0xfffffff0270ceaa0-0xfffffff0270ceaa0 (  1) end: b 0xfffffff0270cfa88 <__start+0x2f700>
+BB311 0xfffffff0270ceaa4-0xfffffff0270ceabc (  7) end: b 0xfffffff0270ce570 <__start+0x2e1e8>
+   calls: 0xfffffff0270ceaa8->fffffff0270e036c
+   wr: 0xfffffff0270ceab8:str x0, [x9, #0x358]
+BB312 0xfffffff0270ceac0-0xfffffff0270ceadc (  8) end: b 0xfffffff0270ce62c <__start+0x2e2a4>
+   calls: 0xfffffff0270ceac4->fffffff0270e036c
+   wr: 0xfffffff0270cead4:str x0, [x8, #0x358]
+BB313 0xfffffff0270ceae0-0xfffffff0270ceaf4 (  6) end: b.ne 0xfffffff0270ceb30 <__start+0x2e7a8>
+   wr: 0xfffffff0270ceae0:stur xzr, [x29, #-0x80]; 0xfffffff0270ceae4:stur wzr, [x29, #-0xd0]
+BB314 0xfffffff0270ceaf8-0xfffffff0270ceafc (  2) end: cbz w8, 0xfffffff0270cee04 <__start+0x2ea7c>
+BB315 0xfffffff0270ceb00-0xfffffff0270ceb2c ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270ceb2c->fffffff0270f47b4
+   strs: 'Inconsistent' | 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): PS write disable: %s GAPF configuration'
+BB316 0xfffffff0270ceb30-0xfffffff0270ceb3c (  4) end: cbz w9, 0xfffffff0270cedd8 <__start+0x2ea50>
+BB317 0xfffffff0270ceb40-0xfffffff0270ceb40 (  1) end: tbz w8, #0x0, 0xfffffff0270d0318 <__start+0x2ff90>
+BB318 0xfffffff0270ceb44-0xfffffff0270ceb64 (  9) end: b.ne 0xfffffff0270ceb70 <__start+0x2e7e8>
+   calls: 0xfffffff0270ceb5c->fffffff0270b17d4
+   strs: 'dart-ungang-shared-ps'
+BB319 0xfffffff0270ceb68-0xfffffff0270ceb6c (  2) end: strb w8, [x19, #0xc10]
+   wr: 0xfffffff0270ceb6c:strb w8, [x19, #0xc10]
+BB320 0xfffffff0270ceb70-0xfffffff0270ceb94 ( 10) end: b.ne 0xfffffff0270d032c <__start+0x2ffa4>
+   calls: 0xfffffff0270ceb8c->fffffff0270b17d4
+   strs: 'clock-protection-slice-index'
+BB321 0xfffffff0270ceb98-0xfffffff0270cebb0 (  7) end: b.ne 0xfffffff0270d0354 <__start+0x2ffcc>
+BB322 0xfffffff0270cebb4-0xfffffff0270cebe0 ( 12) end: b 0xfffffff0270cebf4 <__start+0x2e86c>
+BB323 0xfffffff0270cebe4-0xfffffff0270cebf0 (  4) end: b.eq 0xfffffff0270cee04 <__start+0x2ea7c>
+BB324 0xfffffff0270cebf4-0xfffffff0270cec0c (  7) end: b.eq 0xfffffff0270cec14 <__start+0x2e88c>
+BB325 0xfffffff0270cec10-0xfffffff0270cec10 (  1) end: movk x8, #0xc8a2, lsl #48
+BB326 0xfffffff0270cec14-0xfffffff0270cec1c (  3) end: b.ne 0xfffffff0270cfab4 <__start+0x2f72c>
+BB327 0xfffffff0270cec20-0xfffffff0270cec28 (  3) end: b.ne 0xfffffff0270cfadc <__start+0x2f754>
+BB328 0xfffffff0270cec2c-0xfffffff0270cec48 (  8) end: b.eq 0xfffffff0270cec50 <__start+0x2e8c8>
+   calls: 0xfffffff0270cec34->fffffff0270e2544
+BB329 0xfffffff0270cec4c-0xfffffff0270cec4c (  1) end: movk x8, #0xc8a2, lsl #48
+BB330 0xfffffff0270cec50-0xfffffff0270cec5c (  4) end: cbnz x9, 0xfffffff0270cf3a0 <__start+0x2f018>
+BB331 0xfffffff0270cec60-0xfffffff0270cec80 (  9) end: b.eq 0xfffffff0270cec88 <__start+0x2e900>
+   calls: 0xfffffff0270cec6c->fffffff0270e0544
+BB332 0xfffffff0270cec84-0xfffffff0270cec84 (  1) end: movk x8, #0xc8a2, lsl #48
+BB333 0xfffffff0270cec88-0xfffffff0270cec94 (  4) end: b.eq 0xfffffff0270cfb04 <__start+0x2f77c>
+   wr: 0xfffffff0270cec88:str x0, [x8]
+BB334 0xfffffff0270cec98-0xfffffff0270ceca0 (  3) end: b.hs 0xfffffff0270cfb2c <__start+0x2f7a4>
+BB335 0xfffffff0270ceca4-0xfffffff0270ceca4 (  1) end: cbz x0, 0xfffffff0270cf3dc <__start+0x2f054>
+BB336 0xfffffff0270ceca8-0xfffffff0270cecb0 (  3) end: b.ne 0xfffffff0270cfb38 <__start+0x2f7b0>
+BB337 0xfffffff0270cecb4-0xfffffff0270cecb8 (  2) end: cbnz w9, 0xfffffff0270cfb60 <__start+0x2f7d8>
+BB338 0xfffffff0270cecbc-0xfffffff0270cecd0 (  6) end: cbz w11, 0xfffffff0270cebe4 <__start+0x2e85c>
+   wr: 0xfffffff0270cecc4:str w9, [x8, #0x8]
+BB339 0xfffffff0270cecd4-0xfffffff0270cece8 (  6) end: b.eq 0xfffffff0270cecf0 <__start+0x2e968>
+BB340 0xfffffff0270cecec-0xfffffff0270cecec (  1) end: movk x10, #0xc8a2, lsl #48
+BB341 0xfffffff0270cecf0-0xfffffff0270cecf0 (  1) end: b 0xfffffff0270ced04 <__start+0x2e97c>
+BB342 0xfffffff0270cecf4-0xfffffff0270ced00 (  4) end: b.hs 0xfffffff0270cebe4 <__start+0x2e85c>
+BB343 0xfffffff0270ced04-0xfffffff0270ced0c (  3) end: cbz w11, 0xfffffff0270cf410 <__start+0x2f088>
+BB344 0xfffffff0270ced10-0xfffffff0270ced18 (  3) end: b.hs 0xfffffff0270cf428 <__start+0x2f0a0>
+BB345 0xfffffff0270ced1c-0xfffffff0270ced1c (  1) end: cbnz x24, 0xfffffff0270ced74 <__start+0x2e9ec>
+BB346 0xfffffff0270ced20-0xfffffff0270ced24 (  2) end: tbz w12, #0x0, 0xfffffff0270ced74 <__start+0x2e9ec>
+BB347 0xfffffff0270ced28-0xfffffff0270ced2c (  2) end: cbz w13, 0xfffffff0270ced74 <__start+0x2e9ec>
+BB348 0xfffffff0270ced30-0xfffffff0270ced38 (  3) end: b 0xfffffff0270ced48 <__start+0x2e9c0>
+BB349 0xfffffff0270ced3c-0xfffffff0270ced44 (  3) end: b.ls 0xfffffff0270ced74 <__start+0x2e9ec>
+BB350 0xfffffff0270ced48-0xfffffff0270ced54 (  4) end: b.ne 0xfffffff0270ced3c <__start+0x2e9b4>
+BB351 0xfffffff0270ced58-0xfffffff0270ced60 (  3) end: b.ne 0xfffffff0270ced3c <__start+0x2e9b4>
+BB352 0xfffffff0270ced64-0xfffffff0270ced70 (  4) end: strb w12, [x19, #0xc16]
+   wr: 0xfffffff0270ced6c:strh w13, [x15, #0xc]; 0xfffffff0270ced70:strb w12, [x19, #0xc16]
+BB353 0xfffffff0270ced74-0xfffffff0270ced84 (  5) end: b.ls 0xfffffff0270cf45c <__start+0x2f0d4>
+   wr: 0xfffffff0270ced78:str w11, [x10, x12]
+BB354 0xfffffff0270ced88-0xfffffff0270ced8c (  2) end: cbz x14, 0xfffffff0270cf3dc <__start+0x2f054>
+BB355 0xfffffff0270ced90-0xfffffff0270cedb4 ( 10) end: b.ne 0xfffffff0270cf484 <__start+0x2f0fc>
+BB356 0xfffffff0270cedb8-0xfffffff0270cedc0 (  3) end: b.ne 0xfffffff0270cf4b8 <__start+0x2f130>
+BB357 0xfffffff0270cedc4-0xfffffff0270cedc8 (  2) end: cbz x12, 0xfffffff0270cecf4 <__start+0x2e96c>
+BB358 0xfffffff0270cedcc-0xfffffff0270cedd4 (  3) end: b 0xfffffff0270cecf4 <__start+0x2e96c>
+   spec: 0xfffffff0270cedd0:dmb ish
+   wr: 0xfffffff0270cedcc:str w1, [x12, w11, uxtw #2]
+BB359 0xfffffff0270cedd8-0xfffffff0270cedd8 (  1) end: cbnz w8, 0xfffffff0270d03a8 <__start+0x30020>
+BB360 0xfffffff0270ceddc-0xfffffff0270cee00 ( 10) end: b.eq 0xfffffff0270d03d8 <__start+0x30050>
+   calls: 0xfffffff0270cedf8->fffffff0270b17d4
+   strs: 'clock-protection-slice-index'
+BB361 0xfffffff0270cee04-0xfffffff0270cee18 (  6) end: cbz x8, 0xfffffff0270cf128 <__start+0x2eda0>
+   wr: 0xfffffff0270cee04:stur xzr, [x29, #-0x80]; 0xfffffff0270cee08:stur wzr, [x29, #-0xd0]
+BB362 0xfffffff0270cee1c-0xfffffff0270cee40 ( 10) end: b.ne 0xfffffff0270cfc50 <__start+0x2f8c8>
+   calls: 0xfffffff0270cee34->fffffff0270b17d4
+   strs: 'piogw-ps-protection'
+BB363 0xfffffff0270cee44-0xfffffff0270cee4c (  3) end: b.hi 0xfffffff0270cfc50 <__start+0x2f8c8>
+BB364 0xfffffff0270cee50-0xfffffff0270cee68 (  7) end: cbnz w8, 0xfffffff0270cfc50 <__start+0x2f8c8>
+BB365 0xfffffff0270cee6c-0xfffffff0270cee84 (  7) end: b.lo 0xfffffff0270cf0c4 <__start+0x2ed3c>
+   wr: 0xfffffff0270cee7c:str w8, [x19, #0xbcc]
+BB366 0xfffffff0270cee88-0xfffffff0270cef08 ( 33) end: b.hi 0xfffffff0270d0008 <__start+0x2fc80>
+   wr: 0xfffffff0270ceed4:str w13, [x19, #0xb60]; 0xfffffff0270ceed8:str w11, [x19, #0xb5c]; 0xfffffff0270ceefc:str w11, [x19, #0xb58]
+BB367 0xfffffff0270cef0c-0xfffffff0270cef0c (  1) end: cbz x10, 0xfffffff0270d0008 <__start+0x2fc80>
+BB368 0xfffffff0270cef10-0xfffffff0270cef14 (  2) end: b.lo 0xfffffff0270cf0c4 <__start+0x2ed3c>
+BB369 0xfffffff0270cef18-0xfffffff0270cef98 ( 33) end: b.hi 0xfffffff0270d0008 <__start+0x2fc80>
+   wr: 0xfffffff0270cef64:str w13, [x19, #0xb6c]; 0xfffffff0270cef68:str w12, [x19, #0xb68]; 0xfffffff0270cef8c:str w11, [x19, #0xb64]
+BB370 0xfffffff0270cef9c-0xfffffff0270cef9c (  1) end: cbz x10, 0xfffffff0270d0008 <__start+0x2fc80>
+BB371 0xfffffff0270cefa0-0xfffffff0270cefa8 (  3) end: b.lo 0xfffffff0270cf0c4 <__start+0x2ed3c>
+BB372 0xfffffff0270cefac-0xfffffff0270cf02c ( 33) end: b.hi 0xfffffff0270d0008 <__start+0x2fc80>
+   wr: 0xfffffff0270ceff8:str w13, [x19, #0xb78]; 0xfffffff0270ceffc:str w12, [x19, #0xb74]; 0xfffffff0270cf020:str w11, [x19, #0xb70]
+BB373 0xfffffff0270cf030-0xfffffff0270cf030 (  1) end: cbz x10, 0xfffffff0270d0008 <__start+0x2fc80>
+BB374 0xfffffff0270cf034-0xfffffff0270cf03c (  3) end: b.lo 0xfffffff0270cf0c4 <__start+0x2ed3c>
+BB375 0xfffffff0270cf040-0xfffffff0270cf0bc ( 32) end: b.hi 0xfffffff0270d0008 <__start+0x2fc80>
+   wr: 0xfffffff0270cf088:str w11, [x19, #0xb84]; 0xfffffff0270cf08c:str w9, [x19, #0xb80]; 0xfffffff0270cf0b0:str w11, [x19, #0xb7c]
+BB376 0xfffffff0270cf0c0-0xfffffff0270cf0c0 (  1) end: cbz x10, 0xfffffff0270d0008 <__start+0x2fc80>
+BB377 0xfffffff0270cf0c4-0xfffffff0270cf0cc (  3) end: sub x23, x29, #0xc0
+BB378 0xfffffff0270cf0d0-0xfffffff0270cf0e0 (  5) end: b.eq 0xfffffff0270cf0e8 <__start+0x2ed60>
+BB379 0xfffffff0270cf0e4-0xfffffff0270cf0e4 (  1) end: movk x24, #0xc8a2, lsl #48
+BB380 0xfffffff0270cf0e8-0xfffffff0270cf0fc (  6) end: cbnz x9, 0xfffffff0270cf3a0 <__start+0x2f018>
+   calls: 0xfffffff0270cf0f0->fffffff0270e2544
+BB381 0xfffffff0270cf100-0xfffffff0270cf124 ( 10) end: b.ne 0xfffffff0270cf0d0 <__start+0x2ed48>
+   calls: 0xfffffff0270cf108->fffffff0270e0544
+   wr: 0xfffffff0270cf110:str x0, [x22, x8]
+BB382 0xfffffff0270cf128-0xfffffff0270cf13c (  6) end: b.ne 0xfffffff0270cf260 <__start+0x2eed8>
+   wr: 0xfffffff0270cf128:stur xzr, [x29, #-0x80]; 0xfffffff0270cf12c:stur wzr, [x29, #-0xd0]
+BB383 0xfffffff0270cf140-0xfffffff0270cf164 ( 10) end: b.ne 0xfffffff0270d0124 <__start+0x2fd9c>
+   calls: 0xfffffff0270cf15c->fffffff0270b17d4
+   strs: 'clock-protection-wr-dis-id'
+BB384 0xfffffff0270cf168-0xfffffff0270cf178 (  5) end: b.ne 0xfffffff0270d02b4 <__start+0x2ff2c>
+BB385 0xfffffff0270cf17c-0xfffffff0270cf1a4 ( 11) end: b.ne 0xfffffff0270d0124 <__start+0x2fd9c>
+   calls: 0xfffffff0270cf19c->fffffff0270b17d4
+   strs: 'clock-protection-dart-state'
+BB386 0xfffffff0270cf1a8-0xfffffff0270cf1b4 (  4) end: b.ne 0xfffffff0270d02c8 <__start+0x2ff40>
+BB387 0xfffffff0270cf1b8-0xfffffff0270cf1b8 (  1) end: cbz w8, 0xfffffff0270cf210 <__start+0x2ee88>
+BB388 0xfffffff0270cf1bc-0xfffffff0270cf1c8 (  4) end: mov x12, x8
+BB389 0xfffffff0270cf1cc-0xfffffff0270cf1e4 (  7) end: b.eq 0xfffffff0270cf1ec <__start+0x2ee64>
+BB390 0xfffffff0270cf1e8-0xfffffff0270cf1e8 (  1) end: movk x15, #0xc8a2, lsl #48
+BB391 0xfffffff0270cf1ec-0xfffffff0270cf20c (  9) end: b.ne 0xfffffff0270cf1cc <__start+0x2ee44>
+   wr: 0xfffffff0270cf1ec:strb w13, [x15, #0x2a]; 0xfffffff0270cf1f4:strb w13, [x15, #0x28]; 0xfffffff0270cf1fc:strb w13, [x15, #0x29]
+BB392 0xfffffff0270cf210-0xfffffff0270cf210 (  1) end: cbz x26, 0xfffffff0270cf260 <__start+0x2eed8>
+BB393 0xfffffff0270cf214-0xfffffff0270cf21c (  3) end: sub x23, x29, #0xc8
+BB394 0xfffffff0270cf220-0xfffffff0270cf230 (  5) end: b.eq 0xfffffff0270cf238 <__start+0x2eeb0>
+BB395 0xfffffff0270cf234-0xfffffff0270cf234 (  1) end: movk x9, #0xc8a2, lsl #48
+BB396 0xfffffff0270cf238-0xfffffff0270cf25c ( 10) end: b.ne 0xfffffff0270cf220 <__start+0x2ee98>
+   calls: 0xfffffff0270cf240->fffffff0270e2544; 0xfffffff0270cf24c->fffffff0270e0544
+   wr: 0xfffffff0270cf250:str x0, [x22, x21, lsl #3]
+BB397 0xfffffff0270cf260-0xfffffff0270cf264 (  2) end: cbz w14, 0xfffffff0270cf2e0 <__start+0x2ef58>
+BB398 0xfffffff0270cf268-0xfffffff0270cf280 (  7) end: b 0xfffffff0270cf290 <__start+0x2ef08>
+BB399 0xfffffff0270cf284-0xfffffff0270cf28c (  3) end: b.hs 0xfffffff0270cf2e0 <__start+0x2ef58>
+BB400 0xfffffff0270cf290-0xfffffff0270cf294 (  2) end: cbz x15, 0xfffffff0270cf284 <__start+0x2eefc>
+BB401 0xfffffff0270cf298-0xfffffff0270cf29c (  2) end: tbz w15, #0x0, 0xfffffff0270cf284 <__start+0x2eefc>
+BB402 0xfffffff0270cf2a0-0xfffffff0270cf2a4 (  2) end: cbz w15, 0xfffffff0270cf284 <__start+0x2eefc>
+BB403 0xfffffff0270cf2a8-0xfffffff0270cf2b4 (  4) end: add x16, x10, x16, lsl #2
+BB404 0xfffffff0270cf2b8-0xfffffff0270cf2d4 (  8) end: b.lo 0xfffffff0270cf2b8 <__start+0x2ef30>
+   wr: 0xfffffff0270cf2c4:str w0, [x16, x17]
+BB405 0xfffffff0270cf2d8-0xfffffff0270cf2dc (  2) end: b 0xfffffff0270cf284 <__start+0x2eefc>
+BB406 0xfffffff0270cf2e0-0xfffffff0270cf2f4 (  6) end: b.ne 0xfffffff0270d0480 <__start+0x300f8>
+   strs: 'D'
+BB407 0xfffffff0270cf2f8-0xfffffff0270cf314 (  8) end: 
+BB408 0xfffffff0270cf318-0xfffffff0270cf36c ( 22) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf340->fffffff0270f47b4; 0xfffffff0270cf36c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): end(%#llx) < start(%#llx) for slice %d instance %u' | '%s: dart %p (%s:%u): APF slice %d instance %u has DRAM permissions and is not in DRAM: [%#llx,%#llx]'
+BB409 0xfffffff0270cf370-0xfffffff0270cf39c ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf39c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): allow-dram-apf-slices-%d[%zu] = %u can not index dapf-instance-%d length %u'
+BB410 0xfffffff0270cf3a0-0xfffffff0270cf3a0 (  1) end: str x8, [sp, #0x20]
+BB411 0xfffffff0270cf3a4-0xfffffff0270cf3d8 ( 14) end: bl 0xfffffff0270f47f4 <__start+0x5446c>
+   calls: 0xfffffff0270cf3d8->fffffff0270f47f4
+   strs: 'addr' | 't8110dart.c' | 't8110dart_addr_to_page'
+BB412 0xfffffff0270cf3dc-0xfffffff0270cf3f0 (  6) end: add x9, x9, #0xa3
+   strs: 'state->gapfs[instance].register_base' | 't8110dart_read_gapf_reg'
+BB413 0xfffffff0270cf3f4-0xfffffff0270cf40c (  7) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf40c->fffffff0270f47b4
+   strs: '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: %s == NULL'
+BB414 0xfffffff0270cf410-0xfffffff0270cf424 (  6) end: b 0xfffffff0270cf498 <__start+0x2f110>
+   strs: 'clock-protection-slice-index'
+BB415 0xfffffff0270cf428-0xfffffff0270cf458 ( 13) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf458->fffffff0270f47b4
+   strs: 'clock-protection-slice-index' | 't8110dart_bootstrap_gapf_instance_properties' | "%s: dart %p (%s:%u): Invalid '%s': %#x max %x"
+BB416 0xfffffff0270cf45c-0xfffffff0270cf460 (  2) end: ldrb w9, [x19, #0xbf6]
+BB417 0xfffffff0270cf464-0xfffffff0270cf480 (  8) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf480->fffffff0270f47b4
+   strs: 't8110dart_read_gapf_reg' | '%s: dart %p (%s:%u): Invalid GAPF instance %u'
+BB418 0xfffffff0270cf484-0xfffffff0270cf494 (  5) end: str x14, [sp, #0x28]
+   strs: 'GAPF slice ctrl'
+BB419 0xfffffff0270cf498-0xfffffff0270cf4b4 (  8) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf4b4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | "%s: dart %p (%s:%u): Invalid '%s': %#x"
+BB420 0xfffffff0270cf4b8-0xfffffff0270cf4dc ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf4dc->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): Invalid slice address range: %#x..%x'
+BB421 0xfffffff0270cf4e0-0xfffffff0270cf504 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf504->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instance_properties' | '%s: dart %p (%s:%u): mis-aligned DART register size %#llx'
+BB422 0xfffffff0270cf508-0xfffffff0270cf52c ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf52c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instance_properties' | '%s: dart %p (%s:%u): mis-aligned DART register base %#llx'
+BB423 0xfffffff0270cf530-0xfffffff0270cf540 (  5) end: b 0xfffffff0270cfb14 <__start+0x2f78c>
+   strs: 't8110dart_bootstrap_dart_instance_properties'
+BB424 0xfffffff0270cf544-0xfffffff0270cf568 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf568->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_smmu_instance_properties' | '%s: dart %p (%s:%u): Invalid DART instance (%u) for SMMU instance (%u)'
+BB425 0xfffffff0270cf56c-0xfffffff0270cf590 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf590->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_smmu_instance_properties' | "%s: dart %p (%s:%u): smmu instance %u 'reg' not page sized"
+BB426 0xfffffff0270cf594-0xfffffff0270cf5b8 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf5b8->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_smmu_instance_properties' | '%s: dart %p (%s:%u): mis-aligned SMMU register base %#llx'
+BB427 0xfffffff0270cf5bc-0xfffffff0270cf5cc (  5) end: b 0xfffffff0270cfb14 <__start+0x2f78c>
+   strs: 't8110dart_bootstrap_smmu_instance_properties'
+BB428 0xfffffff0270cf5d0-0xfffffff0270cf5f0 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf5f0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): APF is incompatible with Dynamic SID Assignment'
+BB429 0xfffffff0270cf5f4-0xfffffff0270cf618 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf618->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instance_properties' | '%s: dart %p (%s:%u): Malformed dart-tunables-instance-%u'
+BB430 0xfffffff0270cf61c-0xfffffff0270cf640 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf640->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_allocate' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: alloc size must be greater than 0'
+BB431 0xfffffff0270cf644-0xfffffff0270cf670 ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf670->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_allocate' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: allocation requests must not have a size greater than one page (%#llx)'
+BB432 0xfffffff0270cf674-0xfffffff0270cf68c (  7) end: b 0xfffffff0270cf3f4 <__start+0x2f06c>
+   strs: 'tunable' | 't8110dart_validate_tunable'
+BB433 0xfffffff0270cf690-0xfffffff0270cf6a0 (  5) end: b 0xfffffff0270cf704 <__start+0x2f37c>
+   strs: 'SMMU'
+BB434 0xfffffff0270cf6a4-0xfffffff0270cf6b4 (  5) end: b 0xfffffff0270cf704 <__start+0x2f37c>
+   strs: 'DART'
+BB435 0xfffffff0270cf6b8-0xfffffff0270cf6c8 (  5) end: b 0xfffffff0270cf704 <__start+0x2f37c>
+   strs: 'PIOGW'
+BB436 0xfffffff0270cf6cc-0xfffffff0270cf6dc (  5) end: b 0xfffffff0270cf704 <__start+0x2f37c>
+   strs: 'PSWRDIS'
+BB437 0xfffffff0270cf6e0-0xfffffff0270cf6f0 (  5) end: b 0xfffffff0270cf704 <__start+0x2f37c>
+   strs: 'GAPF'
+BB438 0xfffffff0270cf6f4-0xfffffff0270cf700 (  4) end: add x10, x10, #0xb98
+   strs: 'DAPF'
+BB439 0xfffffff0270cf704-0xfffffff0270cf720 (  8) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf720->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | '%s: dart %p (%s:%u): max %s instances exceeded'
+BB440 0xfffffff0270cf724-0xfffffff0270cf744 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf744->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): Multiple instances using dual vc limits'
+BB441 0xfffffff0270cf748-0xfffffff0270cf768 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf768->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): invalid dual-vc-llt-workaround size'
+BB442 0xfffffff0270cf76c-0xfffffff0270cf790 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf790->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): malformed dapf-instance-%u'
+BB443 0xfffffff0270cf794-0xfffffff0270cf7bc ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf7bc->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): num_dual_vc_limits %u exceed maximum %u'
+BB444 0xfffffff0270cf7c0-0xfffffff0270cf7e4 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf7e4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): dapf-instance-%d must have at least one slice'
+BB445 0xfffffff0270cf7e8-0xfffffff0270cf810 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf810->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): number of apf slices %u greater than max %u'
+BB446 0xfffffff0270cf814-0xfffffff0270cf838 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf838->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): Invalid DART instance (%u) for APF instance (%u)'
+BB447 0xfffffff0270cf83c-0xfffffff0270cf860 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf860->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | "%s: dart %p (%s:%u): apf instance %u 'reg' not page sized"
+BB448 0xfffffff0270cf864-0xfffffff0270cf888 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf888->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): mis-aligned APF register base %#llx'
+BB449 0xfffffff0270cf88c-0xfffffff0270cf89c (  5) end: b 0xfffffff0270cfb14 <__start+0x2f78c>
+   strs: 't8110dart_bootstrap_dapf_instance_properties'
+BB450 0xfffffff0270cf8a0-0xfffffff0270cf8c0 (  9) end: str x0, [x9, #0x358]
+   calls: 0xfffffff0270cf8a4->fffffff0270e036c
+   wr: 0xfffffff0270cf8c0:str x0, [x9, #0x358]
+BB451 0xfffffff0270cf8c4-0xfffffff0270cf8fc ( 15) end: str x8, [x23, x9]
+   wr: 0xfffffff0270cf8cc:str x8, [x11, #0x360]; 0xfffffff0270cf8e0:str w8, [x9, #0x20]; 0xfffffff0270cf8e4:str x9, [x27, x21, lsl #3]; 0xfffffff0270cf8fc:str x8, [x23, x9]
+BB452 0xfffffff0270cf900-0xfffffff0270cf90c (  4) end: b.hs 0xfffffff0270cd9ac <__start+0x2d624>
+BB453 0xfffffff0270cf910-0xfffffff0270cf920 (  5) end: cbz w9, 0xfffffff0270cf900 <__start+0x2f578>
+BB454 0xfffffff0270cf924-0xfffffff0270cf930 (  4) end: b.hi 0xfffffff0270cf94c <__start+0x2f5c4>
+BB455 0xfffffff0270cf934-0xfffffff0270cf938 (  2) end: tbz w10, #0x0, 0xfffffff0270cfbc4 <__start+0x2f83c>
+BB456 0xfffffff0270cf93c-0xfffffff0270cf948 (  4) end: b.ls 0xfffffff0270cfbc4 <__start+0x2f83c>
+BB457 0xfffffff0270cf94c-0xfffffff0270cf950 (  2) end: cbnz x9, 0xfffffff0270cf988 <__start+0x2f600>
+BB458 0xfffffff0270cf954-0xfffffff0270cf95c (  3) end: cbnz x8, 0xfffffff0270cf9b4 <__start+0x2f62c>
+BB459 0xfffffff0270cf960-0xfffffff0270cf964 (  2) end: b.eq 0xfffffff0270cf9e0 <__start+0x2f658>
+BB460 0xfffffff0270cf968-0xfffffff0270cf96c (  2) end: cbz x8, 0xfffffff0270cf8a0 <__start+0x2f518>
+BB461 0xfffffff0270cf970-0xfffffff0270cf978 (  3) end: b.lo 0xfffffff0270cf8a0 <__start+0x2f518>
+BB462 0xfffffff0270cf97c-0xfffffff0270cf984 (  3) end: b 0xfffffff0270cf8c4 <__start+0x2f53c>
+BB463 0xfffffff0270cf988-0xfffffff0270cf9b0 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf9b0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): Remap src SID %u already remapped to %u'
+BB464 0xfffffff0270cf9b4-0xfffffff0270cf9dc ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cf9dc->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): Remap dst SID %u already remapped to %u'
+BB465 0xfffffff0270cf9e0-0xfffffff0270cfa0c ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfa0c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): SID %u: SID remapped to itself: %#x'
+BB466 0xfffffff0270cfa10-0xfffffff0270cfa34 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfa34->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): SID %u: Not initialized'
+BB467 0xfffffff0270cfa38-0xfffffff0270cfa5c ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfa5c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): malformed allow-dram-apf-slices-%d'
+BB468 0xfffffff0270cfa60-0xfffffff0270cfa84 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfa84->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): allow-dram-apf-slices-%d must have at least one slice'
+BB469 0xfffffff0270cfa88-0xfffffff0270cfab0 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfab0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): APF slice %u instance %u is in managed DRAM: [%#llx, %#llx]'
+BB470 0xfffffff0270cfab4-0xfffffff0270cfad8 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfad8->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | "%s: dart %p (%s:%u): GAPF instance %u 'reg' not page sized"
+BB471 0xfffffff0270cfadc-0xfffffff0270cfb00 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfb00->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): mis-aligned GAPF register base %#llx'
+BB472 0xfffffff0270cfb04-0xfffffff0270cfb10 (  4) end: add x10, x10, #0x598
+   strs: 't8110dart_bootstrap_gapf_instance_properties'
+BB473 0xfffffff0270cfb14-0xfffffff0270cfb28 (  6) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfb28->fffffff0270f47b4
+   strs: '%s: dart %p (%s:%u): %s: invalid papt returned by iommu_bootstrap_register_io_range'
+BB474 0xfffffff0270cfb2c-0xfffffff0270cfb34 (  3) end: b 0xfffffff0270cf464 <__start+0x2f0dc>
+BB475 0xfffffff0270cfb38-0xfffffff0270cfb5c ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfb5c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): Invalid GAPF_CFG: %#x'
+BB476 0xfffffff0270cfb60-0xfffffff0270cfb84 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfb84->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): Invalid GAPF_LOCK: %#x'
+BB477 0xfffffff0270cfb88-0xfffffff0270cfb98 (  5) end: add x10, x10, #0x654
+   strs: 't8110dart_bootstrap_instance'
+BB478 0xfffffff0270cfb9c-0xfffffff0270cfbac (  5) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfbac->fffffff0270f47b4
+   strs: '%s: dart %p (%s:%u): missing %s property'
+BB479 0xfffffff0270cfbb0-0xfffffff0270cfbc0 (  5) end: b 0xfffffff0270d00b4 <__start+0x2fd2c>
+BB480 0xfffffff0270cfbc4-0xfffffff0270cfc14 ( 21) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfbec->fffffff0270f47b4; 0xfffffff0270cfc14->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): remap %u -> %u is greater than max SID %u' | '%s: dart %p (%s:%u): SID remap %u->%u invalid target'
+BB481 0xfffffff0270cfc18-0xfffffff0270cfc28 (  5) end: b 0xfffffff0270d00b4 <__start+0x2fd2c>
+BB482 0xfffffff0270cfc2c-0xfffffff0270cfc4c (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfc4c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): invalid vm_alignment'
+BB483 0xfffffff0270cfc50-0xfffffff0270cfc74 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfc74->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_piogw_instance_properties' | "%s: dart %p (%s:%u): Invalid 'piogw_ps_protection' size (%d)"
+BB484 0xfffffff0270cfc78-0xfffffff0270cfc90 (  7) end: b 0xfffffff0270cf3f4 <__start+0x2f06c>
+   strs: 'entry' | 't8110dart_bootstrap_instance'
+BB485 0xfffffff0270cfc94-0xfffffff0270cfcbc ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfcbc->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: error %d getting dart-id'
+BB486 0xfffffff0270cfcc0-0xfffffff0270cfcf0 ( 13) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfcf0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | "%s: dart %s:%s:%d: expected size %zu for '%s', but it is %u"
+BB487 0xfffffff0270cfcf4-0xfffffff0270cfd20 ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfd20->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: error %d invalid DART ID: %u'
+BB488 0xfffffff0270cfd24-0xfffffff0270cfd4c ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfd4c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: DART ID %u used twice'
+BB489 0xfffffff0270cfd50-0xfffffff0270cfd78 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfd78->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | '%s: dart %s:%s:%d: error %d getting name'
+BB490 0xfffffff0270cfd7c-0xfffffff0270cfd80 (  2) end: b 0xfffffff0270cd254 <__start+0x2cecc>
+BB491 0xfffffff0270cfd84-0xfffffff0270cfda8 ( 10) end: b 0xfffffff0270cd11c <__start+0x2cd94>
+   calls: 0xfffffff0270cfd8c->fffffff0270e036c
+   wr: 0xfffffff0270cfda4:str x8, [x10, #0x358]
+BB492 0xfffffff0270cfdac-0xfffffff0270cfdd0 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfdd0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): vm-size must be non-zero, but it is %#llx'
+BB493 0xfffffff0270cfdd4-0xfffffff0270cfdf8 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfdf8->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): invalid vm-size %#llx'
+BB494 0xfffffff0270cfdfc-0xfffffff0270cfe20 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfe20->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): vm-base %#llx is greater than the maximum DVA %#llx'
+BB495 0xfffffff0270cfe24-0xfffffff0270cfe48 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfe48->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): vm-size %#llx is less than the maximum size %#llx'
+BB496 0xfffffff0270cfe4c-0xfffffff0270cfe70 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfe70->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): end of vm range %#llx is greater than the maximum DVA %#llx'
+BB497 0xfffffff0270cfe74-0xfffffff0270cfe8c (  7) end: b 0xfffffff0270cf3f4 <__start+0x2f06c>
+   strs: 'state' | 't8110dart_bootstrap_tz'
+BB498 0xfffffff0270cfe90-0xfffffff0270cfeb0 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfeb0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_tz' | '%s: dart %p (%s:%u): TZ select greater than max'
+BB499 0xfffffff0270cfeb4-0xfffffff0270cfed4 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cfed4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_tz' | '%s: dart %p (%s:%u): TZ config greater than max'
+BB500 0xfffffff0270cfed8-0xfffffff0270cfed8 (  1) end: mov w11, #0x0       ; =0
+BB501 0xfffffff0270cfedc-0xfffffff0270cff08 ( 12) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cff08->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_tz' | '%s: dart %p (%s:%u): Disabled TZT region %u invalid %#x %#x %#x'
+BB502 0xfffffff0270cff0c-0xfffffff0270cff10 (  2) end: b 0xfffffff0270cff20 <__start+0x2fb98>
+BB503 0xfffffff0270cff14-0xfffffff0270cff18 (  2) end: b 0xfffffff0270cff20 <__start+0x2fb98>
+BB504 0xfffffff0270cff1c-0xfffffff0270cff1c (  1) end: mov w11, #0x2       ; =2
+BB505 0xfffffff0270cff20-0xfffffff0270cff58 ( 15) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cff58->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_tz' | '%s: dart %p (%s:%u): Enabled TZT region %u invalid %#x %#x %#x'
+BB506 0xfffffff0270cff5c-0xfffffff0270cff7c (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cff7c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | "%s: dart %p (%s:%u): malformed 'instances' property"
+BB507 0xfffffff0270cff80-0xfffffff0270cffa4 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cffa4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | "%s: dart %p (%s:%u): invalid 'instance' size %u"
+BB508 0xfffffff0270cffa8-0xfffffff0270cffbc (  6) end: b 0xfffffff0270d0340 <__start+0x2ffb8>
+   strs: 't8110dart_bootstrap_dart_instances'
+BB509 0xfffffff0270cffc0-0xfffffff0270cffe0 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270cffe0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | "%s: dart %p (%s:%u): incorrect size for 'reg'"
+BB510 0xfffffff0270cffe4-0xfffffff0270d0004 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0004->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | "%s: dart %p (%s:%u): 'instance'/'reg' property count mismatch"
+BB511 0xfffffff0270d0008-0xfffffff0270d0054 ( 20) end: b.lo 0xfffffff0270cd210 <__start+0x2ce88>
+   calls: 0xfffffff0270d002c->fffffff0270f47b4; 0xfffffff0270d0038->fffffff0270d04a8
+   strs: 't8110dart_bootstrap_piogw_instance_properties' | '%s: dart %p (%s:%u): Invalid PIOGW slice (%d) or address (%#llx)'
+   wr: 0xfffffff0270d0044:str x9, [x19, #0xba0]; 0xfffffff0270d004c:str x8, [x19, #0xba8]
+BB512 0xfffffff0270d0058-0xfffffff0270d00a0 ( 19) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0078->fffffff0270f47b4; 0xfffffff0270d00a0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): Start of the VM reserve space must be less than the end.' | '%s: dart %p (%s:%u): %s and %s are mutually exclusive'
+BB513 0xfffffff0270d00a4-0xfffffff0270d00b0 (  4) end: mov w8, #0x10       ; =16
+BB514 0xfffffff0270d00b4-0xfffffff0270d00b8 (  2) end: str x9, [sp, #0x28]
+BB515 0xfffffff0270d00bc-0xfffffff0270d00bc (  1) end: str x19, [sp, #0x20]
+BB516 0xfffffff0270d00c0-0xfffffff0270d00e4 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d00e4->fffffff0270f47b4
+   strs: 'dart_assert_prop_size' | '/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c' | "%s: dart %s:%s:%d: state %p (%s:%u): expected size %u for '%s', but it is %u"
+BB517 0xfffffff0270d00e8-0xfffffff0270d010c ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d010c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_instance' | '%s: dart %p (%s:%u): invalid size %u for vm-alignment'
+BB518 0xfffffff0270d0110-0xfffffff0270d0120 (  5) end: b 0xfffffff0270d014c <__start+0x2fdc4>
+BB519 0xfffffff0270d0124-0xfffffff0270d0138 (  6) end: b 0xfffffff0270d0340 <__start+0x2ffb8>
+   strs: 't8110dart_bootstrap_ps_wr_dis_instance_properties'
+BB520 0xfffffff0270d013c-0xfffffff0270d0148 (  4) end: mov w8, #0x4        ; =4
+BB521 0xfffffff0270d014c-0xfffffff0270d0154 (  3) end: b 0xfffffff0270d00c0 <__start+0x2fd38>
+BB522 0xfffffff0270d0158-0xfffffff0270d0178 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0178->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): SID Remap incompatible with Dynamic SID Assignment'
+BB523 0xfffffff0270d017c-0xfffffff0270d019c (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d019c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | "%s: dart %p (%s:%u): Malformed 'remap' property"
+BB524 0xfffffff0270d01a0-0xfffffff0270d01c4 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d01c4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): sid count %u greater than maximum'
+BB525 0xfffffff0270d01c8-0xfffffff0270d01f0 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d01f0->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): exclave sid count %u greater than maximum'
+BB526 0xfffffff0270d01f4-0xfffffff0270d0218 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0218->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): malformed %s property'
+BB527 0xfffffff0270d021c-0xfffffff0270d0240 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0240->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | "%s: dart %p (%s:%u): mismatch between 'sid-count' (%u) and 'sid' (%u) property length"
+BB528 0xfffffff0270d0244-0xfffffff0270d0288 ( 18) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0264->fffffff0270f47b4; 0xfffffff0270d0288->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_smmu_instance_properties' | '%s: dart %p (%s:%u): PTE remap not permitted' | "%s: dart %p (%s:%u): PTE remap from carveout is present but remap itself isn't allowed"
+BB529 0xfffffff0270d028c-0xfffffff0270d02b0 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d02b0->fffffff0270f47b4
+   strs: 't8110dart_validate_tunable' | '%s: dart %p (%s:%u): DART instance %u: invalid tunable offset %#x'
+BB530 0xfffffff0270d02b4-0xfffffff0270d02c4 (  5) end: b 0xfffffff0270d0364 <__start+0x2ffdc>
+BB531 0xfffffff0270d02c8-0xfffffff0270d02d4 (  4) end: b 0xfffffff0270d0360 <__start+0x2ffd8>
+BB532 0xfffffff0270d02d8-0xfffffff0270d02ec (  6) end: b 0xfffffff0270cfb9c <__start+0x2f814>
+   strs: 't8110dart_bootstrap_sids'
+BB533 0xfffffff0270d02f0-0xfffffff0270d0328 ( 15) end: b 0xfffffff0270d03b8 <__start+0x30030>
+   calls: 0xfffffff0270d0314->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_sids' | '%s: dart %p (%s:%u): SID count (%u) must be greater than 0' | 'Inconsistent'
+BB534 0xfffffff0270d032c-0xfffffff0270d033c (  5) end: add x10, x10, #0x598
+   strs: 't8110dart_bootstrap_gapf_instance_properties'
+BB535 0xfffffff0270d0340-0xfffffff0270d0350 (  5) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0350->fffffff0270f47b4
+   strs: "%s: dart %p (%s:%u): missing '%s' property"
+BB536 0xfffffff0270d0354-0xfffffff0270d035c (  3) end: stp x21, x8, [sp, #0x40]
+BB537 0xfffffff0270d0360-0xfffffff0270d0360 (  1) end: str x9, [sp, #0x38]
+BB538 0xfffffff0270d0364-0xfffffff0270d0368 (  2) end: b 0xfffffff0270d00bc <__start+0x2fd34>
+BB539 0xfffffff0270d036c-0xfffffff0270d0394 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0394->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): Invalid limits for APF slice %u instance %u: [%#llx,%#llx]'
+BB540 0xfffffff0270d0398-0xfffffff0270d039c (  2) end: b 0xfffffff0270cf3a4 <__start+0x2f01c>
+BB541 0xfffffff0270d03a0-0xfffffff0270d03a4 (  2) end: b 0xfffffff0270cf3a4 <__start+0x2f01c>
+BB542 0xfffffff0270d03a8-0xfffffff0270d03b4 (  4) end: add x10, x10, #0x7a7
+   strs: 'Missing'
+BB543 0xfffffff0270d03b8-0xfffffff0270d03d4 (  8) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d03d4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | '%s: dart %p (%s:%u): %s clock protection configuration'
+BB544 0xfffffff0270d03d8-0xfffffff0270d03fc ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d03fc->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_gapf_instance_properties' | "%s: dart %p (%s:%u): '%s' property not permitted"
+BB545 0xfffffff0270d0400-0xfffffff0270d0424 ( 10) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0424->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): APF slice %u instance %u can not have both dual-vc-llt-workaround and alllow-dram-apf-slices properties'
+BB546 0xfffffff0270d0428-0xfffffff0270d0450 ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d0450->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dart_instances' | '%s: dart %p (%s:%u): invalid instance type: 0x%08x'
+BB547 0xfffffff0270d0454-0xfffffff0270d047c ( 11) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d047c->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): dual VC LLT limit %d is invalid: [%#llx,%#llx]'
+BB548 0xfffffff0270d0480-0xfffffff0270d0480 (  1) end: bl 0xfffffff0270a77e4 <__start+0x745c>
+   calls: 0xfffffff0270d0480->fffffff0270a77e4
+BB549 0xfffffff0270d0484-0xfffffff0270d04a4 (  9) end: bl 0xfffffff0270f47b4 <__start+0x5442c>
+   calls: 0xfffffff0270d04a4->fffffff0270f47b4
+   strs: 't8110dart_bootstrap_dapf_instance_properties' | '%s: dart %p (%s:%u): unexpected dram base'

@@ -1,0 +1,148 @@
+{
+  "generator": "tools/gen_evidence.py",
+  "inputs": [
+    {
+      "name": "sptm_2701",
+      "path": "inputs/d84ap/v2701/sptm.t8122.release.bin",
+      "sha256": "057ebf185f43c6eee453f868cee4791a1ae2076497d1bc4bf73c0f837ca0e839",
+      "size": 1212448,
+      "uuid": "ECD42FC1-59A0-3594-ABD1-9755A0A5D2DA"
+    },
+    {
+      "name": "sptm_2721",
+      "path": "inputs/d84ap/v2721/sptm.t8122.release.bin",
+      "sha256": "d96bd1c8f454235051b9cca7802f6415c1838febe460a68f190888f029c7af55",
+      "size": 1212448,
+      "uuid": "1A61BD1C-B182-305B-AF5B-7BF1DF6A584C"
+    },
+    {
+      "name": "smartio_2701",
+      "path": "inputs/d84ap/v2701/SmartIOFirmware_ASCv6.bin",
+      "sha256": "3ae134fd6465d40bb2fe67a41fec22a13a6dd1ad7b4d692f9418762cc6e66a39",
+      "size": 1140592,
+      "uuid": "B45CBA9A-0ABA-3339-88EC-9C01E59C7976"
+    },
+    {
+      "name": "smartio_2721",
+      "path": "inputs/d84ap/v2721/SmartIOFirmware_ASCv6.bin",
+      "sha256": "a89c6534ba5509e41368b342404ad8d1f2203dab932fe20e7dbaac9ea4c7585f",
+      "size": 1140592,
+      "uuid": "9556A6F5-789E-370C-B507-2787255C8D39"
+    },
+    {
+      "format": "apple-devicetree-payload",
+      "name": "devicetree_2701",
+      "path": "inputs/d84ap/v2701/DeviceTree.d84ap.bin",
+      "sha256": "684df728dd257c2e9a11c422277b1066c26b066b89aa8e539b06abcd5d17168b",
+      "size": 293568
+    },
+    {
+      "format": "apple-devicetree-payload",
+      "name": "devicetree_2721",
+      "path": "inputs/d84ap/v2721/DeviceTree.d84ap.bin",
+      "sha256": "567a4398cb92946f5597b998926ceb5d42afd459acebb7d588c1aa4fca2999d4",
+      "size": 293528
+    },
+    {
+      "name": "kernelcache_2701",
+      "path": "../inputs/27.0.1_24A446.kernelcache.decoded",
+      "sha256": "71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243",
+      "size": 73023488,
+      "uuid": "4060C064-49CF-CA7A-653B-8AE3B2524400"
+    },
+    {
+      "name": "kernelcache_2721",
+      "path": "../inputs/27.2_24B119.kernelcache.decoded",
+      "sha256": "81d0d980adc3d05bbcfb013f2d2e676ef0ceea1974f664dc4f9d59c6dc01a254",
+      "size": 73351168,
+      "uuid": "527E5CB5-555D-8E6C-5355-296208968DE6"
+    },
+    {
+      "format": "flat-json-symbol-map",
+      "name": "kernelcache_symbols_2701",
+      "path": "../inputs/27.0.1_24A446.kernelcache.decoded.symbols.json",
+      "sha256": "528c5033e32a5da68220a8e7968e8950deaf48f4fdccbe7b1181d99491a27f51",
+      "size": 3217920
+    },
+    {
+      "format": "flat-json-symbol-map",
+      "name": "kernelcache_symbols_2721",
+      "path": "../inputs/27.2_24B119.kernelcache.decoded.symbols.json",
+      "sha256": "33080df8c65d5381c434e989b5b5153e677ddfbec79614db3553143d80147fb5",
+      "size": 3253081
+    }
+  ],
+  "notes": [
+    "All paths are relative to sptm/; no timestamps, absolute paths, or live runtime values are included.",
+    "Manifest excludes itself; every other generated evidence/trace file is listed with SHA-256 and size.",
+    "Static analysis only: no live device validation, kernel R/W, or KASLR leak has occurred."
+  ],
+  "output_count": 9,
+  "outputs": [
+    {
+      "path": ".work/smartio_trace.json",
+      "sha256": "29895d1d8058a35feaa1f374f499d1040abf4bc815c552c54ec90af678da5966",
+      "size": 27756
+    },
+    {
+      "path": ".work/smartio_trace.md",
+      "sha256": "ea4359d7037c583fdc66e389c6dbe257a091858e617b58e7a3e9a8d252e2eb33",
+      "size": 14008
+    },
+    {
+      "path": "evidence/devicetree.json",
+      "sha256": "22ca3a5240d9db5473cbb2e6362be32e1bdc5565652b0991d8b0bd9c3e83f6f0",
+      "size": 127487
+    },
+    {
+      "path": "evidence/patchdiff_disable_2701_vs_2721.json",
+      "sha256": "0d7ef464004d6ee496208dafe170c4d041b1c7a29260140f4d1a61e29e59048c",
+      "size": 77942
+    },
+    {
+      "path": "evidence/patchdiff_enable_2701_vs_2721.json",
+      "sha256": "adc99ede04d2bfde61c08890d0a7cdcf5573fdaefec9d160631337acbde1c408",
+      "size": 132256
+    },
+    {
+      "path": "evidence/smartio_dma.json",
+      "sha256": "6692f25cb558e1def2ebb88751806616ae151b353fcab587cc0c39a69e739e6d",
+      "size": 31185
+    },
+    {
+      "path": "evidence/smartio_firmware.json",
+      "sha256": "8804b04c0fd97c12b3dd88f984e32ba31a7d1b7939f47f88a7260cd8435459f4",
+      "size": 32021
+    },
+    {
+      "path": "evidence/sptm_gapf.json",
+      "sha256": "467425564b4ddc7ce9c0be17cd2ae82c712e1141739215b88a3fd740f213ce34",
+      "size": 20453
+    },
+    {
+      "path": "evidence/sptm_violation.json",
+      "sha256": "e1bf2c33ebba387bbdf403bf33bee7a27c86108d9f149d9be972ca7ae55869f0",
+      "size": 68703
+    }
+  ],
+  "schema": "sptm.evidence_manifest.v1",
+  "scope": {
+    "kaslr_leak_available": false,
+    "kernel_rw_primitive_available": false,
+    "live_device_validation": false,
+    "no_runtime_value_is_asserted": true,
+    "runtime_values": "unknown; see docs/fill.md",
+    "static_analysis_only": true
+  },
+  "target": {
+    "apple_model": "iPhone16,2",
+    "appleave2_version": "913.43.1",
+    "board": "D84AP",
+    "device": "iPhone 15 Pro Max",
+    "ios": "27.0.1 (24A446)",
+    "mte": false,
+    "soc": "A17 Pro (H15.h)",
+    "sptm_version": "820.0.22"
+  },
+  "verifier": "tools/verify_evidence.py"
+}

@@ -1,0 +1,2001 @@
+{
+  "dispatch_interpretation": {
+    "claim_scope": "Static resolver/string-table mapping evidence only; it does not prove runtime class/index resolution or exploitability.",
+    "descriptor_flag_bytes_in_file": "zero for all classes 1..9 in both images",
+    "gmmu_gate_evidence": "27.2.1 contains verify-gmmu-tlbis-at-sync, gmmu-tlbi-verification-reg and gmmu-tlbi-verification-bit strings absent from 27.0.1, while both D84AP DeviceTrees lack those properties; runtime verification enablement is not measured.",
+    "resolver_guard": "resolver checks descriptor byte [+0] bit 0 before using the table pointer; runtime initialization of descriptor flags is unresolved from file images alone",
+    "runtime_dispatch_proven": false,
+    "static_string_table_evidence": "27.2.1 class 6 table entry index 40 is VIOLATION_T8110_DART_UNGANG_GAPF_RACE; 27.0.1 class 6 has 41 entries ending with index 40 CPUTRACE and no UNGANG_GAPF string."
+  },
+  "schema": "sptm.sptm_violation.v1",
+  "scope": {
+    "kaslr_leak_available": false,
+    "kernel_rw_primitive_available": false,
+    "live_device_validation": false,
+    "no_runtime_value_is_asserted": true,
+    "runtime_values": "unknown; see docs/fill.md",
+    "static_analysis_only": true
+  },
+  "target": {
+    "apple_model": "iPhone16,2",
+    "appleave2_version": "913.43.1",
+    "board": "D84AP",
+    "device": "iPhone 15 Pro Max",
+    "ios": "27.0.1 (24A446)",
+    "mte": false,
+    "soc": "A17 Pro (H15.h)",
+    "sptm_version": "820.0.22"
+  },
+  "versions": {
+    "27.0.1": {
+      "class0_table": {
+        "base_va": "0xfffffff02701e8b8",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701e8b8",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_INVALID_PT",
+            "string_offset": "0xbaa4",
+            "string_va": "0xfffffff02700faa4"
+          },
+          {
+            "entry_va": "0xfffffff02701e8c0",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_INVALID_LEVEL",
+            "string_offset": "0xbab9",
+            "string_va": "0xfffffff02700fab9"
+          },
+          {
+            "entry_va": "0xfffffff02701e8c8",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_INVALID_GEOMETRY_ID",
+            "string_offset": "0xbad1",
+            "string_va": "0xfffffff02700fad1"
+          },
+          {
+            "entry_va": "0xfffffff02701e8d0",
+            "flags": "0x100000",
+            "index": 3,
+            "string": "VIOLATION_INVALID_IOMMU_ID",
+            "string_offset": "0xbaef",
+            "string_va": "0xfffffff02700faef"
+          },
+          {
+            "entry_va": "0xfffffff02701e8d8",
+            "flags": "0x100000",
+            "index": 4,
+            "string": "VIOLATION_INVALID_ASID",
+            "string_offset": "0xbb0a",
+            "string_va": "0xfffffff02700fb0a"
+          },
+          {
+            "entry_va": "0xfffffff02701e8e0",
+            "flags": "0x100000",
+            "index": 5,
+            "string": "VIOLATION_INVALID_VMID",
+            "string_offset": "0xbb21",
+            "string_va": "0xfffffff02700fb21"
+          },
+          {
+            "entry_va": "0xfffffff02701e8e8",
+            "flags": "0x100000",
+            "index": 6,
+            "string": "VIOLATION_INVALID_PADDR",
+            "string_offset": "0xbb38",
+            "string_va": "0xfffffff02700fb38"
+          },
+          {
+            "entry_va": "0xfffffff02701e8f0",
+            "flags": "0x100000",
+            "index": 7,
+            "string": "VIOLATION_INVALID_VADDR",
+            "string_offset": "0xbb50",
+            "string_va": "0xfffffff02700fb50"
+          },
+          {
+            "entry_va": "0xfffffff02701e8f8",
+            "flags": "0x100000",
+            "index": 8,
+            "string": "VIOLATION_INVALID_VADDR_RANGE",
+            "string_offset": "0xbb68",
+            "string_va": "0xfffffff02700fb68"
+          },
+          {
+            "entry_va": "0xfffffff02701e900",
+            "flags": "0x100000",
+            "index": 9,
+            "string": "VIOLATION_INVALID_TYPE",
+            "string_offset": "0xbb86",
+            "string_va": "0xfffffff02700fb86"
+          },
+          {
+            "entry_va": "0xfffffff02701e908",
+            "flags": "0x100000",
+            "index": 10,
+            "string": "VIOLATION_INVALID_N_OPS",
+            "string_offset": "0xbb9d",
+            "string_va": "0xfffffff02700fb9d"
+          },
+          {
+            "entry_va": "0xfffffff02701e910",
+            "flags": "0x100000",
+            "index": 11,
+            "string": "VIOLATION_INVALID_ARRAY",
+            "string_offset": "0xbbb5",
+            "string_va": "0xfffffff02700fbb5"
+          },
+          {
+            "entry_va": "0xfffffff02701e918",
+            "flags": "0x100000",
+            "index": 12,
+            "string": "VIOLATION_INVALID_SHARED_RT",
+            "string_offset": "0xbbcd",
+            "string_va": "0xfffffff02700fbcd"
+          },
+          {
+            "entry_va": "0xfffffff02701e920",
+            "flags": "0x100000",
+            "index": 13,
+            "string": "VIOLATION_INVALID_USER_RT",
+            "string_offset": "0xbbe9",
+            "string_va": "0xfffffff02700fbe9"
+          },
+          {
+            "entry_va": "0xfffffff02701e928",
+            "flags": "0x100000",
+            "index": 14,
+            "string": "VIOLATION_INVALID_OPTIONS",
+            "string_offset": "0xbc03",
+            "string_va": "0xfffffff02700fc03"
+          },
+          {
+            "entry_va": "0xfffffff02701e930",
+            "flags": "0x100000",
+            "index": 15,
+            "string": "VIOLATION_INVALID_INSTANCE_ID",
+            "string_offset": "0xbc1d",
+            "string_va": "0xfffffff02700fc1d"
+          },
+          {
+            "entry_va": "0xfffffff02701e938",
+            "flags": "0x100000",
+            "index": 16,
+            "string": "VIOLATION_INVALID_FLAG",
+            "string_offset": "0xbc3b",
+            "string_va": "0xfffffff02700fc3b"
+          },
+          {
+            "entry_va": "0xfffffff02701e940",
+            "flags": "0x100000",
+            "index": 17,
+            "string": "VIOLATION_INVALID_CPU_PHYSICAL_ID",
+            "string_offset": "0xbc52",
+            "string_va": "0xfffffff02700fc52"
+          },
+          {
+            "entry_va": "0xfffffff02701e948",
+            "flags": "0x100000",
+            "index": 18,
+            "string": "VIOLATION_INVALID_CPU_LOGICAL_ID",
+            "string_offset": "0xbc74",
+            "string_va": "0xfffffff02700fc74"
+          },
+          {
+            "entry_va": "0xfffffff02701e950",
+            "flags": "0x100000",
+            "index": 19,
+            "string": "VIOLATION_CPU_NOT_INITIALIZED",
+            "string_offset": "0xbc95",
+            "string_va": "0xfffffff02700fc95"
+          },
+          {
+            "entry_va": "0xfffffff02701e958",
+            "flags": "0x100000",
+            "index": 20,
+            "string": "VIOLATION_INVALID_SIZE",
+            "string_offset": "0xbcb3",
+            "string_va": "0xfffffff02700fcb3"
+          },
+          {
+            "entry_va": "0xfffffff02701e960",
+            "flags": "0x100000",
+            "index": 21,
+            "string": "VIOLATION_INVALID_TAG_STORAGE_FRAME",
+            "string_offset": "0xbcca",
+            "string_va": "0xfffffff02700fcca"
+          },
+          {
+            "entry_va": "0xfffffff02701e968",
+            "flags": "0x100000",
+            "index": 22,
+            "string": "VIOLATION_INVALID_PAPT_RANGE",
+            "string_offset": "0xbcee",
+            "string_va": "0xfffffff02700fcee"
+          },
+          {
+            "entry_va": "0xfffffff02701e970",
+            "flags": "0x100000",
+            "index": 23,
+            "string": "VIOLATION_INVALID_IO_FILTER_ENTRY",
+            "string_offset": "0xbd0b",
+            "string_va": "0xfffffff02700fd0b"
+          },
+          {
+            "entry_va": "0xfffffff02701e978",
+            "flags": "0x100000",
+            "index": 24,
+            "string": "VIOLATION_ILLEGAL_CPU_REGISTRATION",
+            "string_offset": "0xbd2d",
+            "string_va": "0xfffffff02700fd2d"
+          },
+          {
+            "entry_va": "0xfffffff02701e980",
+            "flags": "0x100000",
+            "index": 25,
+            "string": "VIOLATION_ILLEGAL_RETYPE",
+            "string_offset": "0xbd50",
+            "string_va": "0xfffffff02700fd50"
+          },
+          {
+            "entry_va": "0xfffffff02701e988",
+            "flags": "0x100000",
+            "index": 26,
+            "string": "VIOLATION_ILLEGAL_RETYPE_PINNED",
+            "string_offset": "0xbd69",
+            "string_va": "0xfffffff02700fd69"
+          },
+          {
+            "entry_va": "0xfffffff02701e990",
+            "flags": "0x100000",
+            "index": 27,
+            "string": "VIOLATION_ILLEGAL_MAP",
+            "string_offset": "0xbd89",
+            "string_va": "0xfffffff02700fd89"
+          },
+          {
+            "entry_va": "0xfffffff02701e998",
+            "flags": "0x100000",
+            "index": 28,
+            "string": "VIOLATION_ILLEGAL_NEST",
+            "string_offset": "0xbd9f",
+            "string_va": "0xfffffff02700fd9f"
+          },
+          {
+            "entry_va": "0xfffffff02701e9a0",
+            "flags": "0x100000",
+            "index": 29,
+            "string": "VIOLATION_ILLEGAL_UNNEST",
+            "string_offset": "0xbdb6",
+            "string_va": "0xfffffff02700fdb6"
+          },
+          {
+            "entry_va": "0xfffffff02701e9a8",
+            "flags": "0x100000",
+            "index": 30,
+            "string": "VIOLATION_ILLEGAL_UPDATE",
+            "string_offset": "0xbdcf",
+            "string_va": "0xfffffff02700fdcf"
+          },
+          {
+            "entry_va": "0xfffffff02701e9b0",
+            "flags": "0x100000",
+            "index": 31,
+            "string": "VIOLATION_ILLEGAL_UNMAP",
+            "string_offset": "0xbde8",
+            "string_va": "0xfffffff02700fde8"
+          },
+          {
+            "entry_va": "0xfffffff02701e9b8",
+            "flags": "0x100000",
+            "index": 32,
+            "string": "VIOLATION_ILLEGAL_UNMAP_PINNED",
+            "string_offset": "0xbe00",
+            "string_va": "0xfffffff02700fe00"
+          },
+          {
+            "entry_va": "0xfffffff02701e9c0",
+            "flags": "0x100000",
+            "index": 33,
+            "string": "VIOLATION_ILLEGAL_UPGRADE",
+            "string_offset": "0xbe1f",
+            "string_va": "0xfffffff02700fe1f"
+          },
+          {
+            "entry_va": "0xfffffff02701e9c8",
+            "flags": "0x100000",
+            "index": 34,
+            "string": "VIOLATION_ILLEGAL_DOWNGRADE",
+            "string_offset": "0xbe39",
+            "string_va": "0xfffffff02700fe39"
+          },
+          {
+            "entry_va": "0xfffffff02701e9d0",
+            "flags": "0x100000",
+            "index": 35,
+            "string": "VIOLATION_ILLEGAL_UNCONDEMN",
+            "string_offset": "0xbe55",
+            "string_va": "0xfffffff02700fe55"
+          },
+          {
+            "entry_va": "0xfffffff02701e9d8",
+            "flags": "0x100000",
+            "index": 36,
+            "string": "VIOLATION_ILLEGAL_PTE",
+            "string_offset": "0xbe71",
+            "string_va": "0xfffffff02700fe71"
+          },
+          {
+            "entry_va": "0xfffffff02701e9e0",
+            "flags": "0x100000",
+            "index": 37,
+            "string": "VIOLATION_ILLEGAL_TTE",
+            "string_offset": "0xbe87",
+            "string_va": "0xfffffff02700fe87"
+          },
+          {
+            "entry_va": "0xfffffff02701e9e8",
+            "flags": "0x100000",
+            "index": 38,
+            "string": "VIOLATION_ILLEGAL_PERMS",
+            "string_offset": "0xbe9d",
+            "string_va": "0xfffffff02700fe9d"
+          },
+          {
+            "entry_va": "0xfffffff02701e9f0",
+            "flags": "0x100000",
+            "index": 39,
+            "string": "VIOLATION_ILLEGAL_NG_FIELD",
+            "string_offset": "0xbeb5",
+            "string_va": "0xfffffff02700feb5"
+          },
+          {
+            "entry_va": "0xfffffff02701e9f8",
+            "flags": "0x100000",
+            "index": 40,
+            "string": "VIOLATION_ILLEGAL_PTE_WRITABLE",
+            "string_offset": "0xbed0",
+            "string_va": "0xfffffff02700fed0"
+          },
+          {
+            "entry_va": "0xfffffff02701ea00",
+            "flags": "0x100000",
+            "index": 41,
+            "string": "VIOLATION_ILLEGAL_SPANS_TABLES",
+            "string_offset": "0xbeef",
+            "string_va": "0xfffffff02700feef"
+          },
+          {
+            "entry_va": "0xfffffff02701ea08",
+            "flags": "0x100000",
+            "index": 42,
+            "string": "VIOLATION_ILLEGAL_MAPPING_TYPE",
+            "string_offset": "0xbf0e",
+            "string_va": "0xfffffff02700ff0e"
+          },
+          {
+            "entry_va": "0xfffffff02701ea10",
+            "flags": "0x100000",
+            "index": 43,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_CMD",
+            "string_offset": "0xbf2d",
+            "string_va": "0xfffffff02700ff2d"
+          },
+          {
+            "entry_va": "0xfffffff02701ea18",
+            "flags": "0x100000",
+            "index": 44,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_DOMAIN",
+            "string_offset": "0xbf4c",
+            "string_va": "0xfffffff02700ff4c"
+          },
+          {
+            "entry_va": "0xfffffff02701ea20",
+            "flags": "0x100000",
+            "index": 45,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_TABLE",
+            "string_offset": "0xbf6e",
+            "string_va": "0xfffffff02700ff6e"
+          },
+          {
+            "entry_va": "0xfffffff02701ea28",
+            "flags": "0x100000",
+            "index": 46,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_PERMISSION",
+            "string_offset": "0xbf8f",
+            "string_va": "0xfffffff02700ff8f"
+          },
+          {
+            "entry_va": "0xfffffff02701ea30",
+            "flags": "0x100000",
+            "index": 47,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_ENTRY_POINT",
+            "string_offset": "0xbfb5",
+            "string_va": "0xfffffff02700ffb5"
+          },
+          {
+            "entry_va": "0xfffffff02701ea38",
+            "flags": "0x100000",
+            "index": 48,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_TXM_STACK",
+            "string_offset": "0xbfdc",
+            "string_va": "0xfffffff02700ffdc"
+          },
+          {
+            "entry_va": "0xfffffff02701ea40",
+            "flags": "0x100000",
+            "index": 49,
+            "string": "VIOLATION_ILLEGAL_SPTM_ENDPOINT",
+            "string_offset": "0xc001",
+            "string_va": "0xfffffff027010001"
+          },
+          {
+            "entry_va": "0xfffffff02701ea48",
+            "flags": "0x100000",
+            "index": 50,
+            "string": "VIOLATION_ILLEGAL_SPTM_DISPATCH_TABLE",
+            "string_offset": "0xc021",
+            "string_va": "0xfffffff027010021"
+          },
+          {
+            "entry_va": "0xfffffff02701ea50",
+            "flags": "0x100000",
+            "index": 51,
+            "string": "VIOLATION_ILLEGAL_SPTM_EXC_RETURN",
+            "string_offset": "0xc047",
+            "string_va": "0xfffffff027010047"
+          },
+          {
+            "entry_va": "0xfffffff02701ea58",
+            "flags": "0x100000",
+            "index": 52,
+            "string": "VIOLATION_SIGN_ILLEGAL_KEY",
+            "string_offset": "0xc069",
+            "string_va": "0xfffffff027010069"
+          },
+          {
+            "entry_va": "0xfffffff02701ea60",
+            "flags": "0x200000",
+            "index": 53,
+            "string": "VIOLATION_AUTH_ILLEGAL_KEY",
+            "string_offset": "0xc084",
+            "string_va": "0xfffffff027010084"
+          }
+        ],
+        "terminator_va": "0xfffffff02701ea68"
+      },
+      "class6_gapf_mapping": {
+        "class": 6,
+        "flags": "0x100000",
+        "index": 39,
+        "string": "VIOLATION_T8110_DART_SID_TRANSLATION_DISABLED",
+        "string_va": "0xfffffff02700ad7a"
+      },
+      "class6_table": {
+        "base_va": "0xfffffff02701f268",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701f268",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_T8110_DART_RACE",
+            "string_offset": "0x678f",
+            "string_va": "0xfffffff02700a78f"
+          },
+          {
+            "entry_va": "0xfffffff02701f270",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_T8110_DART_SID_RACE",
+            "string_offset": "0x67a9",
+            "string_va": "0xfffffff02700a7a9"
+          },
+          {
+            "entry_va": "0xfffffff02701f278",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_NEW_TYPE",
+            "string_offset": "0x67c7",
+            "string_va": "0xfffffff02700a7c7"
+          },
+          {
+            "entry_va": "0xfffffff02701f280",
+            "flags": "0x100000",
+            "index": 3,
+            "string": "VIOLATION_T8110_DART_INVALID_LEVEL",
+            "string_offset": "0x67f4",
+            "string_va": "0xfffffff02700a7f4"
+          },
+          {
+            "entry_va": "0xfffffff02701f288",
+            "flags": "0x100000",
+            "index": 4,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_LEVEL",
+            "string_offset": "0x6817",
+            "string_va": "0xfffffff02700a817"
+          },
+          {
+            "entry_va": "0xfffffff02701f290",
+            "flags": "0x100000",
+            "index": 5,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_LEVEL",
+            "string_offset": "0x6841",
+            "string_va": "0xfffffff02700a841"
+          },
+          {
+            "entry_va": "0xfffffff02701f298",
+            "flags": "0x100000",
+            "index": 6,
+            "string": "VIOLATION_T8110_DART_INVALID_DART_ID",
+            "string_offset": "0x6868",
+            "string_va": "0xfffffff02700a868"
+          },
+          {
+            "entry_va": "0xfffffff02701f2a0",
+            "flags": "0x100000",
+            "index": 7,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_DART_ID",
+            "string_offset": "0x688d",
+            "string_va": "0xfffffff02700a88d"
+          },
+          {
+            "entry_va": "0xfffffff02701f2a8",
+            "flags": "0x100000",
+            "index": 8,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_DART_ID",
+            "string_offset": "0x68b9",
+            "string_va": "0xfffffff02700a8b9"
+          },
+          {
+            "entry_va": "0xfffffff02701f2b0",
+            "flags": "0x100000",
+            "index": 9,
+            "string": "VIOLATION_T8110_DART_INVALID_SID",
+            "string_offset": "0x68e2",
+            "string_va": "0xfffffff02700a8e2"
+          },
+          {
+            "entry_va": "0xfffffff02701f2b8",
+            "flags": "0x100000",
+            "index": 10,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_SID",
+            "string_offset": "0x6903",
+            "string_va": "0xfffffff02700a903"
+          },
+          {
+            "entry_va": "0xfffffff02701f2c0",
+            "flags": "0x100000",
+            "index": 11,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_SID",
+            "string_offset": "0x692b",
+            "string_va": "0xfffffff02700a92b"
+          },
+          {
+            "entry_va": "0xfffffff02701f2c8",
+            "flags": "0x100000",
+            "index": 12,
+            "string": "VIOLATION_T8110_DART_INVALID_NBYTES",
+            "string_offset": "0x6950",
+            "string_va": "0xfffffff02700a950"
+          },
+          {
+            "entry_va": "0xfffffff02701f2d0",
+            "flags": "0x100000",
+            "index": 13,
+            "string": "VIOLATION_T8110_DART_INVALID_MAP_OPTION",
+            "string_offset": "0x6974",
+            "string_va": "0xfffffff02700a974"
+          },
+          {
+            "entry_va": "0xfffffff02701f2d8",
+            "flags": "0x100000",
+            "index": 14,
+            "string": "VIOLATION_T8110_DART_INVALID_DVA",
+            "string_offset": "0x699c",
+            "string_va": "0xfffffff02700a99c"
+          },
+          {
+            "entry_va": "0xfffffff02701f2e0",
+            "flags": "0x100000",
+            "index": 15,
+            "string": "VIOLATION_T8110_DART_INVALID_DVA_END",
+            "string_offset": "0x69bd",
+            "string_va": "0xfffffff02700a9bd"
+          },
+          {
+            "entry_va": "0xfffffff02701f2e8",
+            "flags": "0x100000",
+            "index": 16,
+            "string": "VIOLATION_T8110_DART_INVALID_FTE_TYPE",
+            "string_offset": "0x69e2",
+            "string_va": "0xfffffff02700a9e2"
+          },
+          {
+            "entry_va": "0xfffffff02701f2f0",
+            "flags": "0x100000",
+            "index": 17,
+            "string": "VIOLATION_T8110_DART_INVALID_TARGET_LEVEL_TTE",
+            "string_offset": "0x6a08",
+            "string_va": "0xfffffff02700aa08"
+          },
+          {
+            "entry_va": "0xfffffff02701f2f8",
+            "flags": "0x100000",
+            "index": 18,
+            "string": "VIOLATION_T8110_DART_INVALID_INTERMEDIATE_LEVEL_TTE",
+            "string_offset": "0x6a36",
+            "string_va": "0xfffffff02700aa36"
+          },
+          {
+            "entry_va": "0xfffffff02701f300",
+            "flags": "0x100000",
+            "index": 19,
+            "string": "VIOLATION_T8110_DART_INVALID_PTE_REMAP",
+            "string_offset": "0x6a6a",
+            "string_va": "0xfffffff02700aa6a"
+          },
+          {
+            "entry_va": "0xfffffff02701f308",
+            "flags": "0x100000",
+            "index": 20,
+            "string": "VIOLATION_T8110_DART_PROT_MISMATCH",
+            "string_offset": "0x6a91",
+            "string_va": "0xfffffff02700aa91"
+          },
+          {
+            "entry_va": "0xfffffff02701f310",
+            "flags": "0x100000",
+            "index": 21,
+            "string": "VIOLATION_T8110_DART_INVALID_DART_INSTANCE",
+            "string_offset": "0x6ab4",
+            "string_va": "0xfffffff02700aab4"
+          },
+          {
+            "entry_va": "0xfffffff02701f318",
+            "flags": "0x100000",
+            "index": 22,
+            "string": "VIOLATION_T8110_DART_INVALID_POWER_STATE",
+            "string_offset": "0x6adf",
+            "string_va": "0xfffffff02700aadf"
+          },
+          {
+            "entry_va": "0xfffffff02701f320",
+            "flags": "0x100000",
+            "index": 23,
+            "string": "VIOLATION_T8110_DART_INVALID_ERR_MASK",
+            "string_offset": "0x6b08",
+            "string_va": "0xfffffff02700ab08"
+          },
+          {
+            "entry_va": "0xfffffff02701f328",
+            "flags": "0x100000",
+            "index": 24,
+            "string": "VIOLATION_T8110_DART_INVALID_HARDWARE_VERSION",
+            "string_offset": "0x6b2e",
+            "string_va": "0xfffffff02700ab2e"
+          },
+          {
+            "entry_va": "0xfffffff02701f330",
+            "flags": "0x100000",
+            "index": 25,
+            "string": "VIOLATION_T8110_DART_INVALID_SMMU_WINDOW",
+            "string_offset": "0x6b5c",
+            "string_va": "0xfffffff02700ab5c"
+          },
+          {
+            "entry_va": "0xfffffff02701f338",
+            "flags": "0x100000",
+            "index": 26,
+            "string": "VIOLATION_T8110_DART_INVALID_STT_DEPTH",
+            "string_offset": "0x6b85",
+            "string_va": "0xfffffff02700ab85"
+          },
+          {
+            "entry_va": "0xfffffff02701f340",
+            "flags": "0x100000",
+            "index": 27,
+            "string": "VIOLATION_T8110_DART_INVALID_STT_INDEX",
+            "string_offset": "0x6bac",
+            "string_va": "0xfffffff02700abac"
+          },
+          {
+            "entry_va": "0xfffffff02701f348",
+            "flags": "0x100000",
+            "index": 28,
+            "string": "VIOLATION_T8110_DART_FREE_TABLE_IN_USE",
+            "string_offset": "0x6bd3",
+            "string_va": "0xfffffff02700abd3"
+          },
+          {
+            "entry_va": "0xfffffff02701f350",
+            "flags": "0x100000",
+            "index": 29,
+            "string": "VIOLATION_T8110_DART_UNPERMITTED_TLIMIT_CLAMP",
+            "string_offset": "0x6bfa",
+            "string_va": "0xfffffff02700abfa"
+          },
+          {
+            "entry_va": "0xfffffff02701f358",
+            "flags": "0x100000",
+            "index": 30,
+            "string": "VIOLATION_T8110_DART_MULTIPLE_MAP_TABLE",
+            "string_offset": "0x6c28",
+            "string_va": "0xfffffff02700ac28"
+          },
+          {
+            "entry_va": "0xfffffff02701f360",
+            "flags": "0x100000",
+            "index": 31,
+            "string": "VIOLATION_T8110_DART_SID_ACCESS_DENIED",
+            "string_offset": "0x6c50",
+            "string_va": "0xfffffff02700ac50"
+          },
+          {
+            "entry_va": "0xfffffff02701f368",
+            "flags": "0x100000",
+            "index": 32,
+            "string": "VIOLATION_T8110_DART_INVALID_SK_POLLER",
+            "string_offset": "0x6c77",
+            "string_va": "0xfffffff02700ac77"
+          },
+          {
+            "entry_va": "0xfffffff02701f370",
+            "flags": "0x100000",
+            "index": 33,
+            "string": "VIOLATION_T8110_DART_INVALID_ADDRESS",
+            "string_offset": "0x6c9e",
+            "string_va": "0xfffffff02700ac9e"
+          },
+          {
+            "entry_va": "0xfffffff02701f378",
+            "flags": "0x100000",
+            "index": 34,
+            "string": "VIOLATION_T8110_DART_INVALID_PTE",
+            "string_offset": "0x6cc3",
+            "string_va": "0xfffffff02700acc3"
+          },
+          {
+            "entry_va": "0xfffffff02701f380",
+            "flags": "0x100000",
+            "index": 35,
+            "string": "VIOLATION_T8110_DART_INVALID_MAPPING",
+            "string_offset": "0x6ce4",
+            "string_va": "0xfffffff02700ace4"
+          },
+          {
+            "entry_va": "0xfffffff02701f388",
+            "flags": "0x100000",
+            "index": 36,
+            "string": "VIOLATION_T8110_DART_INVALID_UNMAP",
+            "string_offset": "0x6d09",
+            "string_va": "0xfffffff02700ad09"
+          },
+          {
+            "entry_va": "0xfffffff02701f390",
+            "flags": "0x100000",
+            "index": 37,
+            "string": "VIOLATION_T8110_DART_INVALID_TLB_OP_INDEX",
+            "string_offset": "0x6d2c",
+            "string_va": "0xfffffff02700ad2c"
+          },
+          {
+            "entry_va": "0xfffffff02701f398",
+            "flags": "0x100000",
+            "index": 38,
+            "string": "VIOLATION_T8110_DART_PS_WR_DIS_RACE",
+            "string_offset": "0x6d56",
+            "string_va": "0xfffffff02700ad56"
+          },
+          {
+            "entry_va": "0xfffffff02701f3a0",
+            "flags": "0x100000",
+            "index": 39,
+            "string": "VIOLATION_T8110_DART_SID_TRANSLATION_DISABLED",
+            "string_offset": "0x6d7a",
+            "string_va": "0xfffffff02700ad7a"
+          },
+          {
+            "entry_va": "0xfffffff02701f3a8",
+            "flags": "0x200000",
+            "index": 40,
+            "string": "CPUTRACE",
+            "string_offset": "0x303c",
+            "string_va": "0xfffffff02700703c"
+          }
+        ],
+        "terminator_va": "0xfffffff02701f3b0"
+      },
+      "classff_table": {
+        "base_va": "0xfffffff02701ec40",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701ec40",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_INVALID_IO_PADDR",
+            "string_offset": "0xc86c",
+            "string_va": "0xfffffff02701086c"
+          },
+          {
+            "entry_va": "0xfffffff02701ec48",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_INVALID_DT_RANGE",
+            "string_offset": "0xc887",
+            "string_va": "0xfffffff027010887"
+          },
+          {
+            "entry_va": "0xfffffff02701ec50",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_INVALID_RESTRICTED_IO_PADDR",
+            "string_offset": "0xc8a2",
+            "string_va": "0xfffffff0270108a2"
+          }
+        ],
+        "following_qword_hex": "085c01000000d000",
+        "following_qword_is_not_an_entry": true,
+        "following_qword_va": "0xfffffff02701ec58"
+      },
+      "descriptor_table": {
+        "all_descriptor_flag_bytes_zero_in_file": true,
+        "base_va": "0xfffffff0270913a0",
+        "class6_descriptor_va": "0xfffffff027091440",
+        "class7_descriptor_zero_va": "0xfffffff027091460",
+        "classes": [
+          {
+            "class": 1,
+            "descriptor_va": "0xfffffff0270913a0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 2,
+            "descriptor_va": "0xfffffff0270913c0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x400000",
+            "low32_at_plus8": "0x1aec8",
+            "populated": true,
+            "raw_32_bytes": "0000000000000000c8ae01000000400000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701ef28",
+            "u64_at_plus8": "0x4000000001aec8"
+          },
+          {
+            "class": 3,
+            "descriptor_va": "0xfffffff0270913e0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x400000",
+            "low32_at_plus8": "0x1af98",
+            "populated": true,
+            "raw_32_bytes": "000000000000000098af01000000400000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701eff8",
+            "u64_at_plus8": "0x4000000001af98"
+          },
+          {
+            "class": 4,
+            "descriptor_va": "0xfffffff027091400",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x800000",
+            "low32_at_plus8": "0x1b088",
+            "populated": true,
+            "raw_32_bytes": "000000000000000088b001000000800000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f0e8",
+            "u64_at_plus8": "0x8000000001b088"
+          },
+          {
+            "class": 5,
+            "descriptor_va": "0xfffffff027091420",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 6,
+            "descriptor_va": "0xfffffff027091440",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x800000",
+            "low32_at_plus8": "0x1b208",
+            "populated": true,
+            "raw_32_bytes": "000000000000000008b201000000800000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f268",
+            "u64_at_plus8": "0x8000000001b208"
+          },
+          {
+            "class": 7,
+            "descriptor_va": "0xfffffff027091460",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 8,
+            "descriptor_va": "0xfffffff027091480",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x13c00000",
+            "low32_at_plus8": "0x1b3a8",
+            "populated": true,
+            "raw_32_bytes": "0000000000000000a8b301000000c01300000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f408",
+            "u64_at_plus8": "0x13c000000001b3a8"
+          },
+          {
+            "class": 9,
+            "descriptor_va": "0xfffffff0270914a0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          }
+        ],
+        "entry_stride": "0x20",
+        "pointer_to_string_table_delta": "0x60"
+      },
+      "gmmu_tlbi_strings": {
+        "enforce_iommu_id_valid": {
+          "present": true,
+          "vas": [
+            "0xfffffff02701412b"
+          ]
+        },
+        "gmmu-tlbi-verification-bit": {
+          "present": false,
+          "vas": []
+        },
+        "gmmu-tlbi-verification-reg": {
+          "present": false,
+          "vas": []
+        },
+        "issue-gmmu-tlbis-at-retype": {
+          "present": true,
+          "vas": [
+            "0xfffffff027005b25"
+          ]
+        },
+        "verify-gmmu-tlbis-at-sync": {
+          "present": false,
+          "vas": []
+        }
+      },
+      "path": "inputs/d84ap/v2701/sptm.t8122.release.bin",
+      "resolver_anchors": {
+        "descriptor_guard": [
+          {
+            "bytes": "6c014039",
+            "role": "ldrb w12,[x11] descriptor flag byte",
+            "va": "0xfffffff0270f4754"
+          },
+          {
+            "bytes": "0c020036",
+            "role": "tbz w12,#0 descriptor flag test",
+            "va": "0xfffffff0270f4758"
+          }
+        ],
+        "logger": {
+          "first_32_bytes": "7f2303d5ff8300d1fd7b01a9fd430091a8430091e80700f9a14300912fffff97",
+          "va": "0xfffffff0270f47b4"
+        },
+        "resolver": {
+          "first_32_bytes": "7f2303d5f657bda9f44f01a9fd7b02a9fd830091ff032cd1f30302aaf40301aa",
+          "va": "0xfffffff0270f46b0"
+        },
+        "wrapper": {
+          "first_32_bytes": "7f2303d5ff8300d1fd7b01a9fd430091e10302aaa8430091e80700f9a2430091",
+          "va": "0xfffffff0270f47f4"
+        }
+      },
+      "sha256": "057ebf185f43c6eee453f868cee4791a1ae2076497d1bc4bf73c0f837ca0e839",
+      "size": 1212448,
+      "uuid": "ECD42FC1-59A0-3594-ABD1-9755A0A5D2DA"
+    },
+    "27.2.1": {
+      "class0_table": {
+        "base_va": "0xfffffff02701e8b8",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701e8b8",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_INVALID_PT",
+            "string_offset": "0xbedf",
+            "string_va": "0xfffffff02700fedf"
+          },
+          {
+            "entry_va": "0xfffffff02701e8c0",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_INVALID_LEVEL",
+            "string_offset": "0xbef4",
+            "string_va": "0xfffffff02700fef4"
+          },
+          {
+            "entry_va": "0xfffffff02701e8c8",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_INVALID_GEOMETRY_ID",
+            "string_offset": "0xbf0c",
+            "string_va": "0xfffffff02700ff0c"
+          },
+          {
+            "entry_va": "0xfffffff02701e8d0",
+            "flags": "0x100000",
+            "index": 3,
+            "string": "VIOLATION_INVALID_IOMMU_ID",
+            "string_offset": "0xbf2a",
+            "string_va": "0xfffffff02700ff2a"
+          },
+          {
+            "entry_va": "0xfffffff02701e8d8",
+            "flags": "0x100000",
+            "index": 4,
+            "string": "VIOLATION_INVALID_ASID",
+            "string_offset": "0xbf45",
+            "string_va": "0xfffffff02700ff45"
+          },
+          {
+            "entry_va": "0xfffffff02701e8e0",
+            "flags": "0x100000",
+            "index": 5,
+            "string": "VIOLATION_INVALID_VMID",
+            "string_offset": "0xbf5c",
+            "string_va": "0xfffffff02700ff5c"
+          },
+          {
+            "entry_va": "0xfffffff02701e8e8",
+            "flags": "0x100000",
+            "index": 6,
+            "string": "VIOLATION_INVALID_PADDR",
+            "string_offset": "0xbf73",
+            "string_va": "0xfffffff02700ff73"
+          },
+          {
+            "entry_va": "0xfffffff02701e8f0",
+            "flags": "0x100000",
+            "index": 7,
+            "string": "VIOLATION_INVALID_VADDR",
+            "string_offset": "0xbf8b",
+            "string_va": "0xfffffff02700ff8b"
+          },
+          {
+            "entry_va": "0xfffffff02701e8f8",
+            "flags": "0x100000",
+            "index": 8,
+            "string": "VIOLATION_INVALID_VADDR_RANGE",
+            "string_offset": "0xbfa3",
+            "string_va": "0xfffffff02700ffa3"
+          },
+          {
+            "entry_va": "0xfffffff02701e900",
+            "flags": "0x100000",
+            "index": 9,
+            "string": "VIOLATION_INVALID_TYPE",
+            "string_offset": "0xbfc1",
+            "string_va": "0xfffffff02700ffc1"
+          },
+          {
+            "entry_va": "0xfffffff02701e908",
+            "flags": "0x100000",
+            "index": 10,
+            "string": "VIOLATION_INVALID_N_OPS",
+            "string_offset": "0xbfd8",
+            "string_va": "0xfffffff02700ffd8"
+          },
+          {
+            "entry_va": "0xfffffff02701e910",
+            "flags": "0x100000",
+            "index": 11,
+            "string": "VIOLATION_INVALID_ARRAY",
+            "string_offset": "0xbff0",
+            "string_va": "0xfffffff02700fff0"
+          },
+          {
+            "entry_va": "0xfffffff02701e918",
+            "flags": "0x100000",
+            "index": 12,
+            "string": "VIOLATION_INVALID_SHARED_RT",
+            "string_offset": "0xc008",
+            "string_va": "0xfffffff027010008"
+          },
+          {
+            "entry_va": "0xfffffff02701e920",
+            "flags": "0x100000",
+            "index": 13,
+            "string": "VIOLATION_INVALID_USER_RT",
+            "string_offset": "0xc024",
+            "string_va": "0xfffffff027010024"
+          },
+          {
+            "entry_va": "0xfffffff02701e928",
+            "flags": "0x100000",
+            "index": 14,
+            "string": "VIOLATION_INVALID_OPTIONS",
+            "string_offset": "0xc03e",
+            "string_va": "0xfffffff02701003e"
+          },
+          {
+            "entry_va": "0xfffffff02701e930",
+            "flags": "0x100000",
+            "index": 15,
+            "string": "VIOLATION_INVALID_INSTANCE_ID",
+            "string_offset": "0xc058",
+            "string_va": "0xfffffff027010058"
+          },
+          {
+            "entry_va": "0xfffffff02701e938",
+            "flags": "0x100000",
+            "index": 16,
+            "string": "VIOLATION_INVALID_FLAG",
+            "string_offset": "0xc076",
+            "string_va": "0xfffffff027010076"
+          },
+          {
+            "entry_va": "0xfffffff02701e940",
+            "flags": "0x100000",
+            "index": 17,
+            "string": "VIOLATION_INVALID_CPU_PHYSICAL_ID",
+            "string_offset": "0xc08d",
+            "string_va": "0xfffffff02701008d"
+          },
+          {
+            "entry_va": "0xfffffff02701e948",
+            "flags": "0x100000",
+            "index": 18,
+            "string": "VIOLATION_INVALID_CPU_LOGICAL_ID",
+            "string_offset": "0xc0af",
+            "string_va": "0xfffffff0270100af"
+          },
+          {
+            "entry_va": "0xfffffff02701e950",
+            "flags": "0x100000",
+            "index": 19,
+            "string": "VIOLATION_CPU_NOT_INITIALIZED",
+            "string_offset": "0xc0d0",
+            "string_va": "0xfffffff0270100d0"
+          },
+          {
+            "entry_va": "0xfffffff02701e958",
+            "flags": "0x100000",
+            "index": 20,
+            "string": "VIOLATION_INVALID_SIZE",
+            "string_offset": "0xc0ee",
+            "string_va": "0xfffffff0270100ee"
+          },
+          {
+            "entry_va": "0xfffffff02701e960",
+            "flags": "0x100000",
+            "index": 21,
+            "string": "VIOLATION_INVALID_TAG_STORAGE_FRAME",
+            "string_offset": "0xc105",
+            "string_va": "0xfffffff027010105"
+          },
+          {
+            "entry_va": "0xfffffff02701e968",
+            "flags": "0x100000",
+            "index": 22,
+            "string": "VIOLATION_INVALID_PAPT_RANGE",
+            "string_offset": "0xc129",
+            "string_va": "0xfffffff027010129"
+          },
+          {
+            "entry_va": "0xfffffff02701e970",
+            "flags": "0x100000",
+            "index": 23,
+            "string": "VIOLATION_INVALID_IO_FILTER_ENTRY",
+            "string_offset": "0xc146",
+            "string_va": "0xfffffff027010146"
+          },
+          {
+            "entry_va": "0xfffffff02701e978",
+            "flags": "0x100000",
+            "index": 24,
+            "string": "VIOLATION_ILLEGAL_CPU_REGISTRATION",
+            "string_offset": "0xc168",
+            "string_va": "0xfffffff027010168"
+          },
+          {
+            "entry_va": "0xfffffff02701e980",
+            "flags": "0x100000",
+            "index": 25,
+            "string": "VIOLATION_ILLEGAL_RETYPE",
+            "string_offset": "0xc18b",
+            "string_va": "0xfffffff02701018b"
+          },
+          {
+            "entry_va": "0xfffffff02701e988",
+            "flags": "0x100000",
+            "index": 26,
+            "string": "VIOLATION_ILLEGAL_RETYPE_PINNED",
+            "string_offset": "0xc1a4",
+            "string_va": "0xfffffff0270101a4"
+          },
+          {
+            "entry_va": "0xfffffff02701e990",
+            "flags": "0x100000",
+            "index": 27,
+            "string": "VIOLATION_ILLEGAL_MAP",
+            "string_offset": "0xc1c4",
+            "string_va": "0xfffffff0270101c4"
+          },
+          {
+            "entry_va": "0xfffffff02701e998",
+            "flags": "0x100000",
+            "index": 28,
+            "string": "VIOLATION_ILLEGAL_NEST",
+            "string_offset": "0xc1da",
+            "string_va": "0xfffffff0270101da"
+          },
+          {
+            "entry_va": "0xfffffff02701e9a0",
+            "flags": "0x100000",
+            "index": 29,
+            "string": "VIOLATION_ILLEGAL_UNNEST",
+            "string_offset": "0xc1f1",
+            "string_va": "0xfffffff0270101f1"
+          },
+          {
+            "entry_va": "0xfffffff02701e9a8",
+            "flags": "0x100000",
+            "index": 30,
+            "string": "VIOLATION_ILLEGAL_UPDATE",
+            "string_offset": "0xc20a",
+            "string_va": "0xfffffff02701020a"
+          },
+          {
+            "entry_va": "0xfffffff02701e9b0",
+            "flags": "0x100000",
+            "index": 31,
+            "string": "VIOLATION_ILLEGAL_UNMAP",
+            "string_offset": "0xc223",
+            "string_va": "0xfffffff027010223"
+          },
+          {
+            "entry_va": "0xfffffff02701e9b8",
+            "flags": "0x100000",
+            "index": 32,
+            "string": "VIOLATION_ILLEGAL_UNMAP_PINNED",
+            "string_offset": "0xc23b",
+            "string_va": "0xfffffff02701023b"
+          },
+          {
+            "entry_va": "0xfffffff02701e9c0",
+            "flags": "0x100000",
+            "index": 33,
+            "string": "VIOLATION_ILLEGAL_UPGRADE",
+            "string_offset": "0xc25a",
+            "string_va": "0xfffffff02701025a"
+          },
+          {
+            "entry_va": "0xfffffff02701e9c8",
+            "flags": "0x100000",
+            "index": 34,
+            "string": "VIOLATION_ILLEGAL_DOWNGRADE",
+            "string_offset": "0xc274",
+            "string_va": "0xfffffff027010274"
+          },
+          {
+            "entry_va": "0xfffffff02701e9d0",
+            "flags": "0x100000",
+            "index": 35,
+            "string": "VIOLATION_ILLEGAL_UNCONDEMN",
+            "string_offset": "0xc290",
+            "string_va": "0xfffffff027010290"
+          },
+          {
+            "entry_va": "0xfffffff02701e9d8",
+            "flags": "0x100000",
+            "index": 36,
+            "string": "VIOLATION_ILLEGAL_PTE",
+            "string_offset": "0xc2ac",
+            "string_va": "0xfffffff0270102ac"
+          },
+          {
+            "entry_va": "0xfffffff02701e9e0",
+            "flags": "0x100000",
+            "index": 37,
+            "string": "VIOLATION_ILLEGAL_TTE",
+            "string_offset": "0xc2c2",
+            "string_va": "0xfffffff0270102c2"
+          },
+          {
+            "entry_va": "0xfffffff02701e9e8",
+            "flags": "0x100000",
+            "index": 38,
+            "string": "VIOLATION_ILLEGAL_PERMS",
+            "string_offset": "0xc2d8",
+            "string_va": "0xfffffff0270102d8"
+          },
+          {
+            "entry_va": "0xfffffff02701e9f0",
+            "flags": "0x100000",
+            "index": 39,
+            "string": "VIOLATION_ILLEGAL_NG_FIELD",
+            "string_offset": "0xc2f0",
+            "string_va": "0xfffffff0270102f0"
+          },
+          {
+            "entry_va": "0xfffffff02701e9f8",
+            "flags": "0x100000",
+            "index": 40,
+            "string": "VIOLATION_ILLEGAL_PTE_WRITABLE",
+            "string_offset": "0xc30b",
+            "string_va": "0xfffffff02701030b"
+          },
+          {
+            "entry_va": "0xfffffff02701ea00",
+            "flags": "0x100000",
+            "index": 41,
+            "string": "VIOLATION_ILLEGAL_SPANS_TABLES",
+            "string_offset": "0xc32a",
+            "string_va": "0xfffffff02701032a"
+          },
+          {
+            "entry_va": "0xfffffff02701ea08",
+            "flags": "0x100000",
+            "index": 42,
+            "string": "VIOLATION_ILLEGAL_MAPPING_TYPE",
+            "string_offset": "0xc349",
+            "string_va": "0xfffffff027010349"
+          },
+          {
+            "entry_va": "0xfffffff02701ea10",
+            "flags": "0x100000",
+            "index": 43,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_CMD",
+            "string_offset": "0xc368",
+            "string_va": "0xfffffff027010368"
+          },
+          {
+            "entry_va": "0xfffffff02701ea18",
+            "flags": "0x100000",
+            "index": 44,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_DOMAIN",
+            "string_offset": "0xc387",
+            "string_va": "0xfffffff027010387"
+          },
+          {
+            "entry_va": "0xfffffff02701ea20",
+            "flags": "0x100000",
+            "index": 45,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_TABLE",
+            "string_offset": "0xc3a9",
+            "string_va": "0xfffffff0270103a9"
+          },
+          {
+            "entry_va": "0xfffffff02701ea28",
+            "flags": "0x100000",
+            "index": 46,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_PERMISSION",
+            "string_offset": "0xc3ca",
+            "string_va": "0xfffffff0270103ca"
+          },
+          {
+            "entry_va": "0xfffffff02701ea30",
+            "flags": "0x100000",
+            "index": 47,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_ENTRY_POINT",
+            "string_offset": "0xc3f0",
+            "string_va": "0xfffffff0270103f0"
+          },
+          {
+            "entry_va": "0xfffffff02701ea38",
+            "flags": "0x100000",
+            "index": 48,
+            "string": "VIOLATION_ILLEGAL_DISPATCH_TXM_STACK",
+            "string_offset": "0xc417",
+            "string_va": "0xfffffff027010417"
+          },
+          {
+            "entry_va": "0xfffffff02701ea40",
+            "flags": "0x100000",
+            "index": 49,
+            "string": "VIOLATION_ILLEGAL_SPTM_ENDPOINT",
+            "string_offset": "0xc43c",
+            "string_va": "0xfffffff02701043c"
+          },
+          {
+            "entry_va": "0xfffffff02701ea48",
+            "flags": "0x100000",
+            "index": 50,
+            "string": "VIOLATION_ILLEGAL_SPTM_DISPATCH_TABLE",
+            "string_offset": "0xc45c",
+            "string_va": "0xfffffff02701045c"
+          },
+          {
+            "entry_va": "0xfffffff02701ea50",
+            "flags": "0x100000",
+            "index": 51,
+            "string": "VIOLATION_ILLEGAL_SPTM_EXC_RETURN",
+            "string_offset": "0xc482",
+            "string_va": "0xfffffff027010482"
+          },
+          {
+            "entry_va": "0xfffffff02701ea58",
+            "flags": "0x100000",
+            "index": 52,
+            "string": "VIOLATION_SIGN_ILLEGAL_KEY",
+            "string_offset": "0xc4a4",
+            "string_va": "0xfffffff0270104a4"
+          },
+          {
+            "entry_va": "0xfffffff02701ea60",
+            "flags": "0x200000",
+            "index": 53,
+            "string": "VIOLATION_AUTH_ILLEGAL_KEY",
+            "string_offset": "0xc4bf",
+            "string_va": "0xfffffff0270104bf"
+          }
+        ],
+        "terminator_va": "0xfffffff02701ea68"
+      },
+      "class6_gapf_mapping": {
+        "class": 6,
+        "flags": "0x100000",
+        "index": 40,
+        "string": "VIOLATION_T8110_DART_UNGANG_GAPF_RACE",
+        "string_va": "0xfffffff02700b0b1"
+      },
+      "class6_table": {
+        "base_va": "0xfffffff02701f270",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701f270",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_T8110_DART_RACE",
+            "string_offset": "0x6a98",
+            "string_va": "0xfffffff02700aa98"
+          },
+          {
+            "entry_va": "0xfffffff02701f278",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_T8110_DART_SID_RACE",
+            "string_offset": "0x6ab2",
+            "string_va": "0xfffffff02700aab2"
+          },
+          {
+            "entry_va": "0xfffffff02701f280",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_NEW_TYPE",
+            "string_offset": "0x6ad0",
+            "string_va": "0xfffffff02700aad0"
+          },
+          {
+            "entry_va": "0xfffffff02701f288",
+            "flags": "0x100000",
+            "index": 3,
+            "string": "VIOLATION_T8110_DART_INVALID_LEVEL",
+            "string_offset": "0x6afd",
+            "string_va": "0xfffffff02700aafd"
+          },
+          {
+            "entry_va": "0xfffffff02701f290",
+            "flags": "0x100000",
+            "index": 4,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_LEVEL",
+            "string_offset": "0x6b20",
+            "string_va": "0xfffffff02700ab20"
+          },
+          {
+            "entry_va": "0xfffffff02701f298",
+            "flags": "0x100000",
+            "index": 5,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_LEVEL",
+            "string_offset": "0x6b4a",
+            "string_va": "0xfffffff02700ab4a"
+          },
+          {
+            "entry_va": "0xfffffff02701f2a0",
+            "flags": "0x100000",
+            "index": 6,
+            "string": "VIOLATION_T8110_DART_INVALID_DART_ID",
+            "string_offset": "0x6b71",
+            "string_va": "0xfffffff02700ab71"
+          },
+          {
+            "entry_va": "0xfffffff02701f2a8",
+            "flags": "0x100000",
+            "index": 7,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_DART_ID",
+            "string_offset": "0x6b96",
+            "string_va": "0xfffffff02700ab96"
+          },
+          {
+            "entry_va": "0xfffffff02701f2b0",
+            "flags": "0x100000",
+            "index": 8,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_DART_ID",
+            "string_offset": "0x6bc2",
+            "string_va": "0xfffffff02700abc2"
+          },
+          {
+            "entry_va": "0xfffffff02701f2b8",
+            "flags": "0x100000",
+            "index": 9,
+            "string": "VIOLATION_T8110_DART_INVALID_SID",
+            "string_offset": "0x6beb",
+            "string_va": "0xfffffff02700abeb"
+          },
+          {
+            "entry_va": "0xfffffff02701f2c0",
+            "flags": "0x100000",
+            "index": 10,
+            "string": "VIOLATION_T8110_DART_INVALID_RETYPE_SID",
+            "string_offset": "0x6c0c",
+            "string_va": "0xfffffff02700ac0c"
+          },
+          {
+            "entry_va": "0xfffffff02701f2c8",
+            "flags": "0x100000",
+            "index": 11,
+            "string": "VIOLATION_T8110_DART_INVALID_TSD_SID",
+            "string_offset": "0x6c34",
+            "string_va": "0xfffffff02700ac34"
+          },
+          {
+            "entry_va": "0xfffffff02701f2d0",
+            "flags": "0x100000",
+            "index": 12,
+            "string": "VIOLATION_T8110_DART_INVALID_NBYTES",
+            "string_offset": "0x6c59",
+            "string_va": "0xfffffff02700ac59"
+          },
+          {
+            "entry_va": "0xfffffff02701f2d8",
+            "flags": "0x100000",
+            "index": 13,
+            "string": "VIOLATION_T8110_DART_INVALID_MAP_OPTION",
+            "string_offset": "0x6c7d",
+            "string_va": "0xfffffff02700ac7d"
+          },
+          {
+            "entry_va": "0xfffffff02701f2e0",
+            "flags": "0x100000",
+            "index": 14,
+            "string": "VIOLATION_T8110_DART_INVALID_DVA",
+            "string_offset": "0x6ca5",
+            "string_va": "0xfffffff02700aca5"
+          },
+          {
+            "entry_va": "0xfffffff02701f2e8",
+            "flags": "0x100000",
+            "index": 15,
+            "string": "VIOLATION_T8110_DART_INVALID_DVA_END",
+            "string_offset": "0x6cc6",
+            "string_va": "0xfffffff02700acc6"
+          },
+          {
+            "entry_va": "0xfffffff02701f2f0",
+            "flags": "0x100000",
+            "index": 16,
+            "string": "VIOLATION_T8110_DART_INVALID_FTE_TYPE",
+            "string_offset": "0x6ceb",
+            "string_va": "0xfffffff02700aceb"
+          },
+          {
+            "entry_va": "0xfffffff02701f2f8",
+            "flags": "0x100000",
+            "index": 17,
+            "string": "VIOLATION_T8110_DART_INVALID_TARGET_LEVEL_TTE",
+            "string_offset": "0x6d11",
+            "string_va": "0xfffffff02700ad11"
+          },
+          {
+            "entry_va": "0xfffffff02701f300",
+            "flags": "0x100000",
+            "index": 18,
+            "string": "VIOLATION_T8110_DART_INVALID_INTERMEDIATE_LEVEL_TTE",
+            "string_offset": "0x6d3f",
+            "string_va": "0xfffffff02700ad3f"
+          },
+          {
+            "entry_va": "0xfffffff02701f308",
+            "flags": "0x100000",
+            "index": 19,
+            "string": "VIOLATION_T8110_DART_INVALID_PTE_REMAP",
+            "string_offset": "0x6d73",
+            "string_va": "0xfffffff02700ad73"
+          },
+          {
+            "entry_va": "0xfffffff02701f310",
+            "flags": "0x100000",
+            "index": 20,
+            "string": "VIOLATION_T8110_DART_PROT_MISMATCH",
+            "string_offset": "0x6d9a",
+            "string_va": "0xfffffff02700ad9a"
+          },
+          {
+            "entry_va": "0xfffffff02701f318",
+            "flags": "0x100000",
+            "index": 21,
+            "string": "VIOLATION_T8110_DART_INVALID_DART_INSTANCE",
+            "string_offset": "0x6dbd",
+            "string_va": "0xfffffff02700adbd"
+          },
+          {
+            "entry_va": "0xfffffff02701f320",
+            "flags": "0x100000",
+            "index": 22,
+            "string": "VIOLATION_T8110_DART_INVALID_POWER_STATE",
+            "string_offset": "0x6de8",
+            "string_va": "0xfffffff02700ade8"
+          },
+          {
+            "entry_va": "0xfffffff02701f328",
+            "flags": "0x100000",
+            "index": 23,
+            "string": "VIOLATION_T8110_DART_INVALID_ERR_MASK",
+            "string_offset": "0x6e11",
+            "string_va": "0xfffffff02700ae11"
+          },
+          {
+            "entry_va": "0xfffffff02701f330",
+            "flags": "0x100000",
+            "index": 24,
+            "string": "VIOLATION_T8110_DART_INVALID_HARDWARE_VERSION",
+            "string_offset": "0x6e37",
+            "string_va": "0xfffffff02700ae37"
+          },
+          {
+            "entry_va": "0xfffffff02701f338",
+            "flags": "0x100000",
+            "index": 25,
+            "string": "VIOLATION_T8110_DART_INVALID_SMMU_WINDOW",
+            "string_offset": "0x6e65",
+            "string_va": "0xfffffff02700ae65"
+          },
+          {
+            "entry_va": "0xfffffff02701f340",
+            "flags": "0x100000",
+            "index": 26,
+            "string": "VIOLATION_T8110_DART_INVALID_STT_DEPTH",
+            "string_offset": "0x6e8e",
+            "string_va": "0xfffffff02700ae8e"
+          },
+          {
+            "entry_va": "0xfffffff02701f348",
+            "flags": "0x100000",
+            "index": 27,
+            "string": "VIOLATION_T8110_DART_INVALID_STT_INDEX",
+            "string_offset": "0x6eb5",
+            "string_va": "0xfffffff02700aeb5"
+          },
+          {
+            "entry_va": "0xfffffff02701f350",
+            "flags": "0x100000",
+            "index": 28,
+            "string": "VIOLATION_T8110_DART_FREE_TABLE_IN_USE",
+            "string_offset": "0x6edc",
+            "string_va": "0xfffffff02700aedc"
+          },
+          {
+            "entry_va": "0xfffffff02701f358",
+            "flags": "0x100000",
+            "index": 29,
+            "string": "VIOLATION_T8110_DART_UNPERMITTED_TLIMIT_CLAMP",
+            "string_offset": "0x6f03",
+            "string_va": "0xfffffff02700af03"
+          },
+          {
+            "entry_va": "0xfffffff02701f360",
+            "flags": "0x100000",
+            "index": 30,
+            "string": "VIOLATION_T8110_DART_MULTIPLE_MAP_TABLE",
+            "string_offset": "0x6f31",
+            "string_va": "0xfffffff02700af31"
+          },
+          {
+            "entry_va": "0xfffffff02701f368",
+            "flags": "0x100000",
+            "index": 31,
+            "string": "VIOLATION_T8110_DART_SID_ACCESS_DENIED",
+            "string_offset": "0x6f59",
+            "string_va": "0xfffffff02700af59"
+          },
+          {
+            "entry_va": "0xfffffff02701f370",
+            "flags": "0x100000",
+            "index": 32,
+            "string": "VIOLATION_T8110_DART_INVALID_SK_POLLER",
+            "string_offset": "0x6f80",
+            "string_va": "0xfffffff02700af80"
+          },
+          {
+            "entry_va": "0xfffffff02701f378",
+            "flags": "0x100000",
+            "index": 33,
+            "string": "VIOLATION_T8110_DART_INVALID_ADDRESS",
+            "string_offset": "0x6fa7",
+            "string_va": "0xfffffff02700afa7"
+          },
+          {
+            "entry_va": "0xfffffff02701f380",
+            "flags": "0x100000",
+            "index": 34,
+            "string": "VIOLATION_T8110_DART_INVALID_PTE",
+            "string_offset": "0x6fcc",
+            "string_va": "0xfffffff02700afcc"
+          },
+          {
+            "entry_va": "0xfffffff02701f388",
+            "flags": "0x100000",
+            "index": 35,
+            "string": "VIOLATION_T8110_DART_INVALID_MAPPING",
+            "string_offset": "0x6fed",
+            "string_va": "0xfffffff02700afed"
+          },
+          {
+            "entry_va": "0xfffffff02701f390",
+            "flags": "0x100000",
+            "index": 36,
+            "string": "VIOLATION_T8110_DART_INVALID_UNMAP",
+            "string_offset": "0x7012",
+            "string_va": "0xfffffff02700b012"
+          },
+          {
+            "entry_va": "0xfffffff02701f398",
+            "flags": "0x100000",
+            "index": 37,
+            "string": "VIOLATION_T8110_DART_INVALID_TLB_OP_INDEX",
+            "string_offset": "0x7035",
+            "string_va": "0xfffffff02700b035"
+          },
+          {
+            "entry_va": "0xfffffff02701f3a0",
+            "flags": "0x100000",
+            "index": 38,
+            "string": "VIOLATION_T8110_DART_PS_WR_DIS_RACE",
+            "string_offset": "0x705f",
+            "string_va": "0xfffffff02700b05f"
+          },
+          {
+            "entry_va": "0xfffffff02701f3a8",
+            "flags": "0x100000",
+            "index": 39,
+            "string": "VIOLATION_T8110_DART_SID_TRANSLATION_DISABLED",
+            "string_offset": "0x7083",
+            "string_va": "0xfffffff02700b083"
+          },
+          {
+            "entry_va": "0xfffffff02701f3b0",
+            "flags": "0x100000",
+            "index": 40,
+            "string": "VIOLATION_T8110_DART_UNGANG_GAPF_RACE",
+            "string_offset": "0x70b1",
+            "string_va": "0xfffffff02700b0b1"
+          },
+          {
+            "entry_va": "0xfffffff02701f3b8",
+            "flags": "0x200000",
+            "index": 41,
+            "string": "CPUTRACE",
+            "string_offset": "0x3301",
+            "string_va": "0xfffffff027007301"
+          }
+        ],
+        "terminator_va": "0xfffffff02701f3c0"
+      },
+      "classff_table": {
+        "base_va": "0xfffffff02701ec40",
+        "entries": [
+          {
+            "entry_va": "0xfffffff02701ec40",
+            "flags": "0x100000",
+            "index": 0,
+            "string": "VIOLATION_INVALID_IO_PADDR",
+            "string_offset": "0xcca7",
+            "string_va": "0xfffffff027010ca7"
+          },
+          {
+            "entry_va": "0xfffffff02701ec48",
+            "flags": "0x100000",
+            "index": 1,
+            "string": "VIOLATION_INVALID_DT_RANGE",
+            "string_offset": "0xccc2",
+            "string_va": "0xfffffff027010cc2"
+          },
+          {
+            "entry_va": "0xfffffff02701ec50",
+            "flags": "0x100000",
+            "index": 2,
+            "string": "VIOLATION_INVALID_RESTRICTED_IO_PADDR",
+            "string_offset": "0xccdd",
+            "string_va": "0xfffffff027010cdd"
+          }
+        ],
+        "following_qword_hex": "d86001000000d000",
+        "following_qword_is_not_an_entry": true,
+        "following_qword_va": "0xfffffff02701ec58"
+      },
+      "descriptor_table": {
+        "all_descriptor_flag_bytes_zero_in_file": true,
+        "base_va": "0xfffffff0270913a0",
+        "class6_descriptor_va": "0xfffffff027091440",
+        "class7_descriptor_zero_va": "0xfffffff027091460",
+        "classes": [
+          {
+            "class": 1,
+            "descriptor_va": "0xfffffff0270913a0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 2,
+            "descriptor_va": "0xfffffff0270913c0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x400000",
+            "low32_at_plus8": "0x1aec8",
+            "populated": true,
+            "raw_32_bytes": "0000000000000000c8ae01000000400000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701ef28",
+            "u64_at_plus8": "0x4000000001aec8"
+          },
+          {
+            "class": 3,
+            "descriptor_va": "0xfffffff0270913e0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x400000",
+            "low32_at_plus8": "0x1af98",
+            "populated": true,
+            "raw_32_bytes": "000000000000000098af01000000400000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701eff8",
+            "u64_at_plus8": "0x4000000001af98"
+          },
+          {
+            "class": 4,
+            "descriptor_va": "0xfffffff027091400",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x800000",
+            "low32_at_plus8": "0x1b090",
+            "populated": true,
+            "raw_32_bytes": "000000000000000090b001000000800000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f0f0",
+            "u64_at_plus8": "0x8000000001b090"
+          },
+          {
+            "class": 5,
+            "descriptor_va": "0xfffffff027091420",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 6,
+            "descriptor_va": "0xfffffff027091440",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x800000",
+            "low32_at_plus8": "0x1b210",
+            "populated": true,
+            "raw_32_bytes": "000000000000000010b201000000800000000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f270",
+            "u64_at_plus8": "0x8000000001b210"
+          },
+          {
+            "class": 7,
+            "descriptor_va": "0xfffffff027091460",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          },
+          {
+            "class": 8,
+            "descriptor_va": "0xfffffff027091480",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x13c00000",
+            "low32_at_plus8": "0x1b3b8",
+            "populated": true,
+            "raw_32_bytes": "0000000000000000b8b301000000c01300000000000000000000000000000000",
+            "resolved_string_table_va": "0xfffffff02701f418",
+            "u64_at_plus8": "0x13c000000001b3b8"
+          },
+          {
+            "class": 9,
+            "descriptor_va": "0xfffffff0270914a0",
+            "flag_byte": "0x0",
+            "high32_at_plus12": "0x0",
+            "low32_at_plus8": "0x0",
+            "populated": false,
+            "raw_32_bytes": "0000000000000000000000000000000000000000000000000000000000000000",
+            "resolved_string_table_va": null,
+            "u64_at_plus8": "0x0"
+          }
+        ],
+        "entry_stride": "0x20",
+        "pointer_to_string_table_delta": "0x60"
+      },
+      "gmmu_tlbi_strings": {
+        "enforce_iommu_id_valid": {
+          "present": true,
+          "vas": [
+            "0xfffffff0270145be"
+          ]
+        },
+        "gmmu-tlbi-verification-bit": {
+          "present": true,
+          "vas": [
+            "0xfffffff027005d04"
+          ]
+        },
+        "gmmu-tlbi-verification-reg": {
+          "present": true,
+          "vas": [
+            "0xfffffff027005c59"
+          ]
+        },
+        "issue-gmmu-tlbis-at-retype": {
+          "present": true,
+          "vas": [
+            "0xfffffff027005c24"
+          ]
+        },
+        "verify-gmmu-tlbis-at-sync": {
+          "present": true,
+          "vas": [
+            "0xfffffff027005c3f"
+          ]
+        }
+      },
+      "path": "inputs/d84ap/v2721/sptm.t8122.release.bin",
+      "resolver_anchors": {
+        "descriptor_guard": [
+          {
+            "bytes": "6c014039",
+            "role": "ldrb w12,[x11] descriptor flag byte",
+            "va": "0xfffffff0270f590c"
+          },
+          {
+            "bytes": "0c020036",
+            "role": "tbz w12,#0 descriptor flag test",
+            "va": "0xfffffff0270f5910"
+          }
+        ],
+        "logger": {
+          "first_32_bytes": "7f2303d5ff8300d1fd7b01a9fd430091a8430091e80700f9a14300912fffff97",
+          "va": "0xfffffff0270f596c"
+        },
+        "resolver": {
+          "first_32_bytes": "7f2303d5f657bda9f44f01a9fd7b02a9fd830091ff032cd1f30302aaf40301aa",
+          "va": "0xfffffff0270f5868"
+        },
+        "wrapper": {
+          "first_32_bytes": "7f2303d5ff8300d1fd7b01a9fd430091e10302aaa8430091e80700f9a2430091",
+          "va": "0xfffffff0270f59ac"
+        }
+      },
+      "sha256": "d96bd1c8f454235051b9cca7802f6415c1838febe460a68f190888f029c7af55",
+      "size": 1212448,
+      "uuid": "1A61BD1C-B182-305B-AF5B-7BF1DF6A584C"
+    }
+  }
+}

@@ -1,0 +1,843 @@
+{
+  "limits_and_unproven": [
+    "No live device trace was captured; runtime registration of D84AP AppleSmartIOControl/SmartIO DMA through AppleT8110DART or SPTM validation is unproven.",
+    "Direct BL call sites and symbols are static facts; indirect calls, vtable/PAC-dispatched targets, and runtime call paths are not resolved.",
+    "The primary function at A 0xfffffff0096575a8 / B 0xfffffff00969d9f8 has only the synthetic symbol _OUTLINED_FUNCTION_0_3; the _getDARTMapping name is inferred from the matching .cold.1 symbol and call context, not directly exported.",
+    "The D84AP DeviceTree node dart-sio declares dart,t8110 and mapper phandles; this is static firmware topology, not proof of runtime driver binding or SPTM awareness.",
+    "SPTM violation metadata/table and GMMU/TLBI string evidence in evidence/sptm_violation.json is static; runtime descriptor flag initialization and gating are unresolved.",
+    "No claim about exploitability, security outcome, or reachable runtime race is made."
+  ],
+  "schema": "sptm.smartio_dma.v1",
+  "scope": {
+    "kaslr_leak_available": false,
+    "kernel_rw_primitive_available": false,
+    "live_device_validation": false,
+    "no_runtime_value_is_asserted": true,
+    "runtime_values": "unknown; see docs/fill.md",
+    "static_analysis_only": true
+  },
+  "summary": {
+    "dart_compatible": "dart,t8110",
+    "dart_static_node": "/device-tree/arm-io/dart-sio",
+    "direct_call_sites_2701": 21,
+    "direct_call_sites_2721": 21,
+    "runtime_validation": "none",
+    "static_only": true
+  },
+  "target": {
+    "apple_model": "iPhone16,2",
+    "appleave2_version": "913.43.1",
+    "board": "D84AP",
+    "device": "iPhone 15 Pro Max",
+    "ios": "27.0.1 (24A446)",
+    "mte": false,
+    "soc": "A17 Pro (H15.h)",
+    "sptm_version": "820.0.22"
+  },
+  "trace": {
+    "devicetree_static_link": {
+      "admac_iommu_parent_phandle": "0x6d",
+      "admac_resolved_mapper": "/device-tree/arm-io/dart-sio/mapper-admac",
+      "admac_sio_node": "/device-tree/arm-io/admac-sio",
+      "dart_compatible": "dart,t8110",
+      "dart_instance": "TRAD",
+      "dart_node": "/device-tree/arm-io/dart-sio",
+      "dart_options": "0x25",
+      "dart_page_size": "0x4000",
+      "devicetree": "inputs/d84ap/v2701/DeviceTree.d84ap.bin",
+      "resolved_mapper": "/device-tree/arm-io/dart-sio/mapper-sio",
+      "sio_compatible": "iop,ascwrap-v6",
+      "sio_dma_compatible": "sio-dma-controller",
+      "sio_dma_node": "/device-tree/arm-io/sio/iop-sio-nub/sio-dma",
+      "sio_iommu_parent_phandle": "0x6b",
+      "sio_node": "/device-tree/arm-io/sio",
+      "sio_nub_has_no_firmware_service_prop": true,
+      "sio_nub_node": "/device-tree/arm-io/sio/iop-sio-nub"
+    },
+    "limits_and_unproven": [
+      "No live device trace was captured; runtime registration of D84AP AppleSmartIOControl/SmartIO DMA through AppleT8110DART or SPTM validation is unproven.",
+      "Direct BL call sites and symbols are static facts; indirect calls, vtable/PAC-dispatched targets, and runtime call paths are not resolved.",
+      "The primary function at A 0xfffffff0096575a8 / B 0xfffffff00969d9f8 has only the synthetic symbol _OUTLINED_FUNCTION_0_3; the _getDARTMapping name is inferred from the matching .cold.1 symbol and call context, not directly exported.",
+      "The D84AP DeviceTree node dart-sio declares dart,t8110 and mapper phandles; this is static firmware topology, not proof of runtime driver binding or SPTM awareness.",
+      "SPTM violation metadata/table and GMMU/TLBI string evidence in evidence/sptm_violation.json is static; runtime descriptor flag initialization and gating are unresolved.",
+      "No claim about exploitability, security outcome, or reachable runtime race is made."
+    ],
+    "non_claims": [
+      "No kernel R/W primitive is used or demonstrated.",
+      "No KASLR slide or runtime kernel address is derived.",
+      "SmartIOFirmware_ASCv6.bin is not the kernel driver; this trace concerns the kernelcache driver code."
+    ],
+    "observed_call_order": {
+      "dart_start": [
+        "T8110DART_setup",
+        "T8110DART_dartSetup",
+        "T8110DART_dartSetupInstance",
+        "T8110DART_apfSetupInstance",
+        "T8110DART_gapfSetup"
+      ],
+      "wrapper": [
+        "OUTLINED_FUNCTION_0_3_primary (primary function at A 0xfffffff0096575a8 / B 0xfffffff00969d9f8; symbol _OUTLINED_FUNCTION_0_3)",
+        "setupMapRanges",
+        "sendTunables",
+        "sendPSRegisters",
+        "sendSIORegisters",
+        "sendPowerConfig",
+        "setupShims",
+        "setupDevices"
+      ]
+    },
+    "schema": "sptm.smartio_trace.v1",
+    "scope": {
+      "kaslr_leak_available": false,
+      "kernel_rw_primitive_available": false,
+      "live_device_validation": false,
+      "no_runtime_value_is_asserted": true,
+      "runtime_values": "unknown; see docs/fill.md",
+      "static_analysis_only": true
+    },
+    "target": {
+      "apple_model": "iPhone16,2",
+      "appleave2_version": "913.43.1",
+      "board": "D84AP",
+      "device": "iPhone 15 Pro Max",
+      "ios": "27.0.1 (24A446)",
+      "mte": false,
+      "soc": "A17 Pro (H15.h)",
+      "sptm_version": "820.0.22"
+    },
+    "versions": {
+      "27.0.1": {
+        "call_site_count": 21,
+        "direct_calls": [
+          {
+            "bytes": "d50c0094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff009654254",
+            "target_role": "OUTLINED_FUNCTION_0_3_primary",
+            "target_va": "0xfffffff0096575a8"
+          },
+          {
+            "bytes": "800d0094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00965425c",
+            "target_role": "setupMapRanges",
+            "target_va": "0xfffffff00965785c"
+          },
+          {
+            "bytes": "610e0094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff009654264",
+            "target_role": "sendTunables",
+            "target_va": "0xfffffff009657be8"
+          },
+          {
+            "bytes": "0d110094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00965426c",
+            "target_role": "sendPSRegisters",
+            "target_va": "0xfffffff0096586a0"
+          },
+          {
+            "bytes": "9f110094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff009654274",
+            "target_role": "sendSIORegisters",
+            "target_va": "0xfffffff0096588f0"
+          },
+          {
+            "bytes": "58120094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00965427c",
+            "target_role": "sendPowerConfig",
+            "target_va": "0xfffffff009658bdc"
+          },
+          {
+            "bytes": "a50f0094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff009654284",
+            "target_role": "setupShims",
+            "target_va": "0xfffffff009658118"
+          },
+          {
+            "bytes": "66100094",
+            "caller_entry_va": "0xfffffff009653ecc",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00965428c",
+            "target_role": "setupDevices",
+            "target_va": "0xfffffff009658424"
+          },
+          {
+            "bytes": "a8000094",
+            "caller_entry_va": "0xfffffff00965785c",
+            "caller_role": "setupMapRanges",
+            "site_va": "0xfffffff00965788c",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff009657b2c"
+          },
+          {
+            "bytes": "0bffff97",
+            "caller_entry_va": "0xfffffff00965785c",
+            "caller_role": "setupMapRanges",
+            "site_va": "0xfffffff009657a84",
+            "target_role": "shared_mapping_helper",
+            "target_va": "0xfffffff0096576b0"
+          },
+          {
+            "bytes": "74ffff97",
+            "caller_entry_va": "0xfffffff009658118",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff00965814c",
+            "target_role": "populateShimPowerGateProperties",
+            "target_va": "0xfffffff009657f1c"
+          },
+          {
+            "bytes": "76feff97",
+            "caller_entry_va": "0xfffffff009658118",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff009658154",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff009657b2c"
+          },
+          {
+            "bytes": "d7fcff97",
+            "caller_entry_va": "0xfffffff009658118",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff009658354",
+            "target_role": "shared_mapping_helper",
+            "target_va": "0xfffffff0096576b0"
+          },
+          {
+            "bytes": "b8fdff97",
+            "caller_entry_va": "0xfffffff009658424",
+            "caller_role": "setupDevices",
+            "site_va": "0xfffffff00965844c",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff009657b2c"
+          },
+          {
+            "bytes": "effeff97",
+            "caller_entry_va": "0xfffffff009657f1c",
+            "caller_role": "populateShimPowerGateProperties",
+            "site_va": "0xfffffff009657f70",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff009657b2c"
+          },
+          {
+            "bytes": "ddfeff97",
+            "caller_entry_va": "0xfffffff009657f1c",
+            "caller_role": "populateShimPowerGateProperties",
+            "site_va": "0xfffffff009657fb8",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff009657b2c"
+          },
+          {
+            "bytes": "3e010094",
+            "caller_entry_va": "0xfffffff009693818",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff009693d78",
+            "target_role": "T8110DART_setup",
+            "target_va": "0xfffffff009694270"
+          },
+          {
+            "bytes": "81050094",
+            "caller_entry_va": "0xfffffff009693818",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff009693d84",
+            "target_role": "T8110DART_dartSetup",
+            "target_va": "0xfffffff009695388"
+          },
+          {
+            "bytes": "230b0094",
+            "caller_entry_va": "0xfffffff009693818",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff009693dc0",
+            "target_role": "T8110DART_dartSetupInstance",
+            "target_va": "0xfffffff009696a4c"
+          },
+          {
+            "bytes": "1d0c0094",
+            "caller_entry_va": "0xfffffff009693818",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff009693e64",
+            "target_role": "T8110DART_apfSetupInstance",
+            "target_va": "0xfffffff009696ed8"
+          },
+          {
+            "bytes": "900e0094",
+            "caller_entry_va": "0xfffffff009693818",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff009693e7c",
+            "target_role": "T8110DART_gapfSetup",
+            "target_va": "0xfffffff0096978bc"
+          }
+        ],
+        "global_data_table": {
+          "bytes_16": "98d7d80000001000b846360400001000",
+          "va": "0xfffffff0080904d8"
+        },
+        "kernelcache": {
+          "path": "../inputs/27.0.1_24A446.kernelcache.decoded",
+          "sha256": "71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243",
+          "size": 73023488,
+          "uuid": "4060C064-49CF-CA7A-653B-8AE3B2524400"
+        },
+        "strings": {
+          "device-type": {
+            "all_vas": [
+              "0xfffffff0077a483f",
+              "0xfffffff00793b525"
+            ],
+            "occurrence_count": 2,
+            "string": "device-type",
+            "va": "0xfffffff0077a483f"
+          },
+          "dmashim": {
+            "all_vas": [
+              "0xfffffff0077a4792"
+            ],
+            "occurrence_count": 1,
+            "string": "dmashim",
+            "va": "0xfffffff0077a4792"
+          },
+          "enable-shim-power-gating": {
+            "all_vas": [
+              "0xfffffff0077a46e7"
+            ],
+            "occurrence_count": 1,
+            "string": "enable-shim-power-gating",
+            "va": "0xfffffff0077a46e7"
+          },
+          "map-range": {
+            "all_vas": [
+              "0xfffffff0077a4527"
+            ],
+            "occurrence_count": 1,
+            "string": "map-range",
+            "va": "0xfffffff0077a4527"
+          },
+          "shim-power-gate": {
+            "all_vas": [
+              "0xfffffff0077a4700"
+            ],
+            "occurrence_count": 1,
+            "string": "shim-power-gate",
+            "va": "0xfffffff0077a4700"
+          }
+        },
+        "symbols": [
+          {
+            "address": "0xfffffff009653ecc",
+            "has_symbol": true,
+            "name": "_OUTLINED_FUNCTION_0",
+            "role": "OUTLINED_FUNCTION_0"
+          },
+          {
+            "address": "0xfffffff0096575a8",
+            "has_symbol": true,
+            "name": "_OUTLINED_FUNCTION_0_3",
+            "role": "OUTLINED_FUNCTION_0_3_primary"
+          },
+          {
+            "address": "0xfffffff0096576b0",
+            "has_symbol": false,
+            "name": null,
+            "role": "shared_mapping_helper"
+          },
+          {
+            "address": "0xfffffff00965785c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl14setupMapRangesEv",
+            "role": "setupMapRanges"
+          },
+          {
+            "address": "0xfffffff009657b2c",
+            "has_symbol": false,
+            "name": null,
+            "role": "setupMapRanges_helper"
+          },
+          {
+            "address": "0xfffffff009657be8",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl12sendTunablesEv",
+            "role": "sendTunables"
+          },
+          {
+            "address": "0xfffffff009657f1c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv",
+            "role": "populateShimPowerGateProperties"
+          },
+          {
+            "address": "0xfffffff009658118",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl10setupShimsEv",
+            "role": "setupShims"
+          },
+          {
+            "address": "0xfffffff009658424",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl12setupDevicesEv",
+            "role": "setupDevices"
+          },
+          {
+            "address": "0xfffffff0096586a0",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15sendPSRegistersEv",
+            "role": "sendPSRegisters"
+          },
+          {
+            "address": "0xfffffff0096588f0",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl16sendSIORegistersEv",
+            "role": "sendSIORegisters"
+          },
+          {
+            "address": "0xfffffff009658bdc",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15sendPowerConfigEv",
+            "role": "sendPowerConfig"
+          },
+          {
+            "address": "0xfffffff00965d93c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1",
+            "role": "getDARTMapping_cold1"
+          },
+          {
+            "address": "0xfffffff009693818",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART5startEP9IOService",
+            "role": "T8110DART_start"
+          },
+          {
+            "address": "0xfffffff009694270",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART6_setupER19t8110dart_init_data",
+            "role": "T8110DART_setup"
+          },
+          {
+            "address": "0xfffffff009695388",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART10_dartSetupER19t8110dart_init_data",
+            "role": "T8110DART_dartSetup"
+          },
+          {
+            "address": "0xfffffff009696a4c",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART18_dartSetupInstanceEjjPKNS_10instance_tER19t8110dart_init_data",
+            "role": "T8110DART_dartSetupInstance"
+          },
+          {
+            "address": "0xfffffff009696ed8",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART17_apfSetupInstanceEjjPKNS_10instance_tER19t8110dart_init_data",
+            "role": "T8110DART_apfSetupInstance"
+          },
+          {
+            "address": "0xfffffff0096978bc",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART10_gapfSetupEv",
+            "role": "T8110DART_gapfSetup"
+          },
+          {
+            "address": "0xfffffff009698bc0",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART14registerMapperEP12IODARTMapperj",
+            "role": "T8110DART_registerMapper"
+          },
+          {
+            "address": "0xfffffff009699b30",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART14setTranslationEjjjj",
+            "role": "T8110DART_setTranslation"
+          },
+          {
+            "address": "0xfffffff0096a236c",
+            "has_symbol": true,
+            "name": "__ZNK14AppleT8110DART24_validatePersistentTTBRsEv",
+            "role": "T8110DART_validatePersistentTTBRs"
+          }
+        ],
+        "symbols_json": {
+          "path": "../inputs/27.0.1_24A446.kernelcache.decoded.symbols.json",
+          "sha256": "528c5033e32a5da68220a8e7968e8950deaf48f4fdccbe7b1181d99491a27f51",
+          "size": 3217920,
+          "symbol_count": 42860
+        }
+      },
+      "27.2.1": {
+        "call_site_count": 21,
+        "direct_calls": [
+          {
+            "bytes": "d50c0094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6a4",
+            "target_role": "OUTLINED_FUNCTION_0_3_primary",
+            "target_va": "0xfffffff00969d9f8"
+          },
+          {
+            "bytes": "800d0094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6ac",
+            "target_role": "setupMapRanges",
+            "target_va": "0xfffffff00969dcac"
+          },
+          {
+            "bytes": "610e0094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6b4",
+            "target_role": "sendTunables",
+            "target_va": "0xfffffff00969e038"
+          },
+          {
+            "bytes": "0d110094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6bc",
+            "target_role": "sendPSRegisters",
+            "target_va": "0xfffffff00969eaf0"
+          },
+          {
+            "bytes": "9f110094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6c4",
+            "target_role": "sendSIORegisters",
+            "target_va": "0xfffffff00969ed40"
+          },
+          {
+            "bytes": "58120094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6cc",
+            "target_role": "sendPowerConfig",
+            "target_va": "0xfffffff00969f02c"
+          },
+          {
+            "bytes": "a50f0094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6d4",
+            "target_role": "setupShims",
+            "target_va": "0xfffffff00969e568"
+          },
+          {
+            "bytes": "66100094",
+            "caller_entry_va": "0xfffffff00969a31c",
+            "caller_role": "OUTLINED_FUNCTION_0",
+            "site_va": "0xfffffff00969a6dc",
+            "target_role": "setupDevices",
+            "target_va": "0xfffffff00969e874"
+          },
+          {
+            "bytes": "a8000094",
+            "caller_entry_va": "0xfffffff00969dcac",
+            "caller_role": "setupMapRanges",
+            "site_va": "0xfffffff00969dcdc",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff00969df7c"
+          },
+          {
+            "bytes": "0bffff97",
+            "caller_entry_va": "0xfffffff00969dcac",
+            "caller_role": "setupMapRanges",
+            "site_va": "0xfffffff00969ded4",
+            "target_role": "shared_mapping_helper",
+            "target_va": "0xfffffff00969db00"
+          },
+          {
+            "bytes": "74ffff97",
+            "caller_entry_va": "0xfffffff00969e568",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff00969e59c",
+            "target_role": "populateShimPowerGateProperties",
+            "target_va": "0xfffffff00969e36c"
+          },
+          {
+            "bytes": "76feff97",
+            "caller_entry_va": "0xfffffff00969e568",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff00969e5a4",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff00969df7c"
+          },
+          {
+            "bytes": "d7fcff97",
+            "caller_entry_va": "0xfffffff00969e568",
+            "caller_role": "setupShims",
+            "site_va": "0xfffffff00969e7a4",
+            "target_role": "shared_mapping_helper",
+            "target_va": "0xfffffff00969db00"
+          },
+          {
+            "bytes": "b8fdff97",
+            "caller_entry_va": "0xfffffff00969e874",
+            "caller_role": "setupDevices",
+            "site_va": "0xfffffff00969e89c",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff00969df7c"
+          },
+          {
+            "bytes": "effeff97",
+            "caller_entry_va": "0xfffffff00969e36c",
+            "caller_role": "populateShimPowerGateProperties",
+            "site_va": "0xfffffff00969e3c0",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff00969df7c"
+          },
+          {
+            "bytes": "ddfeff97",
+            "caller_entry_va": "0xfffffff00969e36c",
+            "caller_role": "populateShimPowerGateProperties",
+            "site_va": "0xfffffff00969e408",
+            "target_role": "setupMapRanges_helper",
+            "target_va": "0xfffffff00969df7c"
+          },
+          {
+            "bytes": "40010094",
+            "caller_entry_va": "0xfffffff0096d9c78",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff0096da1d8",
+            "target_role": "T8110DART_setup",
+            "target_va": "0xfffffff0096da6d8"
+          },
+          {
+            "bytes": "83050094",
+            "caller_entry_va": "0xfffffff0096d9c78",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff0096da1e4",
+            "target_role": "T8110DART_dartSetup",
+            "target_va": "0xfffffff0096db7f0"
+          },
+          {
+            "bytes": "250b0094",
+            "caller_entry_va": "0xfffffff0096d9c78",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff0096da220",
+            "target_role": "T8110DART_dartSetupInstance",
+            "target_va": "0xfffffff0096dceb4"
+          },
+          {
+            "bytes": "1f0c0094",
+            "caller_entry_va": "0xfffffff0096d9c78",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff0096da2c4",
+            "target_role": "T8110DART_apfSetupInstance",
+            "target_va": "0xfffffff0096dd340"
+          },
+          {
+            "bytes": "920e0094",
+            "caller_entry_va": "0xfffffff0096d9c78",
+            "caller_role": "T8110DART_start",
+            "site_va": "0xfffffff0096da2dc",
+            "target_role": "T8110DART_gapfSetup",
+            "target_va": "0xfffffff0096ddd24"
+          }
+        ],
+        "global_data_table": {
+          "bytes_16": "e0d8d9000000100098073b0400001000",
+          "va": "0xfffffff0080a2ac8"
+        },
+        "kernelcache": {
+          "path": "../inputs/27.2_24B119.kernelcache.decoded",
+          "sha256": "81d0d980adc3d05bbcfb013f2d2e676ef0ceea1974f664dc4f9d59c6dc01a254",
+          "size": 73351168,
+          "uuid": "527E5CB5-555D-8E6C-5355-296208968DE6"
+        },
+        "strings": {
+          "device-type": {
+            "all_vas": [
+              "0xfffffff0077b124f",
+              "0xfffffff007948625"
+            ],
+            "occurrence_count": 2,
+            "string": "device-type",
+            "va": "0xfffffff0077b124f"
+          },
+          "dmashim": {
+            "all_vas": [
+              "0xfffffff0077b11a2"
+            ],
+            "occurrence_count": 1,
+            "string": "dmashim",
+            "va": "0xfffffff0077b11a2"
+          },
+          "enable-shim-power-gating": {
+            "all_vas": [
+              "0xfffffff0077b10f7"
+            ],
+            "occurrence_count": 1,
+            "string": "enable-shim-power-gating",
+            "va": "0xfffffff0077b10f7"
+          },
+          "map-range": {
+            "all_vas": [
+              "0xfffffff0077b0f37"
+            ],
+            "occurrence_count": 1,
+            "string": "map-range",
+            "va": "0xfffffff0077b0f37"
+          },
+          "shim-power-gate": {
+            "all_vas": [
+              "0xfffffff0077b1110"
+            ],
+            "occurrence_count": 1,
+            "string": "shim-power-gate",
+            "va": "0xfffffff0077b1110"
+          }
+        },
+        "symbols": [
+          {
+            "address": "0xfffffff00969a31c",
+            "has_symbol": true,
+            "name": "_OUTLINED_FUNCTION_0",
+            "role": "OUTLINED_FUNCTION_0"
+          },
+          {
+            "address": "0xfffffff00969d9f8",
+            "has_symbol": true,
+            "name": "_OUTLINED_FUNCTION_0_3",
+            "role": "OUTLINED_FUNCTION_0_3_primary"
+          },
+          {
+            "address": "0xfffffff00969db00",
+            "has_symbol": false,
+            "name": null,
+            "role": "shared_mapping_helper"
+          },
+          {
+            "address": "0xfffffff00969dcac",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl14setupMapRangesEv",
+            "role": "setupMapRanges"
+          },
+          {
+            "address": "0xfffffff00969df7c",
+            "has_symbol": false,
+            "name": null,
+            "role": "setupMapRanges_helper"
+          },
+          {
+            "address": "0xfffffff00969e038",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl12sendTunablesEv",
+            "role": "sendTunables"
+          },
+          {
+            "address": "0xfffffff00969e36c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv",
+            "role": "populateShimPowerGateProperties"
+          },
+          {
+            "address": "0xfffffff00969e568",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl10setupShimsEv",
+            "role": "setupShims"
+          },
+          {
+            "address": "0xfffffff00969e874",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl12setupDevicesEv",
+            "role": "setupDevices"
+          },
+          {
+            "address": "0xfffffff00969eaf0",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15sendPSRegistersEv",
+            "role": "sendPSRegisters"
+          },
+          {
+            "address": "0xfffffff00969ed40",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl16sendSIORegistersEv",
+            "role": "sendSIORegisters"
+          },
+          {
+            "address": "0xfffffff00969f02c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15sendPowerConfigEv",
+            "role": "sendPowerConfig"
+          },
+          {
+            "address": "0xfffffff0096a3d8c",
+            "has_symbol": true,
+            "name": "__ZN19AppleSmartIOControl15_getDARTMappingEyyRP12IODMACommand.cold.1",
+            "role": "getDARTMapping_cold1"
+          },
+          {
+            "address": "0xfffffff0096d9c78",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART5startEP9IOService",
+            "role": "T8110DART_start"
+          },
+          {
+            "address": "0xfffffff0096da6d8",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART6_setupER19t8110dart_init_data",
+            "role": "T8110DART_setup"
+          },
+          {
+            "address": "0xfffffff0096db7f0",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART10_dartSetupER19t8110dart_init_data",
+            "role": "T8110DART_dartSetup"
+          },
+          {
+            "address": "0xfffffff0096dceb4",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART18_dartSetupInstanceEjjPKNS_10instance_tER19t8110dart_init_data",
+            "role": "T8110DART_dartSetupInstance"
+          },
+          {
+            "address": "0xfffffff0096dd340",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART17_apfSetupInstanceEjjPKNS_10instance_tER19t8110dart_init_data",
+            "role": "T8110DART_apfSetupInstance"
+          },
+          {
+            "address": "0xfffffff0096ddd24",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART10_gapfSetupEv",
+            "role": "T8110DART_gapfSetup"
+          },
+          {
+            "address": "0xfffffff0096df248",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART14registerMapperEP12IODARTMapperj",
+            "role": "T8110DART_registerMapper"
+          },
+          {
+            "address": "0xfffffff0096e01b8",
+            "has_symbol": true,
+            "name": "__ZN14AppleT8110DART14setTranslationEjjjj",
+            "role": "T8110DART_setTranslation"
+          },
+          {
+            "address": "0xfffffff0096e8aac",
+            "has_symbol": true,
+            "name": "__ZNK14AppleT8110DART24_validatePersistentTTBRsEv",
+            "role": "T8110DART_validatePersistentTTBRs"
+          }
+        ],
+        "symbols_json": {
+          "path": "../inputs/27.2_24B119.kernelcache.decoded.symbols.json",
+          "sha256": "33080df8c65d5381c434e989b5b5153e677ddfbec79614db3553143d80147fb5",
+          "size": 3253081,
+          "symbol_count": 43287
+        }
+      }
+    }
+  }
+}

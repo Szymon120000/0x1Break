@@ -1,0 +1,354 @@
+fffffff009658118: bti	c
+fffffff00965811c: pacibsp
+fffffff009658120: sub	sp, sp, #0x70
+fffffff009658124: stp	x28, x27, [sp, #16]
+fffffff009658128: stp	x26, x25, [sp, #32]
+fffffff00965812c: stp	x24, x23, [sp, #48]
+fffffff009658130: stp	x22, x21, [sp, #64]
+fffffff009658134: stp	x20, x19, [sp, #80]
+fffffff009658138: stp	x29, x30, [sp, #96]
+fffffff00965813c: add	x29, sp, #0x60
+fffffff009658140: ldr	x8, [x0, #24]
+fffffff009658144: cbz	x8, 0xfffffff00965841c
+fffffff009658148: mov	x19, x0
+fffffff00965814c: bl	0xfffffff009657f1c                                    ; __ZN19AppleSmartIOControl31populateShimPowerGatePropertiesEv
+fffffff009658150: ldr	x0, [x19, #24]
+fffffff009658154: bl	0xfffffff009657b2c                                    ; @0xfffffff009657b2c
+fffffff009658158: ldr	x16, [x0]
+fffffff00965815c: mov	x17, x0
+fffffff009658160: movk	x17, #0xcda1, lsl #48
+fffffff009658164: autda	x16, x17
+fffffff009658168: mov	x17, #0x118                 	// #280
+fffffff00965816c: add	x16, x16, x17
+fffffff009658170: ldr	x8, [x16]
+fffffff009658174: adrp	x1, 0xfffffff0077a4000
+fffffff009658178: add	x1, x1, #0x792                                       ; STR "dmashim" @0xfffffff0077a4792
+fffffff00965817c: movk	x16, #0x37a5, lsl #48
+fffffff009658180: blraa	x8, x16
+fffffff009658184: adrp	x8, 0xfffffff008090000
+fffffff009658188: ldr	x8, [x8, #1240]
+fffffff00965818c: ldr	x1, [x8]
+fffffff009658190: bl	0xfffffff00965f784                                    ; @0xfffffff00965f784
+fffffff009658194: cbz	x0, 0xfffffff0096583f4
+fffffff009658198: mov	x20, x0
+fffffff00965819c: ldr	x16, [x0]
+fffffff0096581a0: mov	x17, x0
+fffffff0096581a4: movk	x17, #0xcda1, lsl #48
+fffffff0096581a8: autda	x16, x17
+fffffff0096581ac: ldr	x8, [x16, #160]!
+fffffff0096581b0: movk	x16, #0xbb9b, lsl #48
+fffffff0096581b4: blraa	x8, x16
+fffffff0096581b8: sub	w8, w0, #0x24
+fffffff0096581bc: cmp	w8, #0xd7
+fffffff0096581c0: b.hi	0xfffffff009658418  // b.pmore
+fffffff0096581c4: mov	x21, x20
+fffffff0096581c8: movk	x21, #0xcda1, lsl #48
+fffffff0096581cc: mov	w8, #0x8e39                	// #36409
+fffffff0096581d0: movk	w8, #0x38e3, lsl #16
+fffffff0096581d4: umull	x8, w0, w8
+fffffff0096581d8: lsr	x22, x8, #35
+fffffff0096581dc: add	w8, w22, w22, lsl #3
+fffffff0096581e0: lsl	w23, w8, #2
+fffffff0096581e4: ldr	x16, [x20]
+fffffff0096581e8: autda	x16, x21
+fffffff0096581ec: ldr	x8, [x16, #160]!
+fffffff0096581f0: mov	x0, x20
+fffffff0096581f4: movk	x16, #0xbb9b, lsl #48
+fffffff0096581f8: blraa	x8, x16
+fffffff0096581fc: cmp	w23, w0
+fffffff009658200: b.ne	0xfffffff009658418  // b.any
+fffffff009658204: ldr	x8, [x19, #24]
+fffffff009658208: ldr	x0, [x8, #144]
+fffffff00965820c: ldr	x16, [x0]
+fffffff009658210: mov	x17, x0
+fffffff009658214: movk	x17, #0xcda1, lsl #48
+fffffff009658218: autda	x16, x17
+fffffff00965821c: mov	x17, #0x558                 	// #1368
+fffffff009658220: add	x16, x16, x17
+fffffff009658224: ldr	x8, [x16]
+fffffff009658228: mov	w1, #0x10                  	// #16
+fffffff00965822c: mov	w2, #0xd8                  	// #216
+fffffff009658230: mov	w3, #0x1000                	// #4096
+fffffff009658234: movk	x16, #0x5025, lsl #48
+fffffff009658238: blraa	x8, x16
+fffffff00965823c: str	x0, [x19, #6312]
+fffffff009658240: cbz	x0, 0xfffffff009658420
+fffffff009658244: ldr	x16, [x20]
+fffffff009658248: autda	x16, x21
+fffffff00965824c: ldr	x8, [x16, #216]!
+fffffff009658250: mov	x0, x20
+fffffff009658254: movk	x16, #0xd240, lsl #48
+fffffff009658258: blraa	x8, x16
+fffffff00965825c: mov	x20, x0
+fffffff009658260: ldr	x0, [x19, #6312]
+fffffff009658264: ldr	x16, [x0]
+fffffff009658268: mov	x17, x0
+fffffff00965826c: movk	x17, #0xcda1, lsl #48
+fffffff009658270: autda	x16, x17
+fffffff009658274: ldr	x8, [x16, #120]!
+fffffff009658278: movk	x16, #0x13d7, lsl #48
+fffffff00965827c: blraa	x8, x16
+fffffff009658280: mov	x17, x0
+fffffff009658284: ldr	x16, [x0]
+fffffff009658288: movk	x17, #0xcda1, lsl #48
+fffffff00965828c: autda	x16, x17
+fffffff009658290: mov	x17, x16
+fffffff009658294: xpacd	x17
+fffffff009658298: cmp	x16, x17
+fffffff00965829c: b.eq	0xfffffff0096582a4  // b.none
+fffffff0096582a0: brk	#0xc472
+fffffff0096582a4: add	x8, x16, #0x148
+fffffff0096582a8: ldr	x9, [x16, #328]
+fffffff0096582ac: mov	x17, x8
+fffffff0096582b0: movk	x17, #0xf4f4, lsl #48
+fffffff0096582b4: blraa	x9, x17
+fffffff0096582b8: mov	x21, x0
+fffffff0096582bc: mov	x23, #0x0                   	// #0
+fffffff0096582c0: movi	v0.2d, #0x0
+fffffff0096582c4: stp	q0, q0, [x0]
+fffffff0096582c8: stp	q0, q0, [x0, #32]
+fffffff0096582cc: stp	q0, q0, [x0, #64]
+fffffff0096582d0: stp	q0, q0, [x0, #96]
+fffffff0096582d4: stp	q0, q0, [x0, #128]
+fffffff0096582d8: stp	q0, q0, [x0, #160]
+fffffff0096582dc: str	q0, [x0, #192]
+fffffff0096582e0: mov	w24, w22
+fffffff0096582e4: adrp	x25, 0xfffffff0077a6000
+fffffff0096582e8: add	x25, x25, #0xbd0                                     ; ADDR 0xfffffff0077a6bd0
+fffffff0096582ec: str	xzr, [x0, #208]
+fffffff0096582f0: mov	x27, #0x0                   	// #0
+fffffff0096582f4: mov	x26, #0x0                   	// #0
+fffffff0096582f8: add	x8, x23, x23, lsl #3
+fffffff0096582fc: add	x9, x20, x8, lsl #2
+fffffff009658300: ldr	w8, [x9]
+fffffff009658304: ldur	x1, [x9, #4]
+fffffff009658308: ldur	x22, [x9, #12]
+fffffff00965830c: ldur	q0, [x9, #20]
+fffffff009658310: mov	x9, #0xffffffffffffe788    	// #-6264
+fffffff009658314: ldr	w10, [x25, x26, lsl #2]
+fffffff009658318: cmp	w8, w10
+fffffff00965831c: b.eq	0xfffffff009658338  // b.none
+fffffff009658320: add	x26, x26, #0x1
+fffffff009658324: add	x27, x27, #0x24
+fffffff009658328: sub	x9, x9, #0x8
+fffffff00965832c: cmp	x27, #0xd8
+fffffff009658330: b.ne	0xfffffff009658314  // b.any
+fffffff009658334: b	0xfffffff009658414                                     ; @0xfffffff009658414
+fffffff009658338: and	x8, x26, #0x6
+fffffff00965833c: cmp	x8, #0x4
+fffffff009658340: b.ne	0xfffffff009658360  // b.any
+fffffff009658344: sub	x3, x19, x9
+fffffff009658348: mov	x0, x19
+fffffff00965834c: mov	x2, x22
+fffffff009658350: str	q0, [sp]
+fffffff009658354: bl	0xfffffff0096576b0                                    ; @0xfffffff0096576b0
+fffffff009658358: ldr	q0, [sp]
+fffffff00965835c: mov	x1, x0
+fffffff009658360: add	x8, x21, x27
+fffffff009658364: stp	x1, x22, [x8]
+fffffff009658368: str	q0, [x8, #16]
+fffffff00965836c: ldr	x9, [x19, #24]
+fffffff009658370: add	x9, x9, x26, lsl #2
+fffffff009658374: ldr	w9, [x9, #2076]
+fffffff009658378: str	w9, [x8, #32]
+fffffff00965837c: add	x23, x23, #0x1
+fffffff009658380: cmp	x23, x24
+fffffff009658384: b.ne	0xfffffff0096582f0  // b.any
+fffffff009658388: ldr	x0, [x19, #6312]
+fffffff00965838c: ldr	x16, [x0]
+fffffff009658390: mov	x17, x0
+fffffff009658394: movk	x17, #0xcda1, lsl #48
+fffffff009658398: autda	x16, x17
+fffffff00965839c: ldr	x8, [x16, #128]!
+fffffff0096583a0: movk	x16, #0x8817, lsl #48
+fffffff0096583a4: blraa	x8, x16
+fffffff0096583a8: lsr	x2, x0, #12
+fffffff0096583ac: mov	x0, x19
+fffffff0096583b0: mov	w1, #0x22                  	// #34
+fffffff0096583b4: bl	0xfffffff009656f98                                    ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff0096583b8: mov	x0, x19
+fffffff0096583bc: mov	w1, #0x23                  	// #35
+fffffff0096583c0: mov	w2, #0xd8                  	// #216
+fffffff0096583c4: ldp	x29, x30, [sp, #96]
+fffffff0096583c8: ldp	x20, x19, [sp, #80]
+fffffff0096583cc: ldp	x22, x21, [sp, #64]
+fffffff0096583d0: ldp	x24, x23, [sp, #48]
+fffffff0096583d4: ldp	x26, x25, [sp, #32]
+fffffff0096583d8: ldp	x28, x27, [sp, #16]
+fffffff0096583dc: add	sp, sp, #0x70
+fffffff0096583e0: autibsp
+fffffff0096583e4: eor	x16, x30, x30, lsl #1
+fffffff0096583e8: tbz	x16, #62, 0xfffffff0096583f0
+fffffff0096583ec: brk	#0xc471
+fffffff0096583f0: b	0xfffffff009656f98                                     ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff0096583f4: ldp	x29, x30, [sp, #96]
+fffffff0096583f8: ldp	x20, x19, [sp, #80]
+fffffff0096583fc: ldp	x22, x21, [sp, #64]
+fffffff009658400: ldp	x24, x23, [sp, #48]
+fffffff009658404: ldp	x26, x25, [sp, #32]
+fffffff009658408: ldp	x28, x27, [sp, #16]
+fffffff00965840c: add	sp, sp, #0x70
+fffffff009658410: retab
+fffffff009658414: bl	0xfffffff00965dd7c                                    ; @0xfffffff00965dd7c
+fffffff009658418: bl	0xfffffff00965dd44                                    ; __ZN19AppleSmartIOControl10setupShimsEv.cold.1
+fffffff00965841c: bl	0xfffffff00965ddec                                    ; @0xfffffff00965ddec
+fffffff009658420: bl	0xfffffff00965ddb4                                    ; __ZN19AppleSmartIOControl10setupShimsEv.cold.3
+fffffff009658424: bti	c
+fffffff009658428: pacibsp
+fffffff00965842c: stp	x24, x23, [sp, #-64]!
+fffffff009658430: stp	x22, x21, [sp, #16]
+fffffff009658434: stp	x20, x19, [sp, #32]
+fffffff009658438: stp	x29, x30, [sp, #48]
+fffffff00965843c: add	x29, sp, #0x30
+fffffff009658440: mov	x19, x0
+fffffff009658444: ldr	x0, [x0, #24]
+fffffff009658448: cbz	x0, 0xfffffff009658698
+fffffff00965844c: bl	0xfffffff009657b2c                                    ; @0xfffffff009657b2c
+fffffff009658450: ldr	x16, [x0]
+fffffff009658454: mov	x17, x0
+fffffff009658458: movk	x17, #0xcda1, lsl #48
+fffffff00965845c: autda	x16, x17
+fffffff009658460: mov	x17, #0x118                 	// #280
+fffffff009658464: add	x16, x16, x17
+fffffff009658468: ldr	x8, [x16]
+fffffff00965846c: adrp	x1, 0xfffffff0077a4000
+fffffff009658470: add	x1, x1, #0x83f                                       ; STR "device-type" @0xfffffff0077a483f
+fffffff009658474: movk	x16, #0x37a5, lsl #48
+fffffff009658478: blraa	x8, x16
+fffffff00965847c: adrp	x8, 0xfffffff008090000
+fffffff009658480: ldr	x8, [x8, #1240]
+fffffff009658484: ldr	x1, [x8]
+fffffff009658488: bl	0xfffffff00965f784                                    ; @0xfffffff00965f784
+fffffff00965848c: cbz	x0, 0xfffffff00965867c
+fffffff009658490: mov	x20, x0
+fffffff009658494: ldr	x16, [x0]
+fffffff009658498: mov	x17, x0
+fffffff00965849c: movk	x17, #0xcda1, lsl #48
+fffffff0096584a0: autda	x16, x17
+fffffff0096584a4: ldr	x8, [x16, #160]!
+fffffff0096584a8: movk	x16, #0xbb9b, lsl #48
+fffffff0096584ac: blraa	x8, x16
+fffffff0096584b0: sub	w8, w0, #0xc
+fffffff0096584b4: cmp	w8, #0x6b
+fffffff0096584b8: b.hi	0xfffffff009658694  // b.pmore
+fffffff0096584bc: mov	x22, x20
+fffffff0096584c0: movk	x22, #0xcda1, lsl #48
+fffffff0096584c4: mov	w8, #0xaaab                	// #43691
+fffffff0096584c8: movk	w8, #0xaaaa, lsl #16
+fffffff0096584cc: umull	x8, w0, w8
+fffffff0096584d0: lsr	x21, x8, #35
+fffffff0096584d4: add	w8, w21, w21, lsl #1
+fffffff0096584d8: lsl	w23, w8, #2
+fffffff0096584dc: ldr	x16, [x20]
+fffffff0096584e0: autda	x16, x22
+fffffff0096584e4: ldr	x8, [x16, #160]!
+fffffff0096584e8: mov	x0, x20
+fffffff0096584ec: movk	x16, #0xbb9b, lsl #48
+fffffff0096584f0: blraa	x8, x16
+fffffff0096584f4: cmp	w23, w0
+fffffff0096584f8: b.ne	0xfffffff009658694  // b.any
+fffffff0096584fc: ldr	x8, [x19, #24]
+fffffff009658500: ldr	x0, [x8, #144]
+fffffff009658504: ldr	x16, [x0]
+fffffff009658508: mov	x17, x0
+fffffff00965850c: movk	x17, #0xcda1, lsl #48
+fffffff009658510: autda	x16, x17
+fffffff009658514: mov	x17, #0x558                 	// #1368
+fffffff009658518: add	x16, x16, x17
+fffffff00965851c: ldr	x8, [x16]
+fffffff009658520: mov	w1, #0x10                  	// #16
+fffffff009658524: mov	w2, #0x48                  	// #72
+fffffff009658528: mov	w3, #0x1000                	// #4096
+fffffff00965852c: movk	x16, #0x5025, lsl #48
+fffffff009658530: blraa	x8, x16
+fffffff009658534: str	x0, [x19, #6320]
+fffffff009658538: cbz	x0, 0xfffffff00965869c
+fffffff00965853c: ldr	x16, [x20]
+fffffff009658540: autda	x16, x22
+fffffff009658544: ldr	x8, [x16, #216]!
+fffffff009658548: mov	x0, x20
+fffffff00965854c: movk	x16, #0xd240, lsl #48
+fffffff009658550: blraa	x8, x16
+fffffff009658554: mov	x20, x0
+fffffff009658558: ldr	x0, [x19, #6320]
+fffffff00965855c: ldr	x16, [x0]
+fffffff009658560: mov	x17, x0
+fffffff009658564: movk	x17, #0xcda1, lsl #48
+fffffff009658568: autda	x16, x17
+fffffff00965856c: ldr	x8, [x16, #120]!
+fffffff009658570: movk	x16, #0x13d7, lsl #48
+fffffff009658574: blraa	x8, x16
+fffffff009658578: mov	x17, x0
+fffffff00965857c: ldr	x16, [x0]
+fffffff009658580: movk	x17, #0xcda1, lsl #48
+fffffff009658584: autda	x16, x17
+fffffff009658588: mov	x17, x16
+fffffff00965858c: xpacd	x17
+fffffff009658590: cmp	x16, x17
+fffffff009658594: b.eq	0xfffffff00965859c  // b.none
+fffffff009658598: brk	#0xc472
+fffffff00965859c: add	x8, x16, #0x148
+fffffff0096585a0: ldr	x9, [x16, #328]
+fffffff0096585a4: mov	x17, x8
+fffffff0096585a8: movk	x17, #0xf4f4, lsl #48
+fffffff0096585ac: blraa	x9, x17
+fffffff0096585b0: mov	x8, #0x0                   	// #0
+fffffff0096585b4: movi	v0.2d, #0x0
+fffffff0096585b8: stp	q0, q0, [x0]
+fffffff0096585bc: stp	q0, q0, [x0, #32]
+fffffff0096585c0: str	xzr, [x0, #64]
+fffffff0096585c4: mov	w9, w21
+fffffff0096585c8: adrp	x10, 0xfffffff0077a6000
+fffffff0096585cc: add	x10, x10, #0xbe8                                     ; ADDR 0xfffffff0077a6be8
+fffffff0096585d0: mov	x11, #0x0                   	// #0
+fffffff0096585d4: mov	x12, #0x0                   	// #0
+fffffff0096585d8: add	x13, x8, x8, lsl #1
+fffffff0096585dc: add	x14, x20, x13, lsl #2
+fffffff0096585e0: ldr	w13, [x14]
+fffffff0096585e4: ldur	d0, [x14, #4]
+fffffff0096585e8: ldr	w14, [x10, x12, lsl #2]
+fffffff0096585ec: cmp	w13, w14
+fffffff0096585f0: b.eq	0xfffffff009658608  // b.none
+fffffff0096585f4: add	x12, x12, #0x1
+fffffff0096585f8: add	x11, x11, #0x8
+fffffff0096585fc: cmp	x11, #0x48
+fffffff009658600: b.eq	0xfffffff009658690  // b.none
+fffffff009658604: b	0xfffffff0096585e8                                     ; @0xfffffff0096585e8
+fffffff009658608: add	x11, x0, x11
+fffffff00965860c: str	d0, [x11]
+fffffff009658610: add	x8, x8, #0x1
+fffffff009658614: cmp	x8, x9
+fffffff009658618: b.ne	0xfffffff0096585d0  // b.any
+fffffff00965861c: ldr	x0, [x19, #6320]
+fffffff009658620: ldr	x16, [x0]
+fffffff009658624: mov	x17, x0
+fffffff009658628: movk	x17, #0xcda1, lsl #48
+fffffff00965862c: autda	x16, x17
+fffffff009658630: ldr	x8, [x16, #128]!
+fffffff009658634: movk	x16, #0x8817, lsl #48
+fffffff009658638: blraa	x8, x16
+fffffff00965863c: lsr	x2, x0, #12
+fffffff009658640: mov	x0, x19
+fffffff009658644: mov	w1, #0x1c                  	// #28
+fffffff009658648: bl	0xfffffff009656f98                                    ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff00965864c: mov	x0, x19
+fffffff009658650: mov	w1, #0x1d                  	// #29
+fffffff009658654: mov	w2, #0x48                  	// #72
+fffffff009658658: ldp	x29, x30, [sp, #48]
+fffffff00965865c: ldp	x20, x19, [sp, #32]
+fffffff009658660: ldp	x22, x21, [sp, #16]
+fffffff009658664: ldp	x24, x23, [sp], #64
+fffffff009658668: autibsp
+fffffff00965866c: eor	x16, x30, x30, lsl #1
+fffffff009658670: tbz	x16, #62, 0xfffffff009658678
+fffffff009658674: brk	#0xc471
+fffffff009658678: b	0xfffffff009656f98                                     ; __ZN20AppleSmartIOEndpoint8setParamE16SmartIOParameterj
+fffffff00965867c: ldp	x29, x30, [sp, #48]
+fffffff009658680: ldp	x20, x19, [sp, #32]
+fffffff009658684: ldp	x22, x21, [sp, #16]
+fffffff009658688: ldp	x24, x23, [sp], #64
+fffffff00965868c: retab
+fffffff009658690: bl	0xfffffff00965de54                                    ; __ZN19AppleSmartIOControl12setupDevicesEv.cold.2
+fffffff009658694: bl	0xfffffff00965de1c                                    ; __ZN19AppleSmartIOControl12setupDevicesEv.cold.1
+fffffff009658698: bl	0xfffffff00965dec4                                    ; @0xfffffff00965dec4
+fffffff00965869c: bl	0xfffffff00965de8c                                    ; __ZN19AppleSmartIOControl12setupDevicesEv.cold.3

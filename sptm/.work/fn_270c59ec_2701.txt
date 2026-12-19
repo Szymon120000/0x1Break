@@ -1,0 +1,285 @@
+0xfffffff0270c59ec: pacibsp  
+0xfffffff0270c59f0: sub      sp, sp, #0x40
+0xfffffff0270c59f4: stp      x29, x30, [sp, #0x30]
+0xfffffff0270c59f8: add      x29, sp, #0x30
+0xfffffff0270c59fc: ldrh     w8, [x0, #0xbf4]
+0xfffffff0270c5a00: ldr      w9, [x0, #0xbbc]
+0xfffffff0270c5a04: cmp      w8, #0x204
+0xfffffff0270c5a08: b.lo     0xfffffff0270c5a4c <__start+0x256c4>  ; target=0xfffffff0270c5a4c
+0xfffffff0270c5a0c: cmp      w1, w9
+0xfffffff0270c5a10: b.hs     0xfffffff0270c5ab0 <__start+0x25728>  ; target=0xfffffff0270c5ab0
+0xfffffff0270c5a14: add      x10, x0, #0x8
+0xfffffff0270c5a18: mov      w11, #0x78      ; =120
+0xfffffff0270c5a1c: umull    x11, w1, w11
+0xfffffff0270c5a20: ldr      x10, [x10, x11]
+0xfffffff0270c5a24: ldr      w11, [x10]
+0xfffffff0270c5a28: tst      w11, #0x20000000
+0xfffffff0270c5a2c: mov      w11, #0x1a0     ; =416
+0xfffffff0270c5a30: mov      w12, #0xa0      ; =160
+0xfffffff0270c5a34: csel     w11, w12, w11, eq
+0xfffffff0270c5a38: ldr      w10, [x10, #0x14]
+0xfffffff0270c5a3c: orr      w12, w11, #0x40
+0xfffffff0270c5a40: tst      w10, #0x3f00
+0xfffffff0270c5a44: csel     w10, w11, w12, eq
+0xfffffff0270c5a48: b        0xfffffff0270c5a50 <__start+0x256c8>  ; target=0xfffffff0270c5a50
+0xfffffff0270c5a4c: mov      w10, #0x1e0     ; =480
+0xfffffff0270c5a50: cmp      w1, w9
+0xfffffff0270c5a54: b.hs     0xfffffff0270c5aa4 <__start+0x2571c>  ; target=0xfffffff0270c5aa4
+0xfffffff0270c5a58: add      x9, x0, #0x8
+0xfffffff0270c5a5c: mov      w11, #0x78      ; =120
+0xfffffff0270c5a60: umull    x11, w1, w11
+0xfffffff0270c5a64: ldr      x9, [x9, x11]
+0xfffffff0270c5a68: ldr      w11, [x9, #0x208]
+0xfffffff0270c5a6c: ldr      w9, [x9, #0x200]
+0xfffffff0270c5a70: and      w9, w9, w11
+0xfffffff0270c5a74: and      w8, w8, #0xfffe
+0xfffffff0270c5a78: cmp      w8, #0x100
+0xfffffff0270c5a7c: b.eq     0xfffffff0270c5a94 <__start+0x2570c>  ; target=0xfffffff0270c5a94
+0xfffffff0270c5a80: and      w8, w9, w10
+0xfffffff0270c5a84: tst      w9, #0x1
+0xfffffff0270c5a88: csel     w10, w10, wzr, ne
+0xfffffff0270c5a8c: cmp      w8, w10
+0xfffffff0270c5a90: b.ne     0xfffffff0270c5ad8 <__start+0x25750>  ; target=0xfffffff0270c5ad8
+0xfffffff0270c5a94: and      w0, w9, #0x1
+0xfffffff0270c5a98: ldp      x29, x30, [sp, #0x30]
+0xfffffff0270c5a9c: add      sp, sp, #0x40
+0xfffffff0270c5aa0: retab      ; RET
+0xfffffff0270c5aa4: ldr      x8, [x0]
+0xfffffff0270c5aa8: ldrb     w9, [x0, #0xbf6]
+0xfffffff0270c5aac: b        0xfffffff0270c5ab8 <__start+0x25730>  ; target=0xfffffff0270c5ab8
+0xfffffff0270c5ab0: ldr      x8, [x0]
+0xfffffff0270c5ab4: ldrb     w9, [x0, #0xbf6]
+0xfffffff0270c5ab8: stp      x9, x1, [sp, #0x18]
+0xfffffff0270c5abc: adrp     x10, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5ac0: add      x10, x10, #0xfd1  ; -> 0xfffffff02700bfd1 STR='t8110dart_read_dart_reg'
+0xfffffff0270c5ac4: stp      x0, x8, [sp, #0x8]
+0xfffffff0270c5ac8: str      x10, [sp]
+0xfffffff0270c5acc: adrp     x0, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5ad0: add      x0, x0, #0xfe9  ; -> 0xfffffff02700bfe9 STR='%s: dart %p (%s:%u): Invalid DART instance %u'
+0xfffffff0270c5ad4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5ad8: eor      w8, w10, w8
+0xfffffff0270c5adc: ldr      x9, [x0]
+0xfffffff0270c5ae0: ldrb     w10, [x0, #0xbf6]  ; [...] -> 0xfffffff02700cbdf STR='08x'
+0xfffffff0270c5ae4: stp      x1, x8, [sp, #0x20]
+0xfffffff0270c5ae8: adrp     x8, 0xfffffff02700d000  ; page 0xfffffff02700d000
+0xfffffff0270c5aec: add      x8, x8, #0xb17  ; -> 0xfffffff02700db17 STR='t8110dart_dart_regs_are_locked'
+0xfffffff0270c5af0: stp      x9, x10, [sp, #0x10]
+0xfffffff0270c5af4: stp      x8, x0, [sp]
+0xfffffff0270c5af8: adrp     x0, 0xfffffff02700d000  ; page 0xfffffff02700d000
+0xfffffff0270c5afc: add      x0, x0, #0xabf  ; -> 0xfffffff02700dabf STR='%s: dart %p (%s:%u): (DART instance %u): Inconsistent write disable set and lock 0x%08x'
+0xfffffff0270c5b00: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5b04: pacibsp  
+0xfffffff0270c5b08: sub      sp, sp, #0x40
+0xfffffff0270c5b0c: stp      x29, x30, [sp, #0x30]
+0xfffffff0270c5b10: add      x29, sp, #0x30
+0xfffffff0270c5b14: cbz      x0, 0xfffffff0270c5b9c <__start+0x25814>  ; target=0xfffffff0270c5b9c
+0xfffffff0270c5b18: add      x8, x0, #0x238  ; -> 0xfffffff02700dcf7 STR='DART instance %u: hardware version mismatch %u.%u'
+0xfffffff0270c5b1c: ldr      x8, [x8, w2, uxtw #3]
+0xfffffff0270c5b20: ldr      w9, [x8, #0x20]  ; [...] -> 0xfffffff02700dd17 STR='on mismatch %u.%u'
+0xfffffff0270c5b24: tbz      w9, #0x1, 0xfffffff0270c5b90 <__start+0x25808>  ; target=0x1
+0xfffffff0270c5b28: ldrh     w10, [x0, #0xbf4]  ; [...] -> 0xfffffff02700e6b3 STR='stance %u: SID %u unexpected ttbr valid with bypass: actual ttbr %#llx expected %#llx'
+0xfffffff0270c5b2c: and      w10, w10, #0xfffe
+0xfffffff0270c5b30: cmp      w10, #0x100
+0xfffffff0270c5b34: b.eq     0xfffffff0270c5b60 <__start+0x257d8>  ; target=0xfffffff0270c5b60
+0xfffffff0270c5b38: ldr      w10, [x0, #0xbbc]  ; [...] -> 0xfffffff02700e67b STR='actual %#llx expected %#llx'
+0xfffffff0270c5b3c: cmp      w1, w10
+0xfffffff0270c5b40: b.hs     0xfffffff0270c5bf8 <__start+0x25870>  ; target=0xfffffff0270c5bf8
+0xfffffff0270c5b44: add      x10, x0, #0x8  ; -> 0xfffffff02700dac7 STR=' %p (%s:%u): (DART instance %u): Inconsistent write disable set and lock 0x%08x'
+0xfffffff0270c5b48: mov      w11, #0x78      ; =120
+0xfffffff0270c5b4c: umull    x11, w1, w11
+0xfffffff0270c5b50: ldr      x10, [x10, x11]
+0xfffffff0270c5b54: ldr      w10, [x10, #0x14]  ; [...] -> 0xfffffff02700dadb STR='nstance %u): Inconsistent write disable set and lock 0x%08x'
+0xfffffff0270c5b58: tst      w10, #0x3f00
+0xfffffff0270c5b5c: b.ne     0xfffffff0270c5b90 <__start+0x25808>  ; target=0xfffffff0270c5b90
+0xfffffff0270c5b60: tst      w2, #0xe0
+0xfffffff0270c5b64: cset     w10, eq
+0xfffffff0270c5b68: mov      w11, #0x1       ; =1
+0xfffffff0270c5b6c: lsl      w11, w11, w2
+0xfffffff0270c5b70: tst      w11, #0xf000
+0xfffffff0270c5b74: csel     w10, wzr, w10, eq
+0xfffffff0270c5b78: tbnz     w9, #0x0, 0xfffffff0270c5bd0 <__start+0x25848>  ; target=0x0
+0xfffffff0270c5b7c: ldrb     w9, [x0, #0xc0b]  ; [...] -> 0xfffffff02700e6ca STR='ected ttbr valid with bypass: actual ttbr %#llx expected %#llx'
+0xfffffff0270c5b80: orr      w9, w9, w10
+0xfffffff0270c5b84: tbz      w9, #0x0, 0xfffffff0270c5bd0 <__start+0x25848>  ; target=0x0
+0xfffffff0270c5b88: ldr      x8, [x8, #0x8]  ; [...] -> 0xfffffff02700dcff STR='tance %u: hardware version mismatch %u.%u'
+0xfffffff0270c5b8c: cbnz     x8, 0xfffffff0270c5bd0 <__start+0x25848>  ; target=0xfffffff0270c5bd0
+0xfffffff0270c5b90: ldp      x29, x30, [sp, #0x30]
+0xfffffff0270c5b94: add      sp, sp, #0x40
+0xfffffff0270c5b98: retab      ; RET
+0xfffffff0270c5b9c: adrp     x8, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5ba0: add      x11, x8, #0xf5e  ; -> 0xfffffff02700af5e STR='state'
+0xfffffff0270c5ba4: mov      w8, #0x117f     ; =4479
+0xfffffff0270c5ba8: adrp     x9, 0xfffffff02700e000  ; page 0xfffffff02700e000
+0xfffffff0270c5bac: add      x9, x9, #0x82e  ; -> 0xfffffff02700e82e STR='t8110dart_verify_bypass'
+0xfffffff0270c5bb0: adrp     x10, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5bb4: add      x10, x10, #0xda8  ; -> 0xfffffff02700ada8 STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270c5bb8: stp      x8, x11, [sp, #0x18]
+0xfffffff0270c5bbc: stp      x10, x9, [sp, #0x8]
+0xfffffff0270c5bc0: str      x9, [sp]
+0xfffffff0270c5bc4: adrp     x0, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5bc8: add      x0, x0, #0xe74  ; -> 0xfffffff02700ae74 STR='%s: dart %s:%s:%d: %s == NULL'
+0xfffffff0270c5bcc: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5bd0: ldr      x8, [x0]
+0xfffffff0270c5bd4: ldrb     w9, [x0, #0xbf6]  ; [...] -> 0xfffffff02700ba6a STR='-enabled'
+0xfffffff0270c5bd8: stp      x1, x2, [sp, #0x20]
+0xfffffff0270c5bdc: adrp     x10, 0xfffffff02700e000  ; page 0xfffffff02700e000
+0xfffffff0270c5be0: add      x10, x10, #0x82e  ; -> 0xfffffff02700e82e STR='t8110dart_verify_bypass'
+0xfffffff0270c5be4: stp      x8, x9, [sp, #0x10]
+0xfffffff0270c5be8: stp      x10, x0, [sp]
+0xfffffff0270c5bec: adrp     x0, 0xfffffff02700e000  ; page 0xfffffff02700e000
+0xfffffff0270c5bf0: add      x0, x0, #0x846  ; -> 0xfffffff02700e846 STR='%s: dart %p (%s:%u): DART instance %u SID %u invalid translation setting'
+0xfffffff0270c5bf4: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5bf8: ldr      x8, [x0]
+0xfffffff0270c5bfc: ldrb     w9, [x0, #0xbf6]  ; [...] -> 0xfffffff02700f43c STR='BG_RW'
+0xfffffff0270c5c00: stp      x9, x1, [sp, #0x18]
+0xfffffff0270c5c04: adrp     x10, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5c08: add      x10, x10, #0xfd1  ; -> 0xfffffff02700bfd1 STR='t8110dart_read_dart_reg'
+0xfffffff0270c5c0c: stp      x0, x8, [sp, #0x8]
+0xfffffff0270c5c10: str      x10, [sp]
+0xfffffff0270c5c14: adrp     x0, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5c18: add      x0, x0, #0xfe9  ; -> 0xfffffff02700bfe9 STR='%s: dart %p (%s:%u): Invalid DART instance %u'
+0xfffffff0270c5c1c: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5c20: pacibsp  
+0xfffffff0270c5c24: sub      sp, sp, #0x50
+0xfffffff0270c5c28: stp      x29, x30, [sp, #0x40]
+0xfffffff0270c5c2c: add      x29, sp, #0x40
+0xfffffff0270c5c30: cbz      x0, 0xfffffff0270c5c80 <__start+0x258f8>  ; target=0xfffffff0270c5c80
+0xfffffff0270c5c34: ldr      w8, [x0, #0xbbc]  ; [...] -> 0xfffffff02700cba5 STR='GW'
+0xfffffff0270c5c38: cmp      w1, w8
+0xfffffff0270c5c3c: b.hs     0xfffffff0270c5cb4 <__start+0x2592c>  ; target=0xfffffff0270c5cb4
+0xfffffff0270c5c40: add      x8, x0, #0x8  ; -> 0xfffffff02700bff1 STR=' %p (%s:%u): Invalid DART instance %u'
+0xfffffff0270c5c44: mov      w9, #0x78       ; =120
+0xfffffff0270c5c48: umull    x9, w1, w9
+0xfffffff0270c5c4c: add      x9, x9, #0x10
+0xfffffff0270c5c50: ldr      x8, [x8, x9]
+0xfffffff0270c5c54: cbz      x8, 0xfffffff0270c5cdc <__start+0x25954>  ; target=0xfffffff0270c5cdc
+0xfffffff0270c5c58: ldr      x8, [x8]
+0xfffffff0270c5c5c: and      w9, w2, #0xfffffffc
+0xfffffff0270c5c60: ldr      w8, [x8, w9, uxtw]
+0xfffffff0270c5c64: and      w8, w8, w4
+0xfffffff0270c5c68: and      w9, w4, w3
+0xfffffff0270c5c6c: cmp      w8, w9
+0xfffffff0270c5c70: b.ne     0xfffffff0270c5d04 <__start+0x2597c>  ; target=0xfffffff0270c5d04
+0xfffffff0270c5c74: ldp      x29, x30, [sp, #0x40]
+0xfffffff0270c5c78: add      sp, sp, #0x50
+0xfffffff0270c5c7c: retab      ; RET
+0xfffffff0270c5c80: adrp     x8, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5c84: add      x11, x8, #0xf5e  ; -> 0xfffffff02700af5e STR='state'
+0xfffffff0270c5c88: mov      w8, #0x1a13     ; =6675
+0xfffffff0270c5c8c: adrp     x9, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5c90: add      x9, x9, #0x5d  ; -> 0xfffffff02700c05d STR='t8110dart_read_dapf_reg'
+0xfffffff0270c5c94: adrp     x10, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5c98: add      x10, x10, #0xda8  ; -> 0xfffffff02700ada8 STR='/Library/Caches/com.apple.xbs/2DC20043-D59F-4C6A-88F0-0DCCBADDC5CB/TemporaryDirectory.asUwTj/Sources/SPTM/sptm/iommu/dart/t8110dart.c'
+0xfffffff0270c5c9c: stp      x8, x11, [sp, #0x18]
+0xfffffff0270c5ca0: stp      x10, x9, [sp, #0x8]
+0xfffffff0270c5ca4: str      x9, [sp]
+0xfffffff0270c5ca8: adrp     x0, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5cac: add      x0, x0, #0xe74  ; -> 0xfffffff02700ae74 STR='%s: dart %s:%s:%d: %s == NULL'
+0xfffffff0270c5cb0: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5cb4: ldr      x8, [x0]
+0xfffffff0270c5cb8: ldrb     w9, [x0, #0xbf6]  ; [...] -> 0xfffffff02700ba6a STR='-enabled'
+0xfffffff0270c5cbc: stp      x9, x1, [sp, #0x18]
+0xfffffff0270c5cc0: adrp     x10, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5cc4: add      x10, x10, #0x5d  ; -> 0xfffffff02700c05d STR='t8110dart_read_dapf_reg'
+0xfffffff0270c5cc8: stp      x0, x8, [sp, #0x8]
+0xfffffff0270c5ccc: str      x10, [sp]
+0xfffffff0270c5cd0: adrp     x0, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5cd4: add      x0, x0, #0xfe9  ; -> 0xfffffff02700bfe9 STR='%s: dart %p (%s:%u): Invalid DART instance %u'
+0xfffffff0270c5cd8: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5cdc: ldr      x8, [x0]
+0xfffffff0270c5ce0: ldrb     w9, [x0, #0xbf6]  ; [...] -> 0xfffffff02700cbdf STR='08x'
+0xfffffff0270c5ce4: stp      x9, x1, [sp, #0x18]
+0xfffffff0270c5ce8: adrp     x10, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5cec: add      x10, x10, #0x5d  ; -> 0xfffffff02700c05d STR='t8110dart_read_dapf_reg'
+0xfffffff0270c5cf0: stp      x0, x8, [sp, #0x8]
+0xfffffff0270c5cf4: str      x10, [sp]
+0xfffffff0270c5cf8: adrp     x0, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5cfc: add      x0, x0, #0x75  ; -> 0xfffffff02700c075 STR='%s: dart %p (%s:%u): Invalid DAPF instance %u'
+0xfffffff0270c5d00: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5d04: ldr      x10, [x0]
+0xfffffff0270c5d08: ldrb     w11, [x0, #0xbf6]  ; [...] -> 0xfffffff02700cc6b STR='count mismatch'
+0xfffffff0270c5d0c: stp      x8, x9, [sp, #0x30]
+0xfffffff0270c5d10: stp      x1, x2, [sp, #0x20]
+0xfffffff0270c5d14: adrp     x9, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5d18: add      x9, x9, #0x1a0  ; -> 0xfffffff02700c1a0 STR='t8110dart_verify_dapf_reg'
+0xfffffff0270c5d1c: stp      x10, x11, [sp, #0x10]
+0xfffffff0270c5d20: adrp     x8, 0xfffffff02700c000  ; page 0xfffffff02700c000
+0xfffffff0270c5d24: add      x8, x8, #0x140  ; -> 0xfffffff02700c140 STR='%s: dart %p (%s:%u): DART instance %u: Attempt to modify locked reg at offset %x 0x%08x->0x%08x'
+0xfffffff0270c5d28: stp      x9, x0, [sp]
+0xfffffff0270c5d2c: mov      x0, x8
+0xfffffff0270c5d30: bl       0xfffffff0270f47b4 <__start+0x5442c>  ; target=0xfffffff0270f47b4
+0xfffffff0270c5d34: pacibsp  
+0xfffffff0270c5d38: sub      sp, sp, #0x110
+0xfffffff0270c5d3c: stp      x28, x27, [sp, #0xb0]
+0xfffffff0270c5d40: stp      x26, x25, [sp, #0xc0]
+0xfffffff0270c5d44: stp      x24, x23, [sp, #0xd0]
+0xfffffff0270c5d48: stp      x22, x21, [sp, #0xe0]
+0xfffffff0270c5d4c: stp      x20, x19, [sp, #0xf0]
+0xfffffff0270c5d50: stp      x29, x30, [sp, #0x100]
+0xfffffff0270c5d54: add      x29, sp, #0x100
+0xfffffff0270c5d58: and      x20, x0, #0xff
+0xfffffff0270c5d5c: adrp     x8, 0xfffffff027090000  ; page 0xfffffff027090000
+0xfffffff0270c5d60: add      x8, x8, #0x910  ; -> 0xfffffff027090910
+0xfffffff0270c5d64: ldrh     w0, [x8, x20, lsl #1]
+0xfffffff0270c5d68: mov      w8, #0xffff     ; =65535
+0xfffffff0270c5d6c: cmp      w0, w8
+0xfffffff0270c5d70: b.eq     0xfffffff0270c719c <__start+0x26e14>  ; target=0xfffffff0270c719c
+0xfffffff0270c5d74: bl       0xfffffff0270e0d58 <__start+0x409d0>  ; target=0xfffffff0270e0d58
+0xfffffff0270c5d78: ldr      x19, [x0, #0x10]
+0xfffffff0270c5d7c: mrs      x8, S3_6_C15_C8_0
+0xfffffff0270c5d80: cbz      x8, 0xfffffff0270c71dc <__start+0x26e54>  ; target=0xfffffff0270c71dc
+0xfffffff0270c5d84: mrs      x8, S3_6_C15_C11_1
+0xfffffff0270c5d88: mov      w10, #0x0       ; =0
+0xfffffff0270c5d8c: mov      w9, #0x14b8     ; =5304
+0xfffffff0270c5d90: add      x8, x8, x9
+0xfffffff0270c5d94: ldrb     w8, [x8]
+0xfffffff0270c5d98: mov      w9, #0x1        ; =1
+0xfffffff0270c5d9c: orr      w9, w9, w8, lsl #1
+0xfffffff0270c5da0: add      x8, x19, #0xbf7
+0xfffffff0270c5da4: casab    w10, w9, [x8]
+0xfffffff0270c5da8: cmp      w10, #0x0
+0xfffffff0270c5dac: b.ne     0xfffffff0270c72e0 <__start+0x26f58>  ; target=0xfffffff0270c72e0
+0xfffffff0270c5db0: ldrb     w8, [x19, #0xbf8]
+0xfffffff0270c5db4: cmp      w8, #0x3
+0xfffffff0270c5db8: b.eq     0xfffffff0270c5e0c <__start+0x25a84>  ; target=0xfffffff0270c5e0c
+0xfffffff0270c5dbc: cbnz     w8, 0xfffffff0270c5e1c <__start+0x25a94>  ; target=0xfffffff0270c5e1c
+0xfffffff0270c5dc0: mov      w8, #0x1        ; =1
+0xfffffff0270c5dc4: movk     w8, #0x600, lsl #16
+0xfffffff0270c5dc8: adrp     x9, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5dcc: add      x9, x9, #0xc61  ; -> 0xfffffff02700bc61 STR='state->power_state'
+0xfffffff0270c5dd0: stp      x9, xzr, [sp, #0x28]
+0xfffffff0270c5dd4: adrp     x9, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5dd8: add      x9, x9, #0xe68  ; -> 0xfffffff02700ae68 STR='dart_id'
+0xfffffff0270c5ddc: mov      w10, #0x17da    ; =6106
+0xfffffff0270c5de0: stp      x9, x20, [sp, #0x18]
+0xfffffff0270c5de4: str      x10, [sp, #0x10]
+0xfffffff0270c5de8: adrp     x9, 0xfffffff02700a000  ; page 0xfffffff02700a000
+0xfffffff0270c5dec: add      x9, x9, #0xe5c  ; -> 0xfffffff02700ae5c STR='t8110dart.c'
+0xfffffff0270c5df0: adrp     x10, 0xfffffff02700b000  ; page 0xfffffff02700b000
+0xfffffff0270c5df4: add      x10, x10, #0xe0e  ; -> 0xfffffff02700be0e STR='sptm_t8110dart_powerup'
+0xfffffff0270c5df8: adrp     x2, 0xfffffff027017000  ; page 0xfffffff027017000
+0xfffffff0270c5dfc: add      x2, x2, #0xd28  ; -> 0xfffffff027017d28
+0xfffffff0270c5e00: add      w0, w8, #0x15
+0xfffffff0270c5e04: stp      x10, x9, [sp]
+0xfffffff0270c5e08: bl       0xfffffff0270f47f4 <__start+0x5446c>  ; target=0xfffffff0270f47f4
+0xfffffff0270c5e0c: ldrb     w8, [x19, #0xbfb]
+0xfffffff0270c5e10: tbnz     w8, #0x0, 0xfffffff0270c5e1c <__start+0x25a94>  ; target=0x0
+0xfffffff0270c5e14: ldrb     w8, [x19, #0xbfc]
+0xfffffff0270c5e18: tbz      w8, #0x0, 0xfffffff0270c6c34 <__start+0x268ac>  ; target=0x0
+0xfffffff0270c5e1c: ldr      w16, [x19, #0xbc8]
+0xfffffff0270c5e20: cbz      w16, 0xfffffff0270c5f94 <__start+0x25c0c>  ; target=0xfffffff0270c5f94
+0xfffffff0270c5e24: mov      x8, #0x0        ; =0
+0xfffffff0270c5e28: add      x9, x19, #0x208
+0xfffffff0270c5e2c: add      x10, x19, #0xb58
+0xfffffff0270c5e30: mov      w11, #-0x1      ; =-1
+0xfffffff0270c5e34: mov      w12, #0x3       ; =3
+0xfffffff0270c5e38: mov      w13, #0x1124    ; =4388
+0xfffffff0270c5e3c: mov      w14, #0x1128    ; =4392
+0xfffffff0270c5e40: mov      w15, #0x112c    ; =4396
+0xfffffff0270c5e44: mov      w17, #0x1130    ; =4400
+0xfffffff0270c5e48: mov      w0, #0x1120     ; =4384
+0xfffffff0270c5e4c: mov      w1, #0x6        ; =6
+0xfffffff0270c5e50: b        0xfffffff0270c5e7c <__start+0x25af4>  ; target=0xfffffff0270c5e7c
+0xfffffff0270c5e54: ldr      w16, [x19, #0xbc8]
+0xfffffff0270c5e58: cmp      x8, x16
+0xfffffff0270c5e5c: b.hs     0xfffffff0270c6eb8 <__start+0x26b30>  ; target=0xfffffff0270c6eb8
