@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Global Intelligence Sweep — Master Index
 
 **Prepared:** 2026-12-19 (static intelligence sweep; no exploit execution)

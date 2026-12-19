@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # 研究报告：iOS 27.0.1 上 app 可达的 IOSurface 内核 UAF
 
 > 环境：iPhone 17 Pro Max（iPhone18,2）/ iOS 27.0.1 (24A446) / xnu-13432.2.10

@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Relevance Ranking for 0x1Break (iPhone16,2 / A17 Pro / iOS 27.0.1)
 
 **Sweep date:** 2026-12-19. Ranking is by **decision value to 0x1Break’s objective** (app-reachable kernel read/write → jailbreak on iPhone16,2/D84AP/A17 Pro/T8122, iOS 27.0.1 24A446), not by popularity or novelty. Compatibility labels are relative to that exact target. “Confirmed” means exact-target proof (our own device receipts or target firmware evidence); third-party claims remain author-reported and are labeled accordingly.

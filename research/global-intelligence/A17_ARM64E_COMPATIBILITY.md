@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # A17 Pro / arm64e Compatibility Analysis for Third-Party Findings
 
 **Sweep date:** 2026-12-19. Static only. This file answers: *which public research actually targets or transfers to iPhone16,2 (D84AP, A17 Pro/T8122, arm64e) on iOS 27.0.1 (24A446), and what are the pitfalls of assuming compatibility?* Labels: `CONFIRMED`, `STRONGLY_SUPPORTED`, `PLAUSIBLE`, `HISTORICAL_ONLY`, `INCOMPATIBLE`, `UNKNOWN` are relative to the exact target.

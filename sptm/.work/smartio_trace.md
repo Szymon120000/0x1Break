@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # SmartIO DMA path static trace (D84AP / iPhone16,2 / iOS 27.0.1 vs 27.2.1)
 
 Static-only evidence generated from the verified D84AP firmware images and parent kernelcaches.

@@ -1,0 +1,17 @@
+[0x1break-ctl] uploaded 6 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (6 lines, v0.3.1) ---
+lab[1]> log state-check begin
+lab: state-check begin
+lab[2]> vt.list
+lab vt.list vt0
+lab[3]> !vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[4]> !vt.release vt0
+lab vt.release vt0 ok
+lab[5]> vt.list
+lab vt.list (none)
+lab[6]> log state-check done
+lab: state-check done
+--- LAB SCRIPT DONE (6/6 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.29s (log offset=3497)

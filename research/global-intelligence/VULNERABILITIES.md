@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Vulnerabilities and Primitives Relevant to iPhone16,2 / iOS 27.0.1
 
 **Sweep date:** 2026-12-19. **Scope:** static intelligence only; no exploit was run during this sweep. On-device results below are either our own prior receipts (`all.md`) or **author-reported** results from cloned repositories. Compatibility labels are relative to iPhone 15 Pro Max (`iPhone16,2`, D84AP, A17 Pro/T8122, arm64e) on iOS 27.0.1 (`24A446`).

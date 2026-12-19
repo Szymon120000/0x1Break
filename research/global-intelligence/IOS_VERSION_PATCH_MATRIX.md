@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # iOS Version / Patch Matrix Relevant to iPhone16,2 / A17 Pro
 
 **Sweep date:** 2026-12-19. Static/advisory and binary-diff data. Advisory entries below were parsed from saved Apple Support HTML/JSON (`/tmp/opencode/global-intel/sources/apple-*.json`). “Target” = iPhone16,2/D84AP/A17 Pro/T8122. **No claim is made that a CVE listed for a later release is reachable on the target**; version timing only indicates the fix is absent in 27.0.1.

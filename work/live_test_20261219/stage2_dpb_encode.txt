@@ -1,0 +1,13 @@
+log stage2 begin
+vt.create vt0 1280 720 hevc
+vt.set vt0 ProfileLevel HEVC_Main_4_0
+vt.set vt0 EncoderUsage 1
+vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+log stage2 armed before encode
+vt.encode vt0 1
+log stage2 encode-returned
+vt.complete vt0
+log stage2 complete-returned
+vt.invalidate vt0
+vt.release vt0
+log stage2 done

@@ -1,0 +1,28 @@
+[0x1break-ctl] uploaded 11 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (11 lines, v0.3.1) ---
+lab[1]> log stage1 begin
+lab: stage1 begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 1
+lab vt.set vt0 EncoderUsage=1 ok
+lab[5]> vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[6]> vt.get vt0 DPBRequirements
+lab vt[vt0]: get DPBRequirements = (
+)
+lab[7]> vt.get vt0 EncoderUsage
+lab vt[vt0]: get EncoderUsage = 1
+lab[8]> log stage1 setter-survived
+lab: stage1 setter-survived
+lab[9]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[10]> vt.release vt0
+lab vt.release vt0 ok
+lab[11]> log stage1 done
+lab: stage1 done
+--- LAB SCRIPT DONE (11/11 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.10s (log offset=1286)

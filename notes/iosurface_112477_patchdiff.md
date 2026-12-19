@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # CVE-2026-112477 — iOS 27.0.1 (24A446) IOSurfaceRootUserClient registry UAF
 
 > **Discovery / credit:** The patch diff and root-cause mapping below are our own

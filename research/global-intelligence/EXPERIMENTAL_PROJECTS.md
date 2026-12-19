@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Experimental, Obscure, Negative-Result and Fork Research Projects
 
 **Sweep date:** 2026-12-19. Static intelligence only. Unless stated, on-device results are **author-reported** and not reproduced by us. All compatibility labels are relative to **iPhone16,2 / D84AP / A17 Pro / iOS 27.0.1**.

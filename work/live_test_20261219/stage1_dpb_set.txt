@@ -1,0 +1,11 @@
+log stage1 begin
+vt.create vt0 1280 720 hevc
+vt.set vt0 ProfileLevel HEVC_Main_4_0
+vt.set vt0 EncoderUsage 1
+vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.get vt0 DPBRequirements
+vt.get vt0 EncoderUsage
+log stage1 setter-survived
+vt.invalidate vt0
+vt.release vt0
+log stage1 done

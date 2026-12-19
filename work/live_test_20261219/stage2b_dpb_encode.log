@@ -1,0 +1,20 @@
+[0x1break-ctl] uploaded 13 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (13 lines, v0.3.1) ---
+lab[1]> log stage2 begin
+lab: stage2 begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 1
+lab vt.set vt0 EncoderUsage=1 ok
+lab[5]> vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[6]> log stage2 armed before encode
+lab: stage2 armed before encode
+lab[7]> vt.encode vt0 1
+lab vt[vt0]: encode[0] status=-17691 flags=0x0
+lab[7]: FAIL encode[0] status=-17691
+--- LAB SCRIPT ABORTED (7/13 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.06s (log offset=3139)

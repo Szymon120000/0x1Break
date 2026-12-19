@@ -1,0 +1,20 @@
+log controlA begin
+vt.create vta 1280 720 hevc
+vt.set vta ProfileLevel HEVC_Main_4_0
+vt.set vta EncoderUsage 1
+vt.encode vta 2
+vt.complete vta
+vt.invalidate vta
+vt.release vta
+log controlA done
+log controlB begin
+vt.create vtb 1280 720 hevc
+vt.set vtb ProfileLevel HEVC_Main_4_0
+vt.set vtb EncoderUsage 1
+vt.set vtb DPBRequirements dict:NumberOfFrames=2,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+vt.get vtb DPBRequirements
+vt.encode vtb 2
+vt.complete vtb
+vt.invalidate vtb
+vt.release vtb
+log controlB done

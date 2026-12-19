@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # SPTM / PPL / Exclaves Research Relevant to iPhone16,2 on iOS 27.0.1
 
 **Sweep date:** 2026-12-19. Static intelligence only. Target: **iPhone16,2 / D84AP / A17 Pro (T8122) / iOS 27.0.1 (24A446)**, SPTM `820.0.22`, TXM present, Exclaves present, **MIE/EMTE not available on A17 Pro** (A19/A20 only; confirmed for iPhone 15 Pro/T8122 by `flyingsquirrel0419/ios27-surface-audit` and consistent with prior project/Apple notes). On-device results are our own receipts where stated; everything else is author-reported/static.

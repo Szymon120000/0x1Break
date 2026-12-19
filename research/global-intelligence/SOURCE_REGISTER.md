@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Source Register
 
 **Sweep date:** 2026-12-19. Provenance tags used in deliverables: `[REPOSITORY]` (cloned/read source), `[DEVICE]` (our own target device receipts, primarily `all.md`), `[VM]` (virtual device results, author-reported unless local), `[EXTERNAL]` (Apple advisories, press, web pages, trackers), `[CONVERSATION]` (prior session/context), `[INFERENCE]` (analysis derived by us). Confidence labels: `HIGH`, `MEDIUM`, `LOW`, `SPECULATIVE`. Nothing in this sweep executed exploit code on a device; all device behavior from third parties is **author-reported** unless explicitly tied to our own `[DEVICE]` receipts in `all.md`/`sptm/`.

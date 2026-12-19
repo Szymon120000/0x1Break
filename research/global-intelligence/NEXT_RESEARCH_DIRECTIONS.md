@@ -1,3 +1,6 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # Next Research Directions
 
 **Sweep date:** 2026-12-19. Scope reminder: static analysis/intelligence only; no weaponized chain or privilege-escalation tool is to be built here. Any future **controlled validation** on owned hardware must be deliberate: **preserve iOS 27.0.1** (likely unsigned; do not update/restore to 27.2/27.2.1/27.3), back up first, and avoid blind runs of untrusted IPAs.

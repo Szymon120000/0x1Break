@@ -1,0 +1,50 @@
+[0x1break-ctl] uploaded 20 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (20 lines, v0.3.1) ---
+lab[1]> log controlA begin
+lab: controlA begin
+lab[2]> vt.create vta 1280 720 hevc
+lab vt.create vta 1280x720 hevc ok
+lab[3]> vt.set vta ProfileLevel HEVC_Main_4_0
+lab vt.set vta ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vta EncoderUsage 1
+lab vt.set vta EncoderUsage=1 ok
+lab[5]> vt.encode vta 2
+lab vt[vta]: encode[0] status=0 flags=0x1
+lab vt[vta]: encode[1] status=0 flags=0x1
+lab[6]> vt.complete vta
+lab vt[vta]: complete status=0
+lab[7]> vt.invalidate vta
+lab vt[vta]: invalidate ok
+lab[8]> vt.release vta
+lab vt.release vta ok
+lab[9]> log controlA done
+lab: controlA done
+lab[10]> log controlB begin
+lab: controlB begin
+lab[11]> vt.create vtb 1280 720 hevc
+lab vt.create vtb 1280x720 hevc ok
+lab[12]> vt.set vtb ProfileLevel HEVC_Main_4_0
+lab vt.set vtb ProfileLevel=HEVC_Main_4_0 ok
+lab[13]> vt.set vtb EncoderUsage 1
+lab vt.set vtb EncoderUsage=1 ok
+lab[14]> vt.set vtb DPBRequirements dict:NumberOfFrames=2,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+lab vt.set vtb DPBRequirements=dict:NumberOfFrames=2,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076 ok
+lab[15]> vt.get vtb DPBRequirements
+lab vt[vtb]: get DPBRequirements = (
+    290,
+    542
+)
+lab[16]> vt.encode vtb 2
+lab vt[vtb]: encode[0] status=0 flags=0x1
+lab vt[vtb]: encode[1] status=0 flags=0x1
+lab[17]> vt.complete vtb
+lab vt[vtb]: complete status=0
+lab[18]> vt.invalidate vtb
+lab vt[vtb]: invalidate ok
+lab[19]> vt.release vtb
+lab vt.release vtb ok
+lab[20]> log controlB done
+lab: controlB done
+--- LAB SCRIPT DONE (20/20 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.31s (log offset=5070)

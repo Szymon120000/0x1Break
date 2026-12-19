@@ -1,0 +1,27 @@
+[0x1break-ctl] uploaded 11 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (11 lines, v0.3) ---
+lab[1]> log preflight begin
+lab: preflight begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_MainStill_4_0
+lab vt.set vt0 ProfileLevel=HEVC_MainStill_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 1
+lab vt.set vt0 EncoderUsage=1 ok
+lab[5]> vt.set vt0 NumberOfTemporalLayers 1
+lab vt.set vt0 NumberOfTemporalLayers=1 ok
+lab[6]> !vt.get vt0 Usage
+lab: ignored failure: VTSessionCopyProperty(Usage) status=-12900
+lab[7]> vt.get vt0 EncoderUsage
+lab vt[vt0]: get EncoderUsage = 1
+lab[8]> !vt.set vt0 DPBRequirements data:00
+lab: ignored failure: VTSessionSetProperty(DPBRequirements) status=-12900
+lab[9]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[10]> vt.release vt0
+lab vt.release vt0 ok
+lab[11]> log preflight done
+lab: preflight done
+--- LAB SCRIPT DONE (11/11 lines, v0.3) ---
+[0x1break-ctl] script finished after 0.19s (log offset=1228)

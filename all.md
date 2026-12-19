@@ -1,3 +1,9 @@
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
+# Human written lol xd hahahahahaha
+CONSTANTLY USE SUBAENTS
+
 # AppleAVE2 (CVE-2026-112705) → KRW research log
 
 This file is the durable, continuously updated record required for this project.
@@ -1642,3 +1648,426 @@ This resolves the second dictionary-key conversion in §31.5: it is
   `0x22a6dd37c`, and `0x22a6dd990` are still being decoded; no controlled KRW,
   KASLR leak, SPTM bypass, or jailbreak exists, and no phone/control-server
   state was touched.
+
+## 33. Exact path-selector globals, `0x22a6dd990` behavior, static pre-loop proof, and `client+7992` bit-18 lead — 2026-12-19
+
+This section records the post-§32 static work only. No phone or
+control-server contact occurred, and no target-device runtime validation is
+claimed.
+
+### 33.1 Path-selector globals and lazy hardware-version initialization
+
+- `[REPOSITORY]` The bytes at `0x270316000+40` (legacy dispatch predicate) and
+  `0x270316000+48` (CVPixelBuffer path selector) start as `0`, not `-1`.
+  `0x22a6a7bf8` writes `global+449` (`hw.model` flag), `global+480`
+  (`MGCopyAnswer` iPad flag), `global+504` (bit 1 set), `global+508`
+  (hardware version), and `global+516` (platform family). It does **not**
+  write `global+40` or `global+48`.
+- `[REPOSITORY]` `0x22a6d66ac` and `0x22a6d6714` both ensure
+  `_dispatch_once_f(&global+496, 0, 0x22a6a7bf8)` when the once predicate is
+  not yet set, then store `(version != 255 && version > 12)` into
+  `global+48` (the first helper) or `0x26d1d07a0` (the second helper).
+- `[REPOSITORY]` `0x22a6a7bf8` parses `IODeviceTree:/arm-io` property
+  `"compatible"`: `arm-io,t8122` yields hardware version `15`;
+  `arm-io,t8130` yields version `12`.
+- `[REPOSITORY]` `_VCPCompressionAllocateDPB` tail at
+  `0x22a632b28..0x22a632b3c`: loads `x0 = global+40`, loads
+  `x1 = block 0x27400ea48`, calls dispatch stub `0x2300d60b0`, then branches
+  back to `0x22a63264c` to re-read `global+48`.
+- `[REPOSITORY]` Path selection at `0x22a63264c..0x22a632730`:
+  - if `global+48` bit 0 is set, `w19 = 1` (CVPixelBuffer path);
+  - otherwise `w19 = 1` only when `version >= 13`,
+    `(AllocateRVRABuffers & 0xff) == 0`, and `version != 255`; all other
+    cases set `w19 = 0` (IOSurface path).
+- `[INFERENCE]` For the expected A17 Pro target (`arm-io,t8122` → version 15),
+  the lazy initializer yields `global+48 = 1`, hence `w19 = 1`. This is not
+  runtime-validated: the local D84AP DeviceTree sample contains
+  `arm-io,t8130` (version 12), and a target runtime resolving to version 12
+  would produce `w19 = 0`. In that fallback case the `version>=13` branch
+  also fails, and with `AllocateRVRABuffers=true` the legacy condition's
+  `(AllocateRVRABuffers & 0xff) == 0` check fails as well, forcing the
+  IOSurface path. The first pSettings copy confirms the relevant mapping
+  used elsewhere (`pINS+1704 → pSettings+1016 → client+7992`).
+
+### 33.2 `0x22a6dd990` CVPixelBuffer attributes dictionary behavior
+
+- `[REPOSITORY]` Full disassembly: `work/vcp_helper_dd990_full.asm`.
+- The helper allocates four mutable CFDictionary objects and one mutable
+  CFArray; after creation it checks the outer dictionary, nested dictionary,
+  plane-0 dictionary, and array for non-null. It returns the outer dictionary
+  when successful; otherwise it releases the allocated objects and returns
+  NULL. On the outer dictionary, the optional protection-options CFNumber is
+  attached only when the incoming slot (`[sp+80]`) is nonzero.
+- `[REPOSITORY]` For hardware version 15 and codec `hvc1`, it takes the
+  `<18` branch (`w28=4`, `w13=4`, `w24=0`, `w25=0`), computes
+  `max(0, minWidth - alignedW)` and `max(0, 64 - alignedH)` (both zero once
+  aligned dimensions are at least `160×64`), adds the plane dictionaries,
+  the plane array, and `IOSurfaceProperties`, and returns the outer
+  dictionary absent CF allocation failure.
+- On target version 15 + `hvc1` with aligned dimensions at least `160×64`,
+  there are no extended-pixel edge entries. The exact CF allocation-failure
+  cleanup order is in `work/vcp_helper_dd990_full.asm`; no attacker-controlled
+  CF object failure was modeled here.
+
+### 33.3 `0x22a6dd37c` DPBPixelFormat mapping for version ≥ 13
+
+- `[REPOSITORY]` Corrected and rerun emulator output is in
+  `work/dd37c_map.txt`; full helper disassembly is
+  `work/vcp_helper_dd37c_full.asm`.
+- For hardware version ≥ 13 (including the expected target version 15):
+  - `420f` (`0x34323066`) → `0x26386630`
+  - `420v` (`0x34323076`) → `0x26387630`
+  - `444f` (`0x34343466`) → `0x26386634`
+  - `444v` (`0x34343476`) → `0x26387634`
+  - `L008` (`0x4c303038`) → `0x264c3038`
+  - `L010` (`0x4c303130`) and `hdis` (`0x68646973`) → `0x264c3130`
+  - `x420` (`0x78343230`) → `0x26787630`
+  - `x444` (`0x78343434`) → `0x26787634`
+  - `xf20` (`0x78663230`) → `0x26786630`
+  - `xf44` (`0x78663434`) → `0x26786634`
+  - recognized suffixed forms (`&8f0`, `&8f4`, `&8v0`, `&8v4`, `&L08`,
+    `&L10`, `&xf0`, `&xf4`, `&xv0`, `&xv4`) self-map; recognized prefix
+    forms (`-`, `/`, `|`, `&` variants in `work/dd37c_map.txt`) collapse to
+    the corresponding base constants.
+  - Unlisted values return `0`.
+
+### 33.4 Static pre-loop success chain for the `0x80000000` candidate
+
+- `[INFERENCE]` Collecting the decoded static pieces for the expected target
+  version 15 and `hvc1`:
+  1. `IODeviceTree:/arm-io "compatible" = arm-io,t8122` → hardware version 15;
+  2. `version != 255 && version > 12` → `global+48 = 1` → `w19 = 1`;
+  3. `hvc1` clamps/aligned dimensions to at least `160×64` and the plane
+     helper succeeds for those dimensions;
+  4. raw `DPBPixelFormat = 0x34323076` (`420v`) maps via `0x22a6dd37c` to
+     nonzero `0x26387630`;
+  5. `0x22a6dd990` returns a non-null attributes dictionary;
+  6. execution reaches `CFArrayCreateMutable` at `0x22a632958`.
+- `[REPOSITORY]` For the negative-count candidate:
+  - `NumberOfFrames = 0x80000000` is signed `< 1`, so both allocation loops
+    are skipped.
+  - `w27` is cleared before the first pass at `0x22a632960`; therefore
+    `AllocateRVRABuffers = true` causes exactly one extra trip through the
+    second-pass gate at `0x22a632a70` before stopping, and that pass also
+    skips allocations.
+  - The function then returns the non-null empty CFArray.
+- `[REPOSITORY]` Plugin count check accepts exactly `0x80000000` with
+  `AllocateRVRABuffers=true`: `w9 = 0x80000000 << 1 = 0` (32-bit) matches
+  the empty array count `0`; it writes byte `1` at `pINS+2912` (bit 0 of
+  `client+9200`) and dword `0x80000000` at `pINS+2916` (`client+9204`),
+  then skips its element loop on signed `w8 < 1`.
+- `[INFERENCE]` The chain above is static and conditional on the runtime
+  hardware version resolving to 15 and on no CF allocation failure. It is
+  **not** a runtime validation of the candidate.
+
+### 33.5 New `client+7992` bit-18 lead
+
+- `[REPOSITORY]` `AVE_Prop_HEVC_SetDPBRequirements` (`work/plugin2701_setdpb.asm`,
+  `work/setdpb_annot.txt`) clears bit 18 of `pINS+1704` and conditionally
+  sets it from `AllocateRVRABuffers`; through the first `pSettings` chunk,
+  `pINS+1704 → pSettings+1016 → client+7992`.
+- `[REPOSITORY]` Loads from `client+7992` occur at:
+  `0xfffffff0085c78f4`, `0xfffffff0085c7944`, `0xfffffff0085c79bc`,
+  `0xfffffff0085ef450`, `0xfffffff008648280`,
+  `0xfffffff0086e2974`, `0xfffffff008707cf8`,
+  `0xfffffff0087083bc`, `0xfffffff008709024`, and
+  `0xfffffff0087090c0`.
+- `[REPOSITORY]` The corresponding writes/stores at some of those sites are
+  in `0xfffffff0085ef458`, `0xfffffff008648288`,
+  `0xfffffff008707d00`, `0xfffffff008707d40`,
+  `0xfffffff008707d80`, and `0xfffffff0087083c8`.
+- `[REPOSITORY]` These are 64-bit loads/stores, not yet demonstrated to test
+  bit 18 specifically. Whether bit 18 of `client+7992` gives a new
+  controlled-write/read side effect is unresolved and is the active
+  `AllocateRVRABuffers` lead.
+
+### 33.6 `client+9204` consumer audit status
+
+- `[REPOSITORY]` Literal `ldr ..., [client+9204]` loads occur at:
+  - `0xfffffff00857cb28`
+  - `0xfffffff0085ef54c`
+  - `0xfffffff008647878`
+  - `0xfffffff0086e3ec0`
+  - `0xfffffff008708860`
+  - `0xfffffff008708954`
+  - `0xfffffff008708b90`
+  - `0xfffffff00871c8b4`
+- `[REPOSITORY]` Additional address-computation/store sites relating to the
+  `9200` pair appear at `0xfffffff008708820` and `0xfffffff008708944`
+  (feeding the nearby loads). Earlier notes also flagged `0x8708820` and
+  `0x8708944`; these are the same `client+9200`-offset address-setup
+  instructions and should not be counted as separate `client+9204` loads.
+- `[REPOSITORY]` Decoded uses so far:
+  - `AVE_Work_Enc_CalcRefNum` shortcut at `0xfffffff00870887c`:
+    `[client+8828]==1`, bit 0 of `[client+9200]` set, `[client+9204]!=0`;
+    computes `[client+9204]-1` and applies the signed clamp `>=16 → 16`.
+    For `0x80000000`, the result is `0x7fffffff → 16`, not negative.
+  - `AVE_Work_Enc_CalcRefNum_Ext` at `0xfffffff008708538`: on the
+    `client+9204` path it calls `AVE_DRC::calcRefNum(bit0([client+9200]),
+    [client+9204], maxDPB, bit1([client+8280]))`; earlier decode of that
+    helper returned only `1..9`.
+  - The unsymbolicated function at `0xfffffff008708a30` loads
+    `[x28+9204]` at `0xfffffff008708b90` when bit 0 of `[x23+2156]` is set,
+    stores the value at `[sp+124]` (`0xfffffff008708b9c`), and later calls
+    `CalcRefNum` at `0xfffffff008708ce8`; its subsequent uses remain
+    unresolved.
+- `[REPOSITORY]/[INFERENCE]` `[client+8828]` controllability and whether it
+  can equal `1` with otherwise valid client properties remain unresolved.
+  `[client+8828]` receives the `pSettings+5556..6263` copy from
+  `pINS+2436`; the plugin field-to-value path has not been fully traced.
+- `[REPOSITORY]` For the plugin's count validation, the only accepted
+  negative 32-bit `client+9204` value is `0x80000000` with
+  `AllocateRVRABuffers=true`. `0x80000001` is rejected (`0 != 2`). No other
+  negative value can match the empty CFArray count under the shift-1 check,
+  and shift 0 cannot accept a negative count.
+
+### 33.7 IOSurface fallback and remaining audit
+
+- `[REPOSITORY]` `0x22a6de01c` is invoked only on the IOSurface fallback
+  after CVPixelBuffer preflight fails. `0x22a6de738` is called only after
+  `0x22a6de01c` returns `0`. The classifier `0x22a67a870` is called on raw
+  `DPBPixelFormat` at `0x22a632730`; its result (`8`/`10`/`0` partition per
+  `work/vcp_helper_7a870.asm`) is passed only to `0x22a6de738` as its third
+  argument, not to `0x22a6dd990`. `0x22a6dd990` receives the optional
+  protection-options slot `x3=[sp+80]`.
+- `[REPOSITORY]` `0x22a6de01c` success/return conditions and
+  `0x22a6de738` dictionary construction are not yet fully decoded. This
+  fallback matters only if target runtime resolves to `w19=0` (for example
+  version 12 / `arm-io,t8130`) or the CVPixelBuffer preflight fails.
+- `[REPOSITORY]` Still-unresolved §31 audit sites: `Cfg+80+48*i`,
+  `client+8888+48*i`, both `CalcRefNum_Ext` copies,
+  `AVE_PSGen::Init` branches after `0x8687ac0`, `[client+14176]`, and
+  `vps_extension`.
+
+### 33.8 Integrity report for this append
+
+- **Sources checked:** complete `all.md` through §32 (1,644 lines, SHA-256
+  `27ce56d9c77edf9ede84355a8c2159e550ccb9139e1c48ea1fad53bcdbed54e4`, unchanged
+  before this append); `work/vcp_allocdpb_2701.asm`;
+  `work/vcp_helper_dd990_full.asm`; `work/vcp_helper_dd37c_full.asm`;
+  `work/dd37c_map.txt`; `work/global_init_22a6a7bf8.asm`;
+  `work/vcp_helper_7a870.asm`; `work/plugin2701_setdpb.asm`;
+  `work/setdpb_annot.txt`; `work/calcrefnum_2701.asm`;
+  `work/dis_calcrefnum_2701.asm`; `work/ave2_text_exec_2701_fixed.asm`;
+  and decoded 27.0.1 shared-cache blocks/strings.
+- **Provenance:** all instruction addresses, global offsets, mappings,
+  load/store sites, and CF helper behavior are `[REPOSITORY]` static
+  analysis. The target A17 version-15 pre-loop chain is `[INFERENCE]` and
+  remains unvalidated on the phone. No live contact occurred.
+- **Corrections/refinements:** (1) `global+40` and `global+48` start at `0`,
+  not `-1`; `0x22a6a7bf8` writes `+449/+480/+504/+508/+516`, not
+  `+40/+48`; (2) the dispatch-once tail at `0x22a632b28` calls
+  `0x2300d60b0(&global+40, 0x27400ea48)` and re-reads `global+48` at
+  `0x22a63264c`; (3) target version-15 + `hvc1` yields a non-null
+  CVPixelBuffer attributes dictionary from `0x22a6dd990` absent CF
+  allocation failure; (4) `client+7992` loads are 64-bit and not yet tied
+  to a bit-18 test; (5) the extra `9204` leads `0x8708820`/`0x8708944` are
+  offset-setup instructions, while the actual literal loads are the eight
+  sites listed in §33.6; (6) `[client+9204]` remains limited to the single
+  accepted negative value `0x80000000`, which `CalcRefNum` clamps to `16`.
+- **Not upgraded / remaining proof:** no controlled KRW, KASLR leak, SPTM
+  bypass, or jailbreak exists. The `0x22a6de01c`/`0x22a6de738` fallback,
+  `0x22a6dd37c`/`0x22a6dd990` runtime invocation, `client+7992` consumers,
+  remaining `client+9204` consumers, `[client+8828]` controllability, and
+  the §31 audit sites remain unresolved. Any concrete live test still
+  requires stating the exact target, prerequisites, and expected effect,
+  then obtaining explicit confirmation before contacting the phone or
+  control server.
+
+## 34. Live syslog root-cause of `-17691`, kernel DPB range rejection, and positive controls — 2026-12-19
+
+### 34.1 Recovery checkpoint and scope
+
+- Before this append, complete `all.md` was re-read through §33.8:
+  1,872 lines, 112,297 bytes, SHA-256
+  `c7b8493f61d8f05e6e0a494c9a4f185b1e9a6dd40ca4b8ad1adfc811ddeec7be`.
+  Sections §§0–33 were preserved unchanged.
+- This section records live **[DEVICE]** work explicitly authorized by the
+  user on the physical `iPhone16,2` / iOS 27.0.1 `24A446` target, plus
+  **[REPOSITORY]** disassembly cross-checks. No controlled KRW, KASLR leak,
+  SPTM bypass, or jailbreak is claimed.
+
+### 34.2 Syslog capture setup and netmuxd repair
+
+- **[DEVICE]** Two `netmuxd` processes were previously listening on the same
+  `/run/user/1000/0x1break-installer/netmuxd.sock`, which caused empty `usbmux
+  list` results. Both processes were stopped and one was restarted as PID
+  `282949`:
+  `netmuxd-v0.4.4-x86_64 --plist-storage /var/lib/lockdown --socket-path
+  /run/user/1000/0x1break-installer/netmuxd.sock --upstream-usbmuxd
+  /run/user/1000/0x1break-installer/no-usbmuxd.sock`.
+- **[DEVICE]** `pymobiledevice3 usbmux list --usbmux
+  /run/user/1000/0x1break-installer/netmuxd.sock` then returned the target:
+  `iPhone16,2`, `27.0.1`, `24A446`, UDID
+  `<DEVICE_UDID>`.
+- **[DEVICE]** `pymobiledevice3 syslog live --usbmux ... --udid ... --out ...`
+  captured device syslog successfully while the control server ran scripts.
+  The unfiltered stage2b capture is
+  `work/live_test_20261219/syslog_candidate2.jsonl` (1,853,795 bytes; despite
+  the extension, the default `--out` format is line-based text, not JSON).
+  The filtered positive-control capture is
+  `work/live_test_20261219/syslog_positive_controls.log` (905 lines,
+  162,042 bytes, SHA-256
+  `eb5d51b3b64a00c411d92539e14fb7e46adbca0a60f368e3d8774905f28cb7e1`).
+
+### 34.3 Stage2b live reproduction of `-17691`
+
+- **[DEVICE]** The exact candidate script `stage2_dpb_encode.txt` (13 lines)
+  was re-run at 19:10:29 with syslog capture. `vt.create vt0 1280 720 hevc`,
+  `ProfileLevel=HEVC_Main_4_0`, `EncoderUsage=1`, and
+  `DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076`
+  all succeeded. At line 7, `vt.encode vt0 1` returned
+  `status=-17691 flags=0x0`, aborting the script at 7/13 lines. Log:
+  `work/live_test_20261219/stage2b_dpb_encode.log` (SHA-256
+  `5504aa795a4caf1c9b25667d2160e03c8463e2efef9922dec32d5ce2f1a64124`).
+- **[DEVICE]** Because the script aborted before lines 8–13, `vt0` remained
+  in the app. A follow-up `state_check_cleanup` script listed `vt0`,
+  invalidated and released it, and listed `(none)`. Device status remained
+  responsive (`busy=0`, `running=-`), with no panic observed.
+
+### 34.4 Exact syslog chain and underlying AVE error
+
+Relevant `[DEVICE]` syslog lines from the failed 19:10:29 run (abridged only
+where marked):
+
+```text
+videocodecd{ave.videoencoder}: AVE_Plugin_HEVC_PrepareToEncodeFrames Enter 0x7b9a240000 0
+videocodecd{ave.videoencoder}: AVE_Session_HEVC_Prepare Enter 0x7b9a240020
+videocodecd{ave.videoencoder}: AVE_UC_Prepare:327 ret == 0 | fail to prepare 0x9acb ... -1001
+videocodecd{ave.videoencoder}: AVE_DAL::UCPrepare:792 ret == 0 | fail to prepare 0x7ba31ae300 2240 ... -1001
+kernel{AppleAVE2}: AVE_Client_CheckCommonInfo:772 2 <= pInfo->VideoParamsDriver.userDPBnumFrames && pInfo->VideoParamsDriver.userDPBnumFrames <= (((16) > (16) ? (16) : (16)) + 1) | user DPB number is out of range ... 2240 1 -2147483648 [2 17]
+kernel{AppleAVE2}: AVE_Client_CheckInfo:995 ret == 0 | video common info is not correct ... 2240 1
+kernel{AppleAVE2}: AVE_Client_Verify:1036 ret == 0 | initial info is wrong ... 1 -1001
+kernel{AppleAVE2}: AVE_Client_Prepare:2594 ret == 0 | failed to configure client ... 2240 ... -1001
+kernel{AppleAVE2}: AppleAVE2UserClient::IO_Prepare Exit ... 0xe00002c2 -1001
+videocodecd{ave.videoencoder}: AVE_USL_Drv_Prepare:677 ret == 0 | failed to prepare ... -1001
+videocodecd{ave.videoencoder}: AVE_Session_HEVC_Prepare:8598 err == noErr | fail to prepare ... 2240
+videocodecd{ave.videoencoder}: AVE_Session_HEVC_Prepare Exit 0x7b9a240020 -1000
+videocodecd{ave.videoencoder}: AVE_Plugin_HEVC_PrepareToEncodeFrames:675 ret == 0 | fail to prepare HEVC ... -1000
+videocodecd{ave.videoencoder}: AVE_Plugin_HEVC_PrepareToEncodeFrames Exit 0x7b9a240000 2240 748 -1000 -17691
+```
+
+- **[DEVICE]** The failure is in **Prepare**, not EncodeFrame/Process:
+  `VTCompressionSessionEncodeFrameWithOutputHandler` synchronously triggered
+  `AVE_Plugin_HEVC_PrepareToEncodeFrames` -> `AVE_Session_HEVC_Prepare` ->
+  `AVE_USL_Drv_Prepare` -> `AVE_DAL::UCPrepare` -> kernel
+  `AppleAVE2UserClient::IO_Prepare`.
+- **[DEVICE]** The underlying kernel AVE return is `-1001`, coming from
+  `AVE_Client_CheckCommonInfo:772` because the passed
+  `VideoParamsDriver.userDPBnumFrames` is `-2147483648`
+  (`0x80000000`), outside the logged `[2,17]` range. The failure propagates
+  through `AVE_Client_Verify`/`AVE_Client_Prepare` to userspace as AVE
+  `-1001`, then `-1000` at the session layer, which `AVE_RetCode2OSStatus`
+  maps through its unknown-code fallback to OSStatus `-17691`.
+- **[DEVICE]/[INFERENCE]** Therefore the live `-17691` stage2 result is not
+  evidence of an external-surface validation failure (`-1019`) or a
+  memory-safety effect. The plugin's `SetDPBRequirements` acceptance of
+  `0x80000000` is overridden by the kernel's common-info check before the
+  client can be prepared; the userspace `_VCPCompressionAllocateDPB` call
+  had already produced the empty array during property setting, but the
+  kernel rejected the settings.
+
+### 34.5 Kernel `AVE_Client_CheckCommonInfo` disassembly cross-check
+
+- **[REPOSITORY]** `AVE_Client_CheckCommonInfo`
+  (`0xfffffff0085dcf00`, signature
+  `(AVE_Client *, bool, AVE_SessionSettings_UserKernel_Data *)`) contains
+  the check at:
+  - `0x85dcf6c`: `ldr w8,[x21,#5660]` (settings `Usage` =
+    `client+8828`), `cmp w8,#1`, `b.ne 0x85dcf98` — when `Usage != 1`, it
+    skips the DPB-count check entirely.
+  - `0x85dcf78..0x85dcf84`: with `Usage == 1`, forms
+    `x21+6032` (`client+9200`/`pSettings+6032`) and tests bit 0 of the byte;
+    if clear, skips the range check.
+  - `0x85dcf88`: `ldr w9,[x21,#6036]` (`client+9204`/`NumberOfFrames`),
+    then `0x85dcf8c`: `sub w9,w9,#2`; `0x85dcf90`: `cmp w9,#16`;
+    `0x85dcf94`: `b.hs 0x85dd394`. Unsigned `(value - 2) < 16` accepts
+    exactly values `2..17`; `0x80000000 - 2 = 0x7ffffffe` is rejected.
+  - The rejection path at `0x85dd394` logs line 772 with the minimum `2`,
+    maximum `17`, and the loaded value; the function's common failure
+    epilogue at `0x85dd584` returns `-1001`.
+- **[REPOSITORY]** This matches the live log exactly and explains why
+  `vt.get DPBRequirements` returned an empty array while the kernel still
+  rejected `NumberOfFrames=0x80000000`.
+
+### 34.6 Positive-control live encodes and harness caveat
+
+- **[DEVICE]** `positive_controls.txt` (20 lines) was run under the filtered
+  syslog capture after confirming `vt.list` was `(none)`:
+  - **Control A (no `DPBRequirements`)**: create 1280×720 HEVC,
+    `ProfileLevel=HEVC_Main_4_0`, `EncoderUsage=1`, `encode 2`.
+    `encode[0]` and `encode[1]` returned `status=0 flags=0x1`; `complete`
+    returned `status=0`; `invalidate`/`release` succeeded.
+  - **Control B (`DPBRequirements=dict:NumberOfFrames=2,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076`)**:
+    `vt.set` succeeded; `vt.get DPBRequirements` returned a two-element
+    array `(290, 542)` (two IOSurface IDs); `encode 2` returned `status=0
+    flags=0x1`; `complete` returned `status=0`; cleanup succeeded.
+- **[DEVICE]** Syslog for Control B shows kernel
+  `DPBAllocateRVRABuffers 0`, `DPBNumberOfFrames 2`, and
+  `AVE_Session_HEVC_Prepare Exit ... 0`; its Prepare path passed the
+  `AVE_Client_CheckCommonInfo` check that rejected `0x80000000`. Control A
+  also passed Prepare (exit 0) without any DPB properties.
+- **[DEVICE][Correction]** Both controls subsequently failed asynchronously
+  in kernel frame processing with AVE `-1015`:
+  `AVE_Client_Enc_Check_Process:121 ... either QP map or slice QP has to be
+  set`, then `AVE_Client_Process:3033 ... wrong UCInfo -1015`,
+  `AppleAVE2UserClient::IO_Process Exit ... -1015`, and plugin
+  `AVE_Plugin_HEVC_EncodeFrame Exit ... -1000 -17691`. The encode helper's
+  callback ignores callback status, and the API's `status=0` only means the
+  frame was queued, not that an output frame was produced. For Prepare-path
+  validation this is sufficient; full output-path tests need a valid slice
+  QP or QP map.
+
+### 34.7 Corrected conclusions and next leads
+
+- **[DEVICE]/[REPOSITORY] Falsified path:** The §32.6/§33.4 candidate
+  `NumberOfFrames=0x80000000`, `AllocateRVRABuffers=true`, `Usage=1` cannot
+  pass kernel `AVE_Client_CheckCommonInfo`; it aborts in Prepare with AVE
+  `-1001` -> plugin `-1000` -> `-17691`. It does not demonstrate or reach a
+  controlled kernel read/write.
+- **[REPOSITORY] New lead (not yet live-tested):** The DPB range check is
+  guarded by `Usage == 1` at `0x85dcf6c`. If a permitted HEVC/AVC usage
+  value other than 1 (for example 0, 20, or 37 subject to setter behavior)
+  can be set while retaining `client+9200` bit 0 and
+  `client+9204=0x80000000`, this specific check is skipped. Whether other
+  `CheckCommonInfo` checks, `Usage != 1` semantics, surface creation, or the
+  `CalcRefNum`/`PSGen::Init` consumers then accept the negative count is an
+  open **[INFERENCE]** and the immediate next live/static target.
+- **[DEVICE] Harness limitation:** The current encode helper discards the
+  asynchronous callback status. To detect real frame-processing success or
+  failure, the handler needs to record the callback status (or a valid slice
+  QP/QP map must be configured so Process passes).
+
+### 34.8 Integrity report for this append
+
+- **Sources checked:** complete `all.md` through §33.8 (1,872 lines, SHA-256
+  `c7b8493f61d8f05e6e0a494c9a4f185b1e9a6dd40ca4b8ad1adfc811ddeec7be`,
+  unchanged before this append); `work/live_test_20261219/` scripts and logs
+  (`stage2_dpb_encode.txt`, `stage2b_dpb_encode.log`,
+  `state_check_cleanup.txt/.log`, `positive_controls.txt/.log`,
+  `syslog_candidate2.jsonl`, `syslog_positive_controls.log`);
+  `work/ave2_text_exec_2701_fixed.asm` around
+  `AVE_Client_CheckCommonInfo` (`0xfffffff0085dcf00`, including the
+  `0x85dcf6c..0x85dcf94` guard and `0x85dd394`/`0x85dd584` failure paths);
+  and live control-server `info`/`status` outputs.
+- **Provenance:** syslog excerpts, control results, DPB array IDs, OSStatus
+  values, the `-1001`/`-1000`/`-17691` chain, and device responsiveness are
+  **[DEVICE]** receipts. The `AVE_Client_CheckCommonInfo` instruction
+  addresses, guard conditions, range arithmetic, and `-1001` epilogue are
+  **[REPOSITORY]** static disassembly. The conclusion that the candidate is
+  rejected at Prepare and does not reach a memory-safety primitive is
+  supported jointly by **[DEVICE]** and **[REPOSITORY]**. The unguarded
+  `Usage != 1` bypass idea remains **[INFERENCE]** and was not tested in this
+  section.
+- **Corrections/refinements:** (1) the live `-17691` is resolved to
+  `AVE_Client_CheckCommonInfo` rejection of `userDPBnumFrames=0x80000000`,
+  not an unmapped `-1019` surface-check result; (2) the encode API's
+  `status=0` in the controls is queued-frame status, not successful frame
+  encoding; kernel Process returns `-1015` because no slice QP/QP map is set;
+  (3) `vt.get DPBRequirements` returns `(290,542)` for count 2 but empty for
+  the rejected negative candidate, matching the allocator behavior.
+- **Not upgraded / remaining proof:** no controlled KRW, KASLR leak, SPTM
+  bypass, or jailbreak exists. The `Usage != 1` branch, full Process-path
+  success, and all previously unresolved §31/§33 audit sites remain open.
+  No panic occurred; no claim is made beyond the captured live logs.
+

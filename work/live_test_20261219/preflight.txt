@@ -1,0 +1,11 @@
+log preflight begin
+vt.create vt0 1280 720 hevc
+vt.set vt0 ProfileLevel HEVC_MainStill_4_0
+vt.set vt0 EncoderUsage 1
+vt.set vt0 NumberOfTemporalLayers 1
+!vt.get vt0 Usage
+vt.get vt0 EncoderUsage
+!vt.set vt0 DPBRequirements data:00
+vt.invalidate vt0
+vt.release vt0
+log preflight done

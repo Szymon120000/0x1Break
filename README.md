@@ -2,6 +2,9 @@
   <img src="assets/0x1break-logo.png" width="240" alt="0x1Break logo">
 </p>
 
+> [!WARNING]
+> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+
 # 0x1Break — iOS 27.0.1 security research (CVE-2026-112477 & CVE-2026-112705)
 
 0x1Break is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
@@ -48,8 +51,10 @@ and rejecting later `register` calls for that owner under the same root lock.
 The app was built for a personal device on iOS 27.0.1 and tested in a local
 `vphone-linux` VM reporting iPhone16,1 / D83AP / iOS 27.0.1 (`vresearch101`)
 as well as by sideloading onto the physical iPhone 15 Pro Max. Prebuilt signed
-diagnostic IPAs are tracked under `build/`; GitHub Releases and tags are no
-longer published.
+diagnostic IPAs were produced locally during development, but they (and
+Makefiles/build outputs) are no longer tracked in this repository; GitHub
+Releases and tags are not published either. **This project still does not
+work: there is no exploit, KRW, KASLR leak, SPTM bypass, or jailbreak.**
 
 ---
 
@@ -73,10 +78,12 @@ longer published.
 
 ## Quick start / building
 
-Prebuilt signed diagnostic builds are tracked under `build/`; the latest is
-**0x1Break v0.2.2** (`build/0x1Break-0.2.2.ipa`). GitHub Releases and tags have
-been removed, so `build/` and git history are the source of truth for earlier
-ISRace and 0x1Break builds. To build from source, the app is a plain Theos
+Prebuilt signed diagnostic builds and Makefiles are intentionally **not**
+tracked in this repository. GitHub Releases and tags have been removed; the
+source tree and git history are the reference for earlier ISRace and 0x1Break
+builds. The last locally produced diagnostic artifact was **0x1Break v0.2.2**
+(`build/0x1Break-0.2.2.ipa` locally only). The project still does not work.
+To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`,
 `Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`, `VideoToolbox`,
 `CoreMedia`, and `CoreVideo`.
@@ -1048,10 +1055,12 @@ launch.
 
 ## Experiment history (ISRace v0.1 → v3.6)
 
-Builds `ISRace-0.1.ipa` through `ISRace-3.6.ipa` are retained under `build/` (as
-are `0x1Break-0.1.ipa`, `0.2`, `0.2.1`, and `0.2.2`). GitHub Releases and tags
-referenced in historical notes below have been deleted; use `build/` and the
-git history. The milestones below are the documented iterations.
+Builds `ISRace-0.1.ipa` through `ISRace-3.6.ipa` (and `0x1Break-0.1.ipa`,
+`0.2`, `0.2.1`, and `0.2.2`) were produced locally during development but are
+**not tracked in this repository** per owner request. GitHub Releases and tags
+referenced in historical notes below have been deleted; use the source tree
+and git history. The milestones below are the documented iterations. None of
+them is a working exploit, KRW primitive, KASLR leak, SPTM bypass, or jailbreak.
 
 ### v0.1–v0.2 — harness and oracle
 
@@ -1600,10 +1609,11 @@ Kernelcache inputs (`inputs/27.0.1_24A446.kernelcache.decoded*`,
 .
 ├── README.md
 ├── .gitignore
+├── STATUS.md                      # prominent warning: this project does not work
 ├── assets/0x1break-logo.png       # 0x1Break logo (README + source for app icon)
-├── build/                         # historical ISRace IPAs (0.1–3.6) + 0x1Break-0.1/0.2/0.2.1/0.2.2.ipa
+├── build/                         # local-only build outputs/IPAs (not tracked in git)
 ├── exploit/0x1break/
-│   ├── Makefile                   # Theos app target 0x1Break
+│   ├── Makefile                   # local-only Theos build file (not tracked in git)
 │   ├── main.m                     # app, historical diagnostics, AVE lab probe
 │   └── Resources/                 # Info.plist + Icon-*.png app icon set (version 0.2.2)
 ├── inputs/public/
