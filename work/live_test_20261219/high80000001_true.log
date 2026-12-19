@@ -1,0 +1,15 @@
+[0x1break-ctl] uploaded 12 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (12 lines, v0.3.1) ---
+lab[1]> log high80000001_true begin
+lab: high80000001_true begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 0
+lab vt.set vt0 EncoderUsage=0 ok
+lab[5]> vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000001,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab[5]: FAIL VTSessionSetProperty(DPBRequirements) status=-12900
+--- LAB SCRIPT ABORTED (5/12 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.07s (log offset=17446)

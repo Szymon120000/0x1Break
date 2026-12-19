@@ -1,0 +1,15 @@
+log pm_usage1_ntl16463_mainstill_dpb2 begin
+vt.create msd2 1280 720 hevc
+vt.set msd2 PropertyMode 1
+vt.set msd2 ProfileLevel HEVC_MainStill_4_0
+vt.set msd2 EncoderUsage 1
+vt.set msd2 RCMode 20
+vt.set msd2 NumberOfTemporalLayers 16463
+vt.set msd2 DPBRequirements dict:NumberOfFrames=2,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.get msd2 DPBRequirements
+vt.set msd2 Quality float:0.5
+!vt.encode msd2 2
+!vt.complete msd2
+!vt.invalidate msd2
+!vt.release msd2
+log pm_usage1_ntl16463_mainstill_dpb2 done

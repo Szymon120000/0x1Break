@@ -1,0 +1,69 @@
+[0x1break-ctl] uploaded 13 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (13 lines, v0.3.1) ---
+lab[1]> log usage1_dpb17_main51_ntl16462 begin
+lab: usage1_dpb17_main51_ntl16462 begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_5_1
+lab vt.set vt0 ProfileLevel=HEVC_Main_5_1 ok
+lab[4]> vt.set vt0 EncoderUsage 1
+lab vt.set vt0 EncoderUsage=1 ok
+lab[5]> vt.set vt0 NumberOfTemporalLayers 16462
+lab vt.set vt0 NumberOfTemporalLayers=16462 ok
+lab[6]> vt.set vt0 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[7]> vt.get vt0 DPBRequirements
+lab vt[vt0]: get DPBRequirements = (
+    254,
+    255,
+    259,
+    260,
+    261,
+    262,
+    263,
+    264,
+    265,
+    269,
+    271,
+    275,
+    276,
+    277,
+    282,
+    283,
+    285,
+    286,
+    290,
+    291,
+    299,
+    305,
+    331,
+    343,
+    345,
+    346,
+    348,
+    353,
+    354,
+    355,
+    356,
+    357,
+    358,
+    359
+)
+lab[8]> vt.set vt0 Quality float:0.5
+lab vt.set vt0 Quality=float:0.5 ok
+lab[9]> vt.encode vt0 2
+lab vt[vt0]: encode[0] status=0 flags=0x1
+lab vt[vt0]: callback[0] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[1] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[1] status=0 flags=0x1
+lab[10]> vt.complete vt0
+lab vt[vt0]: complete status=0 callbacks=2 ok=0 fail=2 last=-17691 bytes=0
+lab[11]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[12]> vt.release vt0
+lab vt.release vt0 ok
+lab[13]> log usage1_dpb17_main51_ntl16462 done
+lab: usage1_dpb17_main51_ntl16462 done
+--- LAB SCRIPT DONE (13/13 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.24s (log offset=7752)

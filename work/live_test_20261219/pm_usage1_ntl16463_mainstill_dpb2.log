@@ -1,0 +1,43 @@
+[0x1break-ctl] uploaded 15 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (15 lines, v0.3.2) ---
+lab[1]> log pm_usage1_ntl16463_mainstill_dpb2 begin
+lab: pm_usage1_ntl16463_mainstill_dpb2 begin
+lab[2]> vt.create msd2 1280 720 hevc
+lab vt.create msd2 1280x720 hevc ok
+lab[3]> vt.set msd2 PropertyMode 1
+lab vt.set msd2 PropertyMode=1 ok
+lab[4]> vt.set msd2 ProfileLevel HEVC_MainStill_4_0
+lab vt.set msd2 ProfileLevel=HEVC_MainStill_4_0 ok
+lab[5]> vt.set msd2 EncoderUsage 1
+lab vt.set msd2 EncoderUsage=1 ok
+lab[6]> vt.set msd2 RCMode 20
+lab vt.set msd2 RCMode=20 ok
+lab[7]> vt.set msd2 NumberOfTemporalLayers 16463
+lab vt.set msd2 NumberOfTemporalLayers=16463 ok
+lab[8]> vt.set msd2 DPBRequirements dict:NumberOfFrames=2,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set msd2 DPBRequirements=dict:NumberOfFrames=2,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[9]> vt.get msd2 DPBRequirements
+lab vt[msd2]: get DPBRequirements = (
+    16,
+    170,
+    172,
+    174
+)
+lab[10]> vt.set msd2 Quality float:0.5
+lab vt.set msd2 Quality=float:0.5 ok
+lab[11]> !vt.encode msd2 2
+lab vt[msd2]: callback[0] status=-17691 sb=0 bytes=0
+lab vt[msd2]: encode[0] status=0 flags=0x1
+lab vt[msd2]: callback[1] status=-17691 sb=0 bytes=0
+lab vt[msd2]: encode[1] status=0 flags=0x1
+lab[12]> !vt.complete msd2
+lab vt[msd2]: complete status=0 callbacks=2 ok=0 fail=2 last=-17691 bytes=0
+lab[13]> !vt.invalidate msd2
+lab vt[msd2]: invalidate ok
+lab[14]> !vt.release msd2
+lab vt.release msd2 ok
+lab[15]> log pm_usage1_ntl16463_mainstill_dpb2 done
+lab: pm_usage1_ntl16463_mainstill_dpb2 done
+--- LAB SCRIPT DONE (15/15 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.29s (log offset=4698)

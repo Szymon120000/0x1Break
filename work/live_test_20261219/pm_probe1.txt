@@ -1,0 +1,29 @@
+log pm_probe1 begin
+vt.create p1 1280 720 hevc
+!vt.get p1 PropertyMode
+!vt.set p1 PropertyMode 1
+!vt.get p1 PropertyMode
+!vt.set p1 RCMode 20
+!vt.get p1 RCMode
+!vt.set p1 EncoderUsage 1
+!vt.get p1 RCMode
+!vt.release p1
+vt.create p2 1280 720 hevc
+!vt.set p2 PropertyMode 2
+!vt.get p2 PropertyMode
+!vt.set p2 RCMode 20
+!vt.get p2 RCMode
+!vt.release p2
+vt.create p3 1280 720 hevc
+!vt.set p3 PropertyMode 0
+!vt.get p3 PropertyMode
+!vt.set p3 RCMode 20
+!vt.get p3 RCMode
+!vt.release p3
+vt.create p4 1280 720 h264
+!vt.set p4 PropertyMode 1
+!vt.get p4 PropertyMode
+!vt.set p4 RCMode 20
+!vt.get p4 RCMode
+!vt.release p4
+log pm_probe1 done

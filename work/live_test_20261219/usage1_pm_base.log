@@ -1,0 +1,79 @@
+[0x1break-ctl] uploaded 18 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (18 lines, v0.3.1) ---
+lab[1]> log usage1_pm_base begin
+lab: usage1_pm_base begin
+lab[2]> vt.create rc1 1280 720 hevc
+lab vt.create rc1 1280x720 hevc ok
+lab[3]> vt.set rc1 PropertyMode 1
+lab vt.set rc1 PropertyMode=1 ok
+lab[4]> !vt.get rc1 PropertyMode
+lab vt[rc1]: get PropertyMode = 1
+lab[5]> vt.set rc1 ProfileLevel HEVC_Main_5_1
+lab vt.set rc1 ProfileLevel=HEVC_Main_5_1 ok
+lab[6]> vt.set rc1 EncoderUsage 1
+lab vt.set rc1 EncoderUsage=1 ok
+lab[7]> !vt.get rc1 EncoderUsage
+lab vt[rc1]: get EncoderUsage = 1
+lab[8]> vt.set rc1 RCMode 20
+lab vt.set rc1 RCMode=20 ok
+lab[9]> !vt.get rc1 RCMode
+lab vt[rc1]: get RCMode = 20
+lab[10]> vt.set rc1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set rc1 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[11]> !vt.get rc1 DPBRequirements
+lab vt[rc1]: get DPBRequirements = (
+    248,
+    252,
+    253,
+    256,
+    257,
+    259,
+    260,
+    262,
+    264,
+    265,
+    269,
+    271,
+    272,
+    273,
+    275,
+    276,
+    277,
+    281,
+    282,
+    283,
+    285,
+    286,
+    290,
+    291,
+    305,
+    331,
+    343,
+    345,
+    346,
+    348,
+    353,
+    354,
+    355,
+    356
+)
+lab[12]> vt.set rc1 Quality float:0.5
+lab vt.set rc1 Quality=float:0.5 ok
+lab[13]> !vt.get rc1 Quality
+lab vt[rc1]: get Quality = 0.5
+lab[14]> !vt.encode rc1 2
+lab vt[rc1]: encode[0] status=0 flags=0x1
+lab vt[rc1]: callback[0] status=-17691 sb=0 bytes=0
+lab vt[rc1]: callback[1] status=-17691 sb=0 bytes=0
+lab vt[rc1]: encode[1] status=0 flags=0x1
+lab[15]> !vt.complete rc1
+lab vt[rc1]: complete status=0 callbacks=2 ok=0 fail=2 last=-17691 bytes=0
+lab[16]> !vt.invalidate rc1
+lab vt[rc1]: invalidate ok
+lab[17]> !vt.release rc1
+lab vt.release rc1 ok
+lab[18]> log usage1_pm_base done
+lab: usage1_pm_base done
+--- LAB SCRIPT DONE (18/18 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.12s (log offset=4130)

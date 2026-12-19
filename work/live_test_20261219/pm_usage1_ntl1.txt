@@ -1,0 +1,15 @@
+log pm_usage1_ntl1 begin
+vt.create n1 1280 720 hevc
+vt.set n1 PropertyMode 1
+vt.set n1 ProfileLevel HEVC_Main_5_1
+vt.set n1 EncoderUsage 1
+vt.set n1 RCMode 20
+vt.set n1 NumberOfTemporalLayers 1
+!vt.get n1 NumberOfTemporalLayers
+vt.set n1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set n1 Quality float:0.5
+!vt.encode n1 2
+!vt.complete n1
+!vt.invalidate n1
+!vt.release n1
+log pm_usage1_ntl1 done

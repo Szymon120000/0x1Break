@@ -1,0 +1,839 @@
+2026-12-19 20:57:10.654655 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59230] interface: en0 (skipped: 0)
+so_gencnt: 100225 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaa2e5049
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.654789 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72368 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.654956 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72368 snapshot: 0x1Break TCP4 flow id 72368 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.655272 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72368 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.655419 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72368 snapshot: 0x1Break TCP4 flow id 72368 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 72368 WiFi tcp? flow owner (null) start 20:57:10.655 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.658740 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59230] interface: en0 (skipped: 0)
+so_gencnt: 100225 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaa2e5049
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.658857 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59230] interface: en0 (skipped: 0)
+so_gencnt: 100225 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 13/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaa2e5049
+2026-12-19 20:57:10.659380 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59230] interface: en0 (skipped: 0)
+so_gencnt: 100225 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 13/16 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 1 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xaa2e5049
+2026-12-19 20:57:10.659432 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59230] interface: en0 (skipped: 0)
+so_gencnt: 100225 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.668667 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59236] interface: en0 (skipped: 0)
+so_gencnt: 100226 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa08dfda6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.675798 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59236] interface: en0 (skipped: 0)
+so_gencnt: 100226 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa08dfda6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.675863 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59236] interface: en0 (skipped: 0)
+so_gencnt: 100226 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 32/0 pkts in/out: 2/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa08dfda6
+2026-12-19 20:57:10.676351 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59236] interface: en0 (skipped: 0)
+so_gencnt: 100226 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.008 sec Conn_Time: 0.007 sec bytes in/out: 32/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xa08dfda6
+2026-12-19 20:57:10.676473 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59236] interface: en0 (skipped: 0)
+so_gencnt: 100226 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.684615 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59240] interface: en0 (skipped: 0)
+so_gencnt: 100227 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x80ce76f7
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.684766 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72369 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 32 31 cell 0 0 wifi 112 71 wired 0 0 comp_bt 0 0 deltas 32 31 0 0 112 71 0 0 0 0 acct_deltas 0 0 112 71 0 0 0 0
+2026-12-19 20:57:10.684980 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 40
+src 72369 snapshot: 0x1Break TCP4 flow id 72369 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 32 31 cell 0 0 wifi 112 71 wired 0 0 comp_bt 0 0 deltas 32 31 0 0 112 71 0 0 0 0 acct_deltas 0 0 112 71 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.686268 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72370 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.686313 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72370 snapshot: 0x1Break TCP4 flow id 72370 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.690214 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59240] interface: en0 (skipped: 0)
+so_gencnt: 100227 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x80ce76f7
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.690316 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59240] interface: en0 (skipped: 0)
+so_gencnt: 100227 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 39/0 pkts in/out: 2/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x80ce76f7
+2026-12-19 20:57:10.690791 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59240] interface: en0 (skipped: 0)
+so_gencnt: 100227 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.006 sec bytes in/out: 39/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x80ce76f7
+2026-12-19 20:57:10.690842 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59240] interface: en0 (skipped: 0)
+so_gencnt: 100227 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.699464 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59242] interface: en0 (skipped: 0)
+so_gencnt: 100228 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb8b8b443
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.699511 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72370 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 39 31 cell 0 0 wifi 119 71 wired 0 0 comp_bt 0 0 deltas 39 31 0 0 119 71 0 0 0 0 acct_deltas 0 0 119 71 0 0 0 0
+2026-12-19 20:57:10.699553 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72370 snapshot: 0x1Break TCP4 flow id 72370 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 39 31 cell 0 0 wifi 119 71 wired 0 0 comp_bt 0 0 deltas 39 31 0 0 119 71 0 0 0 0 acct_deltas 0 0 119 71 0 0 0 0
+flow: TrackedFlow 72370 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.684 +0100 duration 0.015 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.700781 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72371 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.701163 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72371 snapshot: 0x1Break TCP4 flow id 72371 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.704574 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59242] interface: en0 (skipped: 0)
+so_gencnt: 100228 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb8b8b443
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.704673 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59242] interface: en0 (skipped: 0)
+so_gencnt: 100228 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 49/0 pkts in/out: 2/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb8b8b443
+2026-12-19 20:57:10.705109 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59242] interface: en0 (skipped: 0)
+so_gencnt: 100228 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.005 sec bytes in/out: 49/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xb8b8b443
+2026-12-19 20:57:10.705216 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59242] interface: en0 (skipped: 0)
+so_gencnt: 100228 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.709806 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59256] interface: en0 (skipped: 0)
+so_gencnt: 100229 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x887bee51
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.709857 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72371 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 49 31 cell 0 0 wifi 129 71 wired 0 0 comp_bt 0 0 deltas 49 31 0 0 129 71 0 0 0 0 acct_deltas 0 0 129 71 0 0 0 0
+2026-12-19 20:57:10.709979 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72371 snapshot: 0x1Break TCP4 flow id 72371 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 49 31 cell 0 0 wifi 129 71 wired 0 0 comp_bt 0 0 deltas 49 31 0 0 129 71 0 0 0 0 acct_deltas 0 0 129 71 0 0 0 0
+flow: TrackedFlow 72371 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.699 +0100 duration 0.011 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.710564 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72372 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.710770 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72372 snapshot: 0x1Break TCP4 flow id 72372 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.715424 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59256] interface: en0 (skipped: 0)
+so_gencnt: 100229 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x887bee51
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.715534 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59256] interface: en0 (skipped: 0)
+so_gencnt: 100229 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x887bee51
+2026-12-19 20:57:10.717785 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59256] interface: en0 (skipped: 0)
+so_gencnt: 100229 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.008 sec Conn_Time: 0.006 sec bytes in/out: 37/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x887bee51
+2026-12-19 20:57:10.717853 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59256] interface: en0 (skipped: 0)
+so_gencnt: 100229 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.725704 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59262] interface: en0 (skipped: 0)
+so_gencnt: 100230 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9948a3c6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.725816 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72372 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+2026-12-19 20:57:10.725878 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72372 snapshot: 0x1Break TCP4 flow id 72372 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+flow: TrackedFlow 72372 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.709 +0100 duration 0.016 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.726748 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72373 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.726851 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72373 snapshot: 0x1Break TCP4 flow id 72373 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.729612 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59262] interface: en0 (skipped: 0)
+so_gencnt: 100230 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9948a3c6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.729724 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59262] interface: en0 (skipped: 0)
+so_gencnt: 100230 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 112/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9948a3c6
+2026-12-19 20:57:10.730297 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59262] interface: en0 (skipped: 0)
+so_gencnt: 100230 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 112/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x9948a3c6
+2026-12-19 20:57:10.730348 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59262] interface: en0 (skipped: 0)
+so_gencnt: 100230 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.736646 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59270] interface: en0 (skipped: 0)
+so_gencnt: 100231 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb2510c19
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.736683 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72374 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.736704 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 41
+src 72374 snapshot: 0x1Break TCP4 flow id 72374 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.736753 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72373 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 112 32 cell 0 0 wifi 192 72 wired 0 0 comp_bt 0 0 deltas 112 32 0 0 192 72 0 0 0 0 acct_deltas 0 0 192 72 0 0 0 0
+2026-12-19 20:57:10.736781 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 42
+src 72373 snapshot: 0x1Break TCP4 flow id 72373 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 112 32 cell 0 0 wifi 192 72 wired 0 0 comp_bt 0 0 deltas 112 32 0 0 192 72 0 0 0 0 acct_deltas 0 0 192 72 0 0 0 0
+flow: TrackedFlow 72373 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.725 +0100 duration 0.011 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.742312 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59270] interface: en0 (skipped: 0)
+so_gencnt: 100231 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb2510c19
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.742416 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59270] interface: en0 (skipped: 0)
+so_gencnt: 100231 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb2510c19
+2026-12-19 20:57:10.744239 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59270] interface: en0 (skipped: 0)
+so_gencnt: 100231 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.007 sec bytes in/out: 38/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xb2510c19
+2026-12-19 20:57:10.744294 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59270] interface: en0 (skipped: 0)
+so_gencnt: 100231 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.753041 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59286] interface: en0 (skipped: 0)
+so_gencnt: 100232 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x82c0e828
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.753169 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72374 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 38 32 cell 0 0 wifi 118 72 wired 0 0 comp_bt 0 0 deltas 38 32 0 0 118 72 0 0 0 0 acct_deltas 0 0 118 72 0 0 0 0
+2026-12-19 20:57:10.753324 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72374 snapshot: 0x1Break TCP4 flow id 72374 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 38 32 cell 0 0 wifi 118 72 wired 0 0 comp_bt 0 0 deltas 38 32 0 0 118 72 0 0 0 0 acct_deltas 0 0 118 72 0 0 0 0
+flow: TrackedFlow 72374 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.735 +0100 duration 0.018 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.754068 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72375 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.754323 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72375 snapshot: 0x1Break TCP4 flow id 72375 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.758548 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59286] interface: en0 (skipped: 0)
+so_gencnt: 100232 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x82c0e828
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.758608 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59286] interface: en0 (skipped: 0)
+so_gencnt: 100232 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x82c0e828
+2026-12-19 20:57:10.759375 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59286] interface: en0 (skipped: 0)
+so_gencnt: 100232 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.007 sec Conn_Time: 0.006 sec bytes in/out: 40/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x82c0e828
+2026-12-19 20:57:10.759489 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59286] interface: en0 (skipped: 0)
+so_gencnt: 100232 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.767794 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59298] interface: en0 (skipped: 0)
+so_gencnt: 100233 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b99bfc7
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.767986 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72375 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+2026-12-19 20:57:10.768270 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72375 snapshot: 0x1Break TCP4 flow id 72375 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+flow: TrackedFlow 72375 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.753 +0100 duration 0.015 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.769089 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72376 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.769143 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72376 snapshot: 0x1Break TCP4 flow id 72376 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.773665 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59298] interface: en0 (skipped: 0)
+so_gencnt: 100233 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b99bfc7
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.773723 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59298] interface: en0 (skipped: 0)
+so_gencnt: 100233 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b99bfc7
+2026-12-19 20:57:10.775673 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59298] interface: en0 (skipped: 0)
+so_gencnt: 100233 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.008 sec Conn_Time: 0.006 sec bytes in/out: 27/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x9b99bfc7
+2026-12-19 20:57:10.775732 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59298] interface: en0 (skipped: 0)
+so_gencnt: 100233 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.784661 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59312] interface: en0 (skipped: 0)
+so_gencnt: 100234 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb85e5005
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.784720 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72376 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+2026-12-19 20:57:10.784958 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72376 snapshot: 0x1Break TCP4 flow id 72376 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+flow: TrackedFlow 72376 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.768 +0100 duration 0.017 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.786095 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72377 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.786176 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72377 snapshot: 0x1Break TCP4 flow id 72377 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.790045 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59312] interface: en0 (skipped: 0)
+so_gencnt: 100234 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb85e5005
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.790156 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59312] interface: en0 (skipped: 0)
+so_gencnt: 100234 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 27/0 pkts in/out: 2/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb85e5005
+2026-12-19 20:57:10.790584 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59312] interface: en0 (skipped: 0)
+so_gencnt: 100234 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.005 sec bytes in/out: 27/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xb85e5005
+2026-12-19 20:57:10.790702 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59312] interface: en0 (skipped: 0)
+so_gencnt: 100234 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.798633 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59326] interface: en0 (skipped: 0)
+so_gencnt: 100235 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x98e7048b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.798682 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72377 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+2026-12-19 20:57:10.798727 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72377 snapshot: 0x1Break TCP4 flow id 72377 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+flow: TrackedFlow 72377 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.784 +0100 duration 0.014 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.799454 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72378 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.799645 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72378 snapshot: 0x1Break TCP4 flow id 72378 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.802956 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59326] interface: en0 (skipped: 0)
+so_gencnt: 100235 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x98e7048b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.803059 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59326] interface: en0 (skipped: 0)
+so_gencnt: 100235 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 29/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x98e7048b
+2026-12-19 20:57:10.803466 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59326] interface: en0 (skipped: 0)
+so_gencnt: 100235 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 29/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x98e7048b
+2026-12-19 20:57:10.803602 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59326] interface: en0 (skipped: 0)
+so_gencnt: 100235 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.814584 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59342] interface: en0 (skipped: 0)
+so_gencnt: 100236 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaefc916c
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.814637 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72378 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 29 33 cell 0 0 wifi 109 73 wired 0 0 comp_bt 0 0 deltas 29 33 0 0 109 73 0 0 0 0 acct_deltas 0 0 109 73 0 0 0 0
+2026-12-19 20:57:10.814681 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72378 snapshot: 0x1Break TCP4 flow id 72378 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 29 33 cell 0 0 wifi 109 73 wired 0 0 comp_bt 0 0 deltas 29 33 0 0 109 73 0 0 0 0 acct_deltas 0 0 109 73 0 0 0 0
+flow: TrackedFlow 72378 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.798 +0100 duration 0.016 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.815592 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72379 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.815630 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72379 snapshot: 0x1Break TCP4 flow id 72379 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.820466 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59342] interface: en0 (skipped: 0)
+so_gencnt: 100236 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaefc916c
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.820533 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59342] interface: en0 (skipped: 0)
+so_gencnt: 100236 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaefc916c
+2026-12-19 20:57:10.822313 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59342] interface: en0 (skipped: 0)
+so_gencnt: 100236 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.008 sec Conn_Time: 0.006 sec bytes in/out: 26/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xaefc916c
+2026-12-19 20:57:10.822445 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59342] interface: en0 (skipped: 0)
+so_gencnt: 100236 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.831047 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59356] interface: en0 (skipped: 0)
+so_gencnt: 100237 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ca1010d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.831103 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72379 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+2026-12-19 20:57:10.831291 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72379 snapshot: 0x1Break TCP4 flow id 72379 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+flow: TrackedFlow 72379 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.814 +0100 duration 0.017 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.832039 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72380 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.832079 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72380 snapshot: 0x1Break TCP4 flow id 72380 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.835089 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59356] interface: en0 (skipped: 0)
+so_gencnt: 100237 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ca1010d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.835156 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59356] interface: en0 (skipped: 0)
+so_gencnt: 100237 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ca1010d
+2026-12-19 20:57:10.835983 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59356] interface: en0 (skipped: 0)
+so_gencnt: 100237 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 31/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 1 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x9ca1010d
+2026-12-19 20:57:10.836120 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59356] interface: en0 (skipped: 0)
+so_gencnt: 100237 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.842144 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59370] interface: en0 (skipped: 0)
+so_gencnt: 100238 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x85d58f77
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.842196 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72380 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 33 cell 0 0 wifi 111 73 wired 0 0 comp_bt 0 0 deltas 31 33 0 0 111 73 0 0 0 0 acct_deltas 0 0 111 73 0 0 0 0
+2026-12-19 20:57:10.842246 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72380 snapshot: 0x1Break TCP4 flow id 72380 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 33 cell 0 0 wifi 111 73 wired 0 0 comp_bt 0 0 deltas 31 33 0 0 111 73 0 0 0 0 acct_deltas 0 0 111 73 0 0 0 0
+flow: TrackedFlow 72380 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.831 +0100 duration 0.011 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.843086 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72381 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.843119 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72381 snapshot: 0x1Break TCP4 flow id 72381 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.847819 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59370] interface: en0 (skipped: 0)
+so_gencnt: 100238 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x85d58f77
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.847935 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59370] interface: en0 (skipped: 0)
+so_gencnt: 100238 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x85d58f77
+2026-12-19 20:57:10.851646 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:57:10.851738 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:57:10.853122 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59370] interface: en0 (skipped: 0)
+so_gencnt: 100238 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.011 sec Conn_Time: 0.006 sec bytes in/out: 5/228 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x85d58f77
+2026-12-19 20:57:10.853328 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59370] interface: en0 (skipped: 0)
+so_gencnt: 100238 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.858639 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59384] interface: en0 (skipped: 0)
+so_gencnt: 100253 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ae2025b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.858936 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72382 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.858996 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 41
+src 72382 snapshot: 0x1Break TCP4 flow id 72382 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.859312 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72381 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 5 228 0 0 85 268 0 0 0 0 acct_deltas 0 0 85 268 0 0 0 0
+2026-12-19 20:57:10.859348 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 42
+src 72381 snapshot: 0x1Break TCP4 flow id 72381 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 5 228 0 0 85 268 0 0 0 0 acct_deltas 0 0 85 268 0 0 0 0
+flow: TrackedFlow 72381 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.842 +0100 duration 0.017 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.862726 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59384] interface: en0 (skipped: 0)
+so_gencnt: 100253 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ae2025b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.863401 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59384] interface: en0 (skipped: 0)
+so_gencnt: 100253 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ae2025b
+2026-12-19 20:57:10.863459 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59384] interface: en0 (skipped: 0)
+so_gencnt: 100253 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 11/18 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0x9ae2025b
+2026-12-19 20:57:10.863657 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59384] interface: en0 (skipped: 0)
+so_gencnt: 100253 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.863713 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:57:10.863771 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:57:10.865460 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionCreateWithOptions: [0x160671c00:CS/YJR] new compression session: codec hvc1
+2026-12-19 20:57:10.867280 videocodecd{libxpc.dylib}[542] <DEBUG>: [0x7b9a430850] '<private>': Transaction created
+2026-12-19 20:57:10.867777 videocodecd{CoreMedia}[542] <NOTICE>: <<< FigOSTransactionsUtilities >>> FigOSTransactionCreateWithProcessName: [Fig Transaction] Added transaction weak reference holder <0x7ba2dc3160>: <private>
+2026-12-19 20:57:10.868397 videocodecd{VideoToolbox}[542] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionCreateWithOptions: [0x7ba3386400:CS/YJR] new compression session (primary-session): codec hvc1
+2026-12-19 20:57:10.868474 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869011 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869046 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869065 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869083 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869158 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869181 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869198 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869215 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869282 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869310 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869361 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.869387 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870280 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870306 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870325 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870340 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870403 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870438 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870455 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870510 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870590 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870640 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870662 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870694 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870748 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870765 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870792 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59398] interface: en0 (skipped: 0)
+so_gencnt: 100254 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb07c2f43
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.870827 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870878 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870893 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870906 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870919 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870978 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.870997 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871009 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871022 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871067 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871082 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871096 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871108 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871155 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871173 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871187 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871204 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871251 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871266 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871278 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871291 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871334 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871351 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871365 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871377 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871419 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871437 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871450 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871462 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871494 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871632 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871657 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871759 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871788 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871802 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871815 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871828 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871842 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871929 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.871954 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872029 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872050 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872067 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872146 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872166 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872235 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872258 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872327 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872384 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872401 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872471 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872552 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872580 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872631 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872651 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872719 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872744 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872818 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872837 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872933 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872952 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.872967 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72382 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 11 18 cell 0 0 wifi 91 58 wired 0 0 comp_bt 0 0 deltas 11 18 0 0 91 58 0 0 0 0 acct_deltas 0 0 91 58 0 0 0 0
+2026-12-19 20:57:10.873005 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873020 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873076 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873123 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873141 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873205 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873301 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873324 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873398 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72382 snapshot: 0x1Break TCP4 flow id 72382 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 11 18 cell 0 0 wifi 91 58 wired 0 0 comp_bt 0 0 deltas 11 18 0 0 91 58 0 0 0 0 acct_deltas 0 0 91 58 0 0 0 0
+flow: TrackedFlow 72382 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.858 +0100 duration 0.015 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.873436 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873476 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873501 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873536 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873550 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873563 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873592 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873646 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873718 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873781 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873794 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873803 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873844 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873859 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873978 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.873992 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874061 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874086 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874136 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874153 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874162 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874172 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874185 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874194 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874203 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874214 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874243 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874297 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874311 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874389 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874411 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874425 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874477 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874495 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874562 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874582 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874598 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72383 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.874619 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874673 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874689 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874703 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874713 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874777 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874792 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874851 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874890 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72383 snapshot: 0x1Break TCP4 flow id 72383 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.874906 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874917 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874948 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874961 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.874971 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875054 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875068 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875109 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875120 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875166 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875180 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875237 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875281 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875299 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875342 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875355 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875366 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875425 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875439 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875492 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875506 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875557 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875570 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875639 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875653 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875748 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875761 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875770 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875780 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875790 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875847 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875860 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875917 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875931 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.875941 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876006 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876018 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876080 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876096 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876107 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876151 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876164 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876209 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876251 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876267 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876312 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876330 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876385 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876405 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876464 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876481 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876530 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876543 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876571 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876586 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876632 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876645 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876698 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876754 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876767 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876776 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876816 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876864 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876877 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876926 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876938 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.876995 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877009 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877049 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877062 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877113 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877126 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877182 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877284 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877298 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877307 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877316 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877414 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877428 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877437 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877574 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877592 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877603 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877612 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877774 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877784 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877791 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877797 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877803 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877809 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877834 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877841 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877846 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877853 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877860 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877866 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877871 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877877 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877908 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877916 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877934 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877940 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877946 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877987 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.877995 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878017 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878026 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878059 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878068 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878093 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878101 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878142 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878150 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878168 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878190 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878199 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878227 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878235 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878275 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878283 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878296 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878323 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878331 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878361 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878369 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878399 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878407 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878438 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878447 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878479 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878505 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878513 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878531 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878559 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878567 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.878583 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.883420 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389785000 11 AVE : Compiled AppleAVE2-913.43.1 on Aug 13 2026 21:31:54
+2026-12-19 20:57:10.883480 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389785203 11 AVE : Temporary Path: /var/mobile/tmp/com.apple.videocodecd/
+2026-12-19 20:57:10.883490 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389785288 11 AVE INFO: AVE_Plugin_HEVC_CreateInstance Enter 1752589105 0x204e8cfd8 0x7ba33865f0 0
+2026-12-19 20:57:10.883529 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389785404 12 AVE INFO: AVE_Session_HEVC_Create Enter 0x7b9a200020 0x0
+2026-12-19 20:57:10.883589 kernel{AppleAVE2}[0] <NOTICE>: 17389786215 2 AVE : open <decode: bad range for [%p] got [offs:1 len:0 within:0]> ID: 4030 Type: 1 Codec: 2 Num: 2
+2026-12-19 20:57:10.883626 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786343 12 AVE INFO: AVE_Session_HEVC_Create Exit 0x7b9a200020 0x0 4030 939 0
+2026-12-19 20:57:10.883636 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786406 11 AVE INFO: AVE_Plugin_HEVC_CreateInstance Exit 1752589105 0x204e8cfd8 0x7ba33865f0 4030 0x7b9a200000 0x7b9a200020 12606 0 0
+2026-12-19 20:57:10.883664 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786456 11 AVE INFO: AVE_Plugin_HEVC_StartSession Enter 0x7b9a200000 0x7ba33865c0 1280 720 0x0 0
+2026-12-19 20:57:10.883674 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786490 12 AVE INFO: AVE_Session_HEVC_StartSession Enter 0x7b9a200020 0x1024860c0
+2026-12-19 20:57:10.883696 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786555 12 AVE INFO: AVE_Session_HEVC_StartSession Exit 0x7b9a200020 0x1024860c0 0
+2026-12-19 20:57:10.883714 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389786592 11 AVE INFO: AVE_Plugin_HEVC_StartSession Exit 0x7b9a200000 0x7ba33865c0 1280 720 0x0 4030 136 0 0
+2026-12-19 20:57:10.883728 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.883850 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionInvalidate: [0x1607b7000:CS/WOH] invalidating compression session
+2026-12-19 20:57:10.883927 videocodecd{VideoToolbox}[542] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionInvalidate: [0x7ba3387800:CS/WOH] invalidating compression session
+2026-12-19 20:57:10.883947 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787422 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Enter 0x7b9a2e0000 0
+2026-12-19 20:57:10.883963 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787454 12 AVE INFO: AVE_Session_HEVC_Stop Enter 0x7b9a2e0020
+2026-12-19 20:57:10.884034 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787489 12 AVE INFO: AVE_Session_HEVC_Stop Exit 0x7b9a2e0020 0
+2026-12-19 20:57:10.884067 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787522 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Exit 0x7b9a2e0000 4020 100 0 0
+2026-12-19 20:57:10.884075 videocodecd{PowerLog}[542] <DEBUG>: permissionForClientID: 28 withKey:VT-SESSION withType:Post returnValue=1
+2026-12-19 20:57:10.884083 videocodecd{PowerLog}[542] <DEBUG>: permissionForClientID: returnValue=1
+2026-12-19 20:57:10.884091 videocodecd{PowerLog}[542] <DEBUG>: Sending xpc message for client id: 28 withKey:VT-SESSION withPayload:<private> dispatching...
+2026-12-19 20:57:10.884099 videocodecd{PowerLog}[542] <DEBUG>: XPC Send Message - Batching enabled xpcSendMessageWithRateLimitingforClient: 28 withKey:VT-SESSION
+2026-12-19 20:57:10.893683 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsPlistSource<0x7ba3081a40> (Domain: com.apple.powerlogd, User: kCFPreferencesCurrentUser, ByHost: No, Container: (null), Contents Need Refresh: No (Cached: 0, Newest: 0, Index: 3534)
+2026-12-19 20:57:10.893711 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59398] interface: en0 (skipped: 0)
+so_gencnt: 100254 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb07c2f43
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.893727 videocodecd{PowerLog}[542] <DEBUG>: buildMessageForClientID: 28 message:<private>
+2026-12-19 20:57:10.893765 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59398] interface: en0 (skipped: 0)
+so_gencnt: 100254 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 11.0 ms rttvar: 5.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb07c2f43
+2026-12-19 20:57:10.893777 videocodecd{VideoToolbox}[542] <NOTICE>: <<<< VT-CS >>>> vtCompressionSessionFinalize: [0x7ba3387800:CS/WOH] finalizing compression session
+2026-12-19 20:57:10.893792 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787753 11 AVE INFO: AVE_Plugin_HEVC_Finalize Enter 0x7b9a2e0000 0
+2026-12-19 20:57:10.893804 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787778 12 AVE INFO: AVE_Session_HEVC_Destroy Enter 0x7b9a2e0020
+2026-12-19 20:57:10.893816 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389787805 2 AVE : ID: 4020 Type: 1 Enc: 2 | Input: 0 Proc: 0 Drop: 0
+2026-12-19 20:57:10.893836 kernel{AppleAVE2}[0] <NOTICE>: 17389787905 2 AVE : ID: 4020 | Input: 0 0 Process: 0 0 Drop: 0 0 | I: 0 0 P: 0 0 B: 0 0
+2026-12-19 20:57:10.893847 kernel{AppleAVE2}[0] <NOTICE>: 17389787913 2 AVE : close <decode: bad range for [%p] got [offs:1 len:0 within:0]> ID: 4020  | EU: | FPS: 60.000 - 60.000 | 60.000 Num: 1
+2026-12-19 20:57:10.893955 kernel{AppleAVE2}[0] <NOTICE>: 17389787960 4 AVE INFO: AVE_Drv::Process HeartBeat <decode: bad range for [%p] got [offs:21 len:0 within:0]> 0 0 1349353 - 283041 - 1517889 | 1 [ 4030(0 | 0) ]
+2026-12-19 20:57:10.894946 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389789480 12 AVE INFO: AVE_Session_HEVC_Destroy Exit 0x7b9a2e0020 0
+2026-12-19 20:57:10.894954 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389789613 11 AVE INFO: AVE_Plugin_HEVC_Finalize Exit 0x7b9a2e0000 4020 1860 0 0
+2026-12-19 20:57:10.894961 videocodecd{RTCReporting}[542] <DEBUG>: active session count now 1/5
+2026-12-19 20:57:10.894967 videocodecd{libxpc.dylib}[542] <DEBUG>: [0x7b9a431f10] '<private>': Transaction released
+2026-12-19 20:57:10.894987 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> vtCompressionSessionFinalize: [0x1607b7000:CS/WOH] finalizing compression session
+2026-12-19 20:57:10.895003 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59398] interface: en0 (skipped: 0)
+so_gencnt: 100254 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.014 sec Conn_Time: 0.011 sec bytes in/out: 17/40 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 11.000 ms rttvar: 5.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xb07c2f43
+2026-12-19 20:57:10.895013 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59398] interface: en0 (skipped: 0)
+so_gencnt: 100254 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.895027 videocodecd{VideoProcessing}[542] <NOTICE>: VCPRateControlSession (0x612c454e2c) (1280x720): Unsupported profile <private>
+2026-12-19 20:57:10.895034 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895059 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895074 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895088 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895101 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x7ba3082bc0> (Domain: com.apple.VideoProcessing, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895110 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x7ba3082bc0> (Domain: com.apple.VideoProcessing, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895136 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x7ba3082bc0> (Domain: com.apple.VideoProcessing, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895146 videocodecd{CoreFoundation}[542] <DEBUG>: Resource lookup at <private>
+	Request       : ProcessAccelerate type: metallib
+	Result        : file:///System/Library/PrivateFrameworks/VideoProcessing.framework/ProcessAccelerate.metallib
+2026-12-19 20:57:10.895155 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895161 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x101748420> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-19 20:57:10.895173 videocodecd{CoreFoundation}[542] <DEBUG>: Resource lookup at <private>
+	Request       : ProcessAccelerate type: metallib
+	Result        : file:///System/Library/PrivateFrameworks/VideoProcessing.framework/ProcessAccelerate.metallib
+2026-12-19 20:57:10.895179 videocodecd{CoreFoundation}[542] <DEBUG>: Resource lookup at <private>
+	Request       : ProcessAccelerate type: metallib
+	Result        : file:///System/Library/PrivateFrameworks/VideoProcessing.framework/ProcessAccelerate.metallib
+2026-12-19 20:57:10.895186 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389793812 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Enter 0x7b9a200000 0
+2026-12-19 20:57:10.895246 rtcreportingd{rtcreportingd}[221] <NOTICE>: notifying videocodecd that session hwjHFMVxSMCPAACFVAUBhQ== is disabled
+2026-12-19 20:57:10.895255 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389793892 12 AVE INFO: AVE_Session_HEVC_Prepare Enter 0x7b9a200020
+2026-12-19 20:57:10.895262 videocodecd{CoreFoundation}[542] <DEBUG>: Resource lookup at <private>
+	Request       : ProcessAccelerate type: metallib
+	Result        : file:///System/Library/PrivateFrameworks/VideoProcessing.framework/ProcessAccelerate.metallib
+2026-12-19 20:57:10.895268 videocodecd{RTCReporting}[542] <INFO>: dropping message to inactive session(<private>)
+2026-12-19 20:57:10.895273 videocodecd{RTCReporting}[542] <INFO>: deinit for: <private>
+2026-12-19 20:57:10.895279 videocodecd{RTCReporting}[542] <DEBUG>: active session count now 0/5
+2026-12-19 20:57:10.898983 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389795275 12 AVE INFO: AVE_Session_HEVC_Prepare Exit 0x7b9a200020 0
+2026-12-19 20:57:10.899009 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389795362 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Exit 0x7b9a200000 4030 1550 0 0
+2026-12-19 20:57:10.899034 videocodecd{CoreAnalytics}[542] <DEBUG>: Dropping event not used in any transform. { eventName=com.apple.videotoolbox.encoder.config }
+2026-12-19 20:57:10.906894 kernel{AppleAVE2}[0] <NOTICE>: 17389797830 4 AVE INFO: FwLog  | <decode: bad range for [%p] got [offs:6 len:0 within:0]> 0 | <decode: bad range for [%p] got [offs:6 len:0 within:0]> <decode: bad range for [%p] got [offs:6 len:0 within:0]> <decode: bad range for [%p] got [offs:6 len:0 within:0]>
+2026-12-19 20:57:10.906906 kernel{AppleAVE2}[0] <NOTICE>: 17389797843 4 AVE INFO: FwLog <decode: bad range for [%p] got [offs:5 len:0 within:0]> 0 | Phy 0x1000fecc000 Kernel 0x<decode: bad range for [%lx] got [offs:5 len:0 within:0]> DART 0x10000264000 | 147456 512 131072 | 512 131072
+2026-12-19 20:57:10.906993 kernel{AppleAVE2}[0] <NOTICE>: 17389799029 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 Name:
+2026-12-19 20:57:10.907007 kernel{AppleAVE2}[0] <NOTICE>: 17389799035 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 Type: 1 HwFlag: 0x36 SwFeature: 0x1000 HwFeature: 0x42
+2026-12-19 20:57:10.907020 kernel{AppleAVE2}[0] <NOTICE>: 17389799036 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 Resolution: 1280x720 PerfFeature: 0x0 Realtime: -1 Priority: 0 | 0 InputQueue: 6 8 MaxFrameRate: 30
+2026-12-19 20:57:10.907026 kernel{AppleAVE2}[0] <NOTICE>: 17389799038 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 DLB: 1 1
+2026-12-19 20:57:10.907034 kernel{AppleAVE2}[0] <NOTICE>: 17389799039 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 EUMap: 1 - 0|(0)
+2026-12-19 20:57:10.907040 kernel{AppleAVE2}[0] <NOTICE>: 17389799040 116 AVE : Pipeline: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 Mode: 1 MD Num: 1
+2026-12-19 20:57:10.907051 kernel{AppleAVE2}[0] <NOTICE>: 17389799041 116 AVE : Mini-Device: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 0 1
+2026-12-19 20:57:10.907059 kernel{AppleAVE2}[0] <NOTICE>: 17389799042 116 AVE : DLBUnit  | <decode: bad range for [%p] got [offs:2 len:0 within:0]> 4030 | 1 - 0x0 0 1 1 || 1 - 0|(0)
+2026-12-19 20:57:10.908383 kernel{AppleAVE2}[0] <NOTICE>: 17389799043 116 AVE : Surface Manager  | <decode: bad range for [%p] got [offs:2 len:0 within:0]> | Total Size: 130777088 bytes, Total Count: 97
+2026-12-19 20:57:10.908412 kernel{AppleAVE2}[0] <NOTICE>: 17389799045 116 AVE : Surface Manager  | <decode: bad range for [%p] got [offs:2 len:0 within:0]> | Total DART Size: [375878275728 0 0 0 ]bytes
+2026-12-19 20:57:10.908432 kernel{AppleAVE2}[0] <NOTICE>: 17389799046 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 Enc Type: 2 Mode: 1 View: 1 Layer: 1 Pass: 1
+2026-12-19 20:57:10.908449 kernel{AppleAVE2}[0] <NOTICE>: 17389799047 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 AlgFeature: 0x10041 SEIFeature 0x39d0000000a VUIFeature: 0x18 FrameRate: 30
+2026-12-19 20:57:10.908470 kernel{AppleAVE2}[0] <NOTICE>: 17389799048 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 RCFeature: 0x0 LookAhead: 0 RCMode: 3 Bitrate: 3110400 QP: 33 33 33 CRFScale: 0.000000 VBVBitRate: 0 VBVBufSize: 1.000000 VBVInitDelay: 0.500000 RCQPRange: [0, 48]
+2026-12-19 20:57:10.908497 kernel{AppleAVE2}[0] <NOTICE>: 17389799051 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 GOPFeature: 0x700 I: 0 P: 1 B: 3 GOPLayer: 3 TemporalLayer: 1 KeyFrame: 30 0 -1.000000 -1.000000
+2026-12-19 20:57:10.908520 kernel{AppleAVE2}[0] <NOTICE>: 17389799052 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 RefFeature: 0x0 RefNum I: 0 P: 1 B: 1 1 RefGap I: 0 P: 1 B: 1 1
+2026-12-19 20:57:10.911303 kernel{AppleAVE2}[0] <NOTICE>: 17389799053 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 QPModFeature: 0x0 QPModLevel: 0 BlkQPRange: [0, 48]
+2026-12-19 20:57:10.911318 kernel{AppleAVE2}[0] <NOTICE>: 17389799055 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 LambdaModFeature: 0x0
+2026-12-19 20:57:10.911329 kernel{AppleAVE2}[0] <NOTICE>: 17389799056 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 4030 ModeDecFeature: 0x0
+2026-12-19 20:57:10.911337 kernel{AppleAVE2}[0] <NOTICE>: 17389799056 116 AVE : DW <decode: bad range for [%p] got [offs:1 len:0 within:0]>
+2026-12-19 20:57:10.911344 kernel{AppleAVE2}[0] <NOTICE>: 17389799057 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> DWMode 0
+2026-12-19 20:57:10.911349 kernel{AppleAVE2}[0] <NOTICE>: 17389799057 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> DefaultCfg 0
+2026-12-19 20:57:10.911366 kernel{AppleAVE2}[0] <NOTICE>: 17389799064 116 AVE : HEVC Properties <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030
+2026-12-19 20:57:10.911373 kernel{AppleAVE2}[0] <NOTICE>: 17389799065 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 ProfileLevel HEVC_Main_4_0
+2026-12-19 20:57:10.911379 kernel{AppleAVE2}[0] <NOTICE>: 17389799066 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 Quality 1 0.500
+2026-12-19 20:57:10.911385 kernel{AppleAVE2}[0] <NOTICE>: 17389799068 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 DPBAllocateRVRABuffers 0
+2026-12-19 20:57:10.911391 kernel{AppleAVE2}[0] <NOTICE>: 17389799069 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 DPBNumberOfFrames 0
+2026-12-19 20:57:10.911397 kernel{AppleAVE2}[0] <NOTICE>: 17389799070 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 InsertTrailingBytes 0
+2026-12-19 20:57:10.911402 kernel{AppleAVE2}[0] <NOTICE>: 17389799073 116 AVE : <decode: bad range for [%p] got [offs:1 len:0 within:0]> 4030 EncoderUsage 0
+2026-12-19 20:57:10.911417 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59412] interface: en0 (skipped: 0)
+so_gencnt: 100255 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa2e0aa05
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.911429 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72384 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:10.911439 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 41
+src 72384 snapshot: 0x1Break TCP4 flow id 72384 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:10.911464 kernel{AppleAVE2}[0] <NOTICE>: AVEIOP0: FW: AppleAVE2FW-9013.45.2
+2026-12-19 20:57:10.911478 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72383 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 171 cell 0 0 wifi 97 251 wired 0 0 comp_bt 0 0 deltas 17 171 0 0 97 251 0 0 0 0 acct_deltas 0 0 97 251 0 0 0 0
+2026-12-19 20:57:10.911486 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 42
+src 72383 snapshot: 0x1Break TCP4 flow id 72383 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 171 cell 0 0 wifi 97 251 wired 0 0 comp_bt 0 0 deltas 17 171 0 0 97 251 0 0 0 0 acct_deltas 0 0 97 251 0 0 0 0
+flow: TrackedFlow 72383 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.870 +0100 duration 0.029 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:10.917250 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59412] interface: en0 (skipped: 0)
+so_gencnt: 100255 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa2e0aa05
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:10.917264 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59412] interface: en0 (skipped: 0)
+so_gencnt: 100255 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa2e0aa05
+2026-12-19 20:57:10.917315 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59412] interface: en0 (skipped: 0)
+so_gencnt: 100255 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.007 sec bytes in/out: 7/61 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xa2e0aa05
+2026-12-19 20:57:10.917325 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59412] interface: en0 (skipped: 0)
+so_gencnt: 100255 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:10.917383 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionInvalidate: [0x160671c00:CS/YJR] invalidating compression session
+2026-12-19 20:57:10.917407 videocodecd{VideoToolbox}[542] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionInvalidate: [0x7ba3386400:CS/YJR] invalidating compression session: encoded 2 dropped 0 duration 30 [ms]
+2026-12-19 20:57:10.917429 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389817701 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Enter 0x7b9a200000 0
+2026-12-19 20:57:10.917436 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389817763 12 AVE INFO: AVE_Session_HEVC_Stop Enter 0x7b9a200020
+2026-12-19 20:57:10.917443 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389817999 12 AVE INFO: AVE_Session_HEVC_Stop Exit 0x7b9a200020 0
+2026-12-19 20:57:10.917451 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389818039 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Exit 0x7b9a200000 4030 338 0 0
+2026-12-19 20:57:10.917465 videocodecd{PowerLog}[542] <DEBUG>: permissionForClientID: 28 withKey:VT-SESSION withType:Post returnValue=1
+2026-12-19 20:57:10.917474 videocodecd{PowerLog}[542] <DEBUG>: permissionForClientID: returnValue=1
+2026-12-19 20:57:10.917609 videocodecd{PowerLog}[542] <DEBUG>: Sending xpc message for client id: 28 withKey:VT-SESSION withPayload:<private> dispatching...
+2026-12-19 20:57:10.917623 videocodecd{PowerLog}[542] <DEBUG>: XPC Send Message - Batching enabled xpcSendMessageWithRateLimitingforClient: 28 withKey:VT-SESSION
+2026-12-19 20:57:10.917631 videocodecd{CoreFoundation}[542] <DEBUG>: found no value for key <private> in CFPrefsPlistSource<0x7ba3081a40> (Domain: com.apple.powerlogd, User: kCFPreferencesCurrentUser, ByHost: No, Container: (null), Contents Need Refresh: No (Cached: 0, Newest: 0, Index: 3534)
+2026-12-19 20:57:10.917638 videocodecd{PowerLog}[542] <DEBUG>: buildMessageForClientID: 28 message:<private>
+2026-12-19 20:57:10.917645 videocodecd{VideoToolbox}[542] <NOTICE>: <<<< VT-CS >>>> vtCompressionSessionFinalize: [0x7ba3386400:CS/YJR] finalizing compression session
+2026-12-19 20:57:10.917653 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389818300 11 AVE INFO: AVE_Plugin_HEVC_Finalize Enter 0x7b9a200000 0
+2026-12-19 20:57:10.917660 videocodecd{RunningBoardServices}[542] <DEBUG>: Invalidated monitor M542-88
+2026-12-19 20:57:10.917666 videocodecd{RunningBoardServices}[542] <NOTICE>: unsubscribing configuration of monitor M542-88
+2026-12-19 20:57:10.917677 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389818362 12 AVE INFO: AVE_Session_HEVC_Destroy Enter 0x7b9a200020
+2026-12-19 20:57:10.917684 videocodecd{CoreMedia}[542] <NOTICE>: <<<< FigProcessLifecycleMonitor >>>> fplm_StopProcessMonitor: Process monitor stopped
+2026-12-19 20:57:10.917692 runningboardd{RunningBoard}[36] <INFO>: PERF: Received request from [osservice<com.apple.videocodecd>:542] (euid 501, auid 501) (persona FEEDEEEE-DDDD-CCCC-BBBB-0000000001F5): async_unsubscribeFromProcessStateChangesWithIdentifier:
+2026-12-19 20:57:10.917710 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389820196 2 AVE : ID: 4030 Type: 1 Enc: 2 | Input: 2 Proc: 2 Drop: 0
+2026-12-19 20:57:10.917718 kernel{AppleAVE2}[0] <NOTICE>: 17389820260 2 AVE : ID: 4030 | Input: 2 0 Process: 2 0 Drop: 0 0 | I: 1 0 P: 1 0 B: 0 0
+2026-12-19 20:57:10.917728 kernel{AppleAVE2}[0] <NOTICE>: 17389820264 2 AVE : close <decode: bad range for [%p] got [offs:1 len:0 within:0]> ID: 4030  | EU: 0 | FPS: 30.000 - 267.094 | 202.224 Num: 0
+2026-12-19 20:57:10.917756 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389822307 12 AVE INFO: AVE_Session_HEVC_Destroy Exit 0x7b9a200020 0
+2026-12-19 20:57:10.917764 videocodecd{ave.videoencoder}[542] <NOTICE>: 17389822380 11 AVE INFO: AVE_Plugin_HEVC_Finalize Exit 0x7b9a200000 4030 4080 0 0
+2026-12-19 20:57:10.917771 videocodecd{RTCReporting}[542] <DEBUG>: active session count now 1/5
+2026-12-19 20:57:10.917777 videocodecd{libxpc.dylib}[542] <DEBUG>: [0x7b9a430850] '<private>': Transaction released
+2026-12-19 20:57:10.917784 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> vtCompressionSessionFinalize: [0x160671c00:CS/YJR] finalizing compression session
+2026-12-19 20:57:10.917822 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:57:10.919295 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:57:10.919505 rtcreportingd{rtcreportingd}[221] <NOTICE>: notifying videocodecd that session xO4fy3KASauTbJQpZc4DOQ== is disabled
+2026-12-19 20:57:10.919527 videocodecd{RTCReporting}[542] <INFO>: dropping message to inactive session(<private>)
+2026-12-19 20:57:10.919541 videocodecd{RTCReporting}[542] <INFO>: deinit for: <private>
+2026-12-19 20:57:10.919564 videocodecd{RTCReporting}[542] <DEBUG>: active session count now 0/5
+2026-12-19 20:57:10.919651 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72384 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 61 cell 0 0 wifi 87 101 wired 0 0 comp_bt 0 0 deltas 7 61 0 0 87 101 0 0 0 0 acct_deltas 0 0 87 101 0 0 0 0
+2026-12-19 20:57:10.919673 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72384 snapshot: 0x1Break TCP4 flow id 72384 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 61 cell 0 0 wifi 87 101 wired 0 0 comp_bt 0 0 deltas 7 61 0 0 87 101 0 0 0 0 acct_deltas 0 0 87 101 0 0 0 0
+flow: TrackedFlow 72384 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:10.898 +0100 duration 0.019 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:11.111584 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59422] interface: en0 (skipped: 0)
+so_gencnt: 100256 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbe7efea5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.111742 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72385 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:11.111985 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72385 snapshot: 0x1Break TCP4 flow id 72385 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:11.120088 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59422] interface: en0 (skipped: 0)
+so_gencnt: 100256 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbe7efea5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.120170 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59422] interface: en0 (skipped: 0)
+so_gencnt: 100256 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbe7efea5
+2026-12-19 20:57:11.120409 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59422] interface: en0 (skipped: 0)
+so_gencnt: 100256 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.008 sec bytes in/out: 17/41 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xbe7efea5
+2026-12-19 20:57:11.120530 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59422] interface: en0 (skipped: 0)
+so_gencnt: 100256 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:11.129825 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72385 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 1096 cell 0 0 wifi 97 1176 wired 0 0 comp_bt 0 0 deltas 17 1096 0 0 97 1176 0 0 0 0 acct_deltas 0 0 97 1176 0 0 0 0
+2026-12-19 20:57:11.129944 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59432] interface: en0 (skipped: 0)
+so_gencnt: 100257 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa5a42463
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.130353 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72385 snapshot: 0x1Break TCP4 flow id 72385 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 1096 cell 0 0 wifi 97 1176 wired 0 0 comp_bt 0 0 deltas 17 1096 0 0 97 1176 0 0 0 0 acct_deltas 0 0 97 1176 0 0 0 0
+flow: TrackedFlow 72385 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:11.111 +0100 duration 0.019 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:11.131719 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72386 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:57:11.131763 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 40
+src 72386 snapshot: 0x1Break TCP4 flow id 72386 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:57:11.136648 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59432] interface: en0 (skipped: 0)
+so_gencnt: 100257 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa5a42463
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.136688 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59432] interface: en0 (skipped: 0)
+so_gencnt: 100257 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa5a42463
+2026-12-19 20:57:11.139018 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59432] interface: en0 (skipped: 0)
+so_gencnt: 100257 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.010 sec Conn_Time: 0.007 sec bytes in/out: 7/55 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xa5a42463
+2026-12-19 20:57:11.139150 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59432] interface: en0 (skipped: 0)
+so_gencnt: 100257 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:11.148376 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:59434] interface: en0 (skipped: 0)
+so_gencnt: 100258 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb5e2394a
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.148668 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72386 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 55 cell 0 0 wifi 87 95 wired 0 0 comp_bt 0 0 deltas 7 55 0 0 87 95 0 0 0 0 acct_deltas 0 0 87 95 0 0 0 0
+2026-12-19 20:57:11.148728 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 41
+src 72386 snapshot: 0x1Break TCP4 flow id 72386 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 55 cell 0 0 wifi 87 95 wired 0 0 comp_bt 0 0 deltas 7 55 0 0 87 95 0 0 0 0 acct_deltas 0 0 87 95 0 0 0 0
+flow: TrackedFlow 72386 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:57:11.130 +0100 duration 0.019 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:57:11.159466 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:59434] interface: en0 (skipped: 0)
+so_gencnt: 100258 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb5e2394a
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:57:11.159528 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:59434] interface: en0 (skipped: 0)
+so_gencnt: 100258 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 11.0 ms rttvar: 5.500 ms base_rtt: 4 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb5e2394a
+2026-12-19 20:57:11.161157 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:59434] interface: en0 (skipped: 0)
+so_gencnt: 100258 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.013 sec Conn_Time: 0.011 sec bytes in/out: 17/38 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 11.000 ms rttvar: 5.500 ms base rtt: 4 ms so_error: 0 svc/tc: 0 flow: 0xb5e2394a
+2026-12-19 20:57:11.161232 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:59434] interface: en0 (skipped: 0)
+so_gencnt: 100258 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:57:11.170738 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 72387 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 17 38 cell 0 0 wifi 97 78 wired 0 0 comp_bt 0 0 deltas 17 38 0 0 97 78 0 0 0 0 acct_deltas 0 0 97 78 0 0 0 0
+2026-12-19 20:57:11.170803 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 40
+src 72387 snapshot: 0x1Break TCP4 flow id 72387 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 17 38 cell 0 0 wifi 97 78 wired 0 0 comp_bt 0 0 deltas 17 38 0 0 97 78 0 0 0 0 acct_deltas 0 0 97 78 0 0 0 0
+flow: (null)

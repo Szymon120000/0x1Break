@@ -2486,3 +2486,180 @@ UD=<DEVICE_UDID>
   method for v0.3.2. It does not establish controlled KRW, a KASLR leak, an SPTM
   bypass, or a jailbreak. The source bundle ID and release assets remain unchanged,
   and IPAs/build artifacts remain ignored by git.
+
+## 38. Corrected panic decode, `PSGen::Init` temporal-layer fill geometry, and the real client copy boundary — 2026-12-19
+
+This section consolidates the panic decode and loop mechanics that until now
+existed only in `notes/iosurface_112477_patchdiff.md` §§25–27 and in chat. It also
+corrects one earlier hypothesis: the `CalcRefNum_Ext` negative-`w24` path is
+**blocked by `TuneParam`'s own clamp** in the normal start path.
+
+**Status warning (must remain):** no controlled kernel read/write, no KASLR
+leak, no SPTM bypass, and no jailbreak are demonstrated by anything in this
+section. The only confirmed kernel effect is an in-object linear overwrite of
+the copied user-settings blob, plus a four-byte write past that blob onto the
+first surface-pool pointer.
+
+### 38.1 Corrected controlled-panic decode
+
+Two panics captured 2026-12-19 (`work/device_crash_20261219/panic-full-2026-12-19-215111.0002.ips`
+and `...-215224.0002.ips`) have slides `0x434d8000` and `0x47124000`.
+
+- **[DEVICE]** Runtime `pc = 0xfffffff04ba51428` / `0xfffffff04f69d428` maps to
+  static `0xfffffff008579428` (`_AVE_ComposePosStr+0xb4`), the list-init helper
+  `stp x0, x0, [x0]`.
+- **[DEVICE]** Runtime `lr = 0xfffffff04bb67364` / `0xfffffff04f7b3364` maps to
+  static `0xfffffff00868f364` (`AVE_SurfacePool::Uninit+0xd8`).
+- **[DEVICE]** Fault registers: `x19 = 0xf`, `x0 = 0x67`; the faulting address is
+  `0x67`.
+- **[INFERENCE, high confidence]** `AVE_SurfacePool::Uninit` was entered with
+  `this = 0xf`. Its `add x0, x19, #0x58` produces `x0 = 0x67`, and the helper
+  stores through that address, giving the observed data abort at far `0x67`.
+- **[INFERENCE, high confidence]** Static backtrace chain:
+  `0x8579428 ← 0x868f4a8 ← 0x85df730 (AVE_Client_ConfigSurfacePool+0x7a4)
+   ← 0x85e29cc (AVE_Client_Uninit+0x404) ← 0x85e36d0 (AVE_Client_Destroy+0xa0)
+   ← 0x8600dd8 (AVE_SwC::SendWPCmd_Priority+0x974) ← 0x85f98f0 (AVE_DLB::Keep+0x108)
+   ← 0x85f93d4 (AVE_DLB::Alloc+0x3a4) ← 0x85f85cc (AVE_DLB::AssignUnitPreempt+0x644)
+   ← 0x86443f4 (AVE_SwC::Process+0xbf0)`.
+
+### 38.2 The exact `PSGen::Init` loop-1 write
+
+Canonical 27.0.1 code at `0xfffffff008687a28..0x876a4c`:
+
+```
+ldr  x8, [x23, #8]          ; client
+mov  w10, #18040            ; client + 0x4678
+add  x10, x8, x10
+ldr  w11, [x8, #14176]      ; loop count = N
+mov  x12, #-1
+str  w24, [x10, x9, lsl #2]
+add  x9, x9, #1
+add  x12, x12, #1
+cmp  x12, x11
+b.lo ...
+```
+
+- **[REPOSITORY]** The counter starts at `-1` and is compared *after* each
+  store, so with `w11 = N = [client+14176]` the loop performs `N+1` stores of the
+  32-bit value `w24`, at addresses `client+0x4678 + 4*i` for `i = 0..N`.
+- **[REPOSITORY]** `[client+14176]` is written in `AVE_Work_Enc_TuneParam` at
+  `0xfffffff0087081ec` (and mirrored to `client+25136` at `...81e8`) as
+  `[client+3576] - 1`, but only when reaching the `0x87081dc` branch. In the
+  reproduced runs `[client+3576]` is the user-supplied
+  `kVTCompressionPropertyKey_NumberOfTemporalLayers` value, so `N = NTL - 1`
+  and the loop performs `NTL` stores, with last index `NTL-1`.
+- **[DEVICE]** `NTL = 16463` was accepted live (`work/live_test_20261219/pm_usage1_ntl16463.*`)
+  and crashed: `N = 16462`, 16463 stores, last address
+  `client+0x4678+4*16462 = client+0x147b0`. `NTL = 16462` (`N = 16461`, last
+  address `client+0x147ac`) did **not** panic; it failed later at
+  `GenerateVPS -1001` / `Client_Start -2795` (`pm_usage1_ntl16462.*`).
+
+### 38.3 `w24` range and the corrected negative path
+
+- **[REPOSITORY]** `AVE_Work_Enc_CalcRefNum` (`0xfffffff00870887c`) returns
+  `NumberOfFrames-1` only for `Usage==1` + bit0(`client+9200`) + nonzero
+  `[client+9204]`; otherwise it calls `AVE_Work_Enc_CalcRefNum_Ext`
+  (`0xfffffff008708538`) and then clamps with signed `min(w0, 16)`.
+- **[REPOSITORY]** `CalcRefNum_Ext` has an add path at `0xfffffff008708808`:
+  for `Usage ∈ {0,20,37}`, if `[client+8292] > 1` it returns
+  `[client+8312] + w0`. A negative `[client+8312]` would survive the final
+  signed `min(w0, 15)` clamp and could give arbitrary lower-range `w24`.
+- **[REPOSITORY]** **This path is gated off in the normal start path.** `TuneParam`
+  at `0xfffffff008707ec4..0x707ed4` does:
+  `w9 = [client+8292]; if w9 >= 2 then [client+8292] = 1`. Since the same field
+  is then read by `CalcRefNum_Ext`, `[client+8292] > 1` is unreachable after
+  `TuneParam`. The negative-`w24` idea is therefore downgraded from "promising"
+  to "blocked unless a caller reaches `CalcRefNum_Ext` without `TuneParam`".
+- **[INFERENCE]** So the practical fill value is `w24 ∈ 0..16`, set by
+  `min(CalcRefNum result, HEVC/AVC MaxDpbSize-1)` in `PSGen::Init`
+  (`0xfffffff008687a18..0x876a24`). Zero is reachable with a DPB-1 profile
+  (`HEVC_MainStill_4_0`); 16 is reachable with high-DPB profiles/`NumberOfFrames`.
+
+### 38.4 The real copy boundary: loop-1 only crosses one field
+
+`AVE_Client_Verify` (`0xfffffff0085de7ec`) copies the user settings blob into the
+kernel client object. For HEVC (`[client+624]==2`, branch `0x85de9ac`):
+
+| destination | source | size |
+|---|---|---|
+| `client+14168` | `pInfo+6264` | 10960 |
+| `client+25128` | `pInfo+17224` | 14568 |
+| `client+39696` | `pInfo+31792` | 17152 |
+| `client+56848` | `pInfo+48944` | 3016 |
+| `client+59864` | `pInfo+51960` | 24024 |
+
+- **[REPOSITORY]** `59864 + 24024 = 83888 = 0x147b0`. The copied blob ends
+  **exactly** at the first surface-pool pointer.
+- **[REPOSITORY]** `AVE_Client_ConfigSurfacePool` (`0xfffffff0085def8c`) computes
+  `x22 = client + 0x14000` and treats `[x22+#1968] = client+0x147b0`,
+  `[x22+#1976] = client+0x147b8`, `[x22+#1984] = client+0x147c0` as the three
+  `AVE_SurfacePool *` slots; `AVE_CHM_FreeDataInfo_FwBuf` uses the same
+  `client+0x147b0`/`0x147b8` pair.
+- **[INFERENCE, high confidence]** Therefore `NTL = 16463` ends exactly on
+  `client+0x147b0`, the low dword of the first pool pointer. `NTL = 16464` also
+  writes the pointer's high dword, etc. Everything from `0x4678` to `0x147af`
+  is copied user data, so overwriting it is memory-safe in itself — which is
+  exactly why `NTL = 16462` (last address `0x147ac`) did not panic.
+- **[INFERENCE]** With `w24 = 0` at `NTL = 16463`, slot 0 is zeroed to `NULL`
+  rather than to `0xf`. `ConfigSurfacePool` explicitly handles a NULL slot by
+  allocating a new pool, so zeroing should be non-fatal. This is the next live
+  test (see 38.5).
+
+### 38.5 Live `w24 = 0` test: zeroing `client+0x147b0` is non-fatal
+
+Two scripts were run (v0.3.2, `work/live_test_20261219/`):
+
+1. `pm_usage1_ntl16463_mainstill` — `HEVC_MainStill_4_0`, `Usage=1`, `RCMode=20`,
+   `NTL=16463`, `DPBRequirements NumberOfFrames=17, AllocateRVRABuffers=true`.
+   - **[DEVICE]** Set calls all succeeded (including `RCMode=20`), but syslog
+     showed `SetRefFrames:150 num_ref_frame <= m_MaxDpbSize... DPB (60):
+     num_ref_frame (16) > m_ctx.m_MaxDpbSizeForThisProfileAndLevel (1) fail`,
+     `AVE_MD_SVE::InitComponents:309 ... failed to init rc`, and
+     `AVE_Client_Start:2795 ... failed to initialize RC`. No panic.
+   - **[INFERENCE]** This run proved `HEVC_MainStill_4_0` gives max DPB `1`, but
+     `InitRC` failed *before* `PSGen::Init` (the call at `0x86e33dc`), so the
+     loop did not run in this first script.
+2. `pm_usage1_ntl16463_mainstill_dpb2` — same but
+   `DPBRequirements NumberOfFrames=2, AllocateRVRABuffers=true`.
+   - **[DEVICE]** Set calls all succeeded; `vt.get DPBRequirements` returned
+     4 entries. Syslog shows `AVE_PSGen::Init:273 ... failed to generate VPS`
+     and `AVE_MD_SVE::InitComponents:331 ... fail to init PSGen`, i.e. the
+     `PSGen::Init` loop ran and reached `GenerateVPS`; `GenerateVPS` returned
+     `-1001`. No panic; control server answered `OK PONG` and `OK STATUS` after
+     the run (`uptime_ms=423327`).
+   - **[INFERENCE]** With max DPB `1`, `NumberOfFrames=2` gives
+     `w25 = 1`, DPB term `MaxDpbSize-1 = 0`, and `csel` keeps `w24 = 0`. The
+     loop therefore filled `client+0x4678..0x147b0` with zero, including slot 0
+     at `client+0x147b0`; teardown did not dereference `0xf` and did not panic.
+     This confirms the `NULL`-slot behavior predicted in 38.4, while
+     `GenerateVPS -1001` is consistent with the loop having zeroed the copied
+     parameter-set blob that `GenerateVPS` reads.
+- **Not yet established:** whether a non-zero fill value at a *smaller* `NTL`
+  can corrupt a useful field before teardown, or whether a controlled
+  transition from this zero-fill state can yield an out-of-bounds or pointer
+  primitive. `w24` remains limited to `0..16`.
+
+### 38.6 Integrity report for this append
+
+- **Sources checked:** `work/device_crash_20261219/panic-full-2026-12-19-215111.0002.ips`
+  and `...-215224.0002.ips`,
+  `work/live_test_20261219/pm_usage1_ntl16463_mainstill*.{txt,log,syslog.log}`,
+  `work/ave2_text_exec_2701_fixed.asm`
+  (`PSGen::Init`, `CalcRefNum`, `CalcRefNum_Ext`, `TuneParam`,
+  `AVE_Client_Verify`, `AVE_Client_ConfigSurfacePool`,
+  `AVE_CHM_FreeDataInfo_FwBuf`), `work/live_test_20261219/pm_usage1_ntl16463.*`
+  and `pm_usage1_ntl16462.*`, and `notes/iosurface_112477_patchdiff.md` §§25–27.
+- **Provenance:** panic slides/registers, the two live NTL runs, and the
+  `-1001`/`-2795` results are **[DEVICE]**. The instruction addresses, loop
+  bound, `TuneParam` clamp, `CalcRefNum_Ext` add path, the copy table, and the
+  `0x147b0` end-of-copy arithmetic are **[REPOSITORY]**. The `this = 0xf`
+  interpretation, the backtrace chain, and the single-store reachability
+  argument are **[INFERENCE]** with cited static addresses.
+- **Downgraded:** the earlier negative-`w24` hypothesis is **not** supported as
+  an exploitable path because of the `TuneParam` clamp at
+  `0xfffffff008707ec4..0x707ed4`; this correction supersedes the more
+  optimistic wording in the notes.
+- **Not upgraded:** still no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Public CVE/PoC claims remain unverified unless matched locally, and
+  the release/tag state and source bundle ID are unchanged. IPAs, signing
+  material, and build outputs remain ignored by git.

@@ -1,0 +1,61 @@
+[0x1break-ctl] uploaded 28 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (28 lines, v0.3.1) ---
+lab[1]> log rc_probe1 begin
+lab: rc_probe1 begin
+lab[2]> vt.create r1 1280 720 hevc
+lab vt.create r1 1280x720 hevc ok
+lab[3]> vt.set r1 EncoderUsage 1
+lab vt.set r1 EncoderUsage=1 ok
+lab[4]> !vt.set r1 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[5]> !vt.get r1 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[6]> !vt.release r1
+lab vt.release r1 ok
+lab[7]> vt.create r2 1280 720 hevc
+lab vt.create r2 1280x720 hevc ok
+lab[8]> !vt.set r2 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[9]> !vt.get r2 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[10]> !vt.set r2 EncoderUsage 1
+lab vt.set r2 EncoderUsage=1 ok
+lab[11]> !vt.get r2 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[12]> !vt.release r2
+lab vt.release r2 ok
+lab[13]> vt.create r3 1280 720 hevc
+lab vt.create r3 1280x720 hevc ok
+lab[14]> !vt.set r3 ProfileLevel HEVC_Main_AutoLevel
+lab vt.set r3 ProfileLevel=HEVC_Main_AutoLevel ok
+lab[15]> !vt.set r3 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[16]> !vt.get r3 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[17]> !vt.release r3
+lab vt.release r3 ok
+lab[18]> vt.create r4 1280 720 hevc
+lab vt.create r4 1280x720 hevc ok
+lab[19]> !vt.set r4 ProfileLevel HEVC_Main4_0
+lab: ignored failure: VTSessionSetProperty(ProfileLevel) status=-12900
+lab[20]> !vt.set r4 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[21]> !vt.get r4 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[22]> !vt.release r4
+lab vt.release r4 ok
+lab[23]> vt.create r5 1280 720 h264
+lab vt.create r5 1280x720 h264 ok
+lab[24]> !vt.set r5 EncoderUsage 1
+lab vt.set r5 EncoderUsage=1 ok
+lab[25]> !vt.set r5 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[26]> !vt.get r5 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[27]> !vt.release r5
+lab vt.release r5 ok
+lab[28]> log rc_probe1 done
+lab: rc_probe1 done
+--- LAB SCRIPT DONE (28/28 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.24s (log offset=3015)

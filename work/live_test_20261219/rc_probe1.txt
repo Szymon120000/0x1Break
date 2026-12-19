@@ -1,0 +1,28 @@
+log rc_probe1 begin
+vt.create r1 1280 720 hevc
+vt.set r1 EncoderUsage 1
+!vt.set r1 RCMode 20
+!vt.get r1 RCMode
+!vt.release r1
+vt.create r2 1280 720 hevc
+!vt.set r2 RCMode 20
+!vt.get r2 RCMode
+!vt.set r2 EncoderUsage 1
+!vt.get r2 RCMode
+!vt.release r2
+vt.create r3 1280 720 hevc
+!vt.set r3 ProfileLevel HEVC_Main_AutoLevel
+!vt.set r3 RCMode 20
+!vt.get r3 RCMode
+!vt.release r3
+vt.create r4 1280 720 hevc
+!vt.set r4 ProfileLevel HEVC_Main4_0
+!vt.set r4 RCMode 20
+!vt.get r4 RCMode
+!vt.release r4
+vt.create r5 1280 720 h264
+!vt.set r5 EncoderUsage 1
+!vt.set r5 RCMode 20
+!vt.get r5 RCMode
+!vt.release r5
+log rc_probe1 done

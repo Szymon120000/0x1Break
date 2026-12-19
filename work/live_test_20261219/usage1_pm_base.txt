@@ -1,0 +1,18 @@
+log usage1_pm_base begin
+vt.create rc1 1280 720 hevc
+vt.set rc1 PropertyMode 1
+!vt.get rc1 PropertyMode
+vt.set rc1 ProfileLevel HEVC_Main_5_1
+vt.set rc1 EncoderUsage 1
+!vt.get rc1 EncoderUsage
+vt.set rc1 RCMode 20
+!vt.get rc1 RCMode
+vt.set rc1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.get rc1 DPBRequirements
+vt.set rc1 Quality float:0.5
+!vt.get rc1 Quality
+!vt.encode rc1 2
+!vt.complete rc1
+!vt.invalidate rc1
+!vt.release rc1
+log usage1_pm_base done

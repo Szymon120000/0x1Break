@@ -1,0 +1,63 @@
+[0x1break-ctl] uploaded 29 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (29 lines, v0.3.1) ---
+lab[1]> log pm_probe1 begin
+lab: pm_probe1 begin
+lab[2]> vt.create p1 1280 720 hevc
+lab vt.create p1 1280x720 hevc ok
+lab[3]> !vt.get p1 PropertyMode
+lab vt[p1]: get PropertyMode = 0
+lab[4]> !vt.set p1 PropertyMode 1
+lab vt.set p1 PropertyMode=1 ok
+lab[5]> !vt.get p1 PropertyMode
+lab vt[p1]: get PropertyMode = 1
+lab[6]> !vt.set p1 RCMode 20
+lab vt.set p1 RCMode=20 ok
+lab[7]> !vt.get p1 RCMode
+lab vt[p1]: get RCMode = 20
+lab[8]> !vt.set p1 EncoderUsage 1
+lab vt.set p1 EncoderUsage=1 ok
+lab[9]> !vt.get p1 RCMode
+lab vt[p1]: get RCMode = 20
+lab[10]> !vt.release p1
+lab vt.release p1 ok
+lab[11]> vt.create p2 1280 720 hevc
+lab vt.create p2 1280x720 hevc ok
+lab[12]> !vt.set p2 PropertyMode 2
+lab vt.set p2 PropertyMode=2 ok
+lab[13]> !vt.get p2 PropertyMode
+lab vt[p2]: get PropertyMode = 2
+lab[14]> !vt.set p2 RCMode 20
+lab vt.set p2 RCMode=20 ok
+lab[15]> !vt.get p2 RCMode
+lab vt[p2]: get RCMode = 20
+lab[16]> !vt.release p2
+lab vt.release p2 ok
+lab[17]> vt.create p3 1280 720 hevc
+lab vt.create p3 1280x720 hevc ok
+lab[18]> !vt.set p3 PropertyMode 0
+lab vt.set p3 PropertyMode=0 ok
+lab[19]> !vt.get p3 PropertyMode
+lab vt[p3]: get PropertyMode = 0
+lab[20]> !vt.set p3 RCMode 20
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[21]> !vt.get p3 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[22]> !vt.release p3
+lab vt.release p3 ok
+lab[23]> vt.create p4 1280 720 h264
+lab vt.create p4 1280x720 h264 ok
+lab[24]> !vt.set p4 PropertyMode 1
+lab vt.set p4 PropertyMode=1 ok
+lab[25]> !vt.get p4 PropertyMode
+lab vt[p4]: get PropertyMode = 1
+lab[26]> !vt.set p4 RCMode 20
+lab vt.set p4 RCMode=20 ok
+lab[27]> !vt.get p4 RCMode
+lab vt[p4]: get RCMode = 20
+lab[28]> !vt.release p4
+lab vt.release p4 ok
+lab[29]> log pm_probe1 done
+lab: pm_probe1 done
+--- LAB SCRIPT DONE (29/29 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.17s (log offset=2230)

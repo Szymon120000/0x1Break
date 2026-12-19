@@ -1448,3 +1448,52 @@ For the decoded 27.0.1 kernelcache
 `0xfffffff00b284000` size `0x264000`. Read-only tables at
 `0xfffffff0072d6540`/`0xfffffff0072d6550` hold `{2,3}` and `{0,1}`
 (popcount bit-shift schedule).
+
+## 28. Corrections from 2026-12-19 late static + live analysis
+
+### 28.1 Negative-`w24` path is gated off by `TuneParam`
+
+`AVE_Work_Enc_TuneParam` at `0xfffffff008707ec4..0x707ed4` loads
+`[client+8292]` and, if `>= 2`, writes `1` back before `CalcRefNum_Ext` runs.
+The add path in `CalcRefNum_Ext` (`0xfffffff008708808`) requires
+`[client+8292] > 1`, so the negative-`w24` hypothesis in §27.5 is unreachable
+in the normal start path unless a caller skips `TuneParam`. Superseded.
+
+### 28.2 Exact loop bound and copy boundary
+
+`PSGen::Init` loop-1 (`0xfffffff008687a28..0x876a4c`) compares the counter
+*after* the store (`x12 = -1`, then increment then `cmp`/`b.lo`), so with
+`N = [client+14176]` it performs `N+1` stores of `w24` at
+`client+0x4678 + 4*i`, `i = 0..N`. `TuneParam` writes `[client+14176] =
+[client+3576] - 1` (`0x87081ec`); `[client+3576]` is the user
+`NumberOfTemporalLayers` in these runs, so the loop performs `NTL` stores.
+
+`AVE_Client_Verify` HEVC copies (`0x85de9ac`):
+`client+14168 ← pInfo+6264` (10960),
+`client+25128 ← pInfo+17224` (14568),
+`client+39696 ← pInfo+31792` (17152),
+`client+56848 ← pInfo+48944` (3016),
+`client+59864 ← pInfo+51960` (24024). The last copy ends at
+`client+83888 = client+0x147b0`, exactly the first of three
+`AVE_SurfacePool *` slots (`0x147b0`, `0x147b8`, `0x147c0`) used by
+`AVE_Client_ConfigSurfacePool` (`0x85df058` base `client+0x14000`, offsets
+`1968/1976/1984`) and `AVE_CHM_FreeDataInfo_FwBuf` (`0x85c148c`).
+
+Therefore `NTL = 16463` (`N = 16462`, last index `16462`) writes one dword past
+the user-blob copy onto `client+0x147b0`; `NTL = 16462` stops at `0x147ac` and
+is memory-safe. `w24` is `min(CalcRefNum, MaxDpb-1)`, so `w24 ∈ 0..16`.
+
+### 28.3 Live zero-fill confirmation
+
+`NumberofTemporalLayers=16463` with `HEVC_MainStill_4_0`:
+- `NumberOfFrames=17` fails `SetRefFrames` because max DPB is 1 (log shows
+  `m_MaxDpbSizeForThisProfileAndLevel (1)`), before `PSGen::Init`.
+- `NumberOfFrames=2` passes InitRC (refs=1 ≤ DPB 1), reaches `PSGen::Init`;
+  syslog shows `AVE_PSGen::Init:273 failed to generate VPS -1001`, consistent
+  with loop-1 zeroing the parameter-set blob; no panic, device stayed alive.
+- `w24 = min(1, 1-1) = 0`, so slot 0 at `0x147b0` was zeroed (NULL) and
+  teardown did not dereference `0xf`.
+
+Receipts: `work/live_test_20261219/pm_usage1_ntl16463_mainstill*`.
+Live test confirms the `NULL` slot cannot be turned into a crash by itself;
+the useful primitive remains the 0..16 fill up to/crossing `0x147b0`.

@@ -1,0 +1,15 @@
+log pm_usage1_ntl16463_mainstill begin
+vt.create ms16463 1280 720 hevc
+vt.set ms16463 PropertyMode 1
+vt.set ms16463 ProfileLevel HEVC_MainStill_4_0
+vt.set ms16463 EncoderUsage 1
+vt.set ms16463 RCMode 20
+vt.set ms16463 NumberOfTemporalLayers 16463
+vt.set ms16463 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.get ms16463 DPBRequirements
+vt.set ms16463 Quality float:0.5
+!vt.encode ms16463 2
+!vt.complete ms16463
+!vt.invalidate ms16463
+!vt.release ms16463
+log pm_usage1_ntl16463_mainstill done

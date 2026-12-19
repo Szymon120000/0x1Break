@@ -965,7 +965,10 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
             or os.environ.get("ISRACE_ANISETTE_SERVER")
             or DEFAULT_ANISETTE
         ),
-        help=f"remote anisette server URL (default: {DEFAULT_ANISETTE})",
+        help=(
+            "remote anisette server URL, or 'local' to use Splice's built-in "
+            f"anisette emulation (default: {DEFAULT_ANISETTE})"
+        ),
     )
     parser.add_argument(
         "--lockdown-dir",
@@ -990,6 +993,12 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="pass --singlethread to Splice signing",
     )
+    parser.add_argument(
+        "--splice-log-level",
+        default=os.environ.get("OX1BREAK_SPLICE_LOG_LEVEL", "info"),
+        choices=("trace", "debug", "info", "warn", "error"),
+        help="Splice --log-level (default: info; trace for aegis/anisette debugging)",
+    )
     return parser.parse_args(argv)
 
 
@@ -1010,7 +1019,8 @@ def main(argv: list[str]) -> int:
 
     if not args.udid or not re.fullmatch(r"[0-9A-Fa-f-]{16,64}", args.udid):
         raise InstallerError(f"Invalid UDID: {args.udid!r}")
-    if not re.match(r"^https?://", args.anisette_server):
+    use_local_anisette = args.anisette_server.lower() == "local"
+    if not use_local_anisette and not re.match(r"^https?://", args.anisette_server):
         raise InstallerError(f"Invalid anisette server URL: {args.anisette_server}")
 
     arch = host_arch()
@@ -1051,9 +1061,11 @@ def main(argv: list[str]) -> int:
         str(splice_cli),
         "--no-color",
         "--log-level",
-        "info",
-        "--anisette-server",
-        args.anisette_server,
+        args.splice_log_level,
+    ]
+    if not use_local_anisette:
+        cmd += ["--anisette-server", args.anisette_server]
+    cmd += [
         "install",
         "-i",
         "--wifi",
@@ -1078,7 +1090,7 @@ def main(argv: list[str]) -> int:
     env["LD_PRELOAD"] = str(shim_so) + ((":" + existing_preload) if existing_preload else "")
 
     info(f"Signing locally and installing over Wi-Fi with Splice CLI v{SPLICE_VERSION}...")
-    info(f"Anisette server: {args.anisette_server}")
+    info(f"Anisette server: {'local (built-in emulation)' if use_local_anisette else args.anisette_server}")
     rc = 1
     try:
         rc = run_splice(cmd, env, apple_id, password, twofa_fifo)
