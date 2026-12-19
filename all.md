@@ -4,6 +4,7 @@
 # Human written lol xd hahahahahaha
 CONSTANTLY USE SUBAENTS
 hurry the fuck up i want fast progression you clanker. since the first panic finding you seem like you have made no progress since then (no front and no hate tho)
+i want krw by the end of th 20.12. you have to reach that deadline
 
 # AppleAVE2 (CVE-2026-112705) → KRW research log
 
@@ -2345,3 +2346,143 @@ It appends new receipts only and does not reinterpret §§0–35.
   not establish memory corruption. The `0x708a30` result does not rule out
   memory-safety misuse in the remaining `client+9204` consumers or in
   allocation/firmware-copy paths; those audits remain open.
+
+## 37. Offline `zsign` signing and `pymobiledevice3` install method for v0.3.2 (build 8) — 2026-12-19
+
+### 37.1 Why this path replaced Splice login
+
+- **[REPOSITORY / DEVICE]** Splice's authenticated install path was not usable today. The trace in `work/install_032_trace.log` shows the anisette headers were obtained, but Apple's first auth POST returned an HTTP 503 HTML page; `Plist.fromXml` returned null and Splice crashed at `0x24558d` (`AppleAccount.login+0xb00`, null deref). Other anisette endpoints failed earlier inside Splice's HTTP client. This is an external Apple-auth failure plus a Splice crash bug, not a certificate or profile failure.
+- **[REPOSITORY / DEVICE]** The device already held a valid provisioning profile for the installed bundle ID, and the local Splice state already held the matching signing certificate and private key. That avoids any Apple login, anisette, or 2FA step.
+- **[CONVERSATION / REPOSITORY]** Earlier notes in this file described Splice installs as the normal route. The route below is the one that actually completed install of the local v0.3.2 build on 2026-12-19; Splice's login/install path remains blocked while Apple returns the 503 response.
+
+### 37.2 Dump the installed provisioning profiles (device)
+
+Used the already-running netmuxd socket and installed `pymobiledevice3`:
+
+```sh
+cd ~/27.0.1-jb
+PY=$HOME/.cache/israce-installer/pymobiledevice3-venv/bin/pymobiledevice3
+DM=/run/user/1000/0x1break-installer/netmuxd.sock
+UD=<DEVICE_UDID>
+
+rm -rf work/provision_dump
+mkdir -p work/provision_dump
+"$PY" provision dump work/provision_dump --usbmux "$DM" --udid "$UD"
+```
+
+- **[DEVICE]** `pymobiledevice3 provision dump` downloaded the installed profiles to `work/provision_dump/*.mobileprovision`.
+- **[REPOSITORY]** The profile needed here is
+  `work/provision_dump/<PROFILE_UUID>.mobileprovision`:
+  - Name: `iOS Team Provisioning Profile: com.nottelling.israce.<TEAM_ID>`
+  - UUID: `<PROFILE_UUID>`
+  - TeamIdentifier: `<TEAM_ID>`
+  - ExpirationDate: `2026-12-26T19:29:03Z`
+  - Application identifier entitlement: `<TEAM_ID>.com.nottelling.israce.<TEAM_ID>`
+  - ProvisionedDevices includes `<DEVICE_UDID>`
+  - Entitlements include `get-task-allow: true`, `com.apple.security.application-groups = [group.com.nottelling.israce.<TEAM_ID>]`, and `keychain-access-groups = [<TEAM_ID>.*]`.
+- **[INFERENCE]** Do not trust `state.json`'s cached profile metadata (`<CACHED_TEAM_ID>`) over the device dump; the installed profile's UUID is the one above.
+
+### 37.3 Obtain and verify `zsign` v1.1.3
+
+`zsign` is a standalone iOS codesigner that does not require an Apple login once a certificate/key/profile are present.
+
+```sh
+cd ~/27.0.1-jb
+mkdir -p work/tools/zsign
+cd work/tools/zsign
+curl -sSL -m 60 -o zsign.tar.gz \
+  https://github.com/zhlynn/zsign/releases/download/v1.1.3/zsign-linux-x86_64.tar.gz
+curl -sSL -m 30 -o SHA256SUMS.txt \
+  https://github.com/zhlynn/zsign/releases/download/v1.1.3/SHA256SUMS.txt
+grep 'linux-x86_64' SHA256SUMS.txt
+sha256sum zsign.tar.gz
+tar xzf zsign.tar.gz
+```
+
+- **[REPOSITORY]** Download SHA-256 matched
+  `e384af9432a86d72262436f6df32c39d4193a31fcde5349f1ac6c3c293c8b8b2`
+  for `zsign-linux-x86_64.tar.gz`.
+- **[REPOSITORY]** Extracted binary is `work/tools/zsign/zsign`
+  (version `v1.1.3`, supports `-k` key, `-c` cert, `-m` profile,
+  `-b` new bundle ID, `-o` output IPA, `-f` force).
+
+### 37.4 Sign the v0.3.2 app bundle offline
+
+Used the existing signing identity in the installer state directory:
+
+```sh
+cd ~/27.0.1-jb
+rm -rf work/sign_032_clean
+mkdir -p work/sign_032_clean
+cd work/sign_032_clean
+unzip -q ../../build/0x1Break-0.3.2.ipa
+
+CFG=$HOME/.local/state/israce-installer/sideloader
+PROF=../provision_dump/<PROFILE_UUID>.mobileprovision
+
+../tools/zsign/zsign -q -f \
+  -b com.nottelling.israce.<TEAM_ID> \
+  -k "$CFG/keys/<SIGNING_KEY_ID>/key.pem" \
+  -c "$CFG/certs/<TEAM_ID>/cert.pem" \
+  -m "$PROF" \
+  -o /dev/null \
+  Payload/0x1Break.app
+
+rm -rf .zsign_cache .zsign_debug
+zip -qry ../0x1Break-0.3.2-offline-signed.ipa Payload
+```
+
+Key details from the successful run:
+
+- **[DEVICE / REPOSITORY]** The local source `exploit/0x1break/Resources/Info.plist` remains `CFBundleIdentifier = com.nottelling.israce` (required repo identity). Only the unpacked staging copy is re-bundled by `zsign -b` to the profile's application identifier suffix: `com.nottelling.israce.<TEAM_ID>`. The signed IPA's `Info.plist` reports `0.3.2` / build `8`.
+- **[DEVICE]** The first offline signing attempt omitted `-b` and installed as `com.nottelling.israce`; the device rejected it with `ApplicationVerificationFailed ... 0xe8008016` because the executable's application identifier did not match the embedded profile. Adding `-b com.nottelling.israce.<TEAM_ID>` fixed that mismatch.
+- **[REPOSITORY]** `zsign` leaves `.zsign_cache/` and `.zsign_debug/` in its working directory and the direct `-o <ipa>` path bundled those into the first signed IPA (377,677 bytes, SHA-256 `04904eab3e1656b4237c66ddbf62096fe43bb3669376fefd7fbafa1efd1319bd`). Removing both directories before zipping produced the clean IPA used for install:
+  - Path: `work/0x1Break-0.3.2-offline-signed.ipa`
+  - Size: `150049` bytes
+  - SHA-256: `f9459fdffc4b91bad4e340cfad37d817d79a401cc2ac19d8216b326147e770ad`
+  - Contains `Payload/0x1Break.app/{Info.plist,0x1Break,embedded.mobileprovision,_CodeSignature/CodeResources}`; no `.zsign_*` entries.
+
+### 37.5 Install with `pymobiledevice3` and verify launch
+
+```sh
+cd ~/27.0.1-jb
+PY=$HOME/.cache/israce-installer/pymobiledevice3-venv/bin/pymobiledevice3
+DM=/run/user/1000/0x1break-installer/netmuxd.sock
+UD=<DEVICE_UDID>
+
+# Only needed when an older running instance blocks the update:
+"$PY" apps uninstall com.nottelling.israce.<TEAM_ID> --usbmux "$DM" --udid "$UD"
+
+"$PY" apps install work/0x1Break-0.3.2-offline-signed.ipa --usbmux "$DM" --udid "$UD"
+```
+
+- **[DEVICE]** Installing over the running v0.3.1 app first staged the update, but `installcoordinationd` could not terminate PID 306 (`Target process has a higher termination resistance than the termination context`) and `pymobiledevice3 apps install` timed out after `Upload complete`. The installed app still read back as v0.3.1.
+- **[DEVICE]** After `apps uninstall com.nottelling.israce.<TEAM_ID>`, the clean signed IPA installed successfully. Captured stage log in `work/sign_032/install_offline_signed.log`:
+  - `Upload complete`
+  - `CreatingStagingDirectory`, `ExtractingPackage`, `InspectingPackage`, `PreflightingApplication`, `VerifyingApplication`, `CreatingContainer`, `InstallingApplication`, `PostflightingApplication`, `SandboxingApplication`, `GeneratingApplicationMap`, `InstallComplete`
+  - `Installation succeed.` (exit code 0)
+- **[DEVICE]** `apps list` confirmed `com.nottelling.israce.<TEAM_ID>`, `CFBundleShortVersionString = 0.3.2`, `CFBundleVersion = 8`, with the expected application identifier and app group.
+- **[DEVICE]** Relaunch and sanity check:
+  ```sh
+  python3 tools/0x1break-deploy.py --skip-install --host <DEVICE_IP> --checks sanity
+  ```
+  Result: process launched as PID `660`; control server reported version `0.3.2`; sanity completed with `IOServiceOpen kr=0x0`, selectors returning expected values, `IOSurfaceCreate` success, and no panic. Full receipt is `work/sign_032/relaunch_032_sanity.log`.
+
+### 37.6 Integrity report for this append
+
+- **Sources checked:** `work/provision_dump/<PROFILE_UUID>.mobileprovision`,
+  `work/tools/zsign/zsign` plus `SHA256SUMS.txt`, `work/sign_032_clean/`,
+  `work/0x1Break-0.3.2-offline-signed.ipa`, `work/sign_032/uninstall.log`,
+  `work/sign_032/install_offline_signed.log`,
+  `work/sign_032/relaunch_032_sanity.log`, and live `apps list` queries.
+- **Provenance:** profile fields, install stages, installed version/build,
+  launch PID, control version, sanity outputs, and the earlier termination-resistance
+  timeout are **[DEVICE]**. Downloaded SHA-256 values, file sizes, signing flags,
+  and bundled paths are **[REPOSITORY]**. The reason the first signature was
+  rejected (bundle ID versus embedded profile application identifier) is
+  **[INFERENCE]** from the `0xe8008016` error and matching profile field; the
+  successful re-sign is **[DEVICE]**.
+- **Not upgraded:** this establishes only an offline build/sign/install and relaunch
+  method for v0.3.2. It does not establish controlled KRW, a KASLR leak, an SPTM
+  bypass, or a jailbreak. The source bundle ID and release assets remain unchanged,
+  and IPAs/build artifacts remain ignored by git.
