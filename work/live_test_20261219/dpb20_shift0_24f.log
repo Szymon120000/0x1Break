@@ -1,0 +1,97 @@
+[0x1break-ctl] uploaded 12 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (12 lines, v0.3.1) ---
+lab[1]> log dpb20_24f begin
+lab: dpb20_24f begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 0
+lab vt.set vt0 EncoderUsage=0 ok
+lab[5]> vt.set vt0 DPBRequirements dict:NumberOfFrames=20,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=20,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076 ok
+lab[6]> vt.set vt0 Quality float:0.5
+lab vt.set vt0 Quality=float:0.5 ok
+lab[7]> vt.encode vt0 24
+lab vt[vt0]: encode[0] status=0 flags=0x1
+lab vt[vt0]: callback[0] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[1] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[1] status=0 flags=0x1
+lab vt[vt0]: encode[2] status=0 flags=0x1
+lab vt[vt0]: callback[2] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[3] status=0 flags=0x1
+lab vt[vt0]: callback[3] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[4] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[4] status=0 flags=0x1
+lab vt[vt0]: encode[5] status=0 flags=0x1
+lab vt[vt0]: callback[5] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[6] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[6] status=0 flags=0x1
+lab vt[vt0]: callback[7] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[7] status=0 flags=0x1
+lab vt[vt0]: callback[8] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[8] status=0 flags=0x1
+lab vt[vt0]: callback[9] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[9] status=0 flags=0x1
+lab vt[vt0]: encode[10] status=0 flags=0x1
+lab vt[vt0]: callback[10] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[11] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[11] status=0 flags=0x1
+lab vt[vt0]: callback[12] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[12] status=0 flags=0x1
+lab vt[vt0]: callback[13] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[13] status=0 flags=0x1
+lab vt[vt0]: encode[14] status=0 flags=0x1
+lab vt[vt0]: callback[14] status=-17691 sb=0 bytes=0
+lab vt[vt0]: callback[15] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[15] status=0 flags=0x1
+lab vt[vt0]: callback[16] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[16] status=0 flags=0x1
+lab vt[vt0]: callback[17] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[17] status=0 flags=0x1
+lab vt[vt0]: callback[18] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[18] status=0 flags=0x1
+lab vt[vt0]: callback[19] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[19] status=0 flags=0x1
+lab vt[vt0]: callback[20] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[20] status=0 flags=0x1
+lab vt[vt0]: callback[21] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[21] status=0 flags=0x1
+lab vt[vt0]: callback[22] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[22] status=0 flags=0x1
+lab vt[vt0]: callback[23] status=-17691 sb=0 bytes=0
+lab vt[vt0]: encode[23] status=0 flags=0x1
+lab[8]> vt.complete vt0
+lab vt[vt0]: complete status=0 callbacks=24 ok=0 fail=24 last=-17691 bytes=0
+lab[9]> vt.get vt0 DPBRequirements
+lab vt[vt0]: get DPBRequirements = (
+    557,
+    558,
+    559,
+    561,
+    562,
+    563,
+    564,
+    565,
+    566,
+    567,
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    576,
+    577
+)
+lab[10]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[11]> vt.release vt0
+lab vt.release vt0 ok
+lab[12]> log dpb20_24f done
+lab: dpb20_24f done
+--- LAB SCRIPT DONE (12/12 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.32s (log offset=6360)

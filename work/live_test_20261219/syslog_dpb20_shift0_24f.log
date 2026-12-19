@@ -1,0 +1,786 @@
+2026-12-19 20:31:16.981390 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47932] interface: en0 (skipped: 0)
+so_gencnt: 97696 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x841315ee
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:16.986871 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47932] interface: en0 (skipped: 0)
+so_gencnt: 97696 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x841315ee
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:16.987012 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47932] interface: en0 (skipped: 0)
+so_gencnt: 97696 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x841315ee
+2026-12-19 20:31:16.990797 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47932] interface: en0 (skipped: 0)
+so_gencnt: 97696 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.005 sec bytes in/out: 13/16 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x841315ee
+2026-12-19 20:31:16.990927 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47932] interface: en0 (skipped: 0)
+so_gencnt: 97696 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.000412 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47946] interface: en0 (skipped: 0)
+so_gencnt: 97697 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f4220d9
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.001279 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69106 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 13 16 cell 0 0 wifi 93 56 wired 0 0 comp_bt 0 0 deltas 13 16 0 0 93 56 0 0 0 0 acct_deltas 0 0 93 56 0 0 0 0
+2026-12-19 20:31:17.001316 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 45
+src 69106 snapshot: 0x1Break TCP4 flow id 69106 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 13 16 cell 0 0 wifi 93 56 wired 0 0 comp_bt 0 0 deltas 13 16 0 0 93 56 0 0 0 0 acct_deltas 0 0 93 56 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.003073 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69107 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.003098 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69107 snapshot: 0x1Break TCP4 flow id 69107 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.005345 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47946] interface: en0 (skipped: 0)
+so_gencnt: 97697 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f4220d9
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.005417 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47946] interface: en0 (skipped: 0)
+so_gencnt: 97697 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f4220d9
+2026-12-19 20:31:17.007317 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47946] interface: en0 (skipped: 0)
+so_gencnt: 97697 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.007 sec bytes in/out: 31/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8f4220d9
+2026-12-19 20:31:17.007378 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47946] interface: en0 (skipped: 0)
+so_gencnt: 97697 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.017081 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47948] interface: en0 (skipped: 0)
+so_gencnt: 97698 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb929a174
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.017503 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69108 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.017623 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 46
+src 69108 snapshot: 0x1Break TCP4 flow id 69108 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.017821 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69108 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.017925 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 47
+src 69108 snapshot: 0x1Break TCP4 flow id 69108 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 69108 WiFi tcp? flow owner (null) start 20:31:17.017 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.018552 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69107 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 31 cell 0 0 wifi 111 71 wired 0 0 comp_bt 0 0 deltas 31 31 0 0 111 71 0 0 0 0 acct_deltas 0 0 111 71 0 0 0 0
+2026-12-19 20:31:17.018798 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69107 snapshot: 0x1Break TCP4 flow id 69107 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 31 cell 0 0 wifi 111 71 wired 0 0 comp_bt 0 0 deltas 31 31 0 0 111 71 0 0 0 0 acct_deltas 0 0 111 71 0 0 0 0
+flow: TrackedFlow 69107 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:16.998 +0100 duration 0.021 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.028640 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47948] interface: en0 (skipped: 0)
+so_gencnt: 97698 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb929a174
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.029058 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47948] interface: en0 (skipped: 0)
+so_gencnt: 97698 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 39/0 pkts in/out: 2/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb929a174
+2026-12-19 20:31:17.029420 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47948] interface: en0 (skipped: 0)
+so_gencnt: 97698 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.013 sec Conn_Time: 0.006 sec bytes in/out: 39/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xb929a174
+2026-12-19 20:31:17.029454 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47948] interface: en0 (skipped: 0)
+so_gencnt: 97698 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.037637 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47954] interface: en0 (skipped: 0)
+so_gencnt: 97699 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8d198159
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.037898 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69109 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.037925 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69109 snapshot: 0x1Break TCP4 flow id 69109 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.038125 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69109 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.038300 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69109 snapshot: 0x1Break TCP4 flow id 69109 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 69109 WiFi tcp? flow owner (null) start 20:31:17.038 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.042229 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47954] interface: en0 (skipped: 0)
+so_gencnt: 97699 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8d198159
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.042397 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47954] interface: en0 (skipped: 0)
+so_gencnt: 97699 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 49/0 pkts in/out: 1/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8d198159
+2026-12-19 20:31:17.042875 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47954] interface: en0 (skipped: 0)
+so_gencnt: 97699 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.005 sec bytes in/out: 49/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8d198159
+2026-12-19 20:31:17.042911 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47954] interface: en0 (skipped: 0)
+so_gencnt: 97699 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.051092 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47962] interface: en0 (skipped: 0)
+so_gencnt: 97700 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa571c7e6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.055888 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47962] interface: en0 (skipped: 0)
+so_gencnt: 97700 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa571c7e6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.055991 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47962] interface: en0 (skipped: 0)
+so_gencnt: 97700 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 37/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa571c7e6
+2026-12-19 20:31:17.056482 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47962] interface: en0 (skipped: 0)
+so_gencnt: 97700 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 37/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa571c7e6
+2026-12-19 20:31:17.056535 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47962] interface: en0 (skipped: 0)
+so_gencnt: 97700 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.065408 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47976] interface: en0 (skipped: 0)
+so_gencnt: 97701 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8b5cc146
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.065998 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69110 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+2026-12-19 20:31:17.066148 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 45
+src 69110 snapshot: 0x1Break TCP4 flow id 69110 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.069219 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47976] interface: en0 (skipped: 0)
+so_gencnt: 97701 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8b5cc146
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.069316 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47976] interface: en0 (skipped: 0)
+so_gencnt: 97701 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8b5cc146
+2026-12-19 20:31:17.071371 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47976] interface: en0 (skipped: 0)
+so_gencnt: 97701 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.004 sec bytes in/out: 113/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 1 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8b5cc146
+2026-12-19 20:31:17.071469 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47976] interface: en0 (skipped: 0)
+so_gencnt: 97701 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.078961 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:47990] interface: en0 (skipped: 0)
+so_gencnt: 97702 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x900c684d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.079613 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69111 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 113 32 cell 0 0 wifi 193 72 wired 0 0 comp_bt 0 0 deltas 113 32 0 0 193 72 0 0 0 0 acct_deltas 0 0 193 72 0 0 0 0
+2026-12-19 20:31:17.080133 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 45
+src 69111 snapshot: 0x1Break TCP4 flow id 69111 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 113 32 cell 0 0 wifi 193 72 wired 0 0 comp_bt 0 0 deltas 113 32 0 0 193 72 0 0 0 0 acct_deltas 0 0 193 72 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.081571 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69112 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.081659 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69112 snapshot: 0x1Break TCP4 flow id 69112 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.082484 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:47990] interface: en0 (skipped: 0)
+so_gencnt: 97702 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x900c684d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.082605 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:47990] interface: en0 (skipped: 0)
+so_gencnt: 97702 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x900c684d
+2026-12-19 20:31:17.084301 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:47990] interface: en0 (skipped: 0)
+so_gencnt: 97702 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.004 sec bytes in/out: 40/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x900c684d
+2026-12-19 20:31:17.084358 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:47990] interface: en0 (skipped: 0)
+so_gencnt: 97702 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.094550 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48004] interface: en0 (skipped: 0)
+so_gencnt: 97703 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95e12cab
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.095914 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69112 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+2026-12-19 20:31:17.096154 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69112 snapshot: 0x1Break TCP4 flow id 69112 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+flow: TrackedFlow 69112 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.078 +0100 duration 0.017 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.097111 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69113 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.097206 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69113 snapshot: 0x1Break TCP4 flow id 69113 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.097457 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48004] interface: en0 (skipped: 0)
+so_gencnt: 97703 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95e12cab
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.097547 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48004] interface: en0 (skipped: 0)
+so_gencnt: 97703 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 28/0 pkts in/out: 2/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95e12cab
+2026-12-19 20:31:17.097769 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48004] interface: en0 (skipped: 0)
+so_gencnt: 97703 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.007 sec Conn_Time: 0.007 sec bytes in/out: 28/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x95e12cab
+2026-12-19 20:31:17.097809 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48004] interface: en0 (skipped: 0)
+so_gencnt: 97703 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.104467 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48008] interface: en0 (skipped: 0)
+so_gencnt: 97704 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb19880c2
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.105850 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69113 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 28 32 cell 0 0 wifi 108 72 wired 0 0 comp_bt 0 0 deltas 28 32 0 0 108 72 0 0 0 0 acct_deltas 0 0 108 72 0 0 0 0
+2026-12-19 20:31:17.106004 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69113 snapshot: 0x1Break TCP4 flow id 69113 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 28 32 cell 0 0 wifi 108 72 wired 0 0 comp_bt 0 0 deltas 28 32 0 0 108 72 0 0 0 0 acct_deltas 0 0 108 72 0 0 0 0
+flow: TrackedFlow 69113 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.091 +0100 duration 0.015 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.108565 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48008] interface: en0 (skipped: 0)
+so_gencnt: 97704 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb19880c2
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.108597 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48008] interface: en0 (skipped: 0)
+so_gencnt: 97704 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 27/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb19880c2
+2026-12-19 20:31:17.108888 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48008] interface: en0 (skipped: 0)
+so_gencnt: 97704 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.004 sec Conn_Time: 0.004 sec bytes in/out: 27/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xb19880c2
+2026-12-19 20:31:17.108955 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48008] interface: en0 (skipped: 0)
+so_gencnt: 97704 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.114030 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48020] interface: en0 (skipped: 0)
+so_gencnt: 97705 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9cc8c865
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.114293 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69114 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+2026-12-19 20:31:17.114343 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 45
+src 69114 snapshot: 0x1Break TCP4 flow id 69114 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 27 32 cell 0 0 wifi 107 72 wired 0 0 comp_bt 0 0 deltas 27 32 0 0 107 72 0 0 0 0 acct_deltas 0 0 107 72 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.114795 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69115 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.114807 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69115 snapshot: 0x1Break TCP4 flow id 69115 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.118234 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48020] interface: en0 (skipped: 0)
+so_gencnt: 97705 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9cc8c865
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.118284 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48020] interface: en0 (skipped: 0)
+so_gencnt: 97705 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 38/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9cc8c865
+2026-12-19 20:31:17.118507 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48020] interface: en0 (skipped: 0)
+so_gencnt: 97705 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.004 sec Conn_Time: 0.004 sec bytes in/out: 38/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9cc8c865
+2026-12-19 20:31:17.118527 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48020] interface: en0 (skipped: 0)
+so_gencnt: 97705 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.123634 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48032] interface: en0 (skipped: 0)
+so_gencnt: 97706 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa995734c
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.123857 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69116 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.123976 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 46
+src 69116 snapshot: 0x1Break TCP4 flow id 69116 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.124075 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69115 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 38 32 cell 0 0 wifi 118 72 wired 0 0 comp_bt 0 0 deltas 38 32 0 0 118 72 0 0 0 0 acct_deltas 0 0 118 72 0 0 0 0
+2026-12-19 20:31:17.124163 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 47
+src 69115 snapshot: 0x1Break TCP4 flow id 69115 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 38 32 cell 0 0 wifi 118 72 wired 0 0 comp_bt 0 0 deltas 38 32 0 0 118 72 0 0 0 0 acct_deltas 0 0 118 72 0 0 0 0
+flow: TrackedFlow 69115 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.114 +0100 duration 0.010 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.129020 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48032] interface: en0 (skipped: 0)
+so_gencnt: 97706 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa995734c
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.129223 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48032] interface: en0 (skipped: 0)
+so_gencnt: 97706 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 29/0 pkts in/out: 2/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa995734c
+2026-12-19 20:31:17.129590 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48032] interface: en0 (skipped: 0)
+so_gencnt: 97706 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.006 sec bytes in/out: 29/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa995734c
+2026-12-19 20:31:17.129624 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48032] interface: en0 (skipped: 0)
+so_gencnt: 97706 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.135163 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48042] interface: en0 (skipped: 0)
+so_gencnt: 97707 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x88da37c1
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.135459 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69116 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 29 33 cell 0 0 wifi 109 73 wired 0 0 comp_bt 0 0 deltas 29 33 0 0 109 73 0 0 0 0 acct_deltas 0 0 109 73 0 0 0 0
+2026-12-19 20:31:17.135629 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69116 snapshot: 0x1Break TCP4 flow id 69116 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 29 33 cell 0 0 wifi 109 73 wired 0 0 comp_bt 0 0 deltas 29 33 0 0 109 73 0 0 0 0 acct_deltas 0 0 109 73 0 0 0 0
+flow: TrackedFlow 69116 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.123 +0100 duration 0.012 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.137151 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69117 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.137328 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69117 snapshot: 0x1Break TCP4 flow id 69117 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.139712 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48042] interface: en0 (skipped: 0)
+so_gencnt: 97707 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x88da37c1
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.140067 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48042] interface: en0 (skipped: 0)
+so_gencnt: 97707 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 26/0 pkts in/out: 2/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x88da37c1
+2026-12-19 20:31:17.140940 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48042] interface: en0 (skipped: 0)
+so_gencnt: 97707 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 26/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x88da37c1
+2026-12-19 20:31:17.145555 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48042] interface: en0 (skipped: 0)
+so_gencnt: 97707 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.146411 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48058] interface: en0 (skipped: 0)
+so_gencnt: 97708 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9a16400d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.146850 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69117 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+2026-12-19 20:31:17.147115 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69117 snapshot: 0x1Break TCP4 flow id 69117 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+flow: TrackedFlow 69117 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.135 +0100 duration 0.012 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.148269 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69118 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.148558 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69118 snapshot: 0x1Break TCP4 flow id 69118 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.150778 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48058] interface: en0 (skipped: 0)
+so_gencnt: 97708 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9a16400d
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.150813 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48058] interface: en0 (skipped: 0)
+so_gencnt: 97708 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9a16400d
+2026-12-19 20:31:17.151563 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48058] interface: en0 (skipped: 0)
+so_gencnt: 97708 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.005 sec Conn_Time: 0.004 sec bytes in/out: 30/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9a16400d
+2026-12-19 20:31:17.151591 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48058] interface: en0 (skipped: 0)
+so_gencnt: 97708 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.157518 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48074] interface: en0 (skipped: 0)
+so_gencnt: 97709 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbeb28514
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.157821 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69119 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.157981 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 46
+src 69119 snapshot: 0x1Break TCP4 flow id 69119 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.158247 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69118 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 30 33 cell 0 0 wifi 110 73 wired 0 0 comp_bt 0 0 deltas 30 33 0 0 110 73 0 0 0 0 acct_deltas 0 0 110 73 0 0 0 0
+2026-12-19 20:31:17.158298 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 47
+src 69118 snapshot: 0x1Break TCP4 flow id 69118 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 30 33 cell 0 0 wifi 110 73 wired 0 0 comp_bt 0 0 deltas 30 33 0 0 110 73 0 0 0 0 acct_deltas 0 0 110 73 0 0 0 0
+flow: TrackedFlow 69118 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.146 +0100 duration 0.012 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.162742 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48074] interface: en0 (skipped: 0)
+so_gencnt: 97709 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbeb28514
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.162825 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48074] interface: en0 (skipped: 0)
+so_gencnt: 97709 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 5/0 pkts in/out: 2/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbeb28514
+2026-12-19 20:31:17.164498 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:31:17.164679 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:31:17.165445 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48074] interface: en0 (skipped: 0)
+so_gencnt: 97709 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.008 sec Conn_Time: 0.005 sec bytes in/out: 5/227 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xbeb28514
+2026-12-19 20:31:17.165494 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48074] interface: en0 (skipped: 0)
+so_gencnt: 97709 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.171172 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48086] interface: en0 (skipped: 0)
+so_gencnt: 97710 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbd094cf5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.171656 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69119 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 227 cell 0 0 wifi 85 267 wired 0 0 comp_bt 0 0 deltas 5 227 0 0 85 267 0 0 0 0 acct_deltas 0 0 85 267 0 0 0 0
+2026-12-19 20:31:17.171991 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69119 snapshot: 0x1Break TCP4 flow id 69119 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 227 cell 0 0 wifi 85 267 wired 0 0 comp_bt 0 0 deltas 5 227 0 0 85 267 0 0 0 0 acct_deltas 0 0 85 267 0 0 0 0
+flow: TrackedFlow 69119 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.157 +0100 duration 0.015 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.176302 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48086] interface: en0 (skipped: 0)
+so_gencnt: 97710 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbd094cf5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.176545 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48086] interface: en0 (skipped: 0)
+so_gencnt: 97710 t_state: CLOSE_WAIT process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 11/0 pkts in/out: 2/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbd094cf5
+2026-12-19 20:31:17.177493 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:31:17.177637 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48086] interface: en0 (skipped: 0)
+so_gencnt: 97710 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.007 sec Conn_Time: 0.006 sec bytes in/out: 11/18 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xbd094cf5
+2026-12-19 20:31:17.177688 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48086] interface: en0 (skipped: 0)
+so_gencnt: 97710 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.177971 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:31:17.179800 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionCreateWithOptions: [0x1607b7000:CS/JFX] new compression session: codec hvc1
+2026-12-19 20:31:17.182670 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48102] interface: en0 (skipped: 0)
+so_gencnt: 97711 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb918150f
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.189018 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69120 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 11 18 cell 0 0 wifi 91 58 wired 0 0 comp_bt 0 0 deltas 11 18 0 0 91 58 0 0 0 0 acct_deltas 0 0 91 58 0 0 0 0
+2026-12-19 20:31:17.190034 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 45
+src 69120 snapshot: 0x1Break TCP4 flow id 69120 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 11 18 cell 0 0 wifi 91 58 wired 0 0 comp_bt 0 0 deltas 11 18 0 0 91 58 0 0 0 0 acct_deltas 0 0 91 58 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.190903 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69121 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.190920 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69121 snapshot: 0x1Break TCP4 flow id 69121 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.235300 kernel{AppleAVE2}[0] <NOTICE>: 15836097218 2 AVE : open <decode: bad range for [%p] got [offs:1 len:0 within:0]> ID: 3720 Type: 1 Codec: 2 Num: 1
+2026-12-19 20:31:17.235356 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836093124 11 AVE : Compiled AppleAVE2-913.43.1 on Aug 13 2026 21:31:54
+2026-12-19 20:31:17.235363 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836096193 11 AVE : Temporary Path: /var/mobile/tmp/com.apple.videocodecd/
+2026-12-19 20:31:17.235371 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836096596 11 AVE INFO: AVE_Plugin_HEVC_CreateInstance Enter 1752589105 0x204e8cfd8 0x7ba33865f0 0
+2026-12-19 20:31:17.235378 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836096674 12 AVE INFO: AVE_Session_HEVC_Create Enter 0x7b9a220020 0x0
+2026-12-19 20:31:17.235387 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836097325 12 AVE INFO: AVE_Session_HEVC_Create Exit 0x7b9a220020 0x0 3720 651 0
+2026-12-19 20:31:17.235396 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836097377 11 AVE INFO: AVE_Plugin_HEVC_CreateInstance Exit 1752589105 0x204e8cfd8 0x7ba33865f0 3720 0x7b9a220000 0x7b9a220020 10566 0 0
+2026-12-19 20:31:17.235405 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836097433 11 AVE INFO: AVE_Plugin_HEVC_StartSession Enter 0x7b9a220000 0x7ba33865c0 1280 720 0x0 0
+2026-12-19 20:31:17.235524 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836097477 12 AVE INFO: AVE_Session_HEVC_StartSession Enter 0x7b9a220020 0x1043860c0
+2026-12-19 20:31:17.235554 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836097995 12 AVE INFO: AVE_Session_HEVC_StartSession Exit 0x7b9a220020 0x1043860c0 0
+2026-12-19 20:31:17.237132 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836098047 11 AVE INFO: AVE_Plugin_HEVC_StartSession Exit 0x7b9a220000 0x7ba33865c0 1280 720 0x0 3720 614 0 0
+2026-12-19 20:31:17.239008 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836102962 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Enter 0x7b9a220000 0
+2026-12-19 20:31:17.239017 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836103039 12 AVE INFO: AVE_Session_HEVC_Prepare Enter 0x7b9a220020
+2026-12-19 20:31:17.239030 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836103785 12 AVE INFO: AVE_Session_HEVC_Prepare Exit 0x7b9a220020 0
+2026-12-19 20:31:17.239038 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836103826 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Exit 0x7b9a220000 3720 864 0 0
+2026-12-19 20:31:17.239102 kernel{AppleAVE2}[0] <NOTICE>: 15836105647 4 AVE INFO: FwLog  | <decode: bad range for [%p] got [offs:6 len:0 within:0]> 0 | <decode: bad range for [%p] got [offs:6 len:0 within:0]> <decode: bad range for [%p] got [offs:6 len:0 within:0]> <decode: bad range for [%p] got [offs:6 len:0 within:0]>
+2026-12-19 20:31:17.239117 kernel{AppleAVE2}[0] <NOTICE>: 15836105659 4 AVE INFO: FwLog <decode: bad range for [%p] got [offs:5 len:0 within:0]> 0 | Phy 0x1000fecc000 Kernel 0x<decode: bad range for [%lx] got [offs:5 len:0 within:0]> DART 0x10000264000 | 147456 512 131072 | 512 131072
+2026-12-19 20:31:17.239124 kernel{AppleAVE2}[0] <NOTICE>: 15836105917 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.239132 kernel{AppleAVE2}[0] <NOTICE>: 15836105923 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.239140 kernel{AppleAVE2}[0] <NOTICE>: 15836105925 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.239149 kernel{AppleAVE2}[0] <NOTICE>: 15836105926 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.243572 kernel{AppleAVE2}[0] <NOTICE>: AVEIOP0: FW: AppleAVE2FW-9013.45.2
+2026-12-19 20:31:17.243647 kernel{AppleAVE2}[0] <NOTICE>: 15836113562 4 AVE INFO: AVE_Drv::Process HeartBeat <decode: bad range for [%p] got [offs:21 len:0 within:0]> 2000 2000 1219845 - 253951 - 1380879 | 1 [ 3720(0 | 0) ]
+2026-12-19 20:31:17.243679 kernel{AppleAVE2}[0] <NOTICE>: 15836113949 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.243707 kernel{AppleAVE2}[0] <NOTICE>: 15836113954 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.243726 kernel{AppleAVE2}[0] <NOTICE>: 15836113955 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.243761 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836113960 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.243865 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114003 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.243900 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114032 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.243946 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114064 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.243972 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114093 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.243993 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114123 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.244084 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836114152 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x1 0x7ba3002620 0 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 10203 -1000 -17691
+2026-12-19 20:31:17.244442 kernel{AppleAVE2}[0] <NOTICE>: 15836116872 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.244877 kernel{AppleAVE2}[0] <NOTICE>: 15836116878 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.244925 kernel{AppleAVE2}[0] <NOTICE>: 15836116879 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.244934 kernel{AppleAVE2}[0] <NOTICE>: 15836116880 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.244941 kernel{AppleAVE2}[0] <NOTICE>: 15836117055 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.244949 kernel{AppleAVE2}[0] <NOTICE>: 15836117061 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.244961 kernel{AppleAVE2}[0] <NOTICE>: 15836117062 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.244970 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117070 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.244982 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117162 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.244991 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117272 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245000 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117344 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245008 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117409 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.245015 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117471 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.245025 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836117534 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x2 0x7ba3000aa0 1 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1898 -1000 -17691
+2026-12-19 20:31:17.245114 kernel{AppleAVE2}[0] <NOTICE>: 15836119125 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.245125 kernel{AppleAVE2}[0] <NOTICE>: 15836119129 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245132 kernel{AppleAVE2}[0] <NOTICE>: 15836119130 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.245139 kernel{AppleAVE2}[0] <NOTICE>: 15836119131 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245146 kernel{AppleAVE2}[0] <NOTICE>: 15836119294 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.245153 kernel{AppleAVE2}[0] <NOTICE>: 15836119297 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.245160 kernel{AppleAVE2}[0] <NOTICE>: 15836119298 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.245168 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119302 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.245176 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119344 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245190 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119373 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245199 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119412 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245207 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119445 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.245218 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119477 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.245228 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836119508 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x3 0x7ba3002620 2 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1506 -1000 -17691
+2026-12-19 20:31:17.245270 kernel{AppleAVE2}[0] <NOTICE>: 15836120873 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.245289 kernel{AppleAVE2}[0] <NOTICE>: 15836120881 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245298 kernel{AppleAVE2}[0] <NOTICE>: 15836120882 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.245304 kernel{AppleAVE2}[0] <NOTICE>: 15836120883 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245312 kernel{AppleAVE2}[0] <NOTICE>: 15836121044 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.245320 kernel{AppleAVE2}[0] <NOTICE>: 15836121050 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.245328 kernel{AppleAVE2}[0] <NOTICE>: 15836121051 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.245337 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121054 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.245346 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121091 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245354 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121123 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245362 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121157 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245368 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121189 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.245376 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121220 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.245403 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836121250 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x4 0x7ba3000aa0 3 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1445 -1000 -17691
+2026-12-19 20:31:17.245499 kernel{AppleAVE2}[0] <NOTICE>: 15836122754 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.245512 kernel{AppleAVE2}[0] <NOTICE>: 15836122761 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245522 kernel{AppleAVE2}[0] <NOTICE>: 15836122763 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.245531 kernel{AppleAVE2}[0] <NOTICE>: 15836122764 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.245540 kernel{AppleAVE2}[0] <NOTICE>: 15836122927 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.245548 kernel{AppleAVE2}[0] <NOTICE>: 15836122931 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.245556 kernel{AppleAVE2}[0] <NOTICE>: 15836122933 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.245566 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836122937 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.245577 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836122978 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245586 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836123008 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.245596 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836123042 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.248200 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836123076 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.248231 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836123106 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.248242 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836123137 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x5 0x7ba3002620 4 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1507 -1000 -17691
+2026-12-19 20:31:17.255606 kernel{AppleAVE2}[0] <NOTICE>: 15836124522 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.255625 kernel{AppleAVE2}[0] <NOTICE>: 15836124528 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.255649 kernel{AppleAVE2}[0] <NOTICE>: 15836124529 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.255665 kernel{AppleAVE2}[0] <NOTICE>: 15836124530 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.255695 kernel{AppleAVE2}[0] <NOTICE>: 15836124687 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.255716 kernel{AppleAVE2}[0] <NOTICE>: 15836124693 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.255754 kernel{AppleAVE2}[0] <NOTICE>: 15836124694 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.255789 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124697 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.255800 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124735 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255810 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124766 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255818 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124799 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255826 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124829 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.255833 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124863 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.255844 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836124893 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x6 0x7ba3000aa0 5 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1492 -1000 -17691
+2026-12-19 20:31:17.255873 kernel{AppleAVE2}[0] <NOTICE>: 15836126435 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.255881 kernel{AppleAVE2}[0] <NOTICE>: 15836126440 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.255888 kernel{AppleAVE2}[0] <NOTICE>: 15836126442 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.255895 kernel{AppleAVE2}[0] <NOTICE>: 15836126443 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.255912 kernel{AppleAVE2}[0] <NOTICE>: 15836126604 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.255920 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126618 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.255929 kernel{AppleAVE2}[0] <NOTICE>: 15836126612 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.255937 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126664 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255944 kernel{AppleAVE2}[0] <NOTICE>: 15836126613 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.255953 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126702 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255961 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126738 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.255972 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126770 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.255987 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126801 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.255997 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836126836 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x7 0x7ba3002620 6 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1530 -1000 -17691
+2026-12-19 20:31:17.256051 kernel{AppleAVE2}[0] <NOTICE>: 15836128421 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.256060 kernel{AppleAVE2}[0] <NOTICE>: 15836128424 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.256069 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128625 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.256078 kernel{AppleAVE2}[0] <NOTICE>: 15836128426 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.256086 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128663 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.256094 kernel{AppleAVE2}[0] <NOTICE>: 15836128427 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.256102 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128693 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.256111 kernel{AppleAVE2}[0] <NOTICE>: 15836128616 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.256118 kernel{AppleAVE2}[0] <NOTICE>: 15836128620 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.256132 kernel{AppleAVE2}[0] <NOTICE>: 15836128621 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.256141 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128726 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.256149 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128755 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.256156 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128786 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.256668 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836128815 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x8 0x7ba3000aa0 7 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1528 -1000 -17691
+2026-12-19 20:31:17.256704 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48102] interface: en0 (skipped: 0)
+so_gencnt: 97711 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/2 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb918150f
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.256723 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48102] interface: en0 (skipped: 0)
+so_gencnt: 97711 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/2 bytes in/out: 16/0 pkts in/out: 1/0 rtt: 48.0 ms rttvar: 24.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb918150f
+2026-12-19 20:31:17.256738 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48102] interface: en0 (skipped: 0)
+so_gencnt: 97711 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.048 sec Conn_Time: 0.048 sec bytes in/out: 16/39 pkts in/out: 3/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 48.000 ms rttvar: 24.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xb918150f
+2026-12-19 20:31:17.256747 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48102] interface: en0 (skipped: 0)
+so_gencnt: 97711 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/2 FIN in/out: 2/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.256762 kernel{AppleAVE2}[0] <NOTICE>: 15836130166 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.256771 kernel{AppleAVE2}[0] <NOTICE>: 15836130171 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.256778 kernel{AppleAVE2}[0] <NOTICE>: 15836130172 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.256785 kernel{AppleAVE2}[0] <NOTICE>: 15836130173 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.261279 kernel{AppleAVE2}[0] <NOTICE>: 15836130331 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.261414 kernel{AppleAVE2}[0] <NOTICE>: 15836130338 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.261455 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130343 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.261493 kernel{AppleAVE2}[0] <NOTICE>: 15836130339 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.261523 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130381 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.261548 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130414 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.261577 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130445 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.261598 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130474 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.261618 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130505 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.261648 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836130536 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x9 0x7ba3002620 8 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1475 -1000 -17691
+2026-12-19 20:31:17.261769 kernel{AppleAVE2}[0] <NOTICE>: 15836131849 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.261783 kernel{AppleAVE2}[0] <NOTICE>: 15836131852 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.261807 kernel{AppleAVE2}[0] <NOTICE>: 15836131853 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.261820 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132016 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.261833 kernel{AppleAVE2}[0] <NOTICE>: 15836131854 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.261846 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132053 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.261859 kernel{AppleAVE2}[0] <NOTICE>: 15836132008 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.261880 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132082 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.263287 kernel{AppleAVE2}[0] <NOTICE>: 15836132011 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.263316 kernel{AppleAVE2}[0] <NOTICE>: 15836132012 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.263348 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132113 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.263362 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132141 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.263371 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132171 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.263382 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836132201 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xa 0x7ba3000aa0 9 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1427 -1000 -17691
+2026-12-19 20:31:17.263433 kernel{AppleAVE2}[0] <NOTICE>: 15836133860 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.263443 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134046 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.263454 kernel{AppleAVE2}[0] <NOTICE>: 15836133865 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.263464 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134085 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.263473 kernel{AppleAVE2}[0] <NOTICE>: 15836133866 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.263481 kernel{AppleAVE2}[0] <NOTICE>: 15836133867 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.263488 kernel{AppleAVE2}[0] <NOTICE>: 15836134033 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.263495 kernel{AppleAVE2}[0] <NOTICE>: 15836134039 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.263501 kernel{AppleAVE2}[0] <NOTICE>: 15836134040 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.263512 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134118 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.263523 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134150 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.263530 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134183 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.263539 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134213 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.263551 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836134241 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xb 0x7ba3002620 10 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1613 -1000 -17691
+2026-12-19 20:31:17.263619 kernel{AppleAVE2}[0] <NOTICE>: 15836135708 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.263635 kernel{AppleAVE2}[0] <NOTICE>: 15836135713 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.263642 kernel{AppleAVE2}[0] <NOTICE>: 15836135714 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.263650 kernel{AppleAVE2}[0] <NOTICE>: 15836135715 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.263658 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836135880 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.263667 kernel{AppleAVE2}[0] <NOTICE>: 15836135872 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.263674 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836135920 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.263682 kernel{AppleAVE2}[0] <NOTICE>: 15836135875 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.263693 kernel{AppleAVE2}[0] <NOTICE>: 15836135876 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.263704 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836135950 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.263720 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836135983 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.263729 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836136013 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.263736 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836136043 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.263746 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836136071 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xc 0x7ba3000aa0 11 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1488 -1000 -17691
+2026-12-19 20:31:17.263788 kernel{AppleAVE2}[0] <NOTICE>: 15836137507 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.265227 kernel{AppleAVE2}[0] <NOTICE>: 15836137512 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.265243 kernel{AppleAVE2}[0] <NOTICE>: 15836137513 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.265253 kernel{AppleAVE2}[0] <NOTICE>: 15836137514 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.265262 kernel{AppleAVE2}[0] <NOTICE>: 15836137668 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.265272 kernel{AppleAVE2}[0] <NOTICE>: 15836137678 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.265279 kernel{AppleAVE2}[0] <NOTICE>: 15836137679 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.265292 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137683 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.267120 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137722 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.267144 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137751 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.267179 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137784 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.267191 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137815 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.267203 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137848 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.267219 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836137879 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xd 0x7ba3002620 12 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1357 -1000 -17691
+2026-12-19 20:31:17.267341 kernel{AppleAVE2}[0] <NOTICE>: 15836139229 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.267354 kernel{AppleAVE2}[0] <NOTICE>: 15836139235 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.267383 kernel{AppleAVE2}[0] <NOTICE>: 15836139236 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.267393 kernel{AppleAVE2}[0] <NOTICE>: 15836139237 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.267405 kernel{AppleAVE2}[0] <NOTICE>: 15836139402 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.267419 kernel{AppleAVE2}[0] <NOTICE>: 15836139408 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.267438 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139413 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.267451 kernel{AppleAVE2}[0] <NOTICE>: 15836139409 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.267473 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139451 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.267486 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139488 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.267498 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139523 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.267509 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139554 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.267520 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139590 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.267535 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836139622 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xe 0x7ba3000aa0 13 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1466 -1000 -17691
+2026-12-19 20:31:17.267708 kernel{AppleAVE2}[0] <NOTICE>: 15836141163 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.267723 kernel{AppleAVE2}[0] <NOTICE>: 15836141170 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.267736 kernel{AppleAVE2}[0] <NOTICE>: 15836141171 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.267747 kernel{AppleAVE2}[0] <NOTICE>: 15836141172 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.267766 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48106] interface: en0 (skipped: 0)
+so_gencnt: 97712 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95a597ed
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.267786 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141355 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.267801 kernel{AppleAVE2}[0] <NOTICE>: 15836141346 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.267815 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141399 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.267829 kernel{AppleAVE2}[0] <NOTICE>: 15836141350 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.267848 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141434 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.267861 kernel{AppleAVE2}[0] <NOTICE>: 15836141351 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.267889 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141468 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.267901 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141499 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.267913 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141532 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.267929 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836141566 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0xf 0x7ba3002620 14 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1494 -1000 -17691
+2026-12-19 20:31:17.267955 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69122 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.267985 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 46
+src 69122 snapshot: 0x1Break TCP4 flow id 69122 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.268057 kernel{AppleAVE2}[0] <NOTICE>: 15836143008 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.268069 kernel{AppleAVE2}[0] <NOTICE>: 15836143013 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.268080 kernel{AppleAVE2}[0] <NOTICE>: 15836143015 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.268094 kernel{AppleAVE2}[0] <NOTICE>: 15836143016 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.268108 kernel{AppleAVE2}[0] <NOTICE>: 15836143186 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.271149 kernel{AppleAVE2}[0] <NOTICE>: 15836143189 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.271187 kernel{AppleAVE2}[0] <NOTICE>: 15836143190 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.271227 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143194 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.271259 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143234 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.271283 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143266 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.271317 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143297 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.271341 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143326 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.271361 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143355 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.271380 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69121 (close) so i/f 21 props 0x4010808 first 0 pkts rx 3 tx 2, bytes 16 1430 cell 0 0 wifi 136 1510 wired 0 0 comp_bt 0 0 deltas 16 1430 0 0 136 1510 0 0 0 0 acct_deltas 0 0 136 1510 0 0 0 0
+2026-12-19 20:31:17.271410 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836143384 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x10 0x7ba3000aa0 15 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1460 -1000 -17691
+2026-12-19 20:31:17.271493 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 47
+src 69121 snapshot: 0x1Break TCP4 flow id 69121 (close) so i/f 21 props 0x4010808 first 0 pkts rx 3 tx 2, bytes 16 1430 cell 0 0 wifi 136 1510 wired 0 0 comp_bt 0 0 deltas 16 1430 0 0 136 1510 0 0 0 0 acct_deltas 0 0 136 1510 0 0 0 0
+flow: TrackedFlow 69121 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.182 +0100 duration 0.063 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.279144 kernel{AppleAVE2}[0] <NOTICE>: 15836145751 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.279175 kernel{AppleAVE2}[0] <NOTICE>: 15836145757 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.279202 kernel{AppleAVE2}[0] <NOTICE>: 15836145759 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.279221 kernel{AppleAVE2}[0] <NOTICE>: 15836145760 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.279237 kernel{AppleAVE2}[0] <NOTICE>: 15836145927 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.279259 kernel{AppleAVE2}[0] <NOTICE>: 15836145930 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.279275 kernel{AppleAVE2}[0] <NOTICE>: 15836145931 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.279314 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836145935 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.279335 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836145980 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279353 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836146014 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279371 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836146054 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279387 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836146116 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.279404 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836146216 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.279439 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836146292 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x11 0x7ba3002620 16 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1808 -1000 -17691
+2026-12-19 20:31:17.279571 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48106] interface: en0 (skipped: 0)
+so_gencnt: 97712 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95a597ed
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.279592 kernel{AppleAVE2}[0] <NOTICE>: 15836147792 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.279608 kernel{AppleAVE2}[0] <NOTICE>: 15836147794 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.279624 kernel{AppleAVE2}[0] <NOTICE>: 15836147795 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.279638 kernel{AppleAVE2}[0] <NOTICE>: 15836147796 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.279658 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48106] interface: en0 (skipped: 0)
+so_gencnt: 97712 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 7/0 pkts in/out: 1/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x95a597ed
+2026-12-19 20:31:17.279684 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48106] interface: en0 (skipped: 0)
+so_gencnt: 97712 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.006 sec Conn_Time: 0.006 sec bytes in/out: 7/60 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x95a597ed
+2026-12-19 20:31:17.279706 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48106] interface: en0 (skipped: 0)
+so_gencnt: 97712 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.279722 kernel{AppleAVE2}[0] <NOTICE>: 15836147961 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.279736 kernel{AppleAVE2}[0] <NOTICE>: 15836147964 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.279750 kernel{AppleAVE2}[0] <NOTICE>: 15836147965 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.279779 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836147969 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.279800 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148011 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279818 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148043 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279835 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148101 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.279863 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148137 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.279878 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148169 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.279899 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836148229 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x12 0x7ba3000aa0 17 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1596 -1000 -17691
+2026-12-19 20:31:17.280004 kernel{AppleAVE2}[0] <NOTICE>: 15836150376 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.280021 kernel{AppleAVE2}[0] <NOTICE>: 15836150379 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.280036 kernel{AppleAVE2}[0] <NOTICE>: 15836150381 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.280050 kernel{AppleAVE2}[0] <NOTICE>: 15836150382 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.280065 kernel{AppleAVE2}[0] <NOTICE>: 15836150583 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.280081 kernel{AppleAVE2}[0] <NOTICE>: 15836150590 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.280095 kernel{AppleAVE2}[0] <NOTICE>: 15836150591 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.280112 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150596 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.280129 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150640 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.280473 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150671 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.280501 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150705 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.280522 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150734 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.280542 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150762 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.280570 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836150792 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x13 0x7ba3002620 18 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 2056 -1000 -17691
+2026-12-19 20:31:17.280758 kernel{AppleAVE2}[0] <NOTICE>: 15836152492 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.280785 kernel{AppleAVE2}[0] <NOTICE>: 15836152496 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.280832 kernel{AppleAVE2}[0] <NOTICE>: 15836152497 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.280856 kernel{AppleAVE2}[0] <NOTICE>: 15836152498 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.280911 kernel{AppleAVE2}[0] <NOTICE>: 15836152676 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.280921 kernel{AppleAVE2}[0] <NOTICE>: 15836152681 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.280930 kernel{AppleAVE2}[0] <NOTICE>: 15836152683 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.281032 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152687 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10406cf40 0x10406ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.281050 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152729 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.281071 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152764 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.281090 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152799 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10406cf40 0x10406ccf0 -1019
+2026-12-19 20:31:17.281111 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152831 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.281123 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152862 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.281141 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836152897 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x14 0x7ba3000aa0 19 30 0x1 0 0 0 0x0 0 0x0 0x104086424 3720 1640 -1000 -17691
+2026-12-19 20:31:17.281344 kernel{AppleAVE2}[0] <NOTICE>: 15836154449 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.281354 kernel{AppleAVE2}[0] <NOTICE>: 15836154453 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.281363 kernel{AppleAVE2}[0] <NOTICE>: 15836154455 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.281371 kernel{AppleAVE2}[0] <NOTICE>: 15836154456 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.281427 kernel{AppleAVE2}[0] <NOTICE>: 15836154631 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.281437 kernel{AppleAVE2}[0] <NOTICE>: 15836154637 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.281449 kernel{AppleAVE2}[0] <NOTICE>: 15836154638 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.281470 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154643 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.281479 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154684 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.281489 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154717 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.281500 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154754 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.281509 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154789 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.281518 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154824 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.281530 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836154858 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x15 0x7ba3002620 20 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1699 -1000 -17691
+2026-12-19 20:31:17.281621 kernel{AppleAVE2}[0] <NOTICE>: 15836156436 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.281636 kernel{AppleAVE2}[0] <NOTICE>: 15836156441 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.281645 kernel{AppleAVE2}[0] <NOTICE>: 15836156442 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.281653 kernel{AppleAVE2}[0] <NOTICE>: 15836156444 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.281661 kernel{AppleAVE2}[0] <NOTICE>: 15836156616 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.281670 kernel{AppleAVE2}[0] <NOTICE>: 15836156622 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.281677 kernel{AppleAVE2}[0] <NOTICE>: 15836156623 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.281695 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156627 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.281704 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156675 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.281714 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156712 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.281723 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156749 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.281732 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156783 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.284477 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156852 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.284519 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836156948 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x16 0x7ba3000aa0 21 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1638 -1000 -17691
+2026-12-19 20:31:17.284613 kernel{AppleAVE2}[0] <NOTICE>: 15836158443 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.284633 kernel{AppleAVE2}[0] <NOTICE>: 15836158447 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.290523 kernel{AppleAVE2}[0] <NOTICE>: 15836158448 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.290578 kernel{AppleAVE2}[0] <NOTICE>: 15836158449 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.290616 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158634 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10266cf40 0x10266ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.290647 kernel{AppleAVE2}[0] <NOTICE>: 15836158625 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.290672 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158677 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.290697 kernel{AppleAVE2}[0] <NOTICE>: 15836158629 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.290717 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158712 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.290735 kernel{AppleAVE2}[0] <NOTICE>: 15836158630 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.290771 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158752 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10266cf40 0x10266ccf0 -1019
+2026-12-19 20:31:17.290789 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158788 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.290810 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158822 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.290833 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836158856 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x17 0x7ba3002620 22 30 0x1 0 0 0 0x0 0 0x0 0x102686424 3720 1584 -1000 -17691
+2026-12-19 20:31:17.290946 kernel{AppleAVE2}[0] <NOTICE>: 15836160570 76 AVE ERR: AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >= psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough 3720 3 5
+2026-12-19 20:31:17.290969 kernel{AppleAVE2}[0] <NOTICE>: 15836160575 96 AVE ERR: AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are wrong <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:47 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.290985 kernel{AppleAVE2}[0] <NOTICE>: 15836160576 127 AVE ERR: CreateExternalSurfaces:877 ret == 0 | failed to create external surfaces <decode: bad range for [%p] got [offs:36 len:0 within:0]> 3720 0 -1019
+2026-12-19 20:31:17.291008 kernel{AppleAVE2}[0] <NOTICE>: 15836160577 116 AVE ERR: AVE_Client_Start:2781 ret == 0 | failed to create surfaces <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 -1019
+2026-12-19 20:31:17.291025 kernel{AppleAVE2}[0] <NOTICE>: 15836160767 81 AVE ERR: AppleAVE2UserClient::Start Exit <decode: bad range for [%p] got [offs:30 len:0 within:0]> 3720 <decode: bad range for [%p] got [offs:30 len:0 within:0]> <decode: bad range for [%p] got [offs:30 len:0 within:0]> -1019
+2026-12-19 20:31:17.291040 kernel{AppleAVE2}[0] <NOTICE>: 15836160776 81 AVE ERR: AppleAVE2UserClient::IO_Start Exit <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0x0 <decode: bad range for [%p] got [offs:33 len:0 within:0]> 0xe00002e7 -1019
+2026-12-19 20:31:17.291053 kernel{AppleAVE2}[0] <NOTICE>: 15836160778 81 AVE ERR: AppleAVE2UserClient::externalMethod:148 ret == 0 | failed in dispatchExternalMethod 5 0xe00002e7
+2026-12-19 20:31:17.291117 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160782 35 AVE ERR: AVE_UC_Start:375 ret == 0 | fail to start 0xc7d7 0x10436cf40 0x10436ccf0 0xe00002e7 -1019
+2026-12-19 20:31:17.291143 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160825 35 AVE ERR: AVE_UC_Start Exit 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.291164 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160857 36 AVE ERR: AVE_DAL::UCStart:834 ret == 0 | fail to start 0x7ba31acfa0 3720 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.291183 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160893 36 AVE ERR: AVE_DAL::UCStart Exit 0x7ba31acfa0 3720 0xc7d7 0x10436cf40 0x10436ccf0 -1019
+2026-12-19 20:31:17.291200 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160927 40 AVE ERR: AVE_USL_Drv_Start:1028 ret == 0 | fail to start -1019
+2026-12-19 20:31:17.291217 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160960 3 AVE ERR: AVE_HEVC_Encode:7696 err == noErr | FIG: AVE_USL_Drv_Start failed.
+2026-12-19 20:31:17.291240 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836160994 11 AVE ERR: AVE_Plugin_HEVC_EncodeFrame Exit 0x7b9a220000 0x18 0x7ba3000aa0 23 30 0x1 0 0 0 0x0 0 0x0 0x104386424 3720 1747 -1000 -17691
+2026-12-19 20:31:17.291393 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionInvalidate: [0x1607b7000:CS/JFX] invalidating compression session
+2026-12-19 20:31:17.291468 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836161988 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Enter 0x7b9a220000 0
+2026-12-19 20:31:17.291498 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162045 12 AVE INFO: AVE_Session_HEVC_Stop Enter 0x7b9a220020
+2026-12-19 20:31:17.291533 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162126 12 AVE INFO: AVE_Session_HEVC_Stop Exit 0x7b9a220020 0
+2026-12-19 20:31:17.291581 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162198 11 AVE INFO: AVE_Plugin_HEVC_Invalidate Exit 0x7b9a220000 3720 210 0 0
+2026-12-19 20:31:17.291765 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162475 11 AVE INFO: AVE_Plugin_HEVC_Finalize Enter 0x7b9a220000 0
+2026-12-19 20:31:17.291808 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162609 12 AVE INFO: AVE_Session_HEVC_Destroy Enter 0x7b9a220020
+2026-12-19 20:31:17.291848 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836162678 2 AVE : ID: 3720 Type: 1 Enc: 2 | Input: 24 Proc: 0 Drop: 0
+2026-12-19 20:31:17.291870 kernel{AppleAVE2}[0] <NOTICE>: 15836162758 2 AVE : ID: 3720 | Input: 0 0 Process: 0 0 Drop: 0 0 | I: 0 0 P: 0 0 B: 0 0
+2026-12-19 20:31:17.291915 kernel{AppleAVE2}[0] <NOTICE>: 15836162766 2 AVE : close <decode: bad range for [%p] got [offs:1 len:0 within:0]> ID: 3720  | EU: | FPS: 30.000 - 30.000 | 30.000 Num: 0
+2026-12-19 20:31:17.291988 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836163621 56 AVE WARN: AVE_BlkPool::Destroy:285 failed to destroy block buffer 0x7ba2d224e0 0x7ba31b8e40 -1016
+2026-12-19 20:31:17.292007 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836163659 36 AVE ERR: AVE_DAL::DestroyPool:243 0x7ba31acfa0 3720 0x7ba2d224e0 -1016
+2026-12-19 20:31:17.292095 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836164571 12 AVE INFO: AVE_Session_HEVC_Destroy Exit 0x7b9a220020 0
+2026-12-19 20:31:17.292109 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69122 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 60 cell 0 0 wifi 87 100 wired 0 0 comp_bt 0 0 deltas 7 60 0 0 87 100 0 0 0 0 acct_deltas 0 0 87 100 0 0 0 0
+2026-12-19 20:31:17.292126 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69122 snapshot: 0x1Break TCP4 flow id 69122 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 60 cell 0 0 wifi 87 100 wired 0 0 comp_bt 0 0 deltas 7 60 0 0 87 100 0 0 0 0 acct_deltas 0 0 87 100 0 0 0 0
+flow: TrackedFlow 69122 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.242 +0100 duration 0.024 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.292144 videocodecd{ave.videoencoder}[542] <NOTICE>: 15836164629 11 AVE INFO: AVE_Plugin_HEVC_Finalize Exit 0x7b9a220000 3720 2154 0 0
+2026-12-19 20:31:17.292249 0x1Break{VideoToolbox}[1381] <NOTICE>: <<<< VT-CS >>>> vtCompressionSessionFinalize: [0x1607b7000:CS/JFX] finalizing compression session
+2026-12-19 20:31:17.292279 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-19 20:31:17.292293 0x1Break{CoreFoundation}[1381] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-19 20:31:17.570830 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69123 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.570845 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69123 snapshot: 0x1Break TCP4 flow id 69123 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.570916 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48108] interface: en0 (skipped: 0)
+so_gencnt: 97713 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb2e4050e
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.570934 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48108] interface: en0 (skipped: 0)
+so_gencnt: 97713 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb2e4050e
+2026-12-19 20:31:17.570972 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48108] interface: en0 (skipped: 0)
+so_gencnt: 97713 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.009 sec Conn_Time: 0.007 sec bytes in/out: 16/2119 pkts in/out: 2/3 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xb2e4050e
+2026-12-19 20:31:17.570985 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48108] interface: en0 (skipped: 0)
+so_gencnt: 97713 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.571052 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48122] interface: en0 (skipped: 0)
+so_gencnt: 97714 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87dd53ad
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.571080 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69123 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 3, bytes 16 2119 cell 0 0 wifi 96 2239 wired 0 0 comp_bt 0 0 deltas 16 2119 0 0 96 2239 0 0 0 0 acct_deltas 0 0 96 2239 0 0 0 0
+2026-12-19 20:31:17.571101 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69123 snapshot: 0x1Break TCP4 flow id 69123 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 3, bytes 16 2119 cell 0 0 wifi 96 2239 wired 0 0 comp_bt 0 0 deltas 16 2119 0 0 96 2239 0 0 0 0 acct_deltas 0 0 96 2239 0 0 0 0
+flow: TrackedFlow 69123 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.412 +0100 duration 0.025 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.571191 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69124 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.571201 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 45
+src 69124 snapshot: 0x1Break TCP4 flow id 69124 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.572847 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48122] interface: en0 (skipped: 0)
+so_gencnt: 97714 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87dd53ad
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.572868 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48122] interface: en0 (skipped: 0)
+so_gencnt: 97714 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 20.0 ms rttvar: 10.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87dd53ad
+2026-12-19 20:31:17.572887 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48122] interface: en0 (skipped: 0)
+so_gencnt: 97714 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.022 sec Conn_Time: 0.020 sec bytes in/out: 7/54 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 20.000 ms rttvar: 10.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x87dd53ad
+2026-12-19 20:31:17.572900 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48122] interface: en0 (skipped: 0)
+so_gencnt: 97714 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.579352 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:48126] interface: en0 (skipped: 0)
+so_gencnt: 97715 t_state: SYN_RCVD process: 0x1Break:1381 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9e140620
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.579369 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69125 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-19 20:31:17.579381 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is not closed. cache count 46
+src 69125 snapshot: 0x1Break TCP4 flow id 69125 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-19 20:31:17.579425 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69124 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 54 cell 0 0 wifi 87 94 wired 0 0 comp_bt 0 0 deltas 7 54 0 0 87 94 0 0 0 0 acct_deltas 0 0 87 94 0 0 0 0
+2026-12-19 20:31:17.579436 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 47
+src 69124 snapshot: 0x1Break TCP4 flow id 69124 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 54 cell 0 0 wifi 87 94 wired 0 0 comp_bt 0 0 deltas 7 54 0 0 87 94 0 0 0 0 acct_deltas 0 0 87 94 0 0 0 0
+flow: TrackedFlow 69124 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.436 +0100 duration 0.046 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-19 20:31:17.579560 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:48126] interface: en0 (skipped: 0)
+so_gencnt: 97715 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9e140620
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-19 20:31:17.579574 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:48126] interface: en0 (skipped: 0)
+so_gencnt: 97715 t_state: ESTABLISHED process: 0x1Break:1381 SYN in/out: 1/1 bytes in/out: 16/0 pkts in/out: 1/0 rtt: 9.0 ms rttvar: 4.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9e140620
+2026-12-19 20:31:17.579597 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:48126] interface: en0 (skipped: 0)
+so_gencnt: 97715 t_state: LAST_ACK process: 0x1Break:1381 Duration: 0.010 sec Conn_Time: 0.009 sec bytes in/out: 16/36 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 9.000 ms rttvar: 4.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9e140620
+2026-12-19 20:31:17.579611 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:48126] interface: en0 (skipped: 0)
+so_gencnt: 97715 t_state: LAST_ACK process: 0x1Break:1381 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-19 20:31:17.581684 symptomsd{SymptomEvaluator}[197] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 69125 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 16 36 cell 0 0 wifi 96 76 wired 0 0 comp_bt 0 0 deltas 16 36 0 0 96 76 0 0 0 0 acct_deltas 0 0 96 76 0 0 0 0
+2026-12-19 20:31:17.581697 symptomsd{SymptomEvaluator}[197] <DEBUG>: flow is closed. cache count 46
+src 69125 snapshot: 0x1Break TCP4 flow id 69125 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 16 36 cell 0 0 wifi 96 76 wired 0 0 comp_bt 0 0 deltas 16 36 0 0 96 76 0 0 0 0 acct_deltas 0 0 96 76 0 0 0 0
+flow: TrackedFlow 69125 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 20:31:17.479 +0100 duration 0.026 trackers: self 0x0 - other 0x7508ecc5a0 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0

@@ -1,0 +1,39 @@
+[0x1break-ctl] uploaded 13 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (13 lines, v0.3.1) ---
+lab[1]> log usage0q0_8f begin
+lab: usage0q0_8f begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> vt.set vt0 EncoderUsage 0
+lab vt.set vt0 EncoderUsage=0 ok
+lab[5]> vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[6]> !vt.set vt0 Quality 0
+lab vt.set vt0 Quality=0 ok
+lab[7]> !vt.encode vt0 8
+lab vt[vt0]: encode[0] status=0 flags=0x1
+lab vt[vt0]: encode[1] status=0 flags=0x1
+lab vt[vt0]: encode[2] status=0 flags=0x1
+lab vt[vt0]: encode[3] status=0 flags=0x1
+lab vt[vt0]: encode[4] status=0 flags=0x1
+lab vt[vt0]: encode[5] status=0 flags=0x1
+lab vt[vt0]: encode[6] status=0 flags=0x1
+lab vt[vt0]: encode[7] status=0 flags=0x1
+lab[8]> !vt.complete vt0
+lab vt[vt0]: complete status=0
+lab[9]> !vt.get vt0 DPBRequirements
+lab vt[vt0]: get DPBRequirements = (
+)
+lab[10]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[11]> vt.release vt0
+lab vt.release vt0 ok
+lab[12]> vt.list
+lab vt.list (none)
+lab[13]> log usage0q0_8f done
+lab: usage0q0_8f done
+--- LAB SCRIPT DONE (13/13 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.15s (log offset=2940)

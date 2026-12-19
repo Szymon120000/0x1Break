@@ -1,0 +1,12 @@
+log dpb20 begin
+vt.create vt0 1280 720 hevc
+vt.set vt0 ProfileLevel HEVC_Main_4_0
+vt.set vt0 EncoderUsage 0
+vt.set vt0 DPBRequirements dict:NumberOfFrames=20,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+vt.set vt0 Quality float:0.5
+vt.encode vt0 2
+vt.complete vt0
+vt.get vt0 DPBRequirements
+vt.invalidate vt0
+vt.release vt0
+log dpb20 done

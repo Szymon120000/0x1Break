@@ -1,0 +1,38 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.1) ---
+lab[1]> log propcheck begin
+lab: propcheck begin
+lab[2]> vt.create vt0 1280 720 hevc
+lab vt.create vt0 1280x720 hevc ok
+lab[3]> vt.set vt0 ProfileLevel HEVC_Main_4_0
+lab vt.set vt0 ProfileLevel=HEVC_Main_4_0 ok
+lab[4]> !vt.get vt0 EncoderUsage
+lab vt[vt0]: get EncoderUsage = 0
+lab[5]> !vt.get vt0 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[6]> !vt.set vt0 RCMode 3
+lab: ignored failure: VTSessionSetProperty(RCMode) status=-12900
+lab[7]> !vt.get vt0 RCMode
+lab: ignored failure: VTSessionCopyProperty(RCMode) status=-12900
+lab[8]> !vt.set vt0 EncoderUsage 0
+lab vt.set vt0 EncoderUsage=0 ok
+lab[9]> !vt.get vt0 EncoderUsage
+lab vt[vt0]: get EncoderUsage = 0
+lab[10]> !vt.set vt0 DPBRequirements dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set vt0 DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[11]> !vt.get vt0 DPBRequirements
+lab vt[vt0]: get DPBRequirements = (
+)
+lab[12]> vt.list
+lab vt.list vt0
+lab[13]> vt.invalidate vt0
+lab vt[vt0]: invalidate ok
+lab[14]> vt.release vt0
+lab vt.release vt0 ok
+lab[15]> vt.list
+lab vt.list (none)
+lab[16]> log propcheck done
+lab: propcheck done
+--- LAB SCRIPT DONE (16/16 lines, v0.3.1) ---
+[0x1break-ctl] script finished after 0.08s (log offset=1658)

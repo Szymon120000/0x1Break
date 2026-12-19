@@ -13,13 +13,15 @@ registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
 (24B119)** by setting a sticky per-owner flag (`owner+0xf1`) in `remove_by_owner`
 and rejecting later `register` calls for that owner under the same root lock.
 
-> **Status: 0x1Break v0.2.2 (build 5) — no kernel read/write yet.**
+> **Status: 0x1Break v0.3.1 (build 7) — no kernel read/write yet.**
 > 0x1Break (pronounced *oxibreak*) is the new project identity. The app version
 > history is **v0.1** (build 1, rebrand), **v0.2** (build 2, app icon),
-> **v0.2.1** (build 4, AVE probe opt-in) and **v0.2.2** (build 5, single-button
-> AVE UI). Bundle id `com.nottelling.israce` is kept for in-place upgrades.
-> GitHub Releases/tags were removed; earlier builds remain in the git history
-> and tracked `build/` directory. The top-right app label is now `0x1Break v0.2.2`.
+> **v0.2.1** (build 4, AVE probe opt-in), **v0.2.2** (build 5, single-button
+> AVE UI), **v0.3** (build 6, remote VT/AVE lab harness) and **v0.3.1** (build 7,
+> lab callback status/byte counters and `float:`/`int:` scalar syntax). Bundle
+> id `com.nottelling.israce` is kept for in-place upgrades. GitHub Releases/tags
+> were removed; earlier builds remain in the git history and local-only ignored
+> `build/` directory. The top-right app label is now `0x1Break v0.3.1`.
 >
 > The IOSurfaceRootUserClient line of work (CVE-2026-112477) proved the
 > notification/walker pipeline end to end and measured teardown timing, but produced
@@ -81,8 +83,10 @@ work: there is no exploit, KRW, KASLR leak, SPTM bypass, or jailbreak.**
 Prebuilt signed diagnostic builds and Makefiles are intentionally **not**
 tracked in this repository. GitHub Releases and tags have been removed; the
 source tree and git history are the reference for earlier ISRace and 0x1Break
-builds. The last locally produced diagnostic artifact was **0x1Break v0.2.2**
-(`build/0x1Break-0.2.2.ipa` locally only). The project still does not work.
+builds. The last locally produced and installed diagnostic artifact was the
+rebuilt **0x1Break v0.3.1** (`build/0x1Break-0.3.1.ipa`, 135,235 bytes, SHA-256
+`54ac00b39bc61ed88e96e7f23d52fedbe14efa9f30144dac5ff7f551efcbbf9e`, locally
+only). The project still does not work.
 To build from source, the app is a plain Theos
 application (`arm64`, iOS 15.0 deployment target) linking `UIKit`,
 `Foundation`, `IOKit`, `IOSurface`, `CoreFoundation`, `VideoToolbox`,
@@ -810,6 +814,18 @@ Device: iPhone 15 Pro Max, iOS 27.0.1, bundle id `com.nottelling.israce`
 - `N=20067` panicked at loop 1, `client+0x18000` (panic 3).
 - v0.2.2 live control check: `version=0.2.2`, `busy=0`, `running=-`,
   `elapsed_ms=0`, `log_size=332` after a clean launch with no autorun.
+- **v0.3.1 live install and VT receipts (2026-12-19, rebuilt local IPA):**
+  installed with `tools/0x1break-install.py --singlethread` (pid 1381, version
+  0.3.1). The `usage0_floatq` run set `EncoderUsage=0`, `DPBRequirements`
+  (`NumberOfFrames=0x80000000`, `AllocateRVRABuffers=true`,
+  `DPBPixelFormat=0x34323076`) and `Quality=float:0.5`; two encodes returned
+  `status=0` with callbacks `status=0 sb=1 bytes=476` and `bytes=166`
+  (`complete ... ok=2 fail=0`), and `vt.get DPBRequirements` returned empty.
+  Follow-up `NumberOfFrames=2`/`20` runs (with `AllocateRVRABuffers` false or
+  true) were cleanly rejected with callback `status=-17691` and kernel
+  `AVE_CheckExternalInSurfaces:452 ... surface is not enough`, no panic. These
+  receipts show acceptance and real output frames only; no KRW/corruption is
+  demonstrated. See `all.md` §36.
 
 WARNING: `RUN ave 16463` remained panic-capable with the initial profile, and
 `N >= 20067` faults at the mapped boundary. Treat the AVE command as
@@ -879,13 +895,16 @@ code runs on a background queue and the log is streamed to the text view and
 written to `Documents/0x1break.log`.
 
 Version label: top-right `0x1Break vX.Y` from `Info.plist`
-(`CFBundleShortVersionString`; v0.2.2/build 5 is current). The app icon set is
+(`CFBundleShortVersionString`; v0.3.1/build 7 is current). The app icon set is
 generated from `assets/0x1break-logo.png` into
 `exploit/0x1break/Resources/Icon-*.png` and declared via
 `CFBundleIcons`/`CFBundleIcons~ipad`.
 
-**v0.2.2 UI (current).** The screen is deliberately minimal: the version label,
-one red `Run AVE (N=16463)` button, and a large log view. All obsolete race
+**v0.2.2+ UI (current in v0.3.1).** The screen remains deliberately minimal:
+the version label, one red `Run AVE (N=16463)` button, and a large log view.
+v0.3/v0.3.1 add remote-only `vt.*` lab commands over the same control server
+(session/property/encode/callback testing, including `float:` and `int:`
+scalar values and callback status/byte counters) without adding new UI buttons. All obsolete race
 buttons and dead tap handlers were removed. A normal launch never triggers the
 AVE bug. The AVE trigger is intentionally limited to the button, the control
 server `run ave <n> [profile]` command, or an explicit opt-in
@@ -1056,8 +1075,8 @@ launch.
 ## Experiment history (ISRace v0.1 → v3.6)
 
 Builds `ISRace-0.1.ipa` through `ISRace-3.6.ipa` (and `0x1Break-0.1.ipa`,
-`0.2`, `0.2.1`, and `0.2.2`) were produced locally during development but are
-**not tracked in this repository** per owner request. GitHub Releases and tags
+`0.2`, `0.2.1`, `0.2.2`, `0.3`, and `0.3.1`) were produced locally during
+development but are **not tracked in this repository** per owner request. GitHub Releases and tags
 referenced in historical notes below have been deleted; use the source tree
 and git history. The milestones below are the documented iterations. None of
 them is a working exploit, KRW primitive, KASLR leak, SPTM bypass, or jailbreak.
@@ -1732,6 +1751,9 @@ repository's history are dead. All retained builds live under `build/`.
 
 | File | SHA-256 | Notes |
 |---|---|---|
+| `build/0x1Break-0.3.1.ipa` | `54ac00b39bc61ed88e96e7f23d52fedbe14efa9f30144dac5ff7f551efcbbf9e` | **rebuilt 0x1Break v0.3.1** (135,235 bytes, build 7, local-only): adds lab callback status/byte counters and `float:`/`int:` scalar syntax; installed with `--singlethread` and running on device (pid 1381); `usage0_floatq` returned two successful callbacks (476/166 bytes), DPB `-17691` follow-ups rejected cleanly |
+| `build/0x1Break-0.3.1.ipa` (earlier committed build, now ignored) | `7583ee810d928a748e9ea5158334ac9bbed995d6bb4db739c1e588a88b112450` | earlier **0x1Break v0.3.1** (133,675 bytes, build 7) from commit history |
+| `build/0x1Break-0.3.ipa` (local-only) | not recorded | **0x1Break v0.3** (build 6): remote VT/AVE lab harness |
 | `build/0x1Break-0.2.2.ipa` | `ee0dc3f8239302561a5b0d1e51d406f2d8e7607d0badcf9f7a32ffd3d7e7325c` | **0x1Break v0.2.2** (111,899 bytes, build 5): single `Run AVE (N=16463)` button, larger log view, obsolete race buttons and dead tap handlers removed; normal launch never auto-triggers; opt-in `--ave-autorun`/`OX1BREAK_AVE_AUTORUN=1`; installed and verified in place on device |
 | `build/0x1Break-0.2.1.ipa` | `dee904eb2e594415f41b4889ed3d8d8f3c18d085c76704a987b45bcb0c3bf218` | **0x1Break v0.2.1** (115,936 bytes, build 4): legacy nine race buttons plus opt-in AVE probe; installed in place on device |
 | `build/0x1Break-0.2.ipa` | `a3b00712ffd8593860c47f5d15d2ca680fb35f4cae970b699f54dda7a7b188e2` | **0x1Break v0.2** (113,748 bytes): adds the 0x1Break app icon; top-right `0x1Break v0.2`, same bundle id `com.nottelling.israce`; includes the AVE `RUN ave` lab probe |
@@ -1752,9 +1774,10 @@ repository's history are dead. All retained builds live under `build/`.
 | `build/ISRace-3.5.ipa` | `5454f36beab575ebd42f4fada2867a2c8aca6b6d1d523e9cd16050fb2191e84c` | v3.5 filterLock pressure/target/hog orchestration + warm/lead logging + `RUN` arg fix + autonomous `tools/israce-deploy.py` (now `tools/0x1break-deploy.py`); first device run: Sanity/Live pass, v33 `prime=4` but no stale hit |
 | `build/ISRace-3.6.ipa` | `c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912` | v3.6 per-attempt sentinel-walker diagnostic + invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown counted (post-`__ipc++`) |
 
-Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in `build/` for
-reproducibility of earlier experiments. GitHub Releases/tags are intentionally
-absent; the tracked `build/` IPAs and git history are the reference artifacts.
+Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in the local
+ignored `build/` directory for reproducibility of earlier experiments. GitHub
+Releases/tags are intentionally absent; IPAs and build outputs are not tracked,
+so the source tree and git history are the reference artifacts.
 
 ---
 

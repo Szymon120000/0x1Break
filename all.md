@@ -3,6 +3,7 @@
 
 # Human written lol xd hahahahahaha
 CONSTANTLY USE SUBAENTS
+hurry the fuck up i want fast progression you clanker. since the first panic finding you seem like you have made no progress since then (no front and no hate tho)
 
 # AppleAVE2 (CVE-2026-112705) → KRW research log
 
@@ -2071,3 +2072,276 @@ videocodecd{ave.videoencoder}: AVE_Plugin_HEVC_PrepareToEncodeFrames Exit 0x7b9a
   success, and all previously unresolved §31/§33 audit sites remain open.
   No panic occurred; no claim is made beyond the captured live logs.
 
+
+## 35. Usage=0 bypasses kernel CheckCommonInfo live; Quality QP reaches Process — 2026-12-19
+
+### 35.1 Scope and prior state
+
+- This append records live **[DEVICE]** runs on the physical `iPhone16,2`
+  iOS 27.0.1 `24A446` target and updated static reasoning. No controlled KRW,
+  KASLR leak, SPTM bypass, or jailbreak is claimed.
+- The prior §34 candidate used `EncoderUsage=1` and was rejected by
+  `AVE_Client_CheckCommonInfo:772`.
+
+### 35.2 Live `EncoderUsage=0` DPB-count bypass
+
+- **[DEVICE]** Script `work/live_test_20261219/usage0_neg.txt` (12 lines) was
+  run over the control server with live syslog capture to
+  `work/live_test_20261219/syslog_usage0_neg.log` (2,471,519 bytes). Sequence:
+  `vt.create vt0 1280 720 hevc`, `ProfileLevel=HEVC_Main_4_0`,
+  `EncoderUsage=0`,
+  `DPBRequirements=dict:NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076`,
+  `encode 1`, `complete`, `invalidate`, `release`.
+- **[DEVICE]** All VT calls returned success (`encode[0] status=0 flags=0x1`,
+  `complete status=0`). Syslog shows `AVE_Session_HEVC_Prepare Exit ... 0`,
+  `AVE_Plugin_HEVC_PrepareToEncodeFrames Exit ... 0`, kernel
+  `AVE_Drv::Process HeartBeat`, firmware `AppleAVE2FW-9013.45.2`, and at close
+  kernel `ID: 3660 | Input: 1 0 Process: 1 0 Drop: 0 0 | I: 1 0 P: 0 0 B: 0 0`.
+  No `AVE_Client_CheckCommonInfo` rejection, no `-1001`, no `-1015`, and no
+  panic occurred.
+- **[DEVICE]/[REPOSITORY]** This confirms the §34.7 inference for this run:
+  with `Usage=0` (`settings+5660 != 1`), kernel `AVE_Client_CheckCommonInfo`
+  skips the `2..17` DPB-count range check, so the plugin-accepted
+  `client+9204=0x80000000` and `client+9200` bit 0 reach Prepare/Process.
+  The process result is a queue/encode receipt, not proof of memory
+  corruption; consumers of `client+9204` remain under audit.
+- **[DEVICE]** The same syslog shows the plugin log line `EncoderUsage 0` and
+  no kernel rejection. The run completed in 0.24 s.
+
+### 35.3 Live `Quality=0` QP path with the negative DPB count
+
+- **[DEVICE]** Script `work/live_test_20261219/usage0_quality0.txt` (15 lines)
+  was run with syslog capture (`usage0_quality0.log`,
+  `syslog_usage0_quality0.log`). It repeated the Usage=0 negative-count setup,
+  then set `Quality=0` (`vt.set vt0 Quality 0` succeeded; `vt.get vt0 Quality`
+  returned `0`), attempted `RCMode=3` (VT returned `-12900`, ignored), and
+  encoded two frames.
+- **[DEVICE]** Kernel close counters show
+  `ID: 3670 | Input: 2 0 Process: 2 0 Drop: 0 0 | I: 1 0 P: 1 0 B: 0 0`; no
+  `-1015` QP-map/slice-QP error and no panic occurred. The kernel plugin log
+  records `Quality 1 0.000`, `DPBAllocateRVRABuffers 1`, `EncoderUsage 0`.
+- **[DEVICE]/[INFERENCE]** Unlike Control A/B in §34.6 (which failed kernel
+  Process with `-1015` when no Quality/QP was set), setting `Quality=0` caused
+  frames to pass kernel Process under Usage=0. The callback status is not
+  recorded by this build, so actual output-frame success is not claimed.
+
+### 35.4 Harness and install status
+
+- **[REPOSITORY]** `exploit/0x1break/main.m` was patched to (1) parse
+  `float:` and `int:` scalar values in `vt.set`/dictionary values, and (2)
+  count/record VT output-handler callback statuses and byte sizes in
+  `LabVTSession` (logged at `vt.complete`). The rebuilt IPA is local-only
+  `build/0x1Break-0.3.1.ipa`, 135,235 bytes, SHA-256
+  `54ac00b39bc61ed88e96e7f23d52fedbe14efa9f30144dac5ff7f551efcbbf9e`.
+- **[DEVICE]** Installing the rebuilt IPA failed before transfer: Splice CLI
+  segfaulted (`exit -11`) with the default `ani.iloader.app` and
+  `ani.jkcoxson.com` anisette servers, and `ani.stikstore.app` returned
+  `DeveloperSession creation failed ... (-20970)`. The device continues to run
+  the previous v0.3.1 build, so all §35 live runs used the prior build (no
+  callback counters, no `float:` syntax). This install failure is unresolved
+  and is not an exploit result.
+- **[DEVICE]** The target and control server remained responsive; `status`
+  returned `busy=0 running=-`.
+
+### 35.5 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261219/usage0_neg.txt/.log`,
+  `syslog_usage0_neg.log`, `work/live_test_20261219/usage0_quality0.txt/.log`,
+  `syslog_usage0_quality0.log`, `work/live_test_20261219/usage0_propcheck.txt/.log`,
+  `exploit/0x1break/main.m` callback/float edits, and live control-server
+  `status`/`info` output.
+- **Provenance:** VT statuses, kernel/plugin syslog lines, device counters,
+  absence of panic, and install failure messages are **[DEVICE]**. The
+  `Usage!=1` guard at `AVE_Client_CheckCommonInfo` and `pSettings` mappings
+  are **[REPOSITORY]** static analysis from §34. The conclusion that
+  `client+9204=0x80000000` is accepted into Prepare/Process under Usage=0 is
+  supported jointly by live syslog and static guard; no memory-safety effect
+  is established yet.
+- **Not upgraded / remaining proof:** no controlled KRW, KASLR leak, SPTM
+  bypass, or jailbreak. The `client+9204` consumers, `client+7992` bit-18
+  uses, and the rebuilt harness install remain open. Subagent static audits
+  were launched for consumer tracing, Usage=0/Quality property routing, and
+  DPB allocation/firmware copy behavior.
+
+### 35.6 Follow-up live runs (2-frame repro, 8-frame, post-run crash check)
+
+- **[DEVICE]** `work/live_test_20261219/repro_q0.log` (1386 bytes) records a
+  fresh interactive-UI/VT repeat of the §35.3 candidate on the existing
+  v0.3.1 build: `EncoderUsage=0`, `DPBRequirements` with
+  `NumberOfFrames=0x80000000`, `AllocateRVRABuffers=true`,
+  `DPBPixelFormat=0x34323076`, `Quality=0` accepted (`vt.get Quality = 0`),
+  `RCMode=3` rejected by VT with `-12900`, two queued encodes
+  (`status=0 flags=0x1`), `complete status=0`, invalidate/release OK.
+  `work/live_test_20261219/syslog_repro_q0.log` (4,128,153 bytes) contains 55
+  AVE/AppleAVE2 lines, including `AVE_Session_HEVC_Prepare Exit ... 0`,
+  `Quality 1 0.000`, `DPBAllocateRVRABuffers 1`, `EncoderUsage 0`, and kernel
+  close counters `ID: 3680 | Input: 2 0 Process: 2 0 Drop: 0 0 | I: 1 0
+  P: 1 0 B: 0 0`, with no `-1015` and no panic.
+- **[DEVICE]** `work/live_test_20261219/usage0_quality0_8f.txt` and
+  `usage0_quality0_8f.log` record an 8-frame run with the same properties;
+  all eight `encode` calls returned `status=0 flags=0x1`, `complete`
+  returned `status=0`, `vt.get DPBRequirements` returned an empty array
+  `(\n)`, and invalidate/release/list succeeded. Control server log offset
+  reached 2940. `syslog_usage0_quality0_8f.log` (6,832,433 bytes) captured
+  during this run contains **zero** AVE/AppleAVE2 lines (only unrelated
+  system daemons), so kernel Process acceptance for the 8-frame run is not
+  independently confirmed by that capture; the reliable evidence is the VT
+  statuses, empty DPB array, and absence of a panic/crash report.
+- **[DEVICE]** After the 8-frame and repro runs the app remained responsive
+  (`status` repeated OK with `busy=0 running=- log_size=2940`) and
+  `pymobiledevice3 crash ls` showed no new 0x1Break or panic report dated
+  after the earlier 2026-12-19T10:59:37 panic; the newest `panic-full` entry
+  remained `panic-full-2026-12-19-105937.0002.ips`.
+- **[DEVICE]** The follow-up install of the locally rebuilt callback/float
+  IPA was still not achieved; the target continues to run the old v0.3.1
+  build (133,675-byte IPA, no callback counters, no `float:` syntax).
+- **[INFERENCE]** The 8-frame run and 2-frame repro show the malformed
+  `Usage=0`/`client+9204=0x80000000`/`Quality=0` state is repeatable without
+  an immediate kernel panic, but they provide no evidence of a controlled
+  read/write; `client+9204` and `client+7992` consumer analysis remains the
+  gating step.
+
+## 36. Rebuilt v0.3.1 install, `usage0_floatq` live output receipt, failed DPB follow-ups, and `client+9204` consumer audit — 2026-12-19
+
+This section supersedes the install-failure statement at the end of §35.6.
+It appends new receipts only and does not reinterpret §§0–35.
+
+### 36.1 Rebuilt IPA installed and relaunched
+
+- **[DEVICE]** The locally rebuilt callback/float v0.3.1 IPA was installed
+  successfully using the single-threaded installer path:
+  `python3 tools/0x1break-install.py --singlethread build/0x1Break-0.3.1.ipa`.
+- **[DEVICE]** Installed artifact: `build/0x1Break-0.3.1.ipa`, 135,235 bytes,
+  SHA-256 `54ac00b39bc61ed88e96e7f23d52fedbe14efa9f30144dac5ff7f551efcbbf9e`,
+  version `0.3.1` (build 7), bundle `com.nottelling.israce.<TEAM_ID>`.
+- **[DEVICE]** Relaunched with
+  `python3 tools/0x1break-deploy.py --skip-install --host <DEVICE_IP>`;
+  process pid 1381, version 0.3.1, control log offset 9942 before the
+  follow-up tests. This build includes callback status/byte counters and
+  `float:`/`int:` scalar property syntax.
+- **[REPOSITORY]** The IPA and build outputs remain ignored/untracked.
+
+### 36.2 Live `usage0_floatq` run on the new build
+
+- **[DEVICE]** `work/live_test_20261219/usage0_floatq.txt` and
+  `usage0_floatq.log` record a fresh session on the rebuilt build:
+  `vt.create vt0 1280 720 hevc`, `ProfileLevel=HEVC_Main_4_0`,
+  `EncoderUsage=0`, `DPBRequirements` with
+  `NumberOfFrames=0x80000000,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076`,
+  and `Quality=float:0.5`; every set returned `ok`.
+- **[DEVICE]** Two encodes returned `status=0 flags=0x1`. Callbacks reported
+  `callback[0] status=0 sb=1 bytes=476` and
+  `callback[1] status=0 sb=1 bytes=166`; `complete` reported
+  `status=0 callbacks=2 ok=2 fail=0 last=0 bytes=166`. `vt.get
+  DPBRequirements` returned an empty array `(\n)`. Invalidate and release
+  succeeded. This is the first live receipt on the rebuilt harness of real
+  output bytes (`sb=1`) under the malformed `Usage=0` /
+  `client+9204=0x80000000` state with `Quality=0.5`; it proves accepted
+  processing and output only, not memory corruption.
+- **[DEVICE]** A rerun (`usage0_floatq_rerun.log`) produced identical
+  callbacks (`476`, `166` bytes, `ok=2 fail=0`) and ended at control log
+  offset 9942 with no new panic.
+- **[DEVICE]** `syslog_usage0_floatq.log` (77,176 bytes) shows plugin/kernel
+  acceptance lines: `Quality 1 0.500`, `DPBAllocateRVRABuffers 1`,
+  `EncoderUsage 0`, `AVE_Session_HEVC_Prepare Exit ... 0`, kernel close
+  counters `Input: 2 0 ... Process: 2 0 ... Drop: 0 0 | I: 1 0 P: 1 0 B: 0 0`,
+  and no `-17691`, `-1015`, or panic. (The many `decode: bad range for ...`
+  messages are the kernel's symbolic-log decoder, not fault reports.)
+
+### 36.3 Failed DPB follow-ups (clean `-17691` rejection)
+
+- **[DEVICE]** Four follow-up runs on the rebuilt build kept `EncoderUsage=0`,
+  `ProfileLevel=HEVC_Main_4_0`, `Quality=float:0.5`, and varied
+  `DPBRequirements`:
+  - `dpb2_shift0`: `NumberOfFrames=2`, `AllocateRVRABuffers=false`;
+  - `dpb20_shift0`: `NumberOfFrames=20`, `AllocateRVRABuffers=false`;
+  - `dpb20_shift0_24f`: same as above with 24 queued encodes;
+  - `dpb2_true`: `NumberOfFrames=2`, `AllocateRVRABuffers=true`.
+- **[DEVICE]** In all four runs VT callbacks returned `status=-17691 sb=0
+  bytes=0` (`complete ... ok=0 fail=N last=-17691 bytes=0`); invalidate and
+  release still succeeded and the target did not panic.
+- **[DEVICE]** Syslog for these runs (`syslog_dpb*.log`) shows kernel
+  `AVE_CheckExternalInSurfaces:452 tmpNum == 0 || tmpNum >=
+  psSInfoSet->sDPB.iaData[AVE_SIIdx_Num] | surface is not enough` followed by
+  `AVE_MD_SVE::CreateExternalSurfaces:2065 ret == 0 | external surfaces are
+  wrong` and `CreateExternalSurfaces:877 ret == 0`. The path is rejected
+  before external-surface creation; no new crash report was generated.
+
+### 36.4 Subagent quota failures (no results produced)
+
+- **[DEVICE]/[CONVERSATION]** Two background subagents launched for the
+  `client+9204` consumer audit (`ses_d7039fca6ffehaGjQ9O4bfJNOE`) and the
+  DPB/Usage=0 follow-up audit (`ses_d7039fca5ffeMCCr3ZeOg0Ifw7`) both ended
+  with `error: Free usage limit reached` and produced no findings.
+  `work/ave_9204_audit/` contains only `show_asm.py`; `work/dpb_audit/` is
+  empty. All analysis below is local static work.
+
+### 36.5 `client+9204` consumer decode at `0xfffffff008708a30`
+
+- **[REPOSITORY]** Canonical source: `work/ave2_text_exec_2701_fixed.asm`.
+  Large unnamed function at `0xfffffff008708a30`, called from
+  `AVE_MD_SVE::CalcSurfaceInfo` (`0xfffffff0086ea38c`, kind-1 branch at
+  `0x86ea4d4`) with `x0=[this+32]`, `x1=[this+48]`, and
+  `x2=[this+102400+1432]` (the surface-info-set output).
+- **[REPOSITORY]** The function loads `[client+9204]` when bit0 of
+  `[client+9200]` is set (`0xfffffff008708b88..0x708b90`), storing it at
+  `[sp+124]` (`0x708b9c`). It writes fields `[out+216..800]`, including
+  `[x19+256]`, `[x19+264]`, `[x19+268]`, and `[x19+688]`.
+- **[REPOSITORY]** It passes `w2=[sp+124]` to the internal leaf helper
+  `0xfffffff0085a8bb0` (inside `AVE_CalcBufSizeOfCodedData`) at `0x709078`;
+  result stored at `[x19+264]`. The helper clamps to upper bound 17
+  (`cmp w8,#17; csel w0,w8,#17,lt`) and for negative `w2` forces `w9=1`
+  unless `w7==3 && w10==0`, then selects between 0 and
+  `w8_arg + w0_arg` (where `w0_arg` can be `0x800`). Observable outputs are
+  small (0/4/0x804/17), not an out-of-bounds value.
+- **[REPOSITORY]** It passes `x2=w23=0x80000000` to the internal leaf helper
+  `0xfffffff0085a9440` (inside `AVE_CalcBufSizeOfDPB`) at `0x7090f4`;
+  result stored at `[x19+696]`. That helper derives its flag with
+  `cmp w1,#1; ccmn w2,#1,#4,eq` (negative `w2` gives not-greater), then
+  selects between constant `2` and `w4+w0`; again bounded small values, not
+  an arbitrary write.
+- **[REPOSITORY]** `0x708a30` also calls the main `AVE_CalcBufSizeOfDPB` at
+  `0x85a8c48` (`0x7090b8`, result `[x19+268]`) and other size helpers;
+  `client+9204` is not passed there.
+- **[INFERENCE]** No consumer in this function turns the accepted
+  `client+9204=0x80000000` into a negative or oversized length that reaches
+  an allocation/copy. Remaining literal `[client+9204]` consumers to audit:
+  `0xfffffff00857cb28`, `0xfffffff0085ef54c`, `0xfffffff008647878`,
+  `0xfffffff0086e3ec0`, `0xfffffff008708860`, `0xfffffff008708954`,
+  `0xfffffff008708b90`, `0xfffffff00871c8b4`.
+
+### 36.6 Initial MCTF/LRME setter and kernel-check observations (static only)
+
+- **[REPOSITORY]** The 27.0.1 HEVC property setters
+  `AVE_Prop_HEVC_SetLRMERSPassNum` (`0x2bd72d104`),
+  `SetMCTFEdgeCount` (`0x2bd72d884`), `SetMCTFEdgeThresh` (`0x2bd72e004`),
+  `SetMCTFMaxNextRefNum` (`0x2bd72fdd0`), and `SetMCTFRampUpFrameNum`
+  (`0x2bd730550`) all parse a CFNumber as a signed int, reject values with
+  bit31 set (`tbnz w8,#31` → `-1001`), and only then store to `pINS`
+  (e.g. `LRMERSPassNum` → `pINS+2076`, `MCTFEdgeCount` → `pINS+2428`).
+- **[REPOSITORY]** The corresponding 27.2 kernel checks are present as
+  `AVE_Client_CheckMCTFInfo` (`0xfffffff0086118cc`) and
+  `AVE_Client_CheckLRMEInfo` (`0xfffffff008612450`); new static
+  disassemblies are in `work/checkmctf_272.asm` and
+  `work/checklrme_272.asm`. These checks and the related 27.2 changes are
+  comparison material only; they are not yet tied to a confirmed 27.0.1
+  vulnerability or exploit primitive.
+
+### 36.7 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261219/usage0_floatq.txt/.log`,
+  `usage0_floatq_rerun.log`, `syslog_usage0_floatq.log`; the four
+  `dpb*.txt/.log` and `syslog_dpb*.log` captures; `work/ave_9204_audit/`;
+  `work/ave2_text_exec_2701_fixed.asm`; `work/plugin2701_full.asm`;
+  `work/checkmctf_272.asm`; `work/checklrme_272.asm`; live install/relaunch
+  output.
+- **Provenance:** install success, pid/version/log offset, VT callback
+  statuses/byte counts, `-17691` kernel error lines, and absence of panic are
+  **[DEVICE]**. Leaf-helper bounds, `client+9204` use sites, and setter/kernel
+  check disassembly are **[REPOSITORY]**. The no-exploit conclusion is
+  **[INFERENCE]**.
+- **Not upgraded / remaining proof:** no controlled KRW, KASLR leak, SPTM
+  bypass, or jailbreak. Real output frames under malformed `Usage=0` state do
+  not establish memory corruption. The `0x708a30` result does not rule out
+  memory-safety misuse in the remaining `client+9204` consumers or in
+  allocation/firmware-copy paths; those audits remain open.
