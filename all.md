@@ -3810,6 +3810,49 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 52. AVC scaling loop bound; MVHEVCViewIDs cap — 2026-12-20
+
+### 52.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of AVC RBSP scaling loop
+(`0xfffffff00857de40..dee4`), `AVE_Prop_HEVC_SetMVHEVCViewIDs`
+(`0x2bd707de8`), `AVE_CheckExternalInSurfaces`
+(`0xfffffff0086d2068`). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 52.2 Findings
+
+- **[REPOSITORY]** AVC scaling-list loop (`0x857de64..dee4`): count =
+  `chroma_format_idc==3 ? 12 : 8` (`csel x8,x24(12),x28(8)`,
+  fixed), reads within the scaling struct selected via the
+  `chroma<8` table (`0x857ddf0 cmp #8; b.hs` gate). No
+  field-bounded loop in AVC RBSP/VUI writers (all backward branches
+  audited: scaling loop only). AVC closed definitively.
+- **[REPOSITORY]** `MVHEVCViewIDs` setter: `count=CFArrayGetCount`;
+  `count>2` -> error log + reject (`-2003` path at `0x2bd7080b4`);
+  `count<1` -> stores 0 to `session+788`; `1..2` -> duplicate-check
+  loop (`cmp w9,w28,uxtb`) then stores count to `session+788` and
+  `session+75664`. `[788]` (and hence any kernel view-count loop
+  bound) is capped at 2. Dead.
+- **[REPOSITORY]** `AVE_CheckExternalInSurfaces` (`0x86d2068`):
+  category count checks `found >= required` against SurfaceInfoSet
+  fields `[x20+256]` (layer surfaces), `[x20+260]`, `[x20+264]`;
+  error line 458 is the layer-category check (`[x20+256]`, signed
+  `b.ge` pass at `0x6d216c`). The MV+ramp failure (found 1 <
+  required 2) is a surface-accounting mismatch from the ramped
+  DPB configuration; no bypass identified (required counts are
+  kernel-built from SPS/DPB info, not directly property-set).
+
+### 52.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/avc_sps_rbsp.asm` (full
+  backward-branch audit), `work/plugin2701_full.asm`
+  (`0x2bd707de8` segment), `/tmp/opencode/checkext.asm`
+  (`0x86d2068..2400`), §§40–51.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+
+
 ## 50. Descriptor scan, videocodecd crash boundary, MV wedge localization — 2026-12-20
 
 ### 50.1 Scope
