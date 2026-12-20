@@ -1,0 +1,95 @@
+[0x1break-ctl] uploaded 6 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (6 lines, v0.3.3) ---
+lab[1]> log hotd0g test7 begin
+lab: hotd0g test7 begin
+lab[2]> hd.write /private/var/mobile/Containers/Data/Application/0C5382EC-71DE-4CCD-8D2E-A0A1F9925678/Library/Caches/hdmarker95.txt MARKER95
+lab hd.write -> {
+    errnoValue = 1;
+    ok = 0;
+}
+lab[3]> hd.photosgrant /private/var/mobile/Containers/Data/Application
+hd: dlopen VoiceShortcuts -> ok
+hd: dlopen LinkServices -> ok
+hd: dlopen LinkMetadata -> ok
+hd: dlopen WorkflowKit -> ok
+hd: dlopen FileProvider -> ok
+hd: interface built from REAL VCVoiceShortcutManagerXPCInterface
+hd: xpc_connect com.apple.siri.VoiceShortcuts.xpc -> resumed
+hd: CONTROL getVoiceShortcuts -> count=0 error=none
+hd: grant /private/var/mobile/Library/Mobile Documents
+hd:   BEFORE exists=1 readable=0 writable=0 listable=0 entries=-1 errno=0
+hd:   bookmark built: 1204 B
+hd:   resolveBookmarkData -> wrapper=FPSandboxingURLWrapper url=/private/var/mobile/Library/Mobile Documents scope=216B error=none
+hd:   token class=read (216 B), sandbox_extension_consume -> 1
+hd:   AFTER  readable=1 writable=0 listable=1 entries=26
+hd:   >>> NEW ACCESS (was denied before the grant)
+lab hd.photosgrant -> {
+    afterInode = 620;
+    afterOpenError = 0;
+    beforeOpenError = 1;
+    bytesRead = 0;
+    error = "";
+    errorChain =     (
+    );
+    expectedPath = "/private/var/mobile/Containers/Data/Application";
+    inputBytes = 1660;
+    inputFPID = "fp:/B7YLkhNH59rTd+5ZNsl1M9JY2ELpUBitPrcFQabltPw=/com.apple.mobileslideshow.PhotosFileProvider//../../../../Data/Application";
+    inputKeys =     (
+        "0x1004/0x0601/24",
+        "0x1005/0x0601/24",
+        "0x1010/0x0201/24",
+        "0x1040/0x0400/8",
+        "0x2000/0x0601/28",
+        "0x2002/0x0101/19",
+        "0x2005/0x0901/27",
+        "0x2010/0x0101/4",
+        "0x2011/0x0101/36",
+        "0x2012/0x0304/8",
+        "0x2013/0x0400/8",
+        "0x2020/0x0201/24",
+        "0x2070/0x0101/123",
+        "0xf081/0x0201/236"
+    );
+    label = "../../../../Data/Application";
+    newOpenAccess = 1;
+    ok = 1;
+    originalBytes = 0;
+    originalURL = "";
+    promiseBytes = 0;
+    promiseURL = "";
+    replyBytes = 0;
+    replyEqualsInput = 0;
+    replyFPID = "";
+    replyKeys =     (
+    );
+    replyMagic = "";
+    replyNestedVolumeBytes = 0;
+    replyPresent = 0;
+    replyRootFlagBytes = 0;
+    standardizedResolvedPath = "/private/var/mobile/Containers/Data/Application";
+    state = wrapper;
+    tokenBytes = 225;
+    tokenClass = "read-write";
+    tokenPreview = "ef4e4117749617e87b9f170cd4056ec6138429c3eacb98ce6e7cb89a776b6924;00;00000000;00000000;00000000;0000000000000020;com.apple.app-sandbox.read-write;01;0100000d;000000000000026c;0f;/private/var/mobile/Containers/Data/Application\\x00";
+    url = "/private/var/mobile/Containers/Shared/AppGroup/B46B8B51-216E-47B8-8894-24CF6F2FD307/File Provider Storage/../../../../Data/Application";
+    urlMatches = 1;
+    wrapperClass = FPSandboxingURLWrapper;
+}
+lab[4]> hd.write /private/var/mobile/Containers/Data/Application/0C5382EC-71DE-4CCD-8D2E-A0A1F9925678/Library/Caches/hdmarker95.txt MARKER95
+lab hd.write -> {
+    errnoValue = 0;
+    ok = 1;
+    written = 8;
+}
+lab[5]> hd.read /private/var/mobile/Containers/Data/Application/0C5382EC-71DE-4CCD-8D2E-A0A1F9925678/Library/Caches/hdmarker95.txt 0 64
+lab hd.read -> {
+    data = {length = 8, bytes = 0x4d41524b45523935};
+    errnoValue = 0;
+    ok = 1;
+    size = 8;
+}
+lab[6]> log hotd0g test7 done
+lab: hotd0g test7 done
+--- LAB SCRIPT DONE (6/6 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=3873)

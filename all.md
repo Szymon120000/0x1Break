@@ -6409,3 +6409,66 @@ no kernel-memory change.
   Device left clean (handles closed, ping OK). Release/tag
   state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched.
+
+## 95. hotd0g cross-container WRITE verified; daemon-influence + CoreML-cache routes assessed — 2026-12-20
+
+### 95.1 Scope
+
+Append-only. **[DEVICE]** = `hd.write` lab command (plain
+fopen after grant consumption) test7 sequence with
+pre-grant control. **[REPOSITORY]** = §94 cache-token
+analysis applied to CoreML route. No controlled
+KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
+
+### 95.2 Write verification (FACT)
+
+- **[DEVICE]** Fresh process, target
+  `.../Containers/Data/Application/0C5382EC-.../Library/Caches/hdmarker95.txt`:
+  pre-grant `hd.write` -> `ok=0, errno=1` (EPERM, so the
+  container is not ours); after `hd.photosgrant` on
+  `Containers/Data/Application`: `hd.write` -> `ok=1,
+  written=8`; `hd.read` returns exactly `MARKER95`
+  (`4d41524b45523935`). Cross-container **write+read**
+  access in-process is proven (before/after: EPERM ->
+  persisted marker bytes), still file-access only.
+
+### 95.3 Daemon-loaded path influence (assessed, not pursued)
+
+- **[INFERENCE]** Files a daemon parses from the granted
+  scope (other apps'/extensions' containers under
+  `Data/Application`, `Data/PluginKitPlugin`) belong to
+  sandboxed mobile-user processes; influencing them
+  stays at mobile-user privilege with their own sandbox
+  profiles intact (code-signing still gates dylib/plugin
+  loading). siriactionsd's own parsed state (Shortcuts
+  WFDatabase) lives under `/private/var/mobile/Library`,
+  outside the Photos grant scope, and the LocalStorage
+  fid route to Library was refused live (§92.2). Writing
+  junk into a daemon container would be corruption/DoS
+  of that feature, not a privilege transition evidenced
+  here; no such write was performed beyond the inert
+  Caches marker above.
+
+### 95.4 CoreML ANE-cache route (assessed, not pursued)
+
+- **[INFERENCE]** §94's pointer-value token compare means
+  a cache hit requires the exact token the registering
+  process used. In-process CoreML compilation could in
+  principle register an entry, but the token would be
+  CoreML's internal string buffer pointer — not a value
+  our harness controls or can observe — and constructing
+  a valid compiled ANE program (MIL/protobuf) from this
+  ObjC-only harness without a CoreML compiler toolchain
+  is out of bounded scope. No unchecked path was
+  identified in the lookup itself (§94).
+
+### 95.5 Integrity report for this append
+
+- **Sources checked:** live log `hotd0g_test7.txt/.log`
+  (quoted EPERM->ok=1/written=8/read-back), `main.m`
+  `hd.write` addition, §§89-94.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No chosen kernel-memory change demonstrated.
+  Marker file is inert text in a Caches directory; device
+  left clean (ping OK). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
