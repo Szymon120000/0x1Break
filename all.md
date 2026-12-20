@@ -5787,3 +5787,79 @@ jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 87. SysMemory creation sizing: descriptor-derived + device cap; trap counting inconclusive — 2026-12-20
+
+### 87.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of
+`IOGPUSysMemory::withMemoryDescriptor` (`0xfffffff009d70130`)
+and `withClientBuffer` (`0xfffffff009d6f678`), idx188/189
+AGX overrides (`0xfffffff00834da48`/`0x834da8c`), and XNU
+`IOUserClient.h` virtual-order counting against the §81
+vtable anchors. **No live probe was run** (conditional
+precondition not met). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 87.2 Findings
+
+- **[REPOSITORY]** Creation-time length (`[this+56]`) in
+  `withMemoryDescriptor`: descriptor length obtained via
+  wrapped call on the kernel `IOMemoryDescriptor`, checked
+  `cmp len, devMax; b.ls` where devMax is computed from
+  device fields `[dev+272]*[dev+740]` via
+  reciprocal-multiply division (`mul`>>2, `umulh` by magic
+  `0x2906c25bf...`-pattern constant, mask) — the standard
+  compiler division-by-constant idiom over device-fixed
+  inputs, overflow-safe. Over-cap descriptors are rejected
+  (null return). On success: descriptor stored
+  `[this+144]`, length stored `[this+56]`.
+  `withClientBuffer` applies the identical cap check to
+  its size argument (`cmp x4,cap; b.hi` reject) before
+  creating a descriptor. Lengths are therefore
+  kernel/descriptor-derived and device-capped at every
+  creation path audited (makeUntracked family in §86
+  delegates to these same constructors).
+- **[REPOSITORY]** Trap-slot counting: XNU header order
+  puts IOUserClient's own virtuals as externalMethod,
+  registerNotificationPort, init x2, initWithTask x2,
+  free, clientClose, clientDied, getService,
+  registerNotificationPort#2, getNotificationSemaphore,
+  connectClient, clientMemoryForType, exportObjectToClient,
+  getExternalMethodForIndex, getExternalAsyncMethodForIndex,
+  getTargetAndMethodForIndex, getAsyncTargetAndMethodForIndex,
+  getExternalTrapForIndex, getTargetAndTrapForIndex.
+  Anchored at idx168=externalMethod (§81), naive counting
+  predicts trap getters at idx188/189 — but the AGX bodies
+  there do not match (idx189 copies a fixed 152-byte blob
+  from `[this+248]+1064` to the caller struct and returns
+  0; idx188 is a `[this+304]` flag-gated init). Overloads,
+  reserved-unused slots (16 in IOUserClient), and
+  IOService-section size uncertainty make the count
+  unreliable; trap slots remain unidentified. No flaw
+  hypothesis attaches to either body as decoded.
+
+### 87.3 Assessment
+
+- **[INFERENCE]** The delegated SysMemory layer is now
+  audited from creation (this section) through wiring
+  (§86) to consumption (§§83-85): lengths are
+  descriptor-owned and device-capped everywhere. Trap
+  dispatch remains the single unmapped AGX path, with
+  counting exhausted inconclusively and external probing
+  (A5omics) showing shape-only validation. No concrete
+  unchecked length exists in the evidence to justify a
+  live probe. AGX avenue closed pending new evidence.
+
+### 87.4 Integrity report for this append
+
+- **Sources checked:** `withMemoryDescriptor` +
+  `withClientBuffer` decodes (cap checks + `[this+56]`
+  stores quoted), idx188/189 body decodes, XNU
+  `IOUserClient.h` (virtual order + `IOExternalMethodArguments`
+  layout), §§80-86.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
