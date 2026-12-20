@@ -3310,5 +3310,94 @@ leak, SPTM bypass, or jailbreak is established.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 43. UserRPSForFaceTime plugin overflow audit — 2026-12-20
+
+### 43.1 Scope
+
+Append-only closure of §42.6 item 1 (plugin side). **[REPOSITORY]** =
+`work/plugin2701_full.asm` decodes (`AVE_Prop_HEVC_SetUserRPSForFaceTime`
+`0x2bd6f7aa0`, `AVE_HEVC_ST_RPS_RetrieveArray` `0x2bd6dda5c`,
+`AVE_HEVC_ST_RPS_Retrieve` `0x2bd6dd5ec`) + kernel gates from §42.3.
+**No live test was run for this section** (harness cannot yet build the
+required nested CFArray-of-CFDictionary value; see §43.3). No controlled
+KRW/KASLR/SPTM/jailbreak is established.
+
+### 43.2 Setter and RetrieveArray: unbounded count and per-entry arrays
+
+- **[REPOSITORY]** `SetUserRPSForFaceTime`: value must be CFArray;
+  count `w24=CFArrayGetCount` checked only `>0`
+  (`0x2bd6f7b08 cmp #0; b.le` error). Stores count at
+  `session+74832` and `session+48840`, sets `session+2448=1`
+  (kernel `client+8736` bit0 — the `0x86a54b4` skip flag, §42.2), then
+  calls `RetrieveArray(array, session+48844, &session+48840)`.
+- **[REPOSITORY]** `RetrieveArray`: `*count<=0` -> `-1001`. Then
+  `memset(out=session+48844, 0, 356*(*count))` (stub `0x2c00e6280`,
+  length `umull` at `0x2bd6ddaa0..aac`) — **no cap against the
+  session allocation**. Loop bound `w23=min(*count, CFArrayGetCount)`
+  (equal here), per entry `Retrieve(dict[i], out+356*i)`; any entry
+  error aborts with `-1001` (entries already written remain).
+  With a large user array this is a plugin-heap overflow inside
+  videocodecd at property-set time (memset first, then parsed-field
+  stores), before any kernel copy.
+- **[REPOSITORY]** Per-entry `Retrieve` (356-byte `HEVC_SHORT_TERM_RPS`):
+  `entry+48=NumNegativePics`, `entry+52=NumPositivePics` (SInt32 from
+  dict, **no clamp found**); if `+48!=0`, reads dict array key and
+  loops `i < (count & 0x7fffffff)` storing SInt16 at `entry+56+2*i`
+  (`0x2bd6dd894..8c0`) — capacity to entry end is `(356-56)/2=148`
+  halfwords, **no cap**. If `+52!=0`, loops storing SInt32 at
+  `entry+104+4*i` (`0x2bd6dd958..988`) — capacity `(356-104)/4=63`
+  dwords, **no cap**. Used-by flags are then derived from scalar
+  delta_poc SInt16s (NEON fill at `entry+88`/`+168`, 16B). Keyword
+  strings are CFString constants in the plugin image (adrp targets
+  around `0x2bd6dd83c..`); exact key spellings were not extracted in
+  this segment.
+- **[INFERENCE]** Overflow direction is upward from `session+48844`
+  (away from VPSdata at `session+3144`; toward chunk-2 copy source
+  `session+74392` and aux/NTL fields at `session+74808+`). Reaching
+  `session+74392` from entry *k*'s negative array needs roughly
+  `(74392-(48844+356k+56))/2` elements in entry *k* (e.g. ~464 in
+  entry 69). Values written are user SInt16/SInt32 elements —
+  controlled 16/32-bit stores at attacker-offset positions, but in
+  the **videocodecd userspace heap**, not kernel memory. Kernel-side,
+  the fixed 24024-byte RPS copy (`client+59864`) truncates at ~67
+  entries and `HEVC_RPS::Init`/SPS RPS loops re-gate counts
+  (`<=64` entries, `<=16` delta-POCs, §42.3), so no kernel-side
+  unbounded loop was found via this setter.
+
+### 43.3 Harness limitation and next steps
+
+- **[REPOSITORY]** The lab harness (`labVTSet`) builds flat scalars,
+  flat `arr:` NSNumber arrays, and flat `dict:` dictionaries; it
+  cannot currently express CFArray-of-CFDictionary with nested
+  CFArray values, which `UserRPSForFaceTime` requires. A live test
+  needs a harness extension (e.g. an `rps:` value builder emitting
+  `[{NumNegativePics=N, NegativePocTmp=[...]}, ...]` with the exact
+  key strings from the plugin image).
+- **Next:** (1) extract exact dict key strings from the plugin
+  binary; (2) extend harness minimally; (3) bounded live probe
+  (count=70, one entry with 200 negative POCs — contained within the
+  RPS array region) to confirm set-acceptance and encode outcome,
+  with syslog; (4) only then escalate counts toward the chunk-2
+  source region. Treat this as a videocodecd userspace-heap issue
+  unless a kernel-bound copy of the overflowed fields yields a
+  kernel-relevant controlled corruption (§42.6 item 4 PSContext
+  audit remains open and lower priority).
+
+### 43.4 Integrity report for this append
+
+- **Sources checked:** `work/plugin2701_full.asm`
+  (`0x2bd6f7aa0` setter segment, `0x2bd6dda5c` RetrieveArray,
+  `0x2bd6dd5ec` Retrieve, `0x2bd6ddc10` slice twin for layout
+  cross-check), §§40–42 writer enumerations, and kernel RPS gates as
+  recorded in §42.3. The RPS subagent returned no text; this section
+  is a local re-derivation.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. The overflow identified here is in the videocodecd
+  plugin heap at property-set time; no kernel read/write is claimed.
+  Release/tag state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched; no live device write was performed
+  for this section.
+
+
 
 
