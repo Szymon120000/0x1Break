@@ -4403,3 +4403,44 @@ No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 62. Loop-1 zero-fill grooming experiment: chunk-bounded, no neighbor reach — 2026-12-20
+
+### 62.1 Scope
+
+Append-only. **[DEVICE]** = groomseq A–D live sequence;
+**[REPOSITORY]** = client allocation geometry (§58).
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 62.2 Results
+
+- **[DEVICE]** `ga`+`gv` small-encoded (113B callbacks), `ga`
+  freed. `ga2` (MainStill, Usage=1, RCMode=20, DPB=2, NTL=17000,
+  `w24=0`): first encode returns instantly, callback `-17691`
+  (PTL gate on `VPS+8=16999`), no panic. `gv` re-encode
+  afterwards: normal (21B second-frame callback, clean complete).
+- **[DEVICE]** `ga4` (same config, NTL=20000; loop-1 zero-fill end
+  at `client+18040+4*19999 = client+98036`, i.e. ~14KB past the
+  83,912-byte request): first encode likewise instant `-17691`,
+  no panic, device pingable. `gv` re-encode afterwards: normal
+  (21B, clean). All sessions then invalidated/released cleanly;
+  `vt.list (none)`.
+- **[INFERENCE]** Loop-1 writes past the client request end land
+  in the allocation's own zone-chunk slack (6-page chunk =
+  98,304 bytes; fault boundary at NTL=20067 matches the known
+  mapped-boundary fault, §38). No neighboring chunk is reached
+  before the fault boundary, and the freed-slot reuse hypothesis
+  (ga2/ga4 reusing ga's chunk immediately before gv's) produced
+  no observable corruption of `gv` at either NTL=17000 or 20000.
+  Deterministic terminating heap writes via loop-1 are therefore
+  confined to the attacker's own chunk slack with value
+  `w24∈[0,16]` — no neighbor-object primitive.
+
+### 62.3 Integrity report for this append
+
+- **Sources checked:** groomseq A–D control logs (callbacks,
+  `-17691` outcomes, clean releases quoted), §58 geometry,
+  §§40–61.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
