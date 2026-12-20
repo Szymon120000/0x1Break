@@ -1,0 +1,57 @@
+[0x1break-ctl] uploaded 20 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (20 lines, v0.3.3) ---
+lab[1]> log agx trap sweep begin
+lab: agx trap sweep begin
+lab[2]> io.open ag9 AGXAcceleratorG16P 1
+lab io.open ag9 AGXAcceleratorG16P type=1 ok uc=0x12d3
+lab[3]> !io.trap ag9 0 0 0 0 0
+lab io.trap ag9 trap=0 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[4]> !io.trap ag9 1 0 0 0 0
+lab io.trap ag9 trap=1 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[5]> !io.trap ag9 2 0 0 0 0
+lab io.trap ag9 trap=2 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[6]> !io.trap ag9 3 0 0 0 0
+lab io.trap ag9 trap=3 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[7]> !io.trap ag9 4 0 0 0 0
+lab io.trap ag9 trap=4 kr=0x0
+lab[8]> !io.trap ag9 5 0 0 0 0
+lab io.trap ag9 trap=5 kr=0x0
+lab[9]> !io.trap ag9 6 0 0 0 0
+lab io.trap ag9 trap=6 kr=0x0
+lab[10]> !io.trap ag9 7 0 0 0 0
+lab io.trap ag9 trap=7 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[11]> !io.trap ag9 8 0 0 0 0
+lab io.trap ag9 trap=8 kr=0xe00002c1
+lab: ignored failure: io.trap kr=0xe00002c1
+lab[12]> !io.trap ag9 9 0 0 0 0
+lab io.trap ag9 trap=9 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[13]> !io.trap ag9 10 0 0 0 0
+lab io.trap ag9 trap=10 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[14]> !io.trap ag9 11 0 0 0 0
+lab io.trap ag9 trap=11 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[15]> !io.trap ag9 12 0 0 0 0
+lab io.trap ag9 trap=12 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[16]> !io.trap ag9 13 0 0 0 0
+lab io.trap ag9 trap=13 kr=0x0
+lab[17]> !io.trap ag9 14 0 0 0 0
+lab io.trap ag9 trap=14 kr=0xe00002f0
+lab: ignored failure: io.trap kr=0xe00002f0
+lab[18]> !io.trap ag9 15 0 0 0 0
+lab io.trap ag9 trap=15 kr=0xe00002f0
+lab: ignored failure: io.trap kr=0xe00002f0
+lab[19]> !io.close ag9
+lab io.close ag9 ok
+lab[20]> log agx trap sweep done
+lab: agx trap sweep done
+--- LAB SCRIPT DONE (20/20 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.46s (log offset=2316)

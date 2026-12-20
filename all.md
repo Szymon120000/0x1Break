@@ -5863,3 +5863,92 @@ KRW/KASLR/SPTM/jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 88. Remaining SysMemory creations capped; AGX trap sweep mapped live; worse_query noted — 2026-12-20
+
+### 88.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of
+`withClientRanges` (`0xfffffff009d6fab4`) and `withOptions`
+(`0xfffffff009d6fcbc`). **[DEVICE]** = trap sweep
+(`io.trap` harness command added, `IOConnectTrap4`,
+indices 0-15, zero args, type-1 client). **[EXTERNAL]** =
+forcequitOS/worse_query (user-supplied). No controlled
+KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
+
+### 88.2 SysMemory creations completed
+
+- **[REPOSITORY]** `withClientRanges`: descriptor from
+  `memoryDescriptorWithClientRanges`, length via
+  `getLength` (vtable+176), device-cap check identical to
+  §87 (reciprocal divide over `[dev+272]*[dev+740]`),
+  over-cap rejected with log; length stored `[this+56]`.
+  Ranges count/lengths live inside the kernel descriptor
+  built from the client ranges copy — bounded by that
+  descriptor's own length checks in its constructor path.
+- **[REPOSITORY]** `withOptions`: size arg `x5` checked
+  `cmp x5, devCap; b.hi` reject (same reciprocal-divide
+  cap), then clamped `min(size, 0xC0000000)` for the
+  stored descriptor field `[this+144]`; auxiliary
+  allocation sized by a reciprocal division of the
+  *capped* size (`(size-1)` umulh>>28 & ~7), so no
+  user-controlled overflow reaches the allocator.
+  Length stored `[this+56]` = capped size. **No unchecked
+  count/length in either path.**
+
+### 88.3 Trap sweep (live, zero args)
+
+- **[DEVICE]** `IOConnectTrap4` on the type-1 AGX client,
+  arguments all zero: traps **4, 5, 6, 13 return `kr=0x0`**
+  (handlers dispatch and accept zero args); traps
+  0,1,2,3,7,9,10,11,12 return `0xe00002c2` (BadArgument —
+  shape/handle validation, incl. trap0 fast-path submission
+  rejecting empty queue/buffer args as A5omics described
+  **[EXTERNAL]**); trap8 returns `0xe00002c1` (distinct
+  unsupported-class code); traps 14,15 return
+  `0xe00002f0` (distinct, likely out-of-range/stub).
+  No panic/timeout; handle closed cleanly. This maps the
+  trap surface's existence/shape behavior but identifies
+  no unchecked length: accepted traps (4/5/6/13) took
+  zero args successfully, i.e. their zero-arg behavior is
+  by-design no-op/query, and rejected traps validate
+  before touching memory. Trap handler bodies remain
+  stripped/unmapped (§§82/87); fuzzing trap args without
+  a mapped handler contract is not justified.
+
+### 88.4 worse_query (external, not adopted)
+
+- **[EXTERNAL]** forcequitOS/worse_query: sandbox-escape
+  PoC (file-container access via App Group setup) claimed
+  for iOS 26.0-26.7.2/27.2, successor to bad_query; authors
+  state explicitly it is not jailbreak-relevant. Our
+  device is 27.0.1; the claim is unverified here and, even
+  if valid, grants file access — not IOKit entitlements
+  (`aocp-client`, `gpu-restricted`) or kernel memory. No
+  code from it was run or relied upon. Recorded as a
+  possible sandbox-context lead only if a future path
+  needs container access; it does not unblock kernel R/W.
+
+### 88.5 Assessment
+
+- **[INFERENCE]** With §88, every AGX creation path
+  (SysMemory with* family), the full method table, and
+  the trap surface's zero-arg behavior are dispositioned:
+  validation/caps everywhere, documented flaw patched,
+  traps shape-checked. No concrete unchecked
+  length/descriptor computation exists in the evidence
+  to justify further live probing on AGX.
+
+### 88.6 Integrity report for this append
+
+- **Sources checked:** `withClientRanges`/`withOptions`
+  decodes (cap+clamp quoted), live log
+  `work/live_test_20261220/svc_agx_trap.txt/.log` (quoted
+  per-trap kr codes), `main.m` `io.trap` addition,
+  worse_query README (scope limits quoted), §§80-87.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Trap `kr=0x0` results are dispatch acceptance
+  on zero args only; no kernel-memory change demonstrated.
+  Device left clean (handles closed, ping OK). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.
