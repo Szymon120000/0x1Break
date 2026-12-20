@@ -1,0 +1,15 @@
+log mv spin probe begin
+vt.create mv18 4096 17 hevc
+vt.set mv18 PropertyMode 1
+vt.set mv18 ProfileLevel HEVC_Main_6_2
+vt.set mv18 EncoderUsage 0
+vt.set mv18 RCMode 1
+vt.set mv18 NumberOfTemporalLayers 2
+vt.set mv18 Quality float:0.5
+vt.set mv18 ExpectedFrameRate 16000
+vt.set mv18 InputPixelFormat 0x34323076
+vt.set mv18 MVHEVCVideoLayerIDs arr:0,1
+vt.set mv18 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode mv18 1
+!vt.complete mv18
+log mv spin probe done

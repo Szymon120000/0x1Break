@@ -3475,6 +3475,69 @@ No controlled KRW/KASLR/SPTM/jailbreak is established.
   (new `work/0x1Break-rps-signed.ipa`, `work/sign_rps/` remain
   gitignored/untracked), and `login.txt` remain untouched.
 
+## 45. MV wedge localized; PSContext slice offset assessed — 2026-12-20
+
+### 45.1 Scope
+
+Append-only. **[DEVICE]** = `mv_spin_probe` live run with kernel
+syslog; **[REPOSITORY]** = `HEVC_VPS::Generate` entry decode and
+§42.3 PSContext facts. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 45.2 MV composition: Prepare fails with ramp; wedge was Process-side without ramp
+
+- **[DEVICE]** `mv_spin_probe` (tier shape + `InputPixelFormat=420v` +
+  `MVHEVCVideoLayerIDs=arr:0,1` + DPB N=1313, NTL=2) completes
+  immediately: encode/ callback `-17691 sb=0`, clean
+  invalidate/release. Kernel syslog chain:
+  `AVE_CheckExternalInSurfaces:458 tmpLayer == 0 || tmpLayer >=
+  psSInfoSet->sDPB.iaData[AVE_SIIdx_Layer] | surface is not enough
+  1640 0 1 2` -> `AVE_UC_Prepare ... -1019` ->
+  `CreateExternalSurfaces ... -1019` -> `AVE_Client_Prepare:2628` ->
+  plugin `AVE_Session_HEVC_Prepare Exit -1000`. Plugin also warns
+  `kVTCompressionPropertyKey_MVHEVCViewIDs never received`.
+  **[INFERENCE]** With the DPB ramp, MV Prepare fails at external
+  surface accounting (layer vs DPB surface count) before Generate;
+  the §42.5 wedge (>230s at `CompleteFrames`, no ramp in that
+  script) is therefore a downstream Process-side MV spin when
+  Prepare succeeds with default view IDs — a separate MVHEVC
+  multi-layer processing hang, recovered by app relaunch, no panic.
+  Do not repeat MV-without-ramp compositions.
+- **[REPOSITORY]** This also means the MV branch's `+3956/+3960`
+  writes (§40) are not reachable to Generate in the ramped
+  composition: Prepare aborts before Start copy/Generate. MV is
+  closed as a ramp-to-Generate vehicle in tested form.
+
+### 45.3 PSContext slice offset in `HEVC_VPS::Generate`
+
+- **[REPOSITORY]** Entry (`0x86a55ec..5618`): `v=[PSContext+0]`
+  (full dword); if 0, `w22=0`. Else slice pointer =
+  `PSContext+4+16*v-8` (the `csel` PAC-tagged alternate at
+  `0x86a5610` is taken only on 32-bit overflow of `16*v-8`, i.e.
+  `v>=2^27`, which would dereference a tagged garbage pointer);
+  `w22 = dword[slice] + dword[slice+4]`, writer buffer length
+  `2048-w22` at `PSContext+340+w22` (`0x86a563c..5654`, capacity-
+  checked by the SyntaxWriter per §42.3).
+- **[REPOSITORY]** PSContext is kernel-owned: zeroed 336B at
+  `client+9432` immediately before `GenerateVPS` in Init (§42.3),
+  and slice table entries are written by `AVE_PSInfo_Make`
+  (`0x8699744`, called at Generate success `0x86a58e8`). No plugin
+  copy reaches `client+9432` (Verify copies end at
+  `client+8724..9431` chunk; `9432` is the first byte past it, in
+  the zeroed region). **[INFERENCE]** `v=[PSContext+0]` is a
+  kernel-maintained slice count (small), not user-controlled; the
+  `v>=2^27` PAC-fault branch is unreachable from VT properties.
+  Closed as a vehicle; full PSInfo_Make audit not pursued.
+
+### 45.4 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261220/mv_spin_probe.*`
+  (log + syslog), `HEVC_VPS::Generate` entry decode
+  (`0x86a55c0..56c0` fresh `dis.py`), §42.3 PSContext zeroing fact.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+
 
 
 

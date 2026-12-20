@@ -1,0 +1,37 @@
+[0x1break-ctl] uploaded 15 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (15 lines, v0.3.3) ---
+lab[1]> log mv spin probe begin
+lab: mv spin probe begin
+lab[2]> vt.create mv18 4096 17 hevc
+lab vt.create mv18 4096x17 hevc ok
+lab[3]> vt.set mv18 PropertyMode 1
+lab vt.set mv18 PropertyMode=1 ok
+lab[4]> vt.set mv18 ProfileLevel HEVC_Main_6_2
+lab vt.set mv18 ProfileLevel=HEVC_Main_6_2 ok
+lab[5]> vt.set mv18 EncoderUsage 0
+lab vt.set mv18 EncoderUsage=0 ok
+lab[6]> vt.set mv18 RCMode 1
+lab vt.set mv18 RCMode=1 ok
+lab[7]> vt.set mv18 NumberOfTemporalLayers 2
+lab vt.set mv18 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set mv18 Quality float:0.5
+lab vt.set mv18 Quality=float:0.5 ok
+lab[9]> vt.set mv18 ExpectedFrameRate 16000
+lab vt.set mv18 ExpectedFrameRate=16000 ok
+lab[10]> vt.set mv18 InputPixelFormat 0x34323076
+lab vt.set mv18 InputPixelFormat=0x34323076 ok
+lab[11]> vt.set mv18 MVHEVCVideoLayerIDs arr:0,1
+lab vt.set mv18 MVHEVCVideoLayerIDs=arr:0,1 ok
+lab[12]> vt.set mv18 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set mv18 DPBRequirements=dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[13]> !vt.encode mv18 1
+lab vt[mv18]: encode[0] status=-17691 flags=0x0
+lab vt[mv18]: callback[0] status=-17691 sb=0 bytes=0
+lab: ignored failure: encode[0] status=-17691
+lab[14]> !vt.complete mv18
+lab vt[mv18]: complete status=0 callbacks=1 ok=0 fail=1 last=-17691 bytes=0
+lab[15]> log mv spin probe done
+lab: mv spin probe done
+--- LAB SCRIPT DONE (15/15 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.43s (log offset=5469)
