@@ -4602,6 +4602,44 @@ section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 73. AVC VUI writer loop-free; AVC DPB ramp unavailable live — 2026-12-20
+
+### 73.1 Scope
+
+Append-only. **[REPOSITORY]** = `AVC_SPS::Write_vui_parameters`
+(`0xfffffff00857e618`) decode. **[DEVICE]** = AVC live attempts
+(`H264_Main_4_0`, DPBRequirements N=17/N=1313). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 73.2 Findings
+
+- **[REPOSITORY]** AVC VUI writer (483 insns to next symbol):
+  **no backward branches** — flag checks (`cmp #0`) and scalar
+  ue/se writes only; no HRD loop, no count-bounded iteration.
+  Combined with §52 (scaling loop fixed 8/12, profile/chroma
+  gates) and §47 (no PSGen fill loops for encType=1), AVC SPS
+  generation has no ramp-reachable loop bound.
+- **[DEVICE]** Live AVC ramp attempts: `H264_Main_4_0` accepted;
+  `NumberOfTemporalLayers` rejected `-12900` (no such AVC
+  property in this session type); `DPBRequirements` set fails
+  `-17691` at both N=17 and (via Allocate=false variant) N=17 —
+  the AVC DPB setter rejects our dict form outright, before any
+  encode. No AVC encode callback was produced in these attempts;
+  sessions cleaned up, `vt.list (none)`, device responsive.
+- **[INFERENCE]** AVC path is closed both statically (gated,
+  loop-free writers; no fill loops) and dynamically (ramp vector
+  unavailable via VT DPBRequirements). No AVC-derived kernel
+  write/read primitive.
+
+### 73.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/avc_vui2.asm` fresh decode,
+  AVC live attempt logs (quoted `-12900`/`-17691` outcomes),
+  §§47/52 AVC audits, §§40–72.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 71. CopyData/SetFwBuf consumer audit: min-bounded, no mismatch sink — 2026-12-20
 
 ### 71.1 Scope
