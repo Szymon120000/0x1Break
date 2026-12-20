@@ -3809,3 +3809,77 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
+
+## 50. Descriptor scan, videocodecd crash boundary, MV wedge localization — 2026-12-20
+
+### 50.1 Scope
+
+Append-only. **[REPOSITORY]** = allocator-descriptor table scan
+(`0xfffffff007e2d8b0 + 64*n`, 300 entries) and PSGen free-path
+decodes. **[DEVICE]** = `rps_c70n500` crash probe and
+`mv_wedge_long` 240s capture. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 50.2 Descriptor table: HEVC_VPS is the only 4120-class AVE object
+
+- **[REPOSITORY]** Scanning 300 descriptors (size dword at `+44`):
+  exactly two entries have size `0x1018` — index 3
+  (`0xfffffff007e2d970`, the HEVC_VPS allocation at `0x8687d28`) and
+  index 11 (`0xfffffff007e2db70`). Index 11's uses
+  (`0x8687640`, `0x8688a58`) are **free calls** (`0x873b9e8` with the
+  object pointer in `x1`, then `[PSGen+40]=0` / `[PSGen+56]=0`) — i.e.
+  the HEVC_VPS destructor path, same size class. PSGen's own
+  descriptor (`0x8687...` InitComponents alloc at `0xe2e730`) has
+  size `0x60` (96 bytes). **No other AVE allocation shares the
+  4120 bucket**; spin-write neighbors (§48.3) are system-wide
+  same-class allocations, not groomable from VT. Closed.
+
+### 50.3 UserRPS count=70/neg=500 crashes videocodecd
+
+- **[DEVICE]** `rps_c70n500` (count=70 dicts, each neg array 500,
+  val=0): set accepted by VT, then videocodecd (pid 1017) crashed
+  during the run — kernel syslog: `videocodecd[1017] Corpse allowed
+  1 of 5` + ReportCrashService corpse capture; encode callback
+  `-12912 sb=0`, session auto-invalidated, app control server
+  unaffected (ping OK, clean release/list afterwards). Contrast
+  §44: count=1/neg=13000/val=0x1122 reached `session+74898`
+  without crashing (clean `-12912` at encode). **[INFERENCE]** The
+  crash boundary lies in the `session+48844+356*70` memset/spill
+  region (~`session+73392..74462`): either the 24,920-byte memset
+  plus per-entry spills corrupt a pointer-bearing field in that
+  range, or entry 69's spill (`+74462`) crosses the session
+  allocation. Either way: confirmed plugin heap corruption with a
+  hard crash at moderate counts; kernel-bound chunk-2 fields
+  remain unreachable in practice because Prepare validates/
+  rewrites them and the surviving field (`[3576]`) is already
+  directly property-controlled.
+
+### 50.4 MV wedge localized downstream of Start
+
+- **[DEVICE]** `mv_wedge_long` (same MV no-ramp composition as
+  §42.5, 240s syslog capture): kernel DumpInfo at Start shows
+  `ID: 1690 Enc Type: 2 Mode: 1 View: 2 Layer: 2`, properties incl.
+  `MVHEVCVideoLayerIDs 0 1`, `InputPixelFormat 0x34323076`,
+  `FrameRate: 16000`; then `AVEIOP0: FW: AppleAVE2FW-9013.45.2`;
+  **no further AVE kernel lines for 240s+** while
+  `vt.complete` remained blocked (client timeout 240s; server
+  script still busy at 270s, recovered by app relaunch pid 1051,
+  `vt.list (none)`, no panic). **[INFERENCE]** Start/Generate
+  complete (DumpInfo is printed by Start after PSGen Init);
+  the hang is in Process/FW submission for the 2-layer MV session
+  with default ViewIDs — consistent with a wait on second-layer
+  input/surface that the single-frame harness never supplies, or a
+  kernel Process spin. A static audit of the MV Process path +
+  ViewIDs defaulting was launched; result pending at append time
+  and must be re-checked before use.
+
+### 50.5 Integrity report for this append
+
+- **Sources checked:** descriptor scan output (300 entries),
+  free-path decodes at `0x8687640`/`0x8688a58`,
+  `work/live_test_20261220/rps_c70n500.*` (log + syslog incl.
+  corpse lines), `mv_wedge_long.*` (log + 46MB syslog, AVE tail),
+  §§40–49.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean after relaunch. Release/tag state,
+  bundle ID, v0.2.2 assets, signing material, and `login.txt`
+  remain untouched.

@@ -1,0 +1,15 @@
+log rps c70n500 begin
+vt.create rps3 64 64 hevc
+vt.set rps3 PropertyMode 1
+vt.set rps3 ProfileLevel HEVC_Main_5_1
+vt.set rps3 EncoderUsage 0
+vt.set rps3 RCMode 1
+vt.set rps3 NumberOfTemporalLayers 2
+vt.set rps3 Quality float:0.5
+vt.set rps3 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set rps3 UserRPSForFaceTime rps:count=70,neg=500,pos=0,val=0
+!vt.encode rps3 2
+!vt.complete rps3
+!vt.invalidate rps3
+!vt.release rps3
+log rps c70n500 done
