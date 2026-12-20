@@ -1,0 +1,15 @@
+vt.create sk1 64 64 hevc
+vt.set sk1 PropertyMode 1
+vt.set sk1 ProfileLevel HEVC_Main_5_1
+vt.set sk1 EncoderUsage 0
+vt.set sk1 RCMode 1
+vt.set sk1 NumberOfTemporalLayers 300
+vt.set sk1 Quality float:0.5
+vt.set sk1 SVESchedMode 0
+!vt.get sk1 SVESchedMode
+vt.set sk1 SVEMap str:G0
+vt.set sk1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode sk1 2
+!vt.complete sk1
+!vt.invalidate sk1
+!vt.release sk1

@@ -3537,6 +3537,80 @@ syslog; **[REPOSITORY]** = `HEVC_VPS::Generate` entry decode and
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 46. TuneParam skip-path live discriminator — 2026-12-20
+
+### 46.1 Scope
+
+Append-only. **[DEVICE]** = `skip_control_ntl300`, `skip_sched0_ntl300`
+live runs; **[REPOSITORY]** = `AVE_DLB_ParseCfg` (`0x2bd766ae8`)
+decode and NTL setter/getter field split (§42.2, re-verified live).
+No controlled KRW/KASLR/SPTM/jailbreak is established.
+
+### 46.2 ParseCfg format and skip composition
+
+- **[REPOSITORY]** `AVE_DLB_ParseCfg` parses `<char><int>` tokens
+  (strtol): `T`=1 -> unit+0 `(v!=0)`; `M`=2 -> unit+4 `(v!=0)`;
+  `N`=3 -> unit+8 (range-checked `v-5` vs `#4` at `0x2bd766ccc`);
+  `G`=4 -> append `v` (must be `<=3`, `0x2bd766c64`) to list at
+  unit+16, `unit+12++`; `D`=0 -> select unit; `P`=5, `S`=6 modes.
+  So `SVEMap="G0"` yields Runtime unit0 `+12=1`.
+- **[REPOSITORY]** Skip composition used live: `SVESchedMode=0`
+  (setter `0x2bd719df8`, unsigned `<2`, writes `session+2604` =
+  Runtime+4; getter verified returns 0) + `SVEMap=str:G0`
+  (Runtime+12=1). Per §42.2 ConfigEUMap then yields
+  `entry+20=0, entry+24=1` deterministically for unit 0.
+
+### 46.3 NTL field split re-verified live
+
+- **[DEVICE]** `vt.set NumberOfTemporalLayers 300` and `7` both
+  accepted; `vt.get NumberOfTemporalLayers` returns `1` in both
+  cases. **[REPOSITORY]** Consistent with §42.2: setter
+  (`0x2bd6f4370`) writes only `session+74808` (unbounded `>0`);
+  getter reads `session+1984` (Manage table default = 1 here).
+  Kernel `[3576]` copies the setter field; `[8272]` copies
+  `[1984]`. The two diverge by construction.
+
+### 46.4 Discriminator results (NTL=300, 64x64, Usage0, Main_5_1)
+
+- **[DEVICE]** Control (no sched properties): both callbacks
+  `status=0 sb=0` returned **immediately**; complete/invalidate/
+  release clean. Interpretation per §42.2: direct path
+  `w9=[1984]=1` -> `[3576]` fallback -> kernel `VPS+8=299` ->
+  RBSP PTL gate (`<=6`) fail -> empty callbacks.
+- **[DEVICE]** Skip composition (`SVESchedMode=0` + `SVEMap=G0`):
+  set/get accepted; `encode[0]` queued `status=0`, callback[0]
+  `sb=0` arrived, but `vt.complete` **blocked ~110s** before
+  callback[1] `sb=0` and clean complete/invalidate/release. No
+  panic; device pingable throughout.
+  **[INFERENCE]** The ~110s stall (same magnitude as the §40.5
+  alpha and §42.5 MV timeouts) indicates the skip composition
+  reaches a different kernel state than control — consistent with
+  TuneParam being skipped (kernel `VPS+8` retained at plugin value
+  0/Validate value instead of fallback 299, so RBSP passes its
+  `<=6` gate and generation/Process proceeds into a timeout-shaped
+  stall) — but the stall site is **not localized** (kernel syslog
+  capture for this run contained no AppleAVE2 lines; capture
+  intermittency noted in §§40/42). The discriminator is therefore
+  **divergent but inconclusive**: skip-path reachability is
+  supported, not proven.
+- **[INFERENCE]** Even if taken, the skip path gains no large index:
+  `[8272]` retains `[1984]`=1 (§46.3), loop-1 count is the retained
+  plugin `VPS+8` (small), and §42.4's closure stands. The stall is
+  recorded as a further timeout-shaped kernel hang composition;
+  do not repeat without syslog capture + relaunch recovery.
+
+### 46.5 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261220/skip_control_ntl300.*`,
+  `skip_sched0_ntl300.*` (logs; syslog contained no kernel AVE lines),
+  ParseCfg decode (`0x2bd766ae8` segment), NTL getter live check,
+  §§40–45.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)` after scripts,
+  ping OK). Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+
+
 
 
 

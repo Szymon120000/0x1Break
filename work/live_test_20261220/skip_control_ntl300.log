@@ -1,0 +1,32 @@
+[0x1break-ctl] uploaded 12 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (12 lines, v0.3.3) ---
+lab[1]> vt.create sc1 64 64 hevc
+lab vt.create sc1 64x64 hevc ok
+lab[2]> vt.set sc1 PropertyMode 1
+lab vt.set sc1 PropertyMode=1 ok
+lab[3]> vt.set sc1 ProfileLevel HEVC_Main_5_1
+lab vt.set sc1 ProfileLevel=HEVC_Main_5_1 ok
+lab[4]> vt.set sc1 EncoderUsage 0
+lab vt.set sc1 EncoderUsage=0 ok
+lab[5]> vt.set sc1 RCMode 1
+lab vt.set sc1 RCMode=1 ok
+lab[6]> vt.set sc1 NumberOfTemporalLayers 300
+lab vt.set sc1 NumberOfTemporalLayers=300 ok
+lab[7]> vt.set sc1 Quality float:0.5
+lab vt.set sc1 Quality=float:0.5 ok
+lab[8]> vt.set sc1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set sc1 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[9]> !vt.encode sc1 2
+lab vt[sc1]: encode[0] status=0 flags=0x1
+lab vt[sc1]: callback[0] status=0 sb=0 bytes=0
+lab vt[sc1]: encode[1] status=0 flags=0x1
+lab[10]> !vt.complete sc1
+lab vt[sc1]: callback[1] status=0 sb=0 bytes=0
+lab vt[sc1]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=0
+lab[11]> !vt.invalidate sc1
+lab vt[sc1]: invalidate ok
+lab[12]> !vt.release sc1
+lab vt.release sc1 ok
+--- LAB SCRIPT DONE (12/12 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.31s (log offset=6945)
