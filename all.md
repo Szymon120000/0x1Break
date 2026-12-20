@@ -3883,3 +3883,52 @@ decodes. **[DEVICE]** = `rps_c70n500` crash probe and
   jailbreak. Device left clean after relaunch. Release/tag state,
   bundle ID, v0.2.2 assets, signing material, and `login.txt`
   remain untouched.
+
+## 51. Skip-path stall localized: FW wait + SKIP CMD timeout — 2026-12-20
+
+### 51.1 Scope
+
+Append-only correction/localization of §46. **[DEVICE]** =
+`skip_long` 170s capture (filtered AVE lines committed;
+full 21MB capture retained locally only). **[REPOSITORY]** = §42.2
+branch table. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 51.2 Findings
+
+- **[DEVICE]** Skip composition (`SVESchedMode=0` + `SVEMap=G0` +
+  NTL=300, 64x64) with long capture: kernel logs
+  `HEVC_VPS::video_parameter_set_rbsp:969 | failed -1001` and
+  `HEVC_VPS::Generate:109 | failed to generate VPS 0 -1001` at
+  Start — i.e. GenerateVPS **failed** in the skip composition too
+  (correcting §46.4's inference that PTL might pass: retained
+  kernel `VPS+8` is not <=6-passing here, whether because the
+  skip path was not taken or retained plugin `VPS+8` is large).
+- **[DEVICE]** Driver HeartBeats every 5s show client 1700 pending
+  (`(1|0)` -> `(2|1)`), then at ~100s:
+  `AVE_HwC::ProcessInputCmd_Process:1776 SKIP CMD ... 1700 ... |
+  1 -1 0x700`, plugin `FrameDone:3964 encoding error -1004`,
+  frame dropped, `CompleteFrames` returns, clean
+  invalidate/destroy (`Input: 2 Proc: 2 Drop: 2`). Callbacks
+  `status=0 sb=0` throughout; no panic; server idle after.
+- **[INFERENCE]** The ~110s stall is a **firmware-completion wait
+  timeout** (HwC skips the command after ~100s), not a kernel
+  spin loop: the kernel thread parks on FW completion while the
+  HeartBeat workqueue continues. The frame was submitted despite
+  GenerateVPS failure (plugin queues to FW with no valid PS),
+  and FW never completes it. No kernel memory corruption is
+  implicated; control-vs-skip difference is only in how far the
+  failed-Generate session proceeds before dropping frames.
+- **[INFERENCE]** Combined with §50.4 (MV: silence after FW load,
+  no SKIP CMD within 240s), MV's hang is longer-lived than the
+  skip HwC timeout — different mechanism (MV audit pending).
+
+### 51.3 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261220/skip_long.log`,
+  `skip_long.syslog.log` (AVE-filtered excerpt committed as
+  `skip_long.syslog.filtered.log`, 506 lines; full capture not
+  committed), §§40–50.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`busy=0`). Release/tag state,
+  bundle ID, v0.2.2 assets, signing material, and `login.txt`
+  remain untouched.
