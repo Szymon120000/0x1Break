@@ -6288,3 +6288,62 @@ entitlements gained, no kernel R/W claimed.
   (handles closed, ping OK; consumed extensions are
   in-process only). Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 93. ANE field-valid open probe: URL pointer dereferenced, cache-miss clean — 2026-12-20
+
+### 93.1 Scope
+
+Append-only. **[REPOSITORY]** = `ANE_AddClientForProgram`
+decode (`0xfffffff008b175fc`). **[DEVICE]** = harness
+`ane.urlopen` (valid in-process C-string pointer stored
+at ANEDeviceInfo+0; sequence DeviceOpen -> GetStatus ->
+ProgramCreate per call). No controlled
+KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
+
+### 93.2 Findings
+
+- **[REPOSITORY]** `ANE_AddClientForProgram(core, info, task)`:
+  reads `info+0` as a `const char*` URL/id string
+  (`cbz` -> error exit), passes it to
+  `getProgramResourceFromCacheUrlId(cache, urlId, ...)`
+  (`0x8b133b4` wrapper -> cache lookup + shared_ptr
+  program resource). Count/element validation upstream
+  (§92.3) plus this cache lookup gate the opened state
+  (`[dev+60]==2`).
+- **[DEVICE]** Contrast (each on a fresh type-1 client):
+  NULL info+0 (zero struct, §91): DeviceOpen `kr=0x0`
+  via fallback, downstream selectors BadArgument.
+  Valid user pointer (strings `"x"` and
+  `"/System/Library/PrivateFrameworks/ANEDriver.framework"`,
+  kept alive in-process): DeviceOpen `kr=0xe00002f0`
+  (distinct lookup-miss error, no panic/timeout),
+  GetStatus/ProgramCreate still `0xe00002c2`. The kernel
+  safely copies in the user string (no fault) and rejects
+  on cache miss. Reaching opened state requires a real
+  entry in the ANE program cache (e.g. a CoreML-compiled
+  program URL id) — not producible by fabricated strings.
+
+### 93.3 Assessment
+
+- **[INFERENCE]** ANE contract fully mapped to the cache
+  gate: field-valid open needs a cached compiled program,
+  which our unsigned app does not populate without a
+  CoreML compilation pipeline (out of bounded scope, and
+  no unchecked length was identified in the lookup path:
+  the string is copied in and hashed/compared by the
+  cache, sizes are the fixed 136-byte struct checks).
+  No kernel-memory change demonstrated; ANE dispositioned
+  to the program-cache gate.
+
+### 93.4 Integrity report for this append
+
+- **Sources checked:** `ANE_AddClientForProgram` +
+  `getProgramResourceFromCacheUrlId` wrapper decodes,
+  live log `ane_urlopen1.txt/.log` (quoted
+  `0xe00002f0`/`0xe00002c2` outcomes vs §91 NULL contrast),
+  `main.m` `ane.urlopen` addition, §§91-92.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No chosen kernel-memory change demonstrated.
+  Device left clean (handles closed, ping OK). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.
