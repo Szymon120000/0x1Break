@@ -3810,6 +3810,55 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 55. IOSurface parse_properties overflow checks; surface creation hardened — 2026-12-20
+
+### 55.1 Scope
+
+Append-only initial audit of the IOSurface creation path as a
+potential crafted-descriptor vehicle (AVE input/DPB surfaces).
+**[REPOSITORY]** = decodes of `IOSurfaceRoot::create_surface_internal`
+(`0xfffffff00a0237a4`, 2019 insns) and `IOSurface::init`/
+`parse_properties` (`0xfffffff00a00a484..0xa00ed24`, 4648 insns).
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 55.2 Findings
+
+- **[REPOSITORY]** `create_surface_internal` contains **no
+  multiply instructions** — it is registration/id assignment;
+  all size computation lives in `IOSurface::parse_properties`
+  (inlined into `IOSurface::init`).
+- **[REPOSITORY]** `parse_properties` size clusters are followed
+  by systematic unsigned-overflow branches: e.g. `mul x10,x9,x8`
+  (`0xa00b3b8`) with `b.lo` fail exits at `0xa00b404` (-> `+0x1d3c`),
+  `mul x8,x8,x25` (`0xa00b488`) -> `b.lo` at `0xa00b4e4`,
+  `mul x8,x8,x9` / `mul x9,x27,x10` (`0xa00b69c`) -> `b.lo` at
+  `0xa00b6d0`, `umull`/`madd` chains (`0xa00bcec..c014`) with
+  `b.lo` guards at `0xa00bf9c`/`0xa00bfe0`, plus scalar range gates
+  (`cmp #128`, `#127` at `0xa023a84`/`0xa023adc` in the caller).
+  The `mul; cmp; b.lo -> error` idiom is the compiler pattern for
+  `__builtin_mul_overflow` checks — present after every size
+  multiply cluster in the audited range.
+- **[INFERENCE]** IOSurface property parsing on 27.0.1 performs
+  overflow-checked size computation; the external F1-style
+  32-bit slice/size wrap (GPU/Metal path, A15, unverified in §29)
+  has no counterpart in the audited parse path. AVE DPB surfaces
+  are kernel-created (`AVE_Surface::CreateIOSurface` with
+  kernel-computed sizes) and input surfaces arrive via
+  CVPixelBufferCreate (framework-validated sizes). Crafted-descriptor
+  IOSurface creation from the app remains theoretically possible
+  via direct IOSurfaceCreate, but no unchecked multiply was found
+  in the audited range; a full 4648-insn audit for a missed cluster
+  is possible future work with low expected yield.
+
+### 55.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/ios_create_full.asm`,
+  `ios_init_full.asm` (fresh `work/dis.py` decodes),
+  `inputs/27.0.1_24A446.kernelcache.decoded.symbols.json`.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+
 ## 54. ParseCfg SVEMap modes audit: bounded writes — 2026-12-20
 
 ### 54.1 Scope
