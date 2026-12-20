@@ -3810,6 +3810,46 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 54. ParseCfg SVEMap modes audit: bounded writes — 2026-12-20
+
+### 54.1 Scope
+
+Append-only. **[REPOSITORY]** = `AVE_DLB_ParseCfg` (`0x2bd766ae8`)
+mode decodes. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 54.2 Findings
+
+- **[REPOSITORY]** Token modes (char + strtol value):
+  `T`(1) -> unit+0 `(v!=0)`; `M`(2) -> unit+4 `(v!=0)`;
+  `N`(3) -> unit+8 = `v` full int32, gate `(v-5)+4` unsigned
+  (`0x2bd766ccc`: rejects only `v<1`; **no upper bound**);
+  `G`(4) -> append `v` (gate `v<=3` unsigned at `0x2bd766c64`) as
+  dword at `unit+16+8*count`, `unit+12++` — **no count cap**;
+  `D`(0) -> select unit, gate `idx<=5` (`0x2bd766ce4`);
+  `P`(5)/`S`(6) -> search unit list for `v`, store flag
+  `(mode!=5)` at entry+4 (not-found -> error exit).
+- **[INFERENCE]** Reachable writes from `SVEMap` string:
+  (a) `N<big>` writes arbitrary int32 only to DLB unit+8
+  (`session+2600+48*idx+8`, idx<=5) — kernel `cfg2+8` feeds
+  ConfigEUMap `w8` fallback, clamped by dispatch-min there;
+  (b) repeated `G` tokens write dwords `0..3` at
+  `session+2616+8k` unbounded k — reaching `VPS+3960+0`
+  (`session+7104`, k=561) but only values 0..3, and missing
+  `+3956/+5092/+9204` by 8-alignment. Neither yields
+  `+3960∈[64,255]` (§47.4 table stands). DLB `+12` count via
+  `G` overflow feeds `entry+24` (unclamped on the `+12` branch)
+  but TuneParam consumes it only in comparisons (no loop bound).
+- **[INFERENCE]** SVEMap is closed as a corruption vehicle beyond
+  the §46 skip composition (which needs only `G0`).
+
+### 54.3 Integrity report for this append
+
+- **Sources checked:** `work/plugin2701_full.asm` ParseCfg segment
+  (`0x2bd766ae8..6d94`), §§42/46/53.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+
 ## 52. AVC scaling loop bound; MVHEVCViewIDs cap — 2026-12-20
 
 ### 52.1 Scope
