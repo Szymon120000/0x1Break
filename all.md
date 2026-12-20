@@ -5427,3 +5427,87 @@ recorded honestly below.
   demonstrated. Device left clean (handles closed, ping OK).
   Release/tag state, bundle ID, v0.2.2 assets, signing material,
   and `login.txt` remain untouched.
+
+## 82. Trap dispatch not identifiable in stripped symbols; external-repo cross-checks negative — 2026-12-20
+
+### 82.1 Scope
+
+Append-only. **[REPOSITORY]** = trap-symbol/vtable analysis of
+the 27.0.1 kernelcache + §81 follow-ups. **[EXTERNAL]** =
+ramonburf/Tims-Cooked, AzozzALFiras/iOS-Research (user-supplied
+repo list), ADevWithAnIdea/agx-re — claims below are theirs,
+contradictions noted, nothing upgraded. No controlled
+KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
+
+### 82.2 Trap recovery attempt (negative)
+
+- **[REPOSITORY]** No `Trap` symbols for IOGPU/AGX exist in the
+  27.0.1 symbol DB (class methods stripped; only ctor/vtable
+  survive). Inherited IOGPUDevice vtable overrides at idx86
+  (`0x9d360cc`: global-call + `[this+248]` store — start/init
+  shaped) and idx87 (`0x9d392b8`: `[this+256]` bit0-gated
+  wrapper chain, returns immediately when clear) do not
+  present as a selector-indexed trap table (no index compare,
+  no entry-size multiply). Trap dispatch
+  (`getTargetAndTrapForIndex`-family) therefore remains
+  unmapped from symbols alone; A5omics' macOS trap probing
+  **[EXTERNAL]** found shape-only validation on trap 0.
+  Harness has no trap command; adding one without a mapped
+  table/range is blind probing, not pursued this round.
+
+### 82.3 External cross-checks (all unverified locally)
+
+- **[EXTERNAL]** Tims-Cooked (iOS 27.0.1 jailbreak research,
+  explicit "does not contain one"): their AGX (G18P) user
+  client measured openable from a sandboxed app, but
+  index-accepting commands sit behind an exclusive-owner
+  check + private entitlement, and the 27.0.1->27.2 diff in
+  that extension touches none of those paths (consistent
+  with §81's owner/entitlement gating picture at type 1).
+  CVE-2026-112507 resolved by them to the HID descriptor
+  accessor OOB (index==count), device-attach scoped, no
+  app ingress. Their overall verdict: no kernel R/W
+  established on target devices.
+- **[EXTERNAL]** AzozzALFiras/iOS-Research claims sandbox
+  escape (CVE-2026-112706), KASLR (GPU_KPTR/F1OOB), and
+  kernel read (CVE-2026-112477 IOSurface UAF + vm_remap),
+  with kwrite as sole blocker. **Contradicted** by SKVLENT
+  (112706 = cross-container read via mediaplaybackd, no
+  R/W; 112705 panic-only) and not corroborated by
+  Tims-Cooked's exact-build reviews. Treated as unverified
+  claims; none reproduced or relied upon here.
+- **[EXTERNAL]** ADevWithAnIdea/agx-re: clean-room G16/G17
+  userspace RE (LLVM/Mesa-oriented); no security findings
+  surfaced in its README/docs index. AsahiLinux/xnu/ipsw/
+  Ghidra/angr/llvm/m1n1 from the same list are tooling or
+  ABI-oracle sources already represented locally
+  (`tools/kern.py`, `work/dis.py`, XNU headers via §81).
+
+### 82.4 Assessment
+
+- **[INFERENCE]** Every independently documented AGX/IOGPU
+  flaw reachable from this app class is either patched on
+  27.0.1 (CVE-2025-24257, verified §81.4) or gated
+  (owner/entitlement for index commands; PAC-authenticated
+  group-add per A5omics). The callable type-1 surface
+  (§81) currently offers info getters and resource/command
+  creation behind tight shape validation. A kernel-memory
+  change via AGX would require a new, locally-verifiable
+  validation flaw — candidates left are sel36
+  (`s_create_resource_iosurface`) struct handling and
+  sel8 variable-size `s_new_resource` beyond the patched
+  group path, both needing handler-level decodes before
+  any live fuzzing is justified.
+
+### 82.5 Integrity report for this append
+
+- **Sources checked:** trap-symbol census (0 hits), idx86/87
+  segment decodes, vtable diffs §81, Tims-Cooked README
+  (AGXG18P + CVE-2026-112507 + status sections),
+  AzozzALFiras README (claim table + contradictions vs
+  SKVLENT §81), ADevWithAnIdea README, §§80-81.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No external claim adopted. Device left clean
+  (AGX handles closed in §81 probes; ping OK). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.
