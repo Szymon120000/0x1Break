@@ -1,0 +1,14 @@
+log alpha tier4096x17 n1313 begin
+vt.create at17 4096 17 hevc
+vt.set at17 PropertyMode 1
+vt.set at17 ProfileLevel HEVC_Main_6_2
+vt.set at17 EncoderUsage 0
+vt.set at17 RCMode 1
+vt.set at17 NumberOfTemporalLayers 2
+vt.set at17 Quality float:0.5
+vt.set at17 ExpectedFrameRate 16000
+vt.set at17 RequiredHEVCVideoParameterSetAlphaLayerID 1
+!vt.get at17 RequiredHEVCVideoParameterSetAlphaLayerID
+vt.set at17 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode at17 1
+log alpha tier4096x17 n1313 encode-queued-no-complete

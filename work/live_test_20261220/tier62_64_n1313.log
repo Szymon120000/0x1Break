@@ -1,0 +1,36 @@
+[0x1break-ctl] uploaded 14 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (14 lines, v0.3.3) ---
+lab[1]> log tier62 64 n1313 begin
+lab: tier62 64 n1313 begin
+lab[2]> vt.create t62 64 64 hevc
+lab vt.create t62 64x64 hevc ok
+lab[3]> vt.set t62 PropertyMode 1
+lab vt.set t62 PropertyMode=1 ok
+lab[4]> vt.set t62 ProfileLevel HEVC_Main_6_2
+lab vt.set t62 ProfileLevel=HEVC_Main_6_2 ok
+lab[5]> vt.set t62 EncoderUsage 0
+lab vt.set t62 EncoderUsage=0 ok
+lab[6]> vt.set t62 RCMode 1
+lab vt.set t62 RCMode=1 ok
+lab[7]> vt.set t62 NumberOfTemporalLayers 2
+lab vt.set t62 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set t62 Quality float:0.5
+lab vt.set t62 Quality=float:0.5 ok
+lab[9]> vt.set t62 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set t62 DPBRequirements=dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[10]> !vt.encode t62 2
+lab vt[t62]: encode[0] status=0 flags=0x1
+lab vt[t62]: callback[0] status=0 sb=0 bytes=0
+lab vt[t62]: encode[1] status=0 flags=0x1
+lab[11]> !vt.complete t62
+lab vt[t62]: callback[1] status=0 sb=0 bytes=0
+lab vt[t62]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=0
+lab[12]> !vt.invalidate t62
+lab vt[t62]: invalidate ok
+lab[13]> !vt.release t62
+lab vt.release t62 ok
+lab[14]> log tier62 64 n1313 done
+lab: tier62 64 n1313 done
+--- LAB SCRIPT DONE (14/14 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.53s (log offset=133753)

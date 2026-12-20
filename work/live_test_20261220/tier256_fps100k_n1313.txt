@@ -1,0 +1,18 @@
+log tier256 fps100k n1313 begin
+vt.create t256 256 256 hevc
+vt.set t256 PropertyMode 1
+vt.set t256 ProfileLevel HEVC_Main_5_1
+vt.set t256 EncoderUsage 0
+vt.set t256 RCMode 1
+vt.set t256 NumberOfTemporalLayers 2
+vt.set t256 Quality float:0.5
+vt.set t256 ExpectedFrameRate 100000
+!vt.get t256 ExpectedFrameRate
+vt.set t256 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.get t256 DPBRequirements
+!vt.encode t256 2
+!vt.complete t256
+!vt.get t256 DPBRequirements
+!vt.invalidate t256
+!vt.release t256
+log tier256 fps100k n1313 done

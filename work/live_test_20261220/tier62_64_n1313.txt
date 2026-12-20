@@ -1,0 +1,14 @@
+log tier62 64 n1313 begin
+vt.create t62 64 64 hevc
+vt.set t62 PropertyMode 1
+vt.set t62 ProfileLevel HEVC_Main_6_2
+vt.set t62 EncoderUsage 0
+vt.set t62 RCMode 1
+vt.set t62 NumberOfTemporalLayers 2
+vt.set t62 Quality float:0.5
+vt.set t62 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode t62 2
+!vt.complete t62
+!vt.invalidate t62
+!vt.release t62
+log tier62 64 n1313 done

@@ -1,0 +1,17 @@
+log tier4096x17 fps16000 n1313 begin
+vt.create t17 4096 17 hevc
+vt.set t17 PropertyMode 1
+vt.set t17 ProfileLevel HEVC_Main_6_2
+vt.set t17 EncoderUsage 0
+vt.set t17 RCMode 1
+vt.set t17 NumberOfTemporalLayers 2
+vt.set t17 Quality float:0.5
+vt.set t17 ExpectedFrameRate 16000
+vt.set t17 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.get t17 DPBRequirements
+!vt.encode t17 2
+!vt.complete t17
+!vt.get t17 DPBRequirements
+!vt.invalidate t17
+!vt.release t17
+log tier4096x17 fps16000 n1313 done

@@ -1,0 +1,28 @@
+[0x1break-ctl] uploaded 14 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (14 lines, v0.3.3) ---
+lab[1]> log alpha tier4096x17 n1313 begin
+lab: alpha tier4096x17 n1313 begin
+lab[2]> vt.create at17 4096 17 hevc
+lab vt.create at17 4096x17 hevc ok
+lab[3]> vt.set at17 PropertyMode 1
+lab vt.set at17 PropertyMode=1 ok
+lab[4]> vt.set at17 ProfileLevel HEVC_Main_6_2
+lab vt.set at17 ProfileLevel=HEVC_Main_6_2 ok
+lab[5]> vt.set at17 EncoderUsage 0
+lab vt.set at17 EncoderUsage=0 ok
+lab[6]> vt.set at17 RCMode 1
+lab vt.set at17 RCMode=1 ok
+lab[7]> vt.set at17 NumberOfTemporalLayers 2
+lab vt.set at17 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set at17 Quality float:0.5
+lab vt.set at17 Quality=float:0.5 ok
+lab[9]> vt.set at17 ExpectedFrameRate 16000
+lab vt.set at17 ExpectedFrameRate=16000 ok
+lab[10]> vt.set at17 RequiredHEVCVideoParameterSetAlphaLayerID 1
+lab vt.set at17 RequiredHEVCVideoParameterSetAlphaLayerID=1 ok
+lab[11]> !vt.get at17 RequiredHEVCVideoParameterSetAlphaLayerID
+lab vt[at17]: get RequiredHEVCVideoParameterSetAlphaLayerID = 1
+lab[12]> vt.set at17 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set at17 DPBRequirements=dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[13]> !vt.encode at17 1

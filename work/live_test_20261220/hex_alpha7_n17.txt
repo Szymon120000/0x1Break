@@ -1,0 +1,16 @@
+log hex alpha n17 begin
+vt.create a7 64 64 hevc
+vt.set a7 PropertyMode 1
+vt.set a7 ProfileLevel HEVC_Main_5_1
+vt.set a7 EncoderUsage 0
+vt.set a7 RCMode 1
+vt.set a7 NumberOfTemporalLayers 2
+vt.set a7 Quality float:0.5
+vt.set a7 RequiredHEVCVideoParameterSetAlphaLayerID 7
+!vt.get a7 RequiredHEVCVideoParameterSetAlphaLayerID
+vt.set a7 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode a7 2
+!vt.complete a7
+!vt.invalidate a7
+!vt.release a7
+log hex alpha n17 done

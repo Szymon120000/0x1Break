@@ -2821,3 +2821,224 @@ establishes controlled KRW, a KASLR leak, an SPTM bypass, or a jailbreak.
   claims remain unverified unless matched locally. Release/tag state, source
   bundle ID `com.nottelling.israce`, v0.2.2 assets, signing material, and
   `login.txt` remain untouched; no private artifacts are committed.
+
+## 40. Tier repair post-ramp, alpha composition reachability, and helper non-termination — 2026-12-20
+
+### 40.1 Scope and provenance
+
+This section appends work done after §39.6 without overwriting any prior
+section. **[DEVICE]** = live receipts in `work/live_test_20261220/` (hex_ *,
+paired_*, tier*, alpha_tier*) on `iPhone16,2` iOS 27.0.1 `24A446`, app
+v0.3.3/build 9 (source `exploit/0x1break/main.m` now also dumps callback
+sample hex via `CMBlockBufferCopyDataBytes`, first 256 bytes, and attempts
+an `hvcC` extension dump which produced no lines on this build).
+**[REPOSITORY]** = `work/plugin2701_full.asm`, `work/ave2_text_exec_2701_fixed.asm`,
+`work/hevc_vps_rbsp_2701.asm`, `work/hevc_vps_extension_2701.asm`, fresh
+`work/dis.py` decodes (`/tmp/opencode/helper5fac.asm`, `tune_707ca8.asm`,
+`vps_54b4.asm`, `writer_8731fac.asm`). **[INFERENCE]** = derived reachability.
+**Status warning (must remain):** no controlled KRW, KASLR leak, SPTM bypass,
+or jailbreak is established.
+
+### 40.2 The `N=1313` tier gate is `VPS+20`, and it is repairable post-ramp
+
+- **[REPOSITORY]** Kernel PTL writer `0xfffffff008732024` (called from
+  `HEVC_VPS::video_parameter_set_rbsp` at `0x86a5b60` with `x0=VPS+16`,
+  `w2=VPS+8`) reads tier dword `VPS+20` at `0x8732070` and passes it to
+  `HEVC_FindTierFlag` `0xfffffff00871f164` (valid only `{1,2}`:
+  `sub w8,w0,#1; cmp #2; b.hs` error; invalid prints subsystem 209 line 57
+  and returns 0). Level dword `VPS+24` goes to `0x8680d30` (valid 1..10).
+- **[DEVICE]** In `dpb1313_tiny64_ntl2`, `VPS+20 = array1[61] = 554`, matching
+  syslog `HEVC_FindTierFlag:57 … wrong parameter 554` exactly. `VPS+20` is
+  **not** repaired by Validate/Prepare in the tiny64/Main_5_1/NTL=2 config
+  (dump-diff k=5 unchanged; repaired set is only k=2,3,6,7,19). The following
+  `-1001` prints (`video_parameter_set_rbsp:969`, `Generate:109`) follow in the
+  same PTL invocation; the exact `-1001` sub-gate at kernel-copy time
+  (kernel `VPS+8` timing vs plugin dump showing 1) remains unresolved.
+- **[REPOSITORY]** The only HEVC-path writers to plugin `session+3164`
+  (`VPS+20`) are in `AVE_ManageSessionSettings` (`0x2bd673f0c`, called from
+  `AVE_Session_HEVC_Prepare` at `0x2bd66c02c`, i.e. at Prepare/encode time,
+  **after** the DPB property-set ramp has been stored):
+  (a) `0x2bd6746a0..6a8`: `VPS+20=2` iff
+  `((([748]<<4)+240)&~0xff) * [1728] * sbfx([752]+15,4,28) >= 0x7593c000`
+  (1,975,695,360), where `[748]/[752]` are the session dimensions and
+  `[1728]` is `ExpectedFrameRate` (setter `0x2bd670100` accepts 1..99999,
+  rejects 100000 via `(v-1)<100000` unsigned check; live: 99999 accepted,
+  100000 rejected `-12900`);
+  (b) `0x2bd6753b0`: `VPS+20=2` iff `[14180]==18` (surrounding flow at
+  `0x2bd67539c` sets `w20=-1001` first; reachability not fully decoded).
+- **[DEVICE]** Store (a) fires live: `tier4096x17_fps16000_n1313`
+  (`4096x17`, `HEVC_Main_6_2`, `ExpectedFrameRate=16000`, NTL=2, N=1313)
+  dump2 shows `VPS+20: 410 -> 2` (also `+8: 407->1`, `+12: 408->257`,
+  `+24: 411->1`, `+28: 412->65948`, `+76: 424->13`). Product at this shape:
+  `65536 * 16000 * 2 = 2.097e9 >= 1.976e9`. The small height matters:
+  `sbfx(17+15,4,28)=2` doubles the product relative to sample rate, making
+  the threshold reachable under the level-6.2 sample-rate cap (~7.13e9).
+  Controls: fps=99999 at 256x256/Main_5_1 fails earlier in
+  `PrepareHEVCLevel` (`AVE_ManageSessionSettings:7480 … FIG:
+  AVE_PrepareHEVCLevel failed`, encode `-12902`); 64x64/Main_6_2/fps30/N=1313
+  still shows tier ramp (`wrong parameter 410`), so store (b) is not taken
+  by `HEVC_Main_6_2` alone. Level boundaries probed live at 256x256
+  Main_5_1: fps 2000 passes, 10000 fails `-12902`.
+
+### 40.3 Kernel copy path: no reset of the alpha-written fields (except loop-1/TuneParam)
+
+- **[REPOSITORY]** `AVE_Client_Verify` HEVC branch (`0x85de9ac`) copies
+  10960 bytes `pSettings+6264 -> client+14168` verbatim (only when kernel
+  `[client+624]==2`). `AVE_Work_Enc_TuneParam` store at `0x87081ec` writes
+  `client+14176` (`VPS+8`) (clamped path `<=3`, or fallback `[client+3576]-1`
+  unclamped) and nothing else on the list. `HEVC_VPS::Generate`
+  (`0x86a55c0`) writes only `VPS+0` before rbsp. `video_parameter_set_rbsp`
+  (`0x86a59ec`) reads `+3956/+3960` (gate `+3956>62` at `0x86a5cd0`), loops
+  `row=1..+3960, col=0..+3956` reading `VPS+3964+row*64+col` bit0
+  (`0x86a5ce4..d38`, full-word row bound), then extension gate
+  `VPS+5092&1` (`0x86a5e50..e90`). `AVE_CHM_MakeFwCmd_Start_HEVC`
+  (`0x85afe38`) only copies VPSdata out to the FW command.
+- **[REPOSITORY]** Exceptions: PSGen loop-1 (`0x8687a3c`, base `VPS+3872`,
+  count `VPS+8` post-TuneParam, value `w24<=16` in all decoded paths except
+  the `[client+8828]==1` shortcut whose origin remains unresolved) overwrites
+  `+3956` at count>=21, `+3960` at >=22, `+5092` at >=305, `+6720` at >=712;
+  and the `HEVC_VPS` helper at `0x86a54b4` (called from `PSGen::Init`
+  `0x8687d98`, skipped if `w4&1` from `[client+8736]` bit0) writes
+  `VPS+3900+4*(c-1)` (0/2) and `VPS+3872+4*(c-1)` (=4) for
+  `c=[client+8272]` (NTL-derived; reaches `+3956` at c=15, `+3960` at c=16/23,
+  `+5092` at c=299) — values are only 0/2/4, never 64..255.
+- **[REPOSITORY]** Plugin-side: `session+2548` has **no store anywhere** in
+  `plugin2701_full.asm` (reads only; zero-initialized), so the alpha gate
+  `[2548]==0` holds by default. All `strb` stores to `[session+8132,#104]`
+  (`VPS+5092`) in Prepare write `1`; no writer clears it. All `+3960`
+  (`[session+7104]`) writers in Prepare write small values (MV: `[792]-1` or
+  3; merged: 1) except the alpha block, which does not write `+3960` at all.
+
+### 40.4 DPB ramp cannot seed a small `VPS+3960` (data-mined)
+
+- **[DEVICE]** All `get DPBRequirements` lists in `live_test_20261220/`
+  parsed (dpb42 x2, dpb1313 x2): the list is two overlapping physical reads
+  (`seg2[0..N-18]==seg1[17..N-1]`, 0 mismatches); `VPS(k)=mem[56+k]`.
+  dpb1313: `VPS+3956=1538`, `VPS+3960=1539`, `VPS+5092=3118` (even),
+  `VPS+4=550`. Ramp in a1 regime is `VPS(k)=549+k` (base `B1=493`).
+- **[INFERENCE]** `VPS+3960` via ramp is `>=1046+B1` in every regime
+  (a1 index 1046 fixed; a2 regime even larger). No observed IOSurface ID is
+  <178. **No N gives `VPS+3960` in 1..63 or 64..255 via the ramp.** The same
+  holds for `VPS+3956<=62` and `VPS+4<=63` via ramp alone.
+
+### 40.5 Alpha composition: reachability evidence and the helper spin
+
+- **[DEVICE]** Small-N differential (new hexdump harness, paired interleaved
+  runs): alpha=1 and alpha=2 reproducibly alter callback byte 51
+  (alpha1 = base+20, alpha2 = base+10 in paired runs r1-r3, with carry into
+  byte 50 at r3); lengths are otherwise time-varying in both modes
+  (114->113 over minutes, driven by an adjacent varying ue field).
+  Alpha=63 fails with empty callbacks (consistent with `VPS+3956=63>62`
+  gate); alpha=2..62 encode normally at N=17. Exact bit-field attribution
+  of byte 51 is unresolved (adjacent time-varying field), so this is
+  suggestive, not conclusive, evidence that alpha reaches serialization.
+- **[DEVICE]** Full composition `alpha_tier4096x17_n1313` (tier-shape above +
+  `RequiredHEVCVideoParameterSetAlphaLayerID=1` + N=1313, NTL=2):
+  `vt.encode` queued with `status=0` but blocked ~110s before returning;
+  callback `status=-17691 sb=0`; `vt.invalidate` likewise blocked ~120s
+  before succeeding; no panic, device remained pingable throughout, session
+  then released cleanly. The identical shape **without** alpha returns
+  immediately (`sb=0`, compose-VPS-failed in plugin). **[INFERENCE]** The
+  ~110s/~120s driver-timeout-shaped stalls match the kernel reaching the
+  RBSP layer loop (`row=1..1396` at `+3960=1396`, reading
+  `VPS+3964+row*64+col` beyond the 10960-byte VPSdata into the rest of the
+  client object) and then `vps_extension` helper phase 1
+  (`0x86a6378..63dc`), whose outer compare `fullword(+3960)=1396 >= uxtb(R)`
+  can never fail — a non-terminating cyclic loop writing popcount bytes
+  (`0..2` at `+3956=1`) to caller stack `A[0..255]` (canary at `A[64..71]`,
+  saved regs/LR above) and to `HEVC_VPS+24+R*64+col` up to `C+16406`,
+  until the driver timeout aborts it (`-17691`). This is an uncontrolled
+  kernel write loop, **not** a controlled read/write: values are popcounts
+  of matrix bits, the loop never returns normally, and no sample/leak is
+  delivered (callback carries no buffer).
+- **[DEVICE]** With `NTL=24` (same composition otherwise) the encode
+  completes immediately (`sb=0`, fast invalidate/release):
+  **[INFERENCE]** PSGen loop-1 (fallback `VPS+8=23`) overwrites
+  `+3956/+3960` with `w24<=16` after the plugin copy, bounding both the
+  layer loop and helper phase 1 — confirming loop-1 ordering
+  (Prepare alpha -> Start copy -> TuneParam -> loop-1 -> Generate).
+
+### 40.6 Helper phase-2 (static, unreachable in the spin state)
+
+- **[REPOSITORY]** Helper phase 2 (`0x86a63e0..6574`), if reached with
+  `VPS+6720=1`, is bounded: outer `k` runs once (`k=0`), inner loops
+  `j,c = 1..N-1` (`N=w23<=64` node count from phase 0, itself gated by
+  `VPS+4<=63` at `0x86a60d0` and `VPS[6139+i]<=63` at `0x86a6198`), destination
+  row `r = (k+1)+byte(+3960)` checked `<=63`, writes `C+24+r*64+0..63` and
+  `A[r]`. No OOB in phase 2 for those values. But the caller rejects
+  `fullword(+3960)>63` at `0x86a7004` after the helper, and the low-byte
+  total check (`<=64`) at `0x86a6fb0` runs before the consumer loop — both
+  after any phase-1 writes. Phase 2 is unreachable whenever
+  `fullword(+3960)>255` (phase-1 spin) and useless whenever `+3960>=64`
+  (post-helper rejection + canary at `A[64]` overwritten by row-64 popcount
+  unless that popcount coincidentally equals canary byte 0, in which case
+  row 64 performs no heap write either).
+
+### 40.7 Remaining blockers / next actions
+
+1. **Attainable `+3960` states are exhausted:** ramp (>255, spin),
+   loop-1/MV/aux/merged (<=16, bounded), negative shortcut (gate fails at
+   `+3956>62` first). No known writer yields `+3960` in 64..255, which is
+   the only terminating-OOB window. Re-audit for other `+3960` writers
+   (setters mapping into `client+18128`, `54b4` indexed reach with
+   `[8272]` unclamped while loop-1 count stays <22 — requires TuneParam
+   clamp/fallback split decodable from `ConfigEUMap` entry+20/24).
+2. **Leak-loop delivery:** the RBSP layer loop reads client memory beyond
+   VPSdata and emits bit0s into the VPS bitstream, but delivery requires
+   Generate success + plugin compose + callback. With alpha the extension
+   spin prevents delivery (`-17691`, no buffer). A composition with
+   `+5092=0` (ramp parity even), `+3956<=62`, `+3960` large, tier repaired,
+   and loop-1 count <22 would leak — but every known `+3956<=62` writer
+   except alpha also writes `+3960` small. Search for a `+3956` writer
+   that preserves `+3960` and leaves `+5092` untouched.
+3. **`[client+8828]==1` origin** (CalcRefNum shortcut to negative/large
+   `w24`) remains unresolved; it maps to `pINS+2540` — note
+   `session+2540` is read in Manage (`0x2bd6746c0`, compared to 37/0) but
+   no store was found in this segment's greps; decode its setter/default.
+4. **PSGen `0x86a54b4` reachability:** decode `[client+8736]` bit0 (skip
+   condition) and whether `[8272]` can be >=299 while loop-1 count <22
+   (TuneParam sub-paths at `0x8707d48` vs `0x87081c8`).
+5. Do **not** re-run the alpha+tier+N1313 NTL=2 composition casually: each
+   run costs ~110s+120s of wedged session and exercises an uncontrolled
+   kernel write loop. Bounded variants only (NTL>=24, or alpha<=62 at
+   small N).
+
+### 40.8 Integrity report for this append
+
+- **Sources checked:** `all.md` through §39.6 (re-read §§30-39 for this
+  append), `work/live_test_20261220/` receipts (`alpha_n17_ntl2`,
+  `hex_base/alpha*`, `paired_*`, `tier256_fps99999_n1313`,
+  `tier62_64_n1313`, `tier4096x17_fps16000_n1313`,
+  `alpha_tier4096x17_n1313`, `alpha_tier4096x17_n1313_ntl24` logs/syslogs),
+  `work/plugin2701_full.asm` (Prepare alpha/MV/aux/merged blocks,
+  ManageSessionSettings tier stores, ExpectedFrameRate setter, DPB setter),
+  `work/hevc_vps_rbsp_2701.asm`, `work/hevc_vps_extension_2701.asm`,
+  `work/ave2_text_exec_2701_fixed.asm`, and fresh `dis.py` decodes listed in
+  §40.1. Three static subagents were launched this segment; the kernel-copy
+  audit, DPB data-mine, and tier audits completed and were spot-checked
+  against disassembly before use; the helper-phase-2 subagent returned no
+  text and the Manage/level subagent hit the free-usage limit — their
+  missing pieces were re-derived locally (Manage flow, TuneParam, `54b4`)
+  and are labeled accordingly.
+- **Provenance:** instruction addresses/behaviors **[REPOSITORY]**; live
+  dump values, callback bytes/lengths, `-17691`/`-12902` outcomes, stall
+  timings, and the `410 -> 2` tier repair **[DEVICE]**; spin/leak-loop
+  mechanism attribution **[INFERENCE]** from the conjunction of the
+  timeout-shaped stalls with the static non-termination proof — kernel
+  syslog for the alpha run was not captured (capture contained no
+  AppleAVE2 lines), so the layer-loop/helper attribution, while strongly
+  supported, is not directly logged.
+- **Corrections to prior notes:** (i) `VPS+5092=1` alpha store is
+  `[x27,#104]` with `x27=session+8132` (session+8236) — a DPB-mine grep
+  initially missed it; (ii) HEVC level-6.2 sample-rate cap is ~7.13e9
+  samples/s, not 6.68e8 — this makes the Manage product threshold
+  reachable at small heights via `sbfx` rounding; (iii) `ExpectedFrameRate`
+  plugin bound is exactly 99999 (100000 rejected live and statically).
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak is established. The alpha+tier+ramp stall demonstrates an
+  uncontrolled, non-terminating kernel write loop aborted by driver
+  timeout — evidence of reachability, not exploitation. Source bundle ID
+  `com.nottelling.israce` (Info.plist, now v0.3.3 build 9), v0.2.2 assets,
+  and release/tag state remain untouched; `login.txt`, IPAs, signing
+  material, `.zsign_*`, and `work/sign_*` staging remain uncommitted.
+

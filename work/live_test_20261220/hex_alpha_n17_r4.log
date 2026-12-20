@@ -1,0 +1,42 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.3) ---
+lab[1]> log hex alpha n17 begin
+lab: hex alpha n17 begin
+lab[2]> vt.create a17h 64 64 hevc
+lab vt.create a17h 64x64 hevc ok
+lab[3]> vt.set a17h PropertyMode 1
+lab vt.set a17h PropertyMode=1 ok
+lab[4]> vt.set a17h ProfileLevel HEVC_Main_5_1
+lab vt.set a17h ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set a17h EncoderUsage 0
+lab vt.set a17h EncoderUsage=0 ok
+lab[6]> vt.set a17h RCMode 1
+lab vt.set a17h RCMode=1 ok
+lab[7]> vt.set a17h NumberOfTemporalLayers 2
+lab vt.set a17h NumberOfTemporalLayers=2 ok
+lab[8]> vt.set a17h Quality float:0.5
+lab vt.set a17h Quality=float:0.5 ok
+lab[9]> vt.set a17h RequiredHEVCVideoParameterSetAlphaLayerID 1
+lab vt.set a17h RequiredHEVCVideoParameterSetAlphaLayerID=1 ok
+lab[10]> !vt.get a17h RequiredHEVCVideoParameterSetAlphaLayerID
+lab vt[a17h]: get RequiredHEVCVideoParameterSetAlphaLayerID = 1
+lab[11]> vt.set a17h DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set a17h DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[12]> !vt.encode a17h 2
+lab vt[a17h]: encode[0] status=0 flags=0x1
+lab vt[a17h]: callback[0] status=0 sb=1 bytes=114
+lab vt[a17h]: callback[0] datahex=0000003c4e01053247564adc5c4c433f94efc5113cd143a801000003000103000003000102000087000b00000300000300000303e80c03912b010dffffffff800000002e2801af128be8ea6b137fff856d2ffb4243ff4dc2c99704dfa12f0bd507cbc5a1051dda91da9109157f8231be6cf0
+lab vt[a17h]: encode[1] status=0 flags=0x1
+lab[13]> !vt.complete a17h
+lab vt[a17h]: callback[1] status=0 sb=1 bytes=21
+lab vt[a17h]: callback[1] datahex=000000110201d0012ef8b4e4f7778df110938c47f4
+lab vt[a17h]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=21
+lab[14]> !vt.invalidate a17h
+lab vt[a17h]: invalidate ok
+lab[15]> !vt.release a17h
+lab vt.release a17h ok
+lab[16]> log hex alpha n17 done
+lab: hex alpha n17 done
+--- LAB SCRIPT DONE (16/16 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.06s (log offset=14823)

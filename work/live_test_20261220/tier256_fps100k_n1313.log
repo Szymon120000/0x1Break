@@ -1,0 +1,23 @@
+[0x1break-ctl] uploaded 18 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (18 lines, v0.3.3) ---
+lab[1]> log tier256 fps100k n1313 begin
+lab: tier256 fps100k n1313 begin
+lab[2]> vt.create t256 256 256 hevc
+lab vt.create t256 256x256 hevc ok
+lab[3]> vt.set t256 PropertyMode 1
+lab vt.set t256 PropertyMode=1 ok
+lab[4]> vt.set t256 ProfileLevel HEVC_Main_5_1
+lab vt.set t256 ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set t256 EncoderUsage 0
+lab vt.set t256 EncoderUsage=0 ok
+lab[6]> vt.set t256 RCMode 1
+lab vt.set t256 RCMode=1 ok
+lab[7]> vt.set t256 NumberOfTemporalLayers 2
+lab vt.set t256 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set t256 Quality float:0.5
+lab vt.set t256 Quality=float:0.5 ok
+lab[9]> vt.set t256 ExpectedFrameRate 100000
+lab[9]: FAIL VTSessionSetProperty(ExpectedFrameRate) status=-12900
+--- LAB SCRIPT ABORTED (9/18 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.15s (log offset=68768)

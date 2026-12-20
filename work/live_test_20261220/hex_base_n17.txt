@@ -1,0 +1,14 @@
+log hex base n17 begin
+vt.create b17 64 64 hevc
+vt.set b17 PropertyMode 1
+vt.set b17 ProfileLevel HEVC_Main_5_1
+vt.set b17 EncoderUsage 0
+vt.set b17 RCMode 1
+vt.set b17 NumberOfTemporalLayers 2
+vt.set b17 Quality float:0.5
+vt.set b17 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode b17 2
+!vt.complete b17
+!vt.invalidate b17
+!vt.release b17
+log hex base n17 done
