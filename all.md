@@ -6347,3 +6347,65 @@ KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
   Device left clean (handles closed, ping OK). Release/tag
   state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched.
+
+## 94. ANE program-cache key is pointer-valued; hotd0g cross-container listing verified — 2026-12-20
+
+### 94.1 Scope
+
+Append-only. **[REPOSITORY]** = `getProgramResourceFromCacheUrlId`
+inner decode (`0xfffffff008b13484`). **[DEVICE]** = hotd0g
+`hd.list` after Photos grant (test6, same process sequence
+as §92 test4). No controlled KRW/KASLR/SPTM/jailbreak;
+no kernel-memory change.
+
+### 94.2 Findings
+
+- **[REPOSITORY]** Cache lookup walks a linked list at
+  `[cache+1912]`; per node it locks the sub-list at
+  `[entry+24]+424` and compares node field `[node+192]`
+  against the caller-supplied urlId **by 64-bit value**
+  (`cmp x8,x25; b.eq` found, at `0x8b1355c`; flag-arg path
+  first compares `[cacheEntry+7968]`). Despite the `PKc`
+  mangled signature, the key acts as an opaque
+  pointer-sized token, not a strcmp'd string: a fabricated
+  userspace string pointer (§93) cannot match a node
+  unless its stored token equals that exact value (e.g.
+  the pointer of an interned/registered URL string from
+  the process that populated the cache). Populating a
+  matching entry requires a genuinely compiled ANE
+  program registered under that token (CoreML pipeline),
+  out of bounded scope; no unchecked copy/length exists
+  in the lookup (string copy-in bounded by the caller's
+  136-byte struct checks, §93).
+- **[DEVICE]** After `hd.photosgrant` on
+  `/private/var/mobile/Containers/Data/Application`
+  (ok=1, §92), `hd.list` on the same path returns
+  `complete=1, ok=1` with entries enumerating other apps'
+  container UUID directories (283 path occurrences in the
+  log) — cross-container read access in-process confirmed
+  beyond the open-test. Still file access only: no
+  entitlement, daemon execution, or kernel-memory effect
+  demonstrated; write influence on daemon-loaded paths
+  was not tested (shim exposes no write primitive and
+  the grant scope is the Containers tree).
+
+### 94.3 Assessment
+
+- **[INFERENCE]** Both named next-step options are now
+  dispositioned: ANE cache gate is a pointer-token match
+  requiring a legitimately compiled program (not
+  fabricable strings), and hotd0g influence tops out at
+  cross-container file listing/reading in our own process
+  with the surfaces tested. No chosen kernel-memory
+  change; kernel objective remains blocked on evidence.
+
+### 94.4 Integrity report for this append
+
+- **Sources checked:** cache-lookup decode (list walk +
+  value-compare quoted), live log `hotd0g_test6.txt/.log`
+  (quoted list complete/ok), §§91-93.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No chosen kernel-memory change demonstrated.
+  Device left clean (handles closed, ping OK). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.
