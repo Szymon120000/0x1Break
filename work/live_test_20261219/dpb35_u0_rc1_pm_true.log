@@ -1,0 +1,182 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.2) ---
+lab[1]> log dpb35_u0_rc1_pm_true begin
+lab: dpb35_u0_rc1_pm_true begin
+lab[2]> vt.create s35t 1280 720 hevc
+lab vt.create s35t 1280x720 hevc ok
+lab[3]> vt.set s35t PropertyMode 1
+lab vt.set s35t PropertyMode=1 ok
+lab[4]> vt.set s35t ProfileLevel HEVC_Main_5_1
+lab vt.set s35t ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set s35t EncoderUsage 0
+lab vt.set s35t EncoderUsage=0 ok
+lab[6]> vt.set s35t RCMode 1
+lab vt.set s35t RCMode=1 ok
+lab[7]> vt.set s35t NumberOfTemporalLayers 1
+lab vt.set s35t NumberOfTemporalLayers=1 ok
+lab[8]> vt.set s35t DPBRequirements dict:NumberOfFrames=35,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set s35t DPBRequirements=dict:NumberOfFrames=35,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[9]> vt.set s35t Quality float:0.5
+lab vt.set s35t Quality=float:0.5 ok
+lab[10]> vt.get s35t DPBRequirements
+lab vt[s35t]: get DPBRequirements = (
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349
+)
+lab[11]> !vt.encode s35t 2
+lab vt[s35t]: encode[0] status=0 flags=0x1
+lab vt[s35t]: callback[0] status=0 sb=1 bytes=451
+lab vt[s35t]: encode[1] status=0 flags=0x1
+lab[12]> !vt.complete s35t
+lab vt[s35t]: callback[1] status=0 sb=1 bytes=121
+lab vt[s35t]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=121
+lab[13]> !vt.get s35t DPBRequirements
+lab vt[s35t]: get DPBRequirements = (
+    280,
+    281,
+    282,
+    283,
+    284,
+    285,
+    286,
+    287,
+    288,
+    289,
+    290,
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    297,
+    298,
+    299,
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307,
+    308,
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    333,
+    334,
+    335,
+    336,
+    337,
+    338,
+    339,
+    340,
+    341,
+    342,
+    343,
+    344,
+    345,
+    346,
+    347,
+    348,
+    349
+)
+lab[14]> !vt.invalidate s35t
+lab vt[s35t]: invalidate ok
+lab[15]> !vt.release s35t
+lab vt.release s35t ok
+lab[16]> log dpb35_u0_rc1_pm_true done
+lab: dpb35_u0_rc1_pm_true done
+--- LAB SCRIPT DONE (16/16 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.28s (log offset=3154)

@@ -1,0 +1,16 @@
+log dpb20_u0_rc1_pm_true begin
+vt.create s20t 1280 720 hevc
+vt.set s20t PropertyMode 1
+vt.set s20t ProfileLevel HEVC_Main_5_1
+vt.set s20t EncoderUsage 0
+vt.set s20t RCMode 1
+vt.set s20t NumberOfTemporalLayers 1
+vt.set s20t DPBRequirements dict:NumberOfFrames=20,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set s20t Quality float:0.5
+vt.get s20t DPBRequirements
+!vt.encode s20t 2
+!vt.complete s20t
+!vt.get s20t DPBRequirements
+!vt.invalidate s20t
+!vt.release s20t
+log dpb20_u0_rc1_pm_true done

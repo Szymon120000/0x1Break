@@ -2663,3 +2663,161 @@ Two scripts were run (v0.3.2, `work/live_test_20261219/`):
   jailbreak. Public CVE/PoC claims remain unverified unless matched locally, and
   the release/tag state and source bundle ID are unchanged. IPAs, signing
   material, and build outputs remain ignored by git.
+
+## 39. DPB overflow geometry, live N/TemporalLayer tests, and VPSdata survivorship — 2026-12-20
+
+### 39.1 Scope and provenance
+
+This section records work done after §38.6 without overwriting any prior
+section. Source labels: **[DEVICE]** for live control-server/syslog receipts in
+`work/live_test_20261220/`; **[REPOSITORY]** for instruction addresses in
+`work/ave2_text_exec_2701_fixed.asm`, `work/plugin2701_full.asm`,
+`work/hevc_vps_rbsp_2701.asm`, `work/hevc_vps_extension_2701.asm`,
+`work/hevc_vpsext_272.asm`, and the 27.0.1/27.2 symbol tables;
+**[INFERENCE]** for derived mappings/exploitability judgments. Nothing here
+establishes controlled KRW, a KASLR leak, an SPTM bypass, or a jailbreak.
+
+### 39.2 Live receipts in `work/live_test_20261220/`
+
+- **[DEVICE]** `tiny64`: `vt.create <name> 64 64 hevc` succeeded; kernel
+  reported an aligned `160x64` session. This made large-DPB tests cheap.
+- **[DEVICE]** `base64_n17_ntl2`: baseline `N=17`, `NTL=2`,
+  `AllocateRVRABuffers=true` encoded and completed cleanly.
+- **[DEVICE]** `alloc1030_tiny64`: `N=1030`, `AllocateRVRABuffers=true`
+  returned success in ~0.22 s and invalidated/released cleanly with no panic.
+  This allocates 2N=2060 small IOSurfaces and confirms the overlapping stores
+  reach at least `VPS+3956..3960` while remaining inside `VPSdata`
+  (`session+3144..14103`).
+- **[DEVICE]** `dpb42_tiny64_ntl2`: `N=42`, `AllocateRVRABuffers=true`,
+  `NTL=2`. `get DPBRequirements` returned 84 IDs. Syslog showed no
+  `HEVC_VPS` failure; both encodes returned status 0 and produced bitstreams
+  (114 and 21 bytes). Parsed `array2[39..41] = 361,362,363`, so before
+  Validate/Prepare the overflow sets `VPS+0/+4/+8 = 361/362/363`.
+- **[DEVICE]** `dpb42_tiny64_ntl1`: identical to the previous run except
+  `NTL=1`. Both encodes returned status 0 but `bytes=0`, and syslog showed
+  `HEVC_VPS::video_parameter_set_rbsp:969 | failed -1001` and
+  `HEVC_VPS::Generate:109 | failed to generate VPS 68 -1001` (plus hvcC
+  composition failures). No panic; device remained idle and reachable.
+  **[INFERENCE]** This is the predicted differential: with `NTL=1`,
+  `AVE_ValidateEncoderParameters` does not rewrite `VPS+8` (its rewrite is
+  gated on `[session+1984] >= 2`), so the overflow value in `VPS+8` survives
+  and the `VPS+8 > 6` serialization gate rejects it. With `NTL=2`, Validate
+  writes `VPS+8 = [session+1984]-1 = 1` and generation succeeds.
+- **[DEVICE]** `dpb1313_tiny64_ntl2`: `N=1313`, `AllocateRVRABuffers=true`,
+  `NTL=2`. The `get DPBRequirements` lists had 2626 entries each; the call
+  sequence completed and released with `bytes=0` and no panic. Syslog showed
+  `HEVC_FindTierFlag:57 ... wrong parameter 554`,
+  `HEVC_VPS::video_parameter_set_rbsp:969 | failed -1001`, and
+  `HEVC_VPS::Generate:109 | failed to generate VPS 37 -1001`. The device
+  remained reachable.
+  **[INFERENCE]** Increasing `N` to 1313 pushes the ramp through the whole
+  VPSdata prefix (including PTL/VUI fields), corrupting values that Validate
+  and Prepare do not repair; the parser rejects before `vps_extension`.
+
+### 39.3 Corrected array2 -> VPSdata mapping and final-store ordering
+
+- **[REPOSITORY]** Plugin `session+2920` is array1; `session+2988` is array2,
+  which is 17 dwords after array1. `VPSdata` begins at `session+3144`, i.e.
+  array-relative dword `j=56`. Therefore `array2[i]` is dword `j=17+i` and
+  lands at `VPS + 4*(i-39)` (`VPS` base is 39 dwords after array2 base).
+  `VPS` dword `k` is `j=56+k`.
+- **[REPOSITORY]** `AVE_SetDPBRequirements` loop at
+  `0x2bd6f68bc..0x2bd6f6a00`: per `i` it stores `array1[i]` at `j=i`, and when
+  `AllocateRVRABuffers` is set it stores `array2[i]` at `j=17+i`; then sets
+  `session+2912=1`, `session+2916=count`. For `AllocateRVRABuffers=true`, the
+  final memory is: `j=0..N-1` = `array1[j]`; `j=N..N+16` = `array2[j-17]`.
+- **[INFERENCE]** Consequently for `N>56`, `VPS` dword `k` (`j=56+k`) ends as
+  `array1[56+k]` when `k < N-56`, otherwise as `array2[39+k]` when
+  `N-56 <= k <= N-40`. With `AllocateRVRABuffers=false`, `array2` is never
+  written and overflow past `VPSdata` starts at `N>=57` (`VPS+0 = array1[56]`).
+  Required counts: `VPS+3960` (`k=990`) needs `N>=1030`; `VPS+5092` (`k=1273`)
+  needs `N>=1313`; `VPS+6720` needs `N>=1720`; `VPS+10960` needs `N>=2780`.
+
+### 39.4 Prepare/Start copy timing and what Prepare actually repairs
+
+- **[REPOSITORY]** `AVE_Session_HEVC_Prepare` passes `&session+3144` to
+  `AppleAVEVA_InitSettings+3872`. `AVE_USL_Drv_Prepare` at
+  `0x2bd61a12c..0x2bd61a13c` copies 10960 bytes to driver state `x19+6648` =
+  `pSettings+6264`; kernel `AVE_Client_Verify` then copies `pSettings+6264` to
+  `client+14168` (`VPSdata`). The same 10960-byte copy occurs in
+  `AVE_USL_Drv_Start` at `0x2bd62f37c..0x2bd62f38c` on every
+  `AVE_HEVC_Encode`; it occurs **after** that frame's
+  `AVE_ValidateEncoderParameters` and `AVE_PrepareVideoAndSequenceHeader`
+  writers. `Complete` performs no VPS copy.
+- **[REPOSITORY]** Writer stores in the plugin observed in disassembly:
+  `AVE_ValidateEncoderParameters` writes `VPS+8` (and `session+14112`) when
+  `[session+1984]>=2`; `AVE_PrepareVideoAndSequenceHeader` writes `VPS+4`,
+  `+8`, `+12`, PTL fields, and `VPS+3956/+3960` in specific branches.
+  `TuneParam` at `0xfffffff0087081ec` overwrites kernel `client+14176` with
+  `[client+3576]-1` (driving the PSGen loop with `NTL-1`).
+- **[DEVICE, dpb1313 second get]** Comparing the same 2626-entry region before
+  and after encode shows that in the normal `NTL=2` 64x64 path only VPS dwords
+  `k=2,3,6,7,19` (`VPS+8=1`, `VPS+12=513`, `VPS+24=1`, `VPS+28=65836`,
+  `VPS+76=9`) changed. `VPS+4` (the `>=2`-layer branch at `0x2bd64ce78` was not
+  taken because `[session+792]=1`) and the PTL/VUI region survived the ramp.
+  **[INFERENCE]** This explains the `N=42` success (ramp reaches only
+  `VPS+0..+8`, and Validate repairs `VPS+8`) and the `N=1313` failure (ramp
+  overwrites the PTL/VUI and other un-repaired fields; `FindTierFlag` reports
+  `554`, then VPS generation fails `-1001`).
+- **[REPOSITORY]** `[session+792]` is written by
+  `AVE_Prop_HEVC_SetMVHEVCVideoLayerIDs` at `0x2bd707bd8`. When
+  `[session+792]>=2`, `AVE_PrepareVideoAndSequenceHeader` at
+  `0x2bd64ce40..0x2bd64ce7c` writes `VPS+4 = w21` (small: `w22` or 3),
+  `VPS+8 = 0`, `VPS+12 = 1` before the Start copy. **[INFERENCE]** That
+  branch is a candidate way to reset `VPS+4`/`VPS+8` after the ramp, but it
+  does not restore the PTL/VUI region and the key/value mapping was not yet
+  exercised live.
+
+### 39.5 NTL, VPS+8, and remaining DPB route notes
+
+- **[REPOSITORY]** `AVE_Prop_HEVC_SetNumberOfTemporalLayers` at `0x2bd6f4370`
+  writes only `session+74808` (positive input) and never writes
+  `session+3152`/`VPS+8`. The getter at `0x2bd6f4830` reads `session+1984`.
+  The live `NTL=1` vs `NTL=2` differential above confirms the two paths differ
+  exactly as predicted for `VPS+8` repair, though the exact setter-to-`1984`
+  dispatch remains unresolved.
+- **[REPOSITORY]** `VPS+4<=63` and `VPS+3960<=63` are enforced only inline in
+  `vps_extension` (27.0.1 at `0x86a6c30` / `0x86a7004`), and the total low
+  byte must be `<=64` (`0x86a6fb0`). 27.2 adds
+  `AVE_HEVC_CheckVPSExtBounds` at `0xfffffff00860ef08`, called from
+  `AVE_HEVC_CheckInfo`, `AVE_Client_CheckDMVInfo`, `CheckGGMInfo`,
+  `CheckMCTFInfo`, and `CheckLRMEInfo`; it checks `VPS+4<64`, a sum of
+  `VPS+3960 + byte[VPS+6720] + 1 + byte[VPS+10821] <= 64`, entry bytes
+  `VPS[6139+i]<64`, and a matrix-entry sum `<65`.
+- **[INFERENCE]** With `N` large enough to set `VPS+5092` (extension flag),
+  the same ramp necessarily sets `VPS+4 = array1[57]`/`array2[40]` (an
+  IOSurface ID, currently hundreds and growing), which exceeds 63 and would
+  be rejected by the inline `vps_extension` check (and by 27.2 bounds) even if
+  the main RBSP parse succeeded. Without a way to overwrite `VPS+4` and the
+  PTL/VUI fields after the ramp, the direct DPB-overflow -> `vps_extension`
+  route is blocked. Live `N>=1720`/`N>=2780` tests were not run because the
+  `N=1313` result predicts failure at the parser and larger allocations add
+  panic risk without a predicted gain.
+- **[REPOSITORY]** `vps_extension` reads `VPS[6139+...]` bytes as indices into
+  64-byte-stride tables (e.g. `0x86a7470`, `0x86a7514`, `0x86a76f0`). Full
+  mapping of whether these are reads only or can reach an OOB write is
+  delegated to a pending subagent; this log does not claim a leak from them.
+
+### 39.6 Subagent and integrity report for this append
+
+- **[CONVERSATION]** Per `all.md` line 5, static subagents were launched for
+  (a) auditing which VPSdata offsets survive plugin writer calls and
+  (b) tracing `vps_extension`'s `VPS+6139` stack-index accesses. Earlier
+  workers (`rbsp-oob-write`, NTL/posta-alloc) failed with no result; only
+  older `ave-client-overflow-map`, `ave-other-cves`, and `ave-audit` had
+  previously succeeded. Any new subagent output must be re-checked against
+  the disassembly before it is treated as validated.
+- **Sources checked locally:** `work/live_test_20261220/` receipts
+  (`tiny64`, `alloc1030_tiny64`, `base64_n17_ntl2`, `dpb42_tiny64_ntl2`,
+  `dpb42_tiny64_ntl1`, `dpb1313_tiny64_ntl2`), `work/plugin2701_full.asm`
+  (`AVE_PrepareVideoAndSequenceHeader`, `HEVC_FindTierFlag`, DPB loop),
+  `work/ave2_text_exec_2701_fixed.asm` (`AVE_ValidateEncoderParameters`,
+  `PSGen::Init`, `TuneParam`, `AVE_Client_Verify`), `work/hevc_vps_rbsp_2701.asm`,
+  `work/hevc_vps_extension_2701.asm`, `work/hevc_vpsext_272.asm`, and the
+  27.0.1/27.2 symbol JSONs.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or jailbreak is
+  established. The only `NTL=1`/`NTL=2` and `N=1313` results are controlled
+  kernel-request outcomes and error logs, not exploitation. Public CVE/PoC
+  claims remain unverified unless matched locally. Release/tag state, source
+  bundle ID `com.nottelling.israce`, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched; no private artifacts are committed.

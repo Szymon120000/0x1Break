@@ -1,0 +1,78 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.2) ---
+lab[1]> log dpb18_u0_rc1_pm_false begin
+lab: dpb18_u0_rc1_pm_false begin
+lab[2]> vt.create s18f 1280 720 hevc
+lab vt.create s18f 1280x720 hevc ok
+lab[3]> vt.set s18f PropertyMode 1
+lab vt.set s18f PropertyMode=1 ok
+lab[4]> vt.set s18f ProfileLevel HEVC_Main_5_1
+lab vt.set s18f ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set s18f EncoderUsage 0
+lab vt.set s18f EncoderUsage=0 ok
+lab[6]> vt.set s18f RCMode 1
+lab vt.set s18f RCMode=1 ok
+lab[7]> vt.set s18f NumberOfTemporalLayers 1
+lab vt.set s18f NumberOfTemporalLayers=1 ok
+lab[8]> vt.set s18f DPBRequirements dict:NumberOfFrames=18,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+lab vt.set s18f DPBRequirements=dict:NumberOfFrames=18,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076 ok
+lab[9]> vt.set s18f Quality float:0.5
+lab vt.set s18f Quality=float:0.5 ok
+lab[10]> vt.get s18f DPBRequirements
+lab vt[s18f]: get DPBRequirements = (
+    162,
+    163,
+    165,
+    169,
+    170,
+    172,
+    174,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+)
+lab[11]> !vt.encode s18f 2
+lab vt[s18f]: encode[0] status=0 flags=0x1
+lab vt[s18f]: callback[0] status=-17691 sb=0 bytes=0
+lab vt[s18f]: encode[1] status=0 flags=0x1
+lab vt[s18f]: callback[1] status=-17691 sb=0 bytes=0
+lab[12]> !vt.complete s18f
+lab vt[s18f]: complete status=0 callbacks=2 ok=0 fail=2 last=-17691 bytes=0
+lab[13]> !vt.get s18f DPBRequirements
+lab vt[s18f]: get DPBRequirements = (
+    162,
+    163,
+    165,
+    169,
+    170,
+    172,
+    174,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+)
+lab[14]> !vt.invalidate s18f
+lab vt[s18f]: invalidate ok
+lab[15]> !vt.release s18f
+lab vt.release s18f ok
+lab[16]> log dpb18_u0_rc1_pm_false done
+lab: dpb18_u0_rc1_pm_false done
+--- LAB SCRIPT DONE (16/16 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.51s (log offset=4404)

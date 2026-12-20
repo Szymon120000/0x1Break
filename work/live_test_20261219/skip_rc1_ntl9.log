@@ -1,0 +1,36 @@
+[0x1break-ctl] uploaded 14 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (14 lines, v0.3.2) ---
+lab[1]> log skip_rc1_ntl9 begin
+lab: skip_rc1_ntl9 begin
+lab[2]> vt.create s9 1280 720 hevc
+lab vt.create s9 1280x720 hevc ok
+lab[3]> vt.set s9 PropertyMode 1
+lab vt.set s9 PropertyMode=1 ok
+lab[4]> vt.set s9 ProfileLevel HEVC_Main_5_1
+lab vt.set s9 ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set s9 EncoderUsage 0
+lab vt.set s9 EncoderUsage=0 ok
+lab[6]> vt.set s9 RCMode 1
+lab vt.set s9 RCMode=1 ok
+lab[7]> vt.set s9 NumberOfTemporalLayers 9
+lab vt.set s9 NumberOfTemporalLayers=9 ok
+lab[8]> vt.set s9 DPBRequirements dict:NumberOfFrames=6,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set s9 DPBRequirements=dict:NumberOfFrames=6,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[9]> vt.set s9 Quality float:0.5
+lab vt.set s9 Quality=float:0.5 ok
+lab[10]> !vt.encode s9 2
+lab vt[s9]: encode[0] status=0 flags=0x1
+lab vt[s9]: callback[0] status=0 sb=0 bytes=0
+lab vt[s9]: encode[1] status=0 flags=0x1
+lab[11]> !vt.complete s9
+lab vt[s9]: callback[1] status=0 sb=0 bytes=0
+lab vt[s9]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=0
+lab[12]> !vt.invalidate s9
+lab vt[s9]: invalidate ok
+lab[13]> !vt.release s9
+lab vt.release s9 ok
+lab[14]> log skip_rc1_ntl9 done
+lab: skip_rc1_ntl9 done
+--- LAB SCRIPT DONE (14/14 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.30s (log offset=4362)

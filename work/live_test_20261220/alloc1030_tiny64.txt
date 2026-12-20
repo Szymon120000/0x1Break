@@ -1,0 +1,12 @@
+log alloc1030 begin
+vt.create a1030 64 64 hevc
+vt.set a1030 PropertyMode 1
+vt.set a1030 ProfileLevel HEVC_Main_5_1
+vt.set a1030 EncoderUsage 0
+vt.set a1030 RCMode 1
+vt.set a1030 NumberOfTemporalLayers 2
+vt.set a1030 Quality float:0.5
+!vt.set a1030 DPBRequirements dict:NumberOfFrames=1030,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.invalidate a1030
+!vt.release a1030
+log alloc1030 done

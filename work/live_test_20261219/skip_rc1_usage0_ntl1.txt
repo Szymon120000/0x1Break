@@ -1,0 +1,14 @@
+log skip_rc1_usage0_ntl1 begin
+vt.create sk0 1280 720 hevc
+vt.set sk0 PropertyMode 1
+vt.set sk0 ProfileLevel HEVC_Main_5_1
+vt.set sk0 EncoderUsage 0
+vt.set sk0 RCMode 1
+vt.set sk0 NumberOfTemporalLayers 1
+vt.set sk0 DPBRequirements dict:NumberOfFrames=2,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set sk0 Quality float:0.5
+!vt.encode sk0 2
+!vt.complete sk0
+!vt.invalidate sk0
+!vt.release sk0
+log skip_rc1_usage0_ntl1 done

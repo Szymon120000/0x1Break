@@ -1,0 +1,29 @@
+[0x1break-ctl] uploaded 12 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (12 lines, v0.3.2) ---
+lab[1]> log alloc1030 begin
+lab: alloc1030 begin
+lab[2]> vt.create a1030 64 64 hevc
+lab vt.create a1030 64x64 hevc ok
+lab[3]> vt.set a1030 PropertyMode 1
+lab vt.set a1030 PropertyMode=1 ok
+lab[4]> vt.set a1030 ProfileLevel HEVC_Main_5_1
+lab vt.set a1030 ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set a1030 EncoderUsage 0
+lab vt.set a1030 EncoderUsage=0 ok
+lab[6]> vt.set a1030 RCMode 1
+lab vt.set a1030 RCMode=1 ok
+lab[7]> vt.set a1030 NumberOfTemporalLayers 2
+lab vt.set a1030 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set a1030 Quality float:0.5
+lab vt.set a1030 Quality=float:0.5 ok
+lab[9]> !vt.set a1030 DPBRequirements dict:NumberOfFrames=1030,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set a1030 DPBRequirements=dict:NumberOfFrames=1030,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[10]> !vt.invalidate a1030
+lab vt[a1030]: invalidate ok
+lab[11]> !vt.release a1030
+lab vt.release a1030 ok
+lab[12]> log alloc1030 done
+lab: alloc1030 done
+--- LAB SCRIPT DONE (12/12 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.22s (log offset=10970)

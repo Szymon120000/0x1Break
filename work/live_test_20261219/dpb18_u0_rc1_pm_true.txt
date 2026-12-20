@@ -1,0 +1,16 @@
+log dpb18_u0_rc1_pm_true begin
+vt.create s18t 1280 720 hevc
+vt.set s18t PropertyMode 1
+vt.set s18t ProfileLevel HEVC_Main_5_1
+vt.set s18t EncoderUsage 0
+vt.set s18t RCMode 1
+vt.set s18t NumberOfTemporalLayers 1
+vt.set s18t DPBRequirements dict:NumberOfFrames=18,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set s18t Quality float:0.5
+vt.get s18t DPBRequirements
+!vt.encode s18t 2
+!vt.complete s18t
+!vt.get s18t DPBRequirements
+!vt.invalidate s18t
+!vt.release s18t
+log dpb18_u0_rc1_pm_true done

@@ -1,0 +1,16 @@
+log dpb35_u0_rc1_pm_false begin
+vt.create s35f 1280 720 hevc
+vt.set s35f PropertyMode 1
+vt.set s35f ProfileLevel HEVC_Main_5_1
+vt.set s35f EncoderUsage 0
+vt.set s35f RCMode 1
+vt.set s35f NumberOfTemporalLayers 1
+vt.set s35f DPBRequirements dict:NumberOfFrames=35,AllocateRVRABuffers=false,DPBPixelFormat=0x34323076
+vt.set s35f Quality float:0.5
+vt.get s35f DPBRequirements
+!vt.encode s35f 2
+!vt.complete s35f
+!vt.get s35f DPBRequirements
+!vt.invalidate s35f
+!vt.release s35f
+log dpb35_u0_rc1_pm_false done

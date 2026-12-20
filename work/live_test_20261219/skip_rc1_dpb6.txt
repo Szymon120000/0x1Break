@@ -1,0 +1,14 @@
+log skip_rc1_dpb6 begin
+vt.create sk6 1280 720 hevc
+vt.set sk6 PropertyMode 1
+vt.set sk6 ProfileLevel HEVC_Main_5_1
+vt.set sk6 EncoderUsage 0
+vt.set sk6 RCMode 1
+vt.set sk6 NumberOfTemporalLayers 1
+vt.set sk6 DPBRequirements dict:NumberOfFrames=6,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set sk6 Quality float:0.5
+!vt.encode sk6 2
+!vt.complete sk6
+!vt.invalidate sk6
+!vt.release sk6
+log skip_rc1_dpb6 done

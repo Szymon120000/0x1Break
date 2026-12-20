@@ -1,0 +1,14 @@
+log skip_rc1_ntl9 begin
+vt.create s9 1280 720 hevc
+vt.set s9 PropertyMode 1
+vt.set s9 ProfileLevel HEVC_Main_5_1
+vt.set s9 EncoderUsage 0
+vt.set s9 RCMode 1
+vt.set s9 NumberOfTemporalLayers 9
+vt.set s9 DPBRequirements dict:NumberOfFrames=6,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set s9 Quality float:0.5
+!vt.encode s9 2
+!vt.complete s9
+!vt.invalidate s9
+!vt.release s9
+log skip_rc1_ntl9 done

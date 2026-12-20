@@ -1,0 +1,15 @@
+log dpb42 tiny64 ntl1 begin
+vt.create d42a 64 64 hevc
+vt.set d42a PropertyMode 1
+vt.set d42a ProfileLevel HEVC_Main_5_1
+vt.set d42a EncoderUsage 0
+vt.set d42a RCMode 1
+vt.set d42a NumberOfTemporalLayers 1
+vt.set d42a Quality float:0.5
+vt.set d42a DPBRequirements dict:NumberOfFrames=42,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.get d42a DPBRequirements
+!vt.encode d42a 2
+!vt.complete d42a
+!vt.invalidate d42a
+!vt.release d42a
+log dpb42 tiny64 ntl1 done

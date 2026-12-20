@@ -1,0 +1,36 @@
+[0x1break-ctl] uploaded 14 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (14 lines, v0.3.2) ---
+lab[1]> log base64 n17 ntl2 begin
+lab: base64 n17 ntl2 begin
+lab[2]> vt.create b64 64 64 hevc
+lab vt.create b64 64x64 hevc ok
+lab[3]> vt.set b64 PropertyMode 1
+lab vt.set b64 PropertyMode=1 ok
+lab[4]> vt.set b64 ProfileLevel HEVC_Main_5_1
+lab vt.set b64 ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set b64 EncoderUsage 0
+lab vt.set b64 EncoderUsage=0 ok
+lab[6]> vt.set b64 RCMode 1
+lab vt.set b64 RCMode=1 ok
+lab[7]> vt.set b64 NumberOfTemporalLayers 2
+lab vt.set b64 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set b64 Quality float:0.5
+lab vt.set b64 Quality=float:0.5 ok
+lab[9]> vt.set b64 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set b64 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[10]> vt.encode b64 2
+lab vt[b64]: encode[0] status=0 flags=0x1
+lab vt[b64]: callback[0] status=0 sb=1 bytes=114
+lab vt[b64]: encode[1] status=0 flags=0x1
+lab[11]> vt.complete b64
+lab vt[b64]: callback[1] status=0 sb=1 bytes=21
+lab vt[b64]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=21
+lab[12]> vt.invalidate b64
+lab vt[b64]: invalidate ok
+lab[13]> vt.release b64
+lab vt.release b64 ok
+lab[14]> log base64 n17 ntl2 done
+lab: base64 n17 ntl2 done
+--- LAB SCRIPT DONE (14/14 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.24s (log offset=12305)

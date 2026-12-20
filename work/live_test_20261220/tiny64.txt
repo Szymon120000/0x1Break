@@ -1,0 +1,12 @@
+log tiny64 begin
+vt.create t64 64 64 hevc
+vt.set t64 PropertyMode 1
+vt.set t64 ProfileLevel HEVC_Main_5_1
+vt.set t64 EncoderUsage 0
+vt.set t64 RCMode 1
+vt.set t64 NumberOfTemporalLayers 2
+vt.set t64 Quality float:0.5
+vt.get t64 DPBRequirements
+vt.invalidate t64
+vt.release t64
+log tiny64 done

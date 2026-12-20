@@ -1,0 +1,16 @@
+log dpb40_u0_rc1_pm_true begin
+vt.create s40t 1280 720 hevc
+vt.set s40t PropertyMode 1
+vt.set s40t ProfileLevel HEVC_Main_5_1
+vt.set s40t EncoderUsage 0
+vt.set s40t RCMode 1
+vt.set s40t NumberOfTemporalLayers 1
+vt.set s40t DPBRequirements dict:NumberOfFrames=40,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set s40t Quality float:0.5
+vt.get s40t DPBRequirements
+!vt.encode s40t 2
+!vt.complete s40t
+!vt.get s40t DPBRequirements
+!vt.invalidate s40t
+!vt.release s40t
+log dpb40_u0_rc1_pm_true done

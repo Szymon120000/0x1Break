@@ -1,0 +1,123 @@
+[0x1break-ctl] uploaded 15 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (15 lines, v0.3.2) ---
+lab[1]> log dpb42 tiny64 ntl1 begin
+lab: dpb42 tiny64 ntl1 begin
+lab[2]> vt.create d42a 64 64 hevc
+lab vt.create d42a 64x64 hevc ok
+lab[3]> vt.set d42a PropertyMode 1
+lab vt.set d42a PropertyMode=1 ok
+lab[4]> vt.set d42a ProfileLevel HEVC_Main_5_1
+lab vt.set d42a ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set d42a EncoderUsage 0
+lab vt.set d42a EncoderUsage=0 ok
+lab[6]> vt.set d42a RCMode 1
+lab vt.set d42a RCMode=1 ok
+lab[7]> vt.set d42a NumberOfTemporalLayers 1
+lab vt.set d42a NumberOfTemporalLayers=1 ok
+lab[8]> vt.set d42a Quality float:0.5
+lab vt.set d42a Quality=float:0.5 ok
+lab[9]> vt.set d42a DPBRequirements dict:NumberOfFrames=42,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set d42a DPBRequirements=dict:NumberOfFrames=42,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[10]> !vt.get d42a DPBRequirements
+lab vt[d42a]: get DPBRequirements = (
+    500,
+    501,
+    502,
+    503,
+    504,
+    505,
+    506,
+    507,
+    508,
+    509,
+    510,
+    511,
+    512,
+    513,
+    514,
+    515,
+    516,
+    517,
+    518,
+    519,
+    520,
+    286,
+    521,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    539,
+    540,
+    517,
+    518,
+    519,
+    520,
+    286,
+    521,
+    522,
+    523,
+    524,
+    525,
+    526,
+    527,
+    528,
+    529,
+    530,
+    531,
+    532,
+    533,
+    534,
+    535,
+    536,
+    537,
+    538,
+    539,
+    540,
+    566,
+    567,
+    568,
+    569,
+    570,
+    571,
+    572,
+    573,
+    574,
+    575,
+    576,
+    577,
+    578,
+    579,
+    580,
+    581,
+    582
+)
+lab[11]> !vt.encode d42a 2
+lab vt[d42a]: encode[0] status=0 flags=0x1
+lab vt[d42a]: callback[0] status=0 sb=0 bytes=0
+lab vt[d42a]: encode[1] status=0 flags=0x1
+lab[12]> !vt.complete d42a
+lab vt[d42a]: callback[1] status=0 sb=0 bytes=0
+lab vt[d42a]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=0
+lab[13]> !vt.invalidate d42a
+lab vt[d42a]: invalidate ok
+lab[14]> !vt.release d42a
+lab vt.release d42a ok
+lab[15]> log dpb42 tiny64 ntl1 done
+lab: dpb42 tiny64 ntl1 done
+--- LAB SCRIPT DONE (15/15 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.18s (log offset=16686)

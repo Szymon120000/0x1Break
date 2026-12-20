@@ -1,0 +1,16 @@
+log dpb39_u0_rc1_pm_true begin
+vt.create s39t 1280 720 hevc
+vt.set s39t PropertyMode 1
+vt.set s39t ProfileLevel HEVC_Main_5_1
+vt.set s39t EncoderUsage 0
+vt.set s39t RCMode 1
+vt.set s39t NumberOfTemporalLayers 1
+vt.set s39t DPBRequirements dict:NumberOfFrames=39,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set s39t Quality float:0.5
+vt.get s39t DPBRequirements
+!vt.encode s39t 2
+!vt.complete s39t
+!vt.get s39t DPBRequirements
+!vt.invalidate s39t
+!vt.release s39t
+log dpb39_u0_rc1_pm_true done

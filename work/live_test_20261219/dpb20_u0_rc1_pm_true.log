@@ -1,0 +1,122 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.2) ---
+lab[1]> log dpb20_u0_rc1_pm_true begin
+lab: dpb20_u0_rc1_pm_true begin
+lab[2]> vt.create s20t 1280 720 hevc
+lab vt.create s20t 1280x720 hevc ok
+lab[3]> vt.set s20t PropertyMode 1
+lab vt.set s20t PropertyMode=1 ok
+lab[4]> vt.set s20t ProfileLevel HEVC_Main_5_1
+lab vt.set s20t ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set s20t EncoderUsage 0
+lab vt.set s20t EncoderUsage=0 ok
+lab[6]> vt.set s20t RCMode 1
+lab vt.set s20t RCMode=1 ok
+lab[7]> vt.set s20t NumberOfTemporalLayers 1
+lab vt.set s20t NumberOfTemporalLayers=1 ok
+lab[8]> vt.set s20t DPBRequirements dict:NumberOfFrames=20,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set s20t DPBRequirements=dict:NumberOfFrames=20,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[9]> vt.set s20t Quality float:0.5
+lab vt.set s20t Quality=float:0.5 ok
+lab[10]> vt.get s20t DPBRequirements
+lab vt[s20t]: get DPBRequirements = (
+    162,
+    163,
+    165,
+    169,
+    170,
+    172,
+    174,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    187,
+    188,
+    189,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    214,
+    217,
+    224
+)
+lab[11]> !vt.encode s20t 2
+lab vt[s20t]: encode[0] status=0 flags=0x1
+lab vt[s20t]: callback[0] status=0 sb=1 bytes=451
+lab vt[s20t]: encode[1] status=0 flags=0x1
+lab[12]> !vt.complete s20t
+lab vt[s20t]: callback[1] status=0 sb=1 bytes=121
+lab vt[s20t]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=121
+lab[13]> !vt.get s20t DPBRequirements
+lab vt[s20t]: get DPBRequirements = (
+    162,
+    163,
+    165,
+    169,
+    170,
+    172,
+    174,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187,
+    188,
+    189,
+    187,
+    188,
+    189,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    214,
+    217,
+    224
+)
+lab[14]> !vt.invalidate s20t
+lab vt[s20t]: invalidate ok
+lab[15]> !vt.release s20t
+lab vt.release s20t ok
+lab[16]> log dpb20_u0_rc1_pm_true done
+lab: dpb20_u0_rc1_pm_true done
+--- LAB SCRIPT DONE (16/16 lines, v0.3.2) ---
+[0x1break-ctl] script finished after 0.50s (log offset=6671)

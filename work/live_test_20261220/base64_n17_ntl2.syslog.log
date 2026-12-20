@@ -1,0 +1,465 @@
+2026-12-20 12:47:58.392372 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38758] interface: en0 (skipped: 0)
+so_gencnt: 13996 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90fbd523
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.393101 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10265 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.393285 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10265 snapshot: 0x1Break TCP4 flow id 10265 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.393517 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10265 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.393552 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10265 snapshot: 0x1Break TCP4 flow id 10265 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10265 WiFi tcp? flow owner (null) start 12:47:58.393 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.397736 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38758] interface: en0 (skipped: 0)
+so_gencnt: 13996 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90fbd523
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.397862 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38758] interface: en0 (skipped: 0)
+so_gencnt: 13996 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 13/0 pkts in/out: 1/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90fbd523
+2026-12-20 12:47:58.398470 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38758] interface: en0 (skipped: 0)
+so_gencnt: 13996 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.006 sec Conn_Time: 0.006 sec bytes in/out: 13/16 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x90fbd523
+2026-12-20 12:47:58.398509 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38758] interface: en0 (skipped: 0)
+so_gencnt: 13996 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.410435 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38772] interface: en0 (skipped: 0)
+so_gencnt: 13997 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa0294959
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.418887 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38772] interface: en0 (skipped: 0)
+so_gencnt: 13997 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa0294959
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.418961 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38772] interface: en0 (skipped: 0)
+so_gencnt: 13997 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 37/0 pkts in/out: 1/0 rtt: 9.0 ms rttvar: 4.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa0294959
+2026-12-20 12:47:58.419274 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38772] interface: en0 (skipped: 0)
+so_gencnt: 13997 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.009 sec Conn_Time: 0.009 sec bytes in/out: 37/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 9.000 ms rttvar: 4.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa0294959
+2026-12-20 12:47:58.419307 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38772] interface: en0 (skipped: 0)
+so_gencnt: 13997 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.424962 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38784] interface: en0 (skipped: 0)
+so_gencnt: 13998 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9afb72c6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.425494 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10266 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 37 31 cell 0 0 wifi 117 71 wired 0 0 comp_bt 0 0 deltas 37 31 0 0 117 71 0 0 0 0 acct_deltas 0 0 117 71 0 0 0 0
+2026-12-20 12:47:58.425646 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 26
+src 10266 snapshot: 0x1Break TCP4 flow id 10266 (close) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 37 31 cell 0 0 wifi 117 71 wired 0 0 comp_bt 0 0 deltas 37 31 0 0 117 71 0 0 0 0 acct_deltas 0 0 117 71 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.427705 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10267 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.427864 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10267 snapshot: 0x1Break TCP4 flow id 10267 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.433112 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38784] interface: en0 (skipped: 0)
+so_gencnt: 13998 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9afb72c6
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.433161 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38784] interface: en0 (skipped: 0)
+so_gencnt: 13998 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 36/0 pkts in/out: 1/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9afb72c6
+2026-12-20 12:47:58.433337 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38784] interface: en0 (skipped: 0)
+so_gencnt: 13998 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.008 sec Conn_Time: 0.008 sec bytes in/out: 36/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9afb72c6
+2026-12-20 12:47:58.433354 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38784] interface: en0 (skipped: 0)
+so_gencnt: 13998 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.439819 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38792] interface: en0 (skipped: 0)
+so_gencnt: 13999 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ee31511
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.439882 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10267 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 36 31 cell 0 0 wifi 116 71 wired 0 0 comp_bt 0 0 deltas 36 31 0 0 116 71 0 0 0 0 acct_deltas 0 0 116 71 0 0 0 0
+2026-12-20 12:47:58.440057 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10267 snapshot: 0x1Break TCP4 flow id 10267 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 36 31 cell 0 0 wifi 116 71 wired 0 0 comp_bt 0 0 deltas 36 31 0 0 116 71 0 0 0 0 acct_deltas 0 0 116 71 0 0 0 0
+flow: TrackedFlow 10267 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.425 +0100 duration 0.015 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.440440 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10268 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.440453 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10268 snapshot: 0x1Break TCP4 flow id 10268 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.448384 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38792] interface: en0 (skipped: 0)
+so_gencnt: 13999 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ee31511
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.448411 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38792] interface: en0 (skipped: 0)
+so_gencnt: 13999 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 37/0 pkts in/out: 1/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9ee31511
+2026-12-20 12:47:58.448670 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38792] interface: en0 (skipped: 0)
+so_gencnt: 13999 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.009 sec Conn_Time: 0.008 sec bytes in/out: 37/31 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9ee31511
+2026-12-20 12:47:58.448684 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38792] interface: en0 (skipped: 0)
+so_gencnt: 13999 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.457076 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38794] interface: en0 (skipped: 0)
+so_gencnt: 14000 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9199ae41
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.457246 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10268 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 31 cell 0 0 wifi 117 71 wired 0 0 comp_bt 0 0 deltas 37 31 0 0 117 71 0 0 0 0 acct_deltas 0 0 117 71 0 0 0 0
+2026-12-20 12:47:58.457624 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10268 snapshot: 0x1Break TCP4 flow id 10268 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 31 cell 0 0 wifi 117 71 wired 0 0 comp_bt 0 0 deltas 37 31 0 0 117 71 0 0 0 0 acct_deltas 0 0 117 71 0 0 0 0
+flow: TrackedFlow 10268 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.440 +0100 duration 0.018 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.458182 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10269 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.458198 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10269 snapshot: 0x1Break TCP4 flow id 10269 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.461713 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38794] interface: en0 (skipped: 0)
+so_gencnt: 14000 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9199ae41
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.461742 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38794] interface: en0 (skipped: 0)
+so_gencnt: 14000 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9199ae41
+2026-12-20 12:47:58.462409 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38794] interface: en0 (skipped: 0)
+so_gencnt: 14000 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.005 sec Conn_Time: 0.005 sec bytes in/out: 49/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9199ae41
+2026-12-20 12:47:58.462426 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38794] interface: en0 (skipped: 0)
+so_gencnt: 14000 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.470551 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38802] interface: en0 (skipped: 0)
+so_gencnt: 14001 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87de2a14
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.470908 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10271 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.470967 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10271 snapshot: 0x1Break TCP4 flow id 10271 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.471168 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10269 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 49 32 cell 0 0 wifi 129 72 wired 0 0 comp_bt 0 0 deltas 49 32 0 0 129 72 0 0 0 0 acct_deltas 0 0 129 72 0 0 0 0
+2026-12-20 12:47:58.471281 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10269 snapshot: 0x1Break TCP4 flow id 10269 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 49 32 cell 0 0 wifi 129 72 wired 0 0 comp_bt 0 0 deltas 49 32 0 0 129 72 0 0 0 0 acct_deltas 0 0 129 72 0 0 0 0
+flow: TrackedFlow 10269 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.457 +0100 duration 0.014 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.476535 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38802] interface: en0 (skipped: 0)
+so_gencnt: 14001 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87de2a14
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.476631 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38802] interface: en0 (skipped: 0)
+so_gencnt: 14001 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 37/0 pkts in/out: 1/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x87de2a14
+2026-12-20 12:47:58.477103 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38802] interface: en0 (skipped: 0)
+so_gencnt: 14001 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.007 sec Conn_Time: 0.006 sec bytes in/out: 37/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x87de2a14
+2026-12-20 12:47:58.477121 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38802] interface: en0 (skipped: 0)
+so_gencnt: 14001 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.485532 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38806] interface: en0 (skipped: 0)
+so_gencnt: 14002 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8a6dd05a
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.486011 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10272 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.486313 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10272 snapshot: 0x1Break TCP4 flow id 10272 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.495252 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38806] interface: en0 (skipped: 0)
+so_gencnt: 14002 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8a6dd05a
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.497133 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38806] interface: en0 (skipped: 0)
+so_gencnt: 14002 t_state: CLOSE_WAIT process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 31/0 pkts in/out: 2/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8a6dd05a
+2026-12-20 12:47:58.497985 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38806] interface: en0 (skipped: 0)
+so_gencnt: 14002 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.011 sec Conn_Time: 0.008 sec bytes in/out: 31/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8a6dd05a
+2026-12-20 12:47:58.498029 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38806] interface: en0 (skipped: 0)
+so_gencnt: 14002 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.502399 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38814] interface: en0 (skipped: 0)
+so_gencnt: 14003 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbc617307
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.505403 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10271 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+2026-12-20 12:47:58.505680 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10271 snapshot: 0x1Break TCP4 flow id 10271 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 37 32 cell 0 0 wifi 117 72 wired 0 0 comp_bt 0 0 deltas 37 32 0 0 117 72 0 0 0 0 acct_deltas 0 0 117 72 0 0 0 0
+flow: TrackedFlow 10271 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.470 +0100 duration 0.035 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.508490 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10272 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 32 cell 0 0 wifi 111 72 wired 0 0 comp_bt 0 0 deltas 31 32 0 0 111 72 0 0 0 0 acct_deltas 0 0 111 72 0 0 0 0
+2026-12-20 12:47:58.508628 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10272 snapshot: 0x1Break TCP4 flow id 10272 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 31 32 cell 0 0 wifi 111 72 wired 0 0 comp_bt 0 0 deltas 31 32 0 0 111 72 0 0 0 0 acct_deltas 0 0 111 72 0 0 0 0
+flow: TrackedFlow 10272 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.485 +0100 duration 0.023 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.519583 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10273 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.525270 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10273 snapshot: 0x1Break TCP4 flow id 10273 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.607767 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38814] interface: en0 (skipped: 0)
+so_gencnt: 14003 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbc617307
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.607788 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38814] interface: en0 (skipped: 0)
+so_gencnt: 14003 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 47/0 pkts in/out: 1/0 rtt: 12.0 ms rttvar: 6.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xbc617307
+2026-12-20 12:47:58.613585 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38814] interface: en0 (skipped: 0)
+so_gencnt: 14003 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.013 sec Conn_Time: 0.012 sec bytes in/out: 47/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 12.000 ms rttvar: 6.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xbc617307
+2026-12-20 12:47:58.613599 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38814] interface: en0 (skipped: 0)
+so_gencnt: 14003 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.648738 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38822] interface: en0 (skipped: 0)
+so_gencnt: 14004 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa016650e
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.653283 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10273 (close) so i/f 21 props 0x4010808 first 0 pkts rx 3 tx 1, bytes 47 32 cell 0 0 wifi 167 72 wired 0 0 comp_bt 0 0 deltas 47 32 0 0 167 72 0 0 0 0 acct_deltas 0 0 167 72 0 0 0 0
+2026-12-20 12:47:58.653351 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10273 snapshot: 0x1Break TCP4 flow id 10273 (close) so i/f 21 props 0x4010808 first 0 pkts rx 3 tx 1, bytes 47 32 cell 0 0 wifi 167 72 wired 0 0 comp_bt 0 0 deltas 47 32 0 0 167 72 0 0 0 0 acct_deltas 0 0 167 72 0 0 0 0
+flow: TrackedFlow 10273 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.502 +0100 duration 0.020 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.679044 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10274 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.679138 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10274 snapshot: 0x1Break TCP4 flow id 10274 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.686813 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38822] interface: en0 (skipped: 0)
+so_gencnt: 14004 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa016650e
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.686824 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38822] interface: en0 (skipped: 0)
+so_gencnt: 14004 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa016650e
+2026-12-20 12:47:58.691725 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38822] interface: en0 (skipped: 0)
+so_gencnt: 14004 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.006 sec Conn_Time: 0.005 sec bytes in/out: 40/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa016650e
+2026-12-20 12:47:58.691735 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38822] interface: en0 (skipped: 0)
+so_gencnt: 14004 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.728607 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38828] interface: en0 (skipped: 0)
+so_gencnt: 14005 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa809e8b5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.728648 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10274 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+2026-12-20 12:47:58.728670 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10274 snapshot: 0x1Break TCP4 flow id 10274 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 40 32 cell 0 0 wifi 120 72 wired 0 0 comp_bt 0 0 deltas 40 32 0 0 120 72 0 0 0 0 acct_deltas 0 0 120 72 0 0 0 0
+flow: TrackedFlow 10274 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.521 +0100 duration 0.014 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.735783 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10275 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.735793 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10275 snapshot: 0x1Break TCP4 flow id 10275 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.743875 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38828] interface: en0 (skipped: 0)
+so_gencnt: 14005 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa809e8b5
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.743886 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38828] interface: en0 (skipped: 0)
+so_gencnt: 14005 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 112/0 pkts in/out: 1/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa809e8b5
+2026-12-20 12:47:58.743924 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38828] interface: en0 (skipped: 0)
+so_gencnt: 14005 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.009 sec Conn_Time: 0.008 sec bytes in/out: 112/32 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa809e8b5
+2026-12-20 12:47:58.743940 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38828] interface: en0 (skipped: 0)
+so_gencnt: 14005 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.750712 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38830] interface: en0 (skipped: 0)
+so_gencnt: 14006 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x91804edb
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.786517 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38830] interface: en0 (skipped: 0)
+so_gencnt: 14006 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x91804edb
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.786527 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38830] interface: en0 (skipped: 0)
+so_gencnt: 14006 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 27/0 pkts in/out: 1/0 rtt: 10.0 ms rttvar: 5.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x91804edb
+2026-12-20 12:47:58.786545 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38830] interface: en0 (skipped: 0)
+so_gencnt: 14006 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.011 sec Conn_Time: 0.010 sec bytes in/out: 27/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 10.000 ms rttvar: 5.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x91804edb
+2026-12-20 12:47:58.786599 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38830] interface: en0 (skipped: 0)
+so_gencnt: 14006 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.786657 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10275 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 112 32 cell 0 0 wifi 192 72 wired 0 0 comp_bt 0 0 deltas 112 32 0 0 192 72 0 0 0 0 acct_deltas 0 0 192 72 0 0 0 0
+2026-12-20 12:47:58.786665 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10275 snapshot: 0x1Break TCP4 flow id 10275 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 112 32 cell 0 0 wifi 192 72 wired 0 0 comp_bt 0 0 deltas 112 32 0 0 192 72 0 0 0 0 acct_deltas 0 0 192 72 0 0 0 0
+flow: TrackedFlow 10275 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.534 +0100 duration 0.028 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.845936 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10276 (open) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 27 33 cell 0 0 wifi 107 73 wired 0 0 comp_bt 0 0 deltas 27 33 0 0 107 73 0 0 0 0 acct_deltas 0 0 107 73 0 0 0 0
+2026-12-20 12:47:58.845958 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10276 snapshot: 0x1Break TCP4 flow id 10276 (open) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 27 33 cell 0 0 wifi 107 73 wired 0 0 comp_bt 0 0 deltas 27 33 0 0 107 73 0 0 0 0 acct_deltas 0 0 107 73 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.846090 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38836] interface: en0 (skipped: 0)
+so_gencnt: 14007 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb1531103
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.846097 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10277 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.846105 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10277 snapshot: 0x1Break TCP4 flow id 10277 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.846131 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10276 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 33 cell 0 0 wifi 107 73 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.846139 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10276 snapshot: 0x1Break TCP4 flow id 10276 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 27 33 cell 0 0 wifi 107 73 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10276 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.550 +0100 duration 0.020 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 2 tx pkts 1
+2026-12-20 12:47:58.846155 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10277 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.846164 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10277 snapshot: 0x1Break TCP4 flow id 10277 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10277 WiFi tcp? flow owner (null) start 12:47:58.570 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.853762 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38836] interface: en0 (skipped: 0)
+so_gencnt: 14007 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb1531103
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.853785 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38836] interface: en0 (skipped: 0)
+so_gencnt: 14007 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 9.0 ms rttvar: 4.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xb1531103
+2026-12-20 12:47:58.853809 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38836] interface: en0 (skipped: 0)
+so_gencnt: 14007 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.009 sec Conn_Time: 0.009 sec bytes in/out: 27/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 1 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 9.000 ms rttvar: 4.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xb1531103
+2026-12-20 12:47:58.853819 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38836] interface: en0 (skipped: 0)
+so_gencnt: 14007 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.853976 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38840] interface: en0 (skipped: 0)
+so_gencnt: 14008 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xae5033f1
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.854023 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10278 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.854046 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10278 snapshot: 0x1Break TCP4 flow id 10278 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.854074 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10278 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.854083 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 27
+src 10278 snapshot: 0x1Break TCP4 flow id 10278 (close) so i/f 21 props 0x4010808 first 0 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10278 WiFi tcp? flow owner (null) start 12:47:58.585 +0100 duration 0.000 trackers: self 0x0 - other 0x0 - rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.861432 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38840] interface: en0 (skipped: 0)
+so_gencnt: 14008 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xae5033f1
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.861457 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38840] interface: en0 (skipped: 0)
+so_gencnt: 14008 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 29/0 pkts in/out: 1/0 rtt: 7.0 ms rttvar: 3.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xae5033f1
+2026-12-20 12:47:58.861480 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38840] interface: en0 (skipped: 0)
+so_gencnt: 14008 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.007 sec Conn_Time: 0.007 sec bytes in/out: 29/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 7.000 ms rttvar: 3.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xae5033f1
+2026-12-20 12:47:58.861489 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38840] interface: en0 (skipped: 0)
+so_gencnt: 14008 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.862189 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38852] interface: en0 (skipped: 0)
+so_gencnt: 14009 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8e3cb38b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.862218 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10279 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.862236 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 26
+src 10279 snapshot: 0x1Break TCP4 flow id 10279 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.871233 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38852] interface: en0 (skipped: 0)
+so_gencnt: 14009 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8e3cb38b
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.871259 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38852] interface: en0 (skipped: 0)
+so_gencnt: 14009 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 26/0 pkts in/out: 1/0 rtt: 8.0 ms rttvar: 4.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8e3cb38b
+2026-12-20 12:47:58.871288 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38852] interface: en0 (skipped: 0)
+so_gencnt: 14009 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.008 sec Conn_Time: 0.008 sec bytes in/out: 26/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 8.000 ms rttvar: 4.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8e3cb38b
+2026-12-20 12:47:58.871340 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38852] interface: en0 (skipped: 0)
+so_gencnt: 14009 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.881716 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10279 (refresh) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+2026-12-20 12:47:58.881779 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10279 snapshot: 0x1Break TCP4 flow id 10279 (refresh) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 26 33 0 0 106 73 0 0 0 0 acct_deltas 0 0 106 73 0 0 0 0
+flow: TrackedFlow 10279 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.600 +0100 duration 0.011 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.888978 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38858] interface: en0 (skipped: 0)
+so_gencnt: 14010 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa1e4e723
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.895293 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10279 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.896502 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10279 snapshot: 0x1Break TCP4 flow id 10279 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 26 33 cell 0 0 wifi 106 73 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10279 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.600 +0100 duration 0.021 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 2 tx pkts 1
+2026-12-20 12:47:58.896542 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10280 (refresh) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.896559 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10280 snapshot: 0x1Break TCP4 flow id 10280 (refresh) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.896640 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38858] interface: en0 (skipped: 0)
+so_gencnt: 14010 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa1e4e723
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.896660 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38858] interface: en0 (skipped: 0)
+so_gencnt: 14010 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 36/0 pkts in/out: 1/0 rtt: 5.0 ms rttvar: 2.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xa1e4e723
+2026-12-20 12:47:58.896674 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38858] interface: en0 (skipped: 0)
+so_gencnt: 14010 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.005 sec Conn_Time: 0.005 sec bytes in/out: 36/33 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 5.000 ms rttvar: 2.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xa1e4e723
+2026-12-20 12:47:58.896683 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38858] interface: en0 (skipped: 0)
+so_gencnt: 14010 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.911465 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38866] interface: en0 (skipped: 0)
+so_gencnt: 14011 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b489e41
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.924496 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38866] interface: en0 (skipped: 0)
+so_gencnt: 14011 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b489e41
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.924506 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38866] interface: en0 (skipped: 0)
+so_gencnt: 14011 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9b489e41
+2026-12-20 12:47:58.924607 0x1Break{CoreFoundation}[509] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-20 12:47:58.924616 0x1Break{CoreFoundation}[509] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-20 12:47:58.924630 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38866] interface: en0 (skipped: 0)
+so_gencnt: 14011 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.007 sec Conn_Time: 0.006 sec bytes in/out: 5/228 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9b489e41
+2026-12-20 12:47:58.924640 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38866] interface: en0 (skipped: 0)
+so_gencnt: 14011 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.929894 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10280 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 36 33 cell 0 0 wifi 116 73 wired 0 0 comp_bt 0 0 deltas 36 33 0 0 116 73 0 0 0 0 acct_deltas 0 0 116 73 0 0 0 0
+2026-12-20 12:47:58.929930 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10280 snapshot: 0x1Break TCP4 flow id 10280 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 36 33 cell 0 0 wifi 116 73 wired 0 0 comp_bt 0 0 deltas 36 33 0 0 116 73 0 0 0 0 acct_deltas 0 0 116 73 0 0 0 0
+flow: TrackedFlow 10280 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.617 +0100 duration 0.019 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.930226 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10281 (refresh) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 5 228 0 0 85 268 0 0 0 0 acct_deltas 0 0 85 268 0 0 0 0
+2026-12-20 12:47:58.930264 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10281 snapshot: 0x1Break TCP4 flow id 10281 (refresh) so i/f 21 props 0x4010808 first 1 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 5 228 0 0 85 268 0 0 0 0 acct_deltas 0 0 85 268 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.938849 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38880] interface: en0 (skipped: 0)
+so_gencnt: 14012 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaf589e47
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.949186 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10281 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.949241 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10281 snapshot: 0x1Break TCP4 flow id 10281 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 5 228 cell 0 0 wifi 85 268 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: TrackedFlow 10281 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.628 +0100 duration 0.017 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 2 tx pkts 1
+2026-12-20 12:47:58.949287 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10282 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.949297 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10282 snapshot: 0x1Break TCP4 flow id 10282 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.949391 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38880] interface: en0 (skipped: 0)
+so_gencnt: 14012 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaf589e47
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.949418 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38880] interface: en0 (skipped: 0)
+so_gencnt: 14012 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 4.0 ms rttvar: 2.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0xaf589e47
+2026-12-20 12:47:58.949487 0x1Break{CoreFoundation}[509] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: strings
+	Result        : None
+2026-12-20 12:47:58.949498 0x1Break{CoreFoundation}[509] <DEBUG>: Resource lookup at <private>
+	Request       : InfoPlist type: stringsdict
+	Result        : None
+2026-12-20 12:47:58.949513 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38880] interface: en0 (skipped: 0)
+so_gencnt: 14012 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.006 sec Conn_Time: 0.004 sec bytes in/out: 11/18 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 4.000 ms rttvar: 2.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0xaf589e47
+2026-12-20 12:47:58.949522 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38880] interface: en0 (skipped: 0)
+so_gencnt: 14012 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.949546 0x1Break{VideoToolbox}[509] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionCreateWithOptions: [0x1083a7800:CS/LID] new compression session: codec hvc1
+2026-12-20 12:47:58.949588 videocodecd{libxpc.dylib}[492] <DEBUG>: [0x7c1cee5570] '<private>': Transaction created
+2026-12-20 12:47:58.949595 videocodecd{CoreMedia}[492] <NOTICE>: <<< FigOSTransactionsUtilities >>> figPruneOSTransactionArrayWhilePerformingOperation: [Fig Transaction] Pruned transaction weak reference holder: <0x7c1d0d5d60>
+2026-12-20 12:47:58.949601 videocodecd{CoreMedia}[492] <NOTICE>: <<< FigOSTransactionsUtilities >>> FigOSTransactionCreateWithProcessName: [Fig Transaction] Added transaction weak reference holder <0x7c1d0d6420>: <private>
+2026-12-20 12:47:58.949608 videocodecd{CoreMedia}[492] <NOTICE>: <<<< FigProcessLifecycleMonitor >>>> FigProcessLifecycleMonitorCopyProcessLifecycleMonitorForPID: Starting monitoring process with PID 509
+2026-12-20 12:47:58.949618 videocodecd{RunningBoardServices}[492] <NOTICE>: Updating configuration of monitor M492-32
+2026-12-20 12:47:58.949626 videocodecd{RunningBoardServices}[492] <INFO>: Update skipped for [osservice<com.apple.mediaanalysisd>:458]
+2026-12-20 12:47:58.949635 runningboardd{RunningBoard}[36] <INFO>: PERF: Received request from [osservice<com.apple.videocodecd>:492] (euid 501, auid 501) (persona FEEDEEEE-DDDD-CCCC-BBBB-0000000001F5): void_subscribeToProcessStateChangesWithConfiguration:error:
+2026-12-20 12:47:58.949683 videocodecd{RunningBoardServices}[492] <DEBUG>: PERF: [osservice<com.apple.videocodecd>:492] Received message from runningboardd: async_observedProcessStatesDidChange:completion:
+2026-12-20 12:47:58.949699 videocodecd{RunningBoardServices}[492] <DEBUG>: Successfully synced configuration for monitor M492-32
+2026-12-20 12:47:58.949706 videocodecd{CoreMedia}[492] <NOTICE>: <<<< FigProcessLifecycleMonitor >>>> fplm_UpdateMonitoredPredicates: Number of currently monitored PIDs: 2
+2026-12-20 12:47:58.949712 videocodecd{RunningBoardServices}[492] <INFO>: observedProcessStatesDidChange
+2026-12-20 12:47:58.949719 videocodecd{CoreMedia}[492] <NOTICE>: <<<< FigProcessLifecycleMonitor >>>> fplm_ProcessStateUpdateHandler: Process state change for PID 509: Unknown(0) -> Foreground(1)
+2026-12-20 12:47:58.949728 videocodecd{VideoToolbox}[492] <NOTICE>: <<<< VT-CS >>>> VTCompressionSessionCreateWithOptions: [0x7c1cf54c00:CS/LID] new compression session (primary-session): codec hvc1
+2026-12-20 12:47:58.949734 videocodecd{RunningBoardServices}[492] <DEBUG>: Decoded RBSProcessHandle with IPC ID 99a001a000001ca
+2026-12-20 12:47:58.949745 videocodecd{RunningBoardServices}[492] <INFO>: Update delivered for [app<com.nottelling.israce.<TEAM_ID>(FEEDEEEE-DDDD-CCCC-BBBB-0000000001F5)>:509] with taskState 4
+2026-12-20 12:47:58.949752 videocodecd{RunningBoardServices}[492] <DEBUG>: Decoded RBSProcessHandle with IPC ID 23e5cd9000001fd
+2026-12-20 12:47:58.949759 videocodecd{CoreFoundation}[492] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x100cc8370> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-20 12:47:58.949766 videocodecd{CoreFoundation}[492] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x100cc8370> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-20 12:47:58.949774 videocodecd{RunningBoardServices}[492] <NOTICE>: Received state update for 458 (osservice<com.apple.mediaanalysisd>, running-NotVisible
+2026-12-20 12:47:58.949781 videocodecd{CoreFoundation}[492] <DEBUG>: found no value for key <private> in CFPrefsSearchListSource<0x100cc8370> (Domain: com.apple.coremedia, Container: (null) Non-launch persona: 0)
+2026-12-20 12:47:58.949789 videocodecd{RunningBoardServices}[492] <NOTICE>: Received state update for 509 (app<com.nottelling.israce.<TEAM_ID>(FEEDEEEE-DDDD-CCCC-BBBB-0000000001F5)>, running-active-Visible
+2026-12-20 12:47:58.949880 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10284 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.949892 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10284 snapshot: 0x1Break TCP4 flow id 10284 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.949943 videocodecd{ave.videoencoder}[492] <NOTICE>: 2940577114 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Enter 0x7c1d440000 0
+2026-12-20 12:47:58.949957 videocodecd{ave.videoencoder}[492] <NOTICE>: 2940577210 12 AVE INFO: AVE_Session_HEVC_Prepare Enter 0x7c1d440020
+2026-12-20 12:47:58.957454 videocodecd{ave.videoencoder}[492] <NOTICE>: 2940578447 12 AVE INFO: AVE_Session_HEVC_Prepare Exit 0x7c1d440020 0
+2026-12-20 12:47:58.957463 videocodecd{ave.videoencoder}[492] <NOTICE>: 2940578554 11 AVE INFO: AVE_Plugin_HEVC_PrepareToEncodeFrames Exit 0x7c1d440000 520 1440 0 0
+2026-12-20 12:47:58.957499 videocodecd{CoreAnalytics}[492] <DEBUG>: Dropping event not used in any transform. { eventName=com.apple.videotoolbox.encoder.config }
+2026-12-20 12:47:58.957730 kernel{AppleAVE2}[0] <NOTICE>: 2940582378 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 Name:
+2026-12-20 12:47:58.957740 kernel{AppleAVE2}[0] <NOTICE>: 2940582384 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 Type: 1 HwFlag: 0x36 SwFeature: 0x1000 HwFeature: 0x42
+2026-12-20 12:47:58.957749 kernel{AppleAVE2}[0] <NOTICE>: 2940582386 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 Resolution: 160x64 PerfFeature: 0x0 Realtime: -1 Priority: 0 | 0 InputQueue: 6 8 MaxFrameRate: 30
+2026-12-20 12:47:58.957759 kernel{AppleAVE2}[0] <NOTICE>: 2940582387 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 DLB: 1 1
+2026-12-20 12:47:58.957770 kernel{AppleAVE2}[0] <NOTICE>: 2940582388 116 AVE : Client: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 EUMap: 1 - 0|(0)
+2026-12-20 12:47:58.957785 kernel{AppleAVE2}[0] <NOTICE>: 2940582389 116 AVE : Pipeline: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 Mode: 1 MD Num: 1
+2026-12-20 12:47:58.957791 kernel{AppleAVE2}[0] <NOTICE>: 2940582390 116 AVE : Mini-Device: <decode: bad range for [%p] got [offs:2 len:0 within:0]> ID: 520 0 1
+2026-12-20 12:47:58.957798 kernel{AppleAVE2}[0] <NOTICE>: 2940582391 116 AVE : DLBUnit  | <decode: bad range for [%p] got [offs:2 len:0 within:0]> 520 | 1 - 0x0 0 1 1 || 1 - 0|(0)
+2026-12-20 12:47:58.978122 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10285 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.978267 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 27
+src 10285 snapshot: 0x1Break TCP4 flow id 10285 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.979944 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38910] interface: en0 (skipped: 0)
+so_gencnt: 14015 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9246a0dc
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.979955 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38910] interface: en0 (skipped: 0)
+so_gencnt: 14015 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 13.0 ms rttvar: 6.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x9246a0dc
+2026-12-20 12:47:58.980066 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38910] interface: en0 (skipped: 0)
+so_gencnt: 14015 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.016 sec Conn_Time: 0.013 sec bytes in/out: 17/40 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 13.000 ms rttvar: 6.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x9246a0dc
+2026-12-20 12:47:58.980087 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38910] interface: en0 (skipped: 0)
+so_gencnt: 14015 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.980241 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38918] interface: en0 (skipped: 0)
+so_gencnt: 14016 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f708f46
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.980265 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10286 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.980275 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 28
+src 10286 snapshot: 0x1Break TCP4 flow id 10286 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.980303 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10285 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 952 cell 0 0 wifi 97 1032 wired 0 0 comp_bt 0 0 deltas 17 952 0 0 97 1032 0 0 0 0 acct_deltas 0 0 97 1032 0 0 0 0
+2026-12-20 12:47:58.980316 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 29
+src 10285 snapshot: 0x1Break TCP4 flow id 10285 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 2, bytes 17 952 cell 0 0 wifi 97 1032 wired 0 0 comp_bt 0 0 deltas 17 952 0 0 97 1032 0 0 0 0 acct_deltas 0 0 97 1032 0 0 0 0
+flow: TrackedFlow 10285 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.846 +0100 duration 0.026 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.980586 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38918] interface: en0 (skipped: 0)
+so_gencnt: 14016 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f708f46
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.980597 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38918] interface: en0 (skipped: 0)
+so_gencnt: 14016 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 7/0 pkts in/out: 1/0 rtt: 11.0 ms rttvar: 5.500 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x8f708f46
+2026-12-20 12:47:58.980609 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38918] interface: en0 (skipped: 0)
+so_gencnt: 14016 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.011 sec Conn_Time: 0.011 sec bytes in/out: 7/55 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 11.000 ms rttvar: 5.500 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x8f708f46
+2026-12-20 12:47:58.980621 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38918] interface: en0 (skipped: 0)
+so_gencnt: 14016 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.982478 kernel{kernel}[0] <NOTICE>: tcp connect incoming: [<IPv4-redacted>:23230<-><IPv4-redacted>:38924] interface: en0 (skipped: 0)
+so_gencnt: 14017 t_state: SYN_RCVD process: 0x1Break:509 SYN in/out: 1/0 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90ff0083
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.982489 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10287 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+2026-12-20 12:47:58.982506 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is not closed. cache count 28
+src 10287 snapshot: 0x1Break TCP4 flow id 10287 (open) so i/f 21 props 0x4010808 first 1 pkts rx 0 tx 0, bytes 0 0 cell 0 0 wifi 0 0 wired 0 0 comp_bt 0 0 deltas 0 0 0 0 0 0 0 0 0 0 acct_deltas 0 0 0 0 0 0 0 0
+flow: (null)
+2026-12-20 12:47:58.982545 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10286 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 55 cell 0 0 wifi 87 95 wired 0 0 comp_bt 0 0 deltas 7 55 0 0 87 95 0 0 0 0 acct_deltas 0 0 87 95 0 0 0 0
+2026-12-20 12:47:58.982558 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 29
+src 10286 snapshot: 0x1Break TCP4 flow id 10286 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 7 55 cell 0 0 wifi 87 95 wired 0 0 comp_bt 0 0 deltas 7 55 0 0 87 95 0 0 0 0 acct_deltas 0 0 87 95 0 0 0 0
+flow: TrackedFlow 10286 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.869 +0100 duration 0.021 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:58.989218 kernel{kernel}[0] <NOTICE>: tcp connected: [<IPv4-redacted>:23230<-><IPv4-redacted>:38924] interface: en0 (skipped: 0)
+so_gencnt: 14017 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 0.0 ms rttvar: 250.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90ff0083
+so_qlimit: 8 so_qlen: 1 so_incqlen: 1
+2026-12-20 12:47:58.989234 kernel{kernel}[0] <NOTICE>: tcp accept: [<IPv4-redacted>:23230<-><IPv4-redacted>:38924] interface: en0 (skipped: 0)
+so_gencnt: 14017 t_state: ESTABLISHED process: 0x1Break:509 SYN in/out: 1/1 bytes in/out: 0/0 pkts in/out: 0/0 rtt: 6.0 ms rttvar: 3.0 ms base_rtt: 3 ms error: 0 so_error: 0 svc/tc: 0 flow: 0x90ff0083
+2026-12-20 12:47:58.989257 kernel{kernel}[0] <NOTICE>: tcp_connection_summary (tcp_usrclosed:3269)[<IPv4-redacted>:23230<-><IPv4-redacted>:38924] interface: en0 (skipped: 0)
+so_gencnt: 14017 t_state: LAST_ACK process: 0x1Break:509 Duration: 0.008 sec Conn_Time: 0.006 sec bytes in/out: 17/38 pkts in/out: 2/1 pkt rxmit: 0 ooo pkts: 0 dup bytes in: 0 ACKs delayed: 0 delayed ACKs sent: 0
+rtt: 6.000 ms rttvar: 3.000 ms base rtt: 3 ms so_error: 0 svc/tc: 0 flow: 0x90ff0083
+2026-12-20 12:47:58.989268 kernel{kernel}[0] <NOTICE>: tcp_connection_summary [<IPv4-redacted>:23230<-><IPv4-redacted>:38924] interface: en0 (skipped: 0)
+so_gencnt: 14017 t_state: LAST_ACK process: 0x1Break:509 flowctl: 0us (0x) SYN in/out: 1/1 FIN in/out: 1/0 RST in/out: 0/0 AccECN (client/server): Disabled/Not requested
+2026-12-20 12:47:58.989457 symptomsd{SymptomEvaluator}[191] <DEBUG>: Flow data on entry is 0x1Break TCP4 flow id 10287 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 17 38 cell 0 0 wifi 97 78 wired 0 0 comp_bt 0 0 deltas 17 38 0 0 97 78 0 0 0 0 acct_deltas 0 0 97 78 0 0 0 0
+2026-12-20 12:47:58.989480 symptomsd{SymptomEvaluator}[191] <DEBUG>: flow is closed. cache count 28
+src 10287 snapshot: 0x1Break TCP4 flow id 10287 (close) so i/f 21 props 0x4010808 first 0 pkts rx 2 tx 1, bytes 17 38 cell 0 0 wifi 97 78 wired 0 0 comp_bt 0 0 deltas 17 38 0 0 97 78 0 0 0 0 acct_deltas 0 0 97 78 0 0 0 0
+flow: TrackedFlow 10287 WiFi tcp4 flow owner com.nottelling.israce.<TEAM_ID> start 12:47:58.887 +0100 duration 0.018 trackers: self 0x0 - other 0x78b1281320 com.nottelling.israce.<TEAM_ID> rx pkts 0 tx pkts 0
+2026-12-20 12:47:59.682563 kernel{AppleAVE2}[0] <NOTICE>: 2941586976 4 AVE INFO: AVE_Drv::Process HeartBeat <decode: bad range for [%p] got [offs:21 len:0 within:0]> 2000 2000 194060 - 44514 - 211001 | 1 [ 450(8780 | 8779) ]

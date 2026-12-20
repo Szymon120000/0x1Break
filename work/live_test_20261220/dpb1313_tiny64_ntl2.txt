@@ -1,0 +1,16 @@
+log dpb1313 tiny64 ntl2 begin
+vt.create d1313 64 64 hevc
+vt.set d1313 PropertyMode 1
+vt.set d1313 ProfileLevel HEVC_Main_5_1
+vt.set d1313 EncoderUsage 0
+vt.set d1313 RCMode 1
+vt.set d1313 NumberOfTemporalLayers 2
+vt.set d1313 Quality float:0.5
+vt.set d1313 DPBRequirements dict:NumberOfFrames=1313,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.get d1313 DPBRequirements
+!vt.encode d1313 2
+!vt.complete d1313
+!vt.get d1313 DPBRequirements
+!vt.invalidate d1313
+!vt.release d1313
+log dpb1313 tiny64 ntl2 done
