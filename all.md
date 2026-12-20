@@ -3810,6 +3810,69 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 57. Direct-IO bypass blocked by aocp-client entitlement — 2026-12-20
+
+### 57.1 Scope
+
+Append-only. **[REPOSITORY]** = `AppleAVE2UserClient` method-table
+decode (`0xfffffff007e29630`, 16×40B entries) and
+`newUserClient`/`Create`/`AVE_Entitlement_Check` decodes.
+**[DEVICE]** = `io.open` type probes. No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 57.2 Method table (selector -> struct sizes)
+
+- **[REPOSITORY]** `externalMethod` (`0x872056c`) validates
+  selector 1..16, dispatches via table at `0xfffffff007e29630`
+  (40B entries: chained func ptr, scalarIn=0 for all,
+  structIn/structOut sizes):
+  sel1 `IO_Open` (func `0x8720784`) in=1896 out=56;
+  sel2 `IO_Close` (`0x872129c`) in=40 out=32;
+  sel3 `IO_Config` (`0x8721aa4`) in=56 out=32;
+  sel4 `IO_Prepare` (`0x8722364`) in=77256 out=32;
+  sel5 `IO_Start` (`0x8722e3c`) in=77272 out=336;
+  sel6 `Start` (`0x872344c`) in=48 out=32;
+  sel7–11 (`IO_Process` family) in=48 out=32;
+  sel12–16 in=0 out=0 (Flush/Reset/etc.).
+  The 77KB Prepare/Start inputs are the full settings blobs —
+  direct calls would bypass all plugin writers (§47.4) if a
+  connection could be opened.
+
+### 57.3 Entitlement wall (verified live)
+
+- **[REPOSITORY]** `AppleAVE2Driver::newUserClient`
+  (`0x872e470`) -> `AppleAVE2UserClient::Create` (`0x8727964`):
+  type low nibble must satisfy `(type&0xf)-1 < 5` (types 1..6);
+  bit11 (`0x800`) triggers `AVE_Entitlement_Check`
+  (`0x872a4c4`: `tbz w2,#11` skip, else entitlement lookup for
+  `aocp-client` on the calling task).
+- **[DEVICE]** `IOServiceOpen("AppleAVE2Driver", type)` from the
+  app: type 0 -> `0xe00002bd` (701, Create type gate);
+  types 1–5 -> `0xe00002e2` (unregistered at IOKit dispatch);
+  types 2048/2049/2050 (bit11) -> `0xe00002bd` (entitlement
+  denied). No type yields a connection. The app's provisioning
+  profile entitlements (get-task-allow, app groups, keychain —
+  §37.2) do not include `aocp-client`, a restricted entitlement
+  held by videocodecd; it cannot be added via zsign (amfid
+  enforces profile ⊆ entitlements).
+- **[INFERENCE]** Direct-IO crafted-blob bypass is **blocked**:
+  the only registered encode-client types require an entitlement
+  this app cannot hold. All kernel AVE work must go through the
+  videocodecd plugin (VT properties), where §§40–56 enumerations
+  apply. This closes the last identified writer-bypass avenue;
+  combined with §47.4, no deterministic terminating kernel write
+  primitive is currently reachable from the app.
+
+### 57.4 Integrity report for this append
+
+- **Sources checked:** method-table read at
+  `0xfffffff007e29630`, decodes of `externalMethod`/`Create`/
+  `Entitlement_Check`/`newUserClient`, live `io.open` probes
+  (types 0–5, 2048–2050), §§40–56.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 56. Spin lifetime: timeout suspension, no deterministic termination — 2026-12-20
 
 ### 56.1 Scope
