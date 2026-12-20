@@ -4563,6 +4563,49 @@ section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 70. Bucket-fill groom with syslog: uniform wedge, no neighbor corruption — 2026-12-20
+
+### 70.1 Scope
+
+Append-only. **[DEVICE]** = groom70 sequence (va + v1..v6 +
+va2) with continuous syslog (filtered HeartBeat excerpt committed
+as `work/live_test_20261220/groom70_syslog.filtered.log`; full
+capture retained locally only). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 70.2 Results
+
+- **[DEVICE]** Victims v1–v6 (clients 2090–2140) allocated after
+  va (2080, freed); va2 (2150) allocated from the freed slot and
+  spun at first encode (120.4s, `-17691`). HeartBeats during spin:
+  all victims `(1|1)` complete, attacker `(0|0)` pending —
+  victims functionally intact throughout the write window.
+- **[DEVICE]** Victim retests submitted ~16:17:10 all move to
+  `(2|1)` and **none processes** for 2+ minutes (through va2
+  invalidate at ~16:18:5x and past capture end 16:19:15), while
+  `complete` times out `-17691` per victim and sessions are
+  timeout-invalidated (retest-after-invalidate fast `-12912`).
+  Fresh session `gc` afterwards encodes normally (280B).
+- **[INFERENCE]** Behavior is **uniform across adjacency
+  distance** (v1 nearest the reused slot through v6 farthest):
+  no victim shows altered bytes, crashes, or differential
+  recovery. This is single-workqueue head-of-line poisoning
+  (§69), not deterministic neighboring-object corruption. Spin
+  writes either land in chunk slack/free space or in
+  not-re-Generated matrix fields that are unobservable via VT
+  encodes. No chosen kernel-memory value change was
+  demonstrated; no panic occurred.
+
+### 70.3 Integrity report for this append
+
+- **Sources checked:** groom70 control logs (callbacks,
+  `-17691`/`-12912` outcomes), HeartBeat timeline quoted above
+  (`groom70_syslog.filtered.log`), §§40–69.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.
+
 ## 69. Syslog-captured groom: workqueue poisoning, not neighbor corruption — 2026-12-20
 
 ### 69.1 Scope
