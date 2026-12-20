@@ -3041,7 +3041,6 @@ or jailbreak is established.
   `com.nottelling.israce` (Info.plist, now v0.3.3 build 9), v0.2.2 assets,
   and release/tag state remain untouched; `login.txt`, IPAs, signing
   material, `.zsign_*`, and `work/sign_*` staging remain uncommitted.
-
 ## 41. Shortcut and `54b4` leads closed; writer enumerations complete — 2026-12-20
 
 ### 41.1 Scope
@@ -3127,7 +3126,6 @@ repeated.
   aborted by driver timeout. Release/tag state, source bundle ID
   `com.nottelling.israce`, v0.2.2 assets, signing material, and
   `login.txt` remain untouched; no private artifacts are committed.
-
 ## 42. TuneParam branch table, SPS/PPS/slice generation audit, MV wedge, and skip-path closure — 2026-12-20
 
 ### 42.1 Scope
@@ -3309,7 +3307,6 @@ leak, SPTM bypass, or jailbreak is established.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
-
 ## 43. UserRPSForFaceTime plugin overflow audit — 2026-12-20
 
 ### 43.1 Scope
@@ -3397,7 +3394,6 @@ KRW/KASLR/SPTM/jailbreak is established.
   Release/tag state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched; no live device write was performed
   for this section.
-
 ## 44. UserRPS harness builder and bounded live probes — 2026-12-20
 
 ### 44.1 Scope
@@ -3474,7 +3470,6 @@ No controlled KRW/KASLR/SPTM/jailbreak is established.
   Release/tag state, bundle ID, v0.2.2 assets, signing material
   (new `work/0x1Break-rps-signed.ipa`, `work/sign_rps/` remain
   gitignored/untracked), and `login.txt` remain untouched.
-
 ## 45. MV wedge localized; PSContext slice offset assessed — 2026-12-20
 
 ### 45.1 Scope
@@ -3536,7 +3531,6 @@ syslog; **[REPOSITORY]** = `HEVC_VPS::Generate` entry decode and
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
 ## 46. TuneParam skip-path live discriminator — 2026-12-20
 
 ### 46.1 Scope
@@ -3608,7 +3602,6 @@ No controlled KRW/KASLR/SPTM/jailbreak is established.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
 ## 47. AVC generation closed; attainable-state table final — 2026-12-20
 
 ### 47.1 Scope
@@ -3684,15 +3677,6 @@ timing analysis for §46. No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
-
-
-
-
-
-
-
-
 ## 48. Allocator descriptors, spin adjacency, and consolidation — 2026-12-20
 
 ### 48.1 Scope
@@ -3758,7 +3742,6 @@ Append-only. **[REPOSITORY]** = fresh `PSGen::Init` segment decodes
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
 ## 49. Kernel RPS Init/update audit: wrap trick closed — 2026-12-20
 
 ### 49.1 Scope
@@ -3809,351 +3792,6 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
-
-## 59. Computed-offset writer scan: +4988 writer found, +3960 unchanged — 2026-12-20
-
-### 59.1 Scope
-
-Append-only closure of the computed-base gap in writer enumeration.
-**[REPOSITORY]** = full-plugin scan for `add xN,x19,#imm` +
-`str [xN,#imm2]` effective offsets, kernel `#3960/#3956` site review.
-No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 59.2 Findings
-
-- **[REPOSITORY]** Plugin scan (all functions, 15-insn base window):
-  **zero** computed-base stores with effective offset
-  7100/7104/8236/9864/8152/8132. Direct `[x27,#imm]` stores
-  (x27=session+8132) were previously enumerated (§41.4); `[x20,#imm]`
-  PTL-copy stores max at session+6644 (§54/59 analysis).
-- **[REPOSITORY]** One previously missed writer found:
-  `AVE_Prop_HEVC_SetSEIFeatureOn` (`0x2bd72a418`) and Manage
-  (`0x2bd675a48`, gated on `session+690` bit0) store `1` to
-  `session+8132` = **VPS+4988** (the RBSP `+5008`-count loop gate
-  byte, §40.5). `[INFERENCE]` Effect bounded: with alpha+ramp the
-  `+5008` loop reads plugin-copied SPSdata-region dwords and emits
-  ue bits within writer capacity, then reaches the same extension
-  spin; without alpha the `+3956` gate still blocks. No new
-  primitive, but +4988 is now property-controllable
-  (`SEIFeatureOn`) for future compositions.
-- **[REPOSITORY]** Kernel `#3960` sites outside VPS paths reviewed:
-  `AVE_CHM_SetFwBuf` (`0x85b8cf0`) increments a SurfaceSet counter
-  at `+3960` (struct-local statistic, read-modify-write +1 — not
-  VPSdata); remaining `#3960/#3956` sites are address computations
-  for unrelated structs. No kernel computed writer to
-  `client+18128` exists beyond loop-1/`54b4` (§§40–42).
-
-### 59.3 Integrity report for this append
-
-- **Sources checked:** full-plugin computed-store scan (script in
-  session transcript), `SetSEIFeatureOn` segment (`0x2bd72a418`),
-  Manage segment (`0x2bd675a30`), kernel `#3960` site list,
-  §§40–58.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean. Release/tag state, bundle ID,
-  v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
-## 58. Client allocation geometry: loop-1 range is data-only — 2026-12-20
-
-### 58.1 Scope
-
-Append-only. **[REPOSITORY]** = `AVE_Client_Create` (`0xfffffff0085e2b80`)
-allocator descriptor read and loop-1 range arithmetic vs §38 hints.
-No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 58.2 Findings
-
-- **[REPOSITORY]** AVE client allocation descriptor at
-  `0xfffffff007e2b5b0` (referenced at `0x85e3228`): size dword
-  `0x147c8` (**83,912 bytes**), flags `0x74`. This matches
-  `AVE_Client_Init`'s 83,912-byte clear (§31.2). Verify copies end
-  at `client+83888` (`59864+24024`), and the three SurfacePool
-  slots sit at `client+83888/+83896/+83904` (ConfigSurfacePool
-  base `client+0x14000` +1968/+1976/+1984) — the allocation ends
-  exactly after slot 2. (Corrects §38.4's `0x147b0=84144` slip:
-  slot0 is at decimal 83888 = `0x14750`; live panic geometry at
-  NTL=16463 is unchanged.)
-- **[REPOSITORY + INFERENCE]** Loop-1 writes dwords `w24<=16` at
-  `client+18040+4*i` for `i<=VPS+8` (TuneParam-set). The reachable
-  range `[18040, 83888)` contains **only copied data blobs**
-  (VPSdata tail, SPSdata, PPSdata, RPS blob) — no kernel pointers
-  (PSContext at `client+9432` and all header pointers are below
-  the range; SPS/PPS/RPS objects are separate allocations).
-  Terminating writes are therefore data-only overwrites with
-  values 0..16 at an NTL-chosen end offset; the sole pointer
-  targets are the three pool slots at the very end, whose
-  corruption is the known teardown panic (§38) or NULL-safe
-  zeroing (§38.5). No deterministic terminating write to a
-  dereferenced kernel pointer exists in the loop-1 range.
-- **[REPOSITORY]** Loop-2 (SPSdata+508 / second SPS entry) counts
-  come from `[entry+8]` dwords in the copied blobs (TuneParam
-  mirror for entry 0), capped by the same VPS gate ordering
-  (§42.3): in-bounds data writes only.
-
-### 58.3 Integrity report for this append
-
-- **Sources checked:** `AVE_Client_Create` decode segment
-  (`0x85e2b80..3400`), descriptor read at
-  `0xfffffff007e2b5b0`, Verify copy table (§38.4), pool-slot
-  offsets (§38.4, corrected arithmetic above), §§40–57.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean. Release/tag state, bundle ID,
-  v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
-## 57. Direct-IO bypass blocked by aocp-client entitlement — 2026-12-20
-
-### 57.1 Scope
-
-Append-only. **[REPOSITORY]** = `AppleAVE2UserClient` method-table
-decode (`0xfffffff007e29630`, 16×40B entries) and
-`newUserClient`/`Create`/`AVE_Entitlement_Check` decodes.
-**[DEVICE]** = `io.open` type probes. No controlled
-KRW/KASLR/SPTM/jailbreak.
-
-### 57.2 Method table (selector -> struct sizes)
-
-- **[REPOSITORY]** `externalMethod` (`0x872056c`) validates
-  selector 1..16, dispatches via table at `0xfffffff007e29630`
-  (40B entries: chained func ptr, scalarIn=0 for all,
-  structIn/structOut sizes):
-  sel1 `IO_Open` (func `0x8720784`) in=1896 out=56;
-  sel2 `IO_Close` (`0x872129c`) in=40 out=32;
-  sel3 `IO_Config` (`0x8721aa4`) in=56 out=32;
-  sel4 `IO_Prepare` (`0x8722364`) in=77256 out=32;
-  sel5 `IO_Start` (`0x8722e3c`) in=77272 out=336;
-  sel6 `Start` (`0x872344c`) in=48 out=32;
-  sel7–11 (`IO_Process` family) in=48 out=32;
-  sel12–16 in=0 out=0 (Flush/Reset/etc.).
-  The 77KB Prepare/Start inputs are the full settings blobs —
-  direct calls would bypass all plugin writers (§47.4) if a
-  connection could be opened.
-
-### 57.3 Entitlement wall (verified live)
-
-- **[REPOSITORY]** `AppleAVE2Driver::newUserClient`
-  (`0x872e470`) -> `AppleAVE2UserClient::Create` (`0x8727964`):
-  type low nibble must satisfy `(type&0xf)-1 < 5` (types 1..6);
-  bit11 (`0x800`) triggers `AVE_Entitlement_Check`
-  (`0x872a4c4`: `tbz w2,#11` skip, else entitlement lookup for
-  `aocp-client` on the calling task).
-- **[DEVICE]** `IOServiceOpen("AppleAVE2Driver", type)` from the
-  app: type 0 -> `0xe00002bd` (701, Create type gate);
-  types 1–5 -> `0xe00002e2` (unregistered at IOKit dispatch);
-  types 2048/2049/2050 (bit11) -> `0xe00002bd` (entitlement
-  denied). No type yields a connection. The app's provisioning
-  profile entitlements (get-task-allow, app groups, keychain —
-  §37.2) do not include `aocp-client`, a restricted entitlement
-  held by videocodecd; it cannot be added via zsign (amfid
-  enforces profile ⊆ entitlements).
-- **[INFERENCE]** Direct-IO crafted-blob bypass is **blocked**:
-  the only registered encode-client types require an entitlement
-  this app cannot hold. All kernel AVE work must go through the
-  videocodecd plugin (VT properties), where §§40–56 enumerations
-  apply. This closes the last identified writer-bypass avenue;
-  combined with §47.4, no deterministic terminating kernel write
-  primitive is currently reachable from the app.
-
-### 57.4 Integrity report for this append
-
-- **Sources checked:** method-table read at
-  `0xfffffff007e29630`, decodes of `externalMethod`/`Create`/
-  `Entitlement_Check`/`newUserClient`, live `io.open` probes
-  (types 0–5, 2048–2050), §§40–56.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean. Release/tag state, bundle ID,
-  v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
-## 56. Spin lifetime: timeout suspension, no deterministic termination — 2026-12-20
-
-### 56.1 Scope
-
-Append-only. **[DEVICE]** = groomseq2–6 sequence (ga3 spin, gb
-wedge x2, ga3 invalidate, gb fast-fail, gc recovery);
-**[REPOSITORY]** = `CalcRefNum_Ext` w5==1 branch decode
-(`0xfffffff0087085f4..8684`). No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 56.2 Groom sequence results
-
-- **[DEVICE]** `ga` small-encoded, `gb` small-encoded, `ga` freed.
-  `ga3` (alpha=1 + ramp preset, first encode): spin reproduced
-  (120.5s, callback `-17691`). `gb` encode then wedges at
-  `vt.complete` (>90s client timeout, server still busy); after
-  driver timeout (~110s) complete returns `-17691` with no new
-  callback for the wedged frame. Second `gb` encode wedges again
-  identically. `ga3` invalidate takes 133.7s then succeeds;
-  release OK. `gb` next encode fails **fast** `-12912` (session
-  already dead from timeout invalidation). After `gb`
-  invalidate/release, fresh `gc` (same tier shape, small DPB)
-  encodes normally (280-byte callback, clean release). No panic
-  at any point; baseline 64x64 encode verified after recovery.
-- **[INFERENCE]** The wedge is per-session/driver-queue poisoning
-  cleared by `ga3` teardown + timeout, not persistent neighbor
-  object corruption: a fresh session (`gc`) reusing the allocator
-  afterwards behaves byte-identically to baseline. The spin
-  thread does not exit through its epilogue (no canary panic in
-  any of three reproduced spins); driver timeout (~120s)
-  suspends/abandons it and releases the client lock, freeing the
-  client only on invalidate. Cyclic heap/stack writes therefore
-  run for a bounded ~120s window per spin and cannot be made
-  terminating or deterministic from VT: exit-by-reuse would
-  require `[+3960]` in freed/reused memory to become <=255 while
-  the thread is live, which instead yields the canary check at
-  `vps_extension` epilogue (popcount-overwritten canary) — a
-  panic path, not a controlled return. No writer sets
-  `+3960` to 64..255 (§47.4 table stands).
-
-### 56.3 CalcRefNum_Ext w5==1 branch closed
-
-- **[REPOSITORY]** `AVE_Work_Enc_CalcRefNum_Ext` (`0x8708538`),
-  `w5==1` branch (`0x87085f4`): constants via csel chains
-  (0/8/10 by DevInfo + `[client+7036]*[7040]` vs 16M + level
-  compare), optional `[8240]==3` bump, final `min_s(w0,15)` at
-  `0x870867c..684`. Returns `<=15` always. Combined with the
-  wrapper clamp (`min_s(·,16)`, §31.4) and §41.2 shortcut cap,
-  `w24<=16` on every live path. No new `+3960` writer.
-
-### 56.4 Integrity report for this append
-
-- **Sources checked:** groomseq2–6 control logs (timings,
-  callbacks, `-12912`/`-17691` outcomes quoted above),
-  `/tmp/opencode/calcbuf2.asm` fresh decode, §§40–55.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean (`vt.list (none)`, ping OK,
-  baseline encode verified). Release/tag state, bundle ID,
-  v0.2.2 assets, signing material, and `login.txt` remain untouched.
-
-## 55. IOSurface parse_properties overflow checks; surface creation hardened — 2026-12-20
-
-### 55.1 Scope
-
-Append-only initial audit of the IOSurface creation path as a
-potential crafted-descriptor vehicle (AVE input/DPB surfaces).
-**[REPOSITORY]** = decodes of `IOSurfaceRoot::create_surface_internal`
-(`0xfffffff00a0237a4`, 2019 insns) and `IOSurface::init`/
-`parse_properties` (`0xfffffff00a00a484..0xa00ed24`, 4648 insns).
-No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 55.2 Findings
-
-- **[REPOSITORY]** `create_surface_internal` contains **no
-  multiply instructions** — it is registration/id assignment;
-  all size computation lives in `IOSurface::parse_properties`
-  (inlined into `IOSurface::init`).
-- **[REPOSITORY]** `parse_properties` size clusters are followed
-  by systematic unsigned-overflow branches: e.g. `mul x10,x9,x8`
-  (`0xa00b3b8`) with `b.lo` fail exits at `0xa00b404` (-> `+0x1d3c`),
-  `mul x8,x8,x25` (`0xa00b488`) -> `b.lo` at `0xa00b4e4`,
-  `mul x8,x8,x9` / `mul x9,x27,x10` (`0xa00b69c`) -> `b.lo` at
-  `0xa00b6d0`, `umull`/`madd` chains (`0xa00bcec..c014`) with
-  `b.lo` guards at `0xa00bf9c`/`0xa00bfe0`, plus scalar range gates
-  (`cmp #128`, `#127` at `0xa023a84`/`0xa023adc` in the caller).
-  The `mul; cmp; b.lo -> error` idiom is the compiler pattern for
-  `__builtin_mul_overflow` checks — present after every size
-  multiply cluster in the audited range.
-- **[INFERENCE]** IOSurface property parsing on 27.0.1 performs
-  overflow-checked size computation; the external F1-style
-  32-bit slice/size wrap (GPU/Metal path, A15, unverified in §29)
-  has no counterpart in the audited parse path. AVE DPB surfaces
-  are kernel-created (`AVE_Surface::CreateIOSurface` with
-  kernel-computed sizes) and input surfaces arrive via
-  CVPixelBufferCreate (framework-validated sizes). Crafted-descriptor
-  IOSurface creation from the app remains theoretically possible
-  via direct IOSurfaceCreate, but no unchecked multiply was found
-  in the audited range; a full 4648-insn audit for a missed cluster
-  is possible future work with low expected yield.
-
-### 55.3 Integrity report for this append
-
-- **Sources checked:** `/tmp/opencode/ios_create_full.asm`,
-  `ios_init_full.asm` (fresh `work/dis.py` decodes),
-  `inputs/27.0.1_24A446.kernelcache.decoded.symbols.json`.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
-  material, and `login.txt` remain untouched.
-
-## 54. ParseCfg SVEMap modes audit: bounded writes — 2026-12-20
-
-### 54.1 Scope
-
-Append-only. **[REPOSITORY]** = `AVE_DLB_ParseCfg` (`0x2bd766ae8`)
-mode decodes. No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 54.2 Findings
-
-- **[REPOSITORY]** Token modes (char + strtol value):
-  `T`(1) -> unit+0 `(v!=0)`; `M`(2) -> unit+4 `(v!=0)`;
-  `N`(3) -> unit+8 = `v` full int32, gate `(v-5)+4` unsigned
-  (`0x2bd766ccc`: rejects only `v<1`; **no upper bound**);
-  `G`(4) -> append `v` (gate `v<=3` unsigned at `0x2bd766c64`) as
-  dword at `unit+16+8*count`, `unit+12++` — **no count cap**;
-  `D`(0) -> select unit, gate `idx<=5` (`0x2bd766ce4`);
-  `P`(5)/`S`(6) -> search unit list for `v`, store flag
-  `(mode!=5)` at entry+4 (not-found -> error exit).
-- **[INFERENCE]** Reachable writes from `SVEMap` string:
-  (a) `N<big>` writes arbitrary int32 only to DLB unit+8
-  (`session+2600+48*idx+8`, idx<=5) — kernel `cfg2+8` feeds
-  ConfigEUMap `w8` fallback, clamped by dispatch-min there;
-  (b) repeated `G` tokens write dwords `0..3` at
-  `session+2616+8k` unbounded k — reaching `VPS+3960+0`
-  (`session+7104`, k=561) but only values 0..3, and missing
-  `+3956/+5092/+9204` by 8-alignment. Neither yields
-  `+3960∈[64,255]` (§47.4 table stands). DLB `+12` count via
-  `G` overflow feeds `entry+24` (unclamped on the `+12` branch)
-  but TuneParam consumes it only in comparisons (no loop bound).
-- **[INFERENCE]** SVEMap is closed as a corruption vehicle beyond
-  the §46 skip composition (which needs only `G0`).
-
-### 54.3 Integrity report for this append
-
-- **Sources checked:** `work/plugin2701_full.asm` ParseCfg segment
-  (`0x2bd766ae8..6d94`), §§42/46/53.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
-  material, and `login.txt` remain untouched.
-
-## 52. AVC scaling loop bound; MVHEVCViewIDs cap — 2026-12-20
-
-### 52.1 Scope
-
-Append-only. **[REPOSITORY]** = decodes of AVC RBSP scaling loop
-(`0xfffffff00857de40..dee4`), `AVE_Prop_HEVC_SetMVHEVCViewIDs`
-(`0x2bd707de8`), `AVE_CheckExternalInSurfaces`
-(`0xfffffff0086d2068`). No controlled KRW/KASLR/SPTM/jailbreak.
-
-### 52.2 Findings
-
-- **[REPOSITORY]** AVC scaling-list loop (`0x857de64..dee4`): count =
-  `chroma_format_idc==3 ? 12 : 8` (`csel x8,x24(12),x28(8)`,
-  fixed), reads within the scaling struct selected via the
-  `chroma<8` table (`0x857ddf0 cmp #8; b.hs` gate). No
-  field-bounded loop in AVC RBSP/VUI writers (all backward branches
-  audited: scaling loop only). AVC closed definitively.
-- **[REPOSITORY]** `MVHEVCViewIDs` setter: `count=CFArrayGetCount`;
-  `count>2` -> error log + reject (`-2003` path at `0x2bd7080b4`);
-  `count<1` -> stores 0 to `session+788`; `1..2` -> duplicate-check
-  loop (`cmp w9,w28,uxtb`) then stores count to `session+788` and
-  `session+75664`. `[788]` (and hence any kernel view-count loop
-  bound) is capped at 2. Dead.
-- **[REPOSITORY]** `AVE_CheckExternalInSurfaces` (`0x86d2068`):
-  category count checks `found >= required` against SurfaceInfoSet
-  fields `[x20+256]` (layer surfaces), `[x20+260]`, `[x20+264]`;
-  error line 458 is the layer-category check (`[x20+256]`, signed
-  `b.ge` pass at `0x6d216c`). The MV+ramp failure (found 1 <
-  required 2) is a surface-accounting mismatch from the ramped
-  DPB configuration; no bypass identified (required counts are
-  kernel-built from SPS/DPB info, not directly property-set).
-
-### 52.3 Integrity report for this append
-
-- **Sources checked:** `/tmp/opencode/avc_sps_rbsp.asm` (full
-  backward-branch audit), `work/plugin2701_full.asm`
-  (`0x2bd707de8` segment), `/tmp/opencode/checkext.asm`
-  (`0x86d2068..2400`), §§40–51.
-- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
-  material, and `login.txt` remain untouched.
-
-
 ## 50. Descriptor scan, videocodecd crash boundary, MV wedge localization — 2026-12-20
 
 ### 50.1 Scope
@@ -4227,7 +3865,95 @@ decodes. **[DEVICE]** = `rps_c70n500` crash probe and
   jailbreak. Device left clean after relaunch. Release/tag state,
   bundle ID, v0.2.2 assets, signing material, and `login.txt`
   remain untouched.
+## 51. Skip-path stall localized: FW wait + SKIP CMD timeout — 2026-12-20
 
+### 51.1 Scope
+
+Append-only correction/localization of §46. **[DEVICE]** =
+`skip_long` 170s capture (filtered AVE lines committed;
+full 21MB capture retained locally only). **[REPOSITORY]** = §42.2
+branch table. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 51.2 Findings
+
+- **[DEVICE]** Skip composition (`SVESchedMode=0` + `SVEMap=G0` +
+  NTL=300, 64x64) with long capture: kernel logs
+  `HEVC_VPS::video_parameter_set_rbsp:969 | failed -1001` and
+  `HEVC_VPS::Generate:109 | failed to generate VPS 0 -1001` at
+  Start — i.e. GenerateVPS **failed** in the skip composition too
+  (correcting §46.4's inference that PTL might pass: retained
+  kernel `VPS+8` is not <=6-passing here, whether because the
+  skip path was not taken or retained plugin `VPS+8` is large).
+- **[DEVICE]** Driver HeartBeats every 5s show client 1700 pending
+  (`(1|0)` -> `(2|1)`), then at ~100s:
+  `AVE_HwC::ProcessInputCmd_Process:1776 SKIP CMD ... 1700 ... |
+  1 -1 0x700`, plugin `FrameDone:3964 encoding error -1004`,
+  frame dropped, `CompleteFrames` returns, clean
+  invalidate/destroy (`Input: 2 Proc: 2 Drop: 2`). Callbacks
+  `status=0 sb=0` throughout; no panic; server idle after.
+- **[INFERENCE]** The ~110s stall is a **firmware-completion wait
+  timeout** (HwC skips the command after ~100s), not a kernel
+  spin loop: the kernel thread parks on FW completion while the
+  HeartBeat workqueue continues. The frame was submitted despite
+  GenerateVPS failure (plugin queues to FW with no valid PS),
+  and FW never completes it. No kernel memory corruption is
+  implicated; control-vs-skip difference is only in how far the
+  failed-Generate session proceeds before dropping frames.
+- **[INFERENCE]** Combined with §50.4 (MV: silence after FW load,
+  no SKIP CMD within 240s), MV's hang is longer-lived than the
+  skip HwC timeout — different mechanism (MV audit pending).
+
+### 51.3 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261220/skip_long.log`,
+  `skip_long.syslog.log` (AVE-filtered excerpt committed as
+  `skip_long.syslog.filtered.log`, 506 lines; full capture not
+  committed), §§40–50.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`busy=0`). Release/tag state,
+  bundle ID, v0.2.2 assets, signing material, and `login.txt`
+  remain untouched.
+## 52. AVC scaling loop bound; MVHEVCViewIDs cap — 2026-12-20
+
+### 52.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of AVC RBSP scaling loop
+(`0xfffffff00857de40..dee4`), `AVE_Prop_HEVC_SetMVHEVCViewIDs`
+(`0x2bd707de8`), `AVE_CheckExternalInSurfaces`
+(`0xfffffff0086d2068`). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 52.2 Findings
+
+- **[REPOSITORY]** AVC scaling-list loop (`0x857de64..dee4`): count =
+  `chroma_format_idc==3 ? 12 : 8` (`csel x8,x24(12),x28(8)`,
+  fixed), reads within the scaling struct selected via the
+  `chroma<8` table (`0x857ddf0 cmp #8; b.hs` gate). No
+  field-bounded loop in AVC RBSP/VUI writers (all backward branches
+  audited: scaling loop only). AVC closed definitively.
+- **[REPOSITORY]** `MVHEVCViewIDs` setter: `count=CFArrayGetCount`;
+  `count>2` -> error log + reject (`-2003` path at `0x2bd7080b4`);
+  `count<1` -> stores 0 to `session+788`; `1..2` -> duplicate-check
+  loop (`cmp w9,w28,uxtb`) then stores count to `session+788` and
+  `session+75664`. `[788]` (and hence any kernel view-count loop
+  bound) is capped at 2. Dead.
+- **[REPOSITORY]** `AVE_CheckExternalInSurfaces` (`0x86d2068`):
+  category count checks `found >= required` against SurfaceInfoSet
+  fields `[x20+256]` (layer surfaces), `[x20+260]`, `[x20+264]`;
+  error line 458 is the layer-category check (`[x20+256]`, signed
+  `b.ge` pass at `0x6d216c`). The MV+ramp failure (found 1 <
+  required 2) is a surface-accounting mismatch from the ramped
+  DPB configuration; no bypass identified (required counts are
+  kernel-built from SPS/DPB info, not directly property-set).
+
+### 52.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/avc_sps_rbsp.asm` (full
+  backward-branch audit), `work/plugin2701_full.asm`
+  (`0x2bd707de8` segment), `/tmp/opencode/checkext.asm`
+  (`0x86d2068..2400`), §§40–51.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
 ## 53. Heap-grooming spin experiment: cross-session wedge; MV audit integrated — 2026-12-20
 
 ### 53.1 Scope
@@ -4296,52 +4022,343 @@ Append-only. **[DEVICE]** = groom1–6 live sequence (scripts in
   jailbreak. Device left clean (`vt.list (none)`, ping OK, baseline
   encode verified post-recovery). Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+## 54. ParseCfg SVEMap modes audit: bounded writes — 2026-12-20
 
-## 51. Skip-path stall localized: FW wait + SKIP CMD timeout — 2026-12-20
+### 54.1 Scope
 
-### 51.1 Scope
+Append-only. **[REPOSITORY]** = `AVE_DLB_ParseCfg` (`0x2bd766ae8`)
+mode decodes. No controlled KRW/KASLR/SPTM/jailbreak.
 
-Append-only correction/localization of §46. **[DEVICE]** =
-`skip_long` 170s capture (filtered AVE lines committed;
-full 21MB capture retained locally only). **[REPOSITORY]** = §42.2
-branch table. No controlled KRW/KASLR/SPTM/jailbreak.
+### 54.2 Findings
 
-### 51.2 Findings
+- **[REPOSITORY]** Token modes (char + strtol value):
+  `T`(1) -> unit+0 `(v!=0)`; `M`(2) -> unit+4 `(v!=0)`;
+  `N`(3) -> unit+8 = `v` full int32, gate `(v-5)+4` unsigned
+  (`0x2bd766ccc`: rejects only `v<1`; **no upper bound**);
+  `G`(4) -> append `v` (gate `v<=3` unsigned at `0x2bd766c64`) as
+  dword at `unit+16+8*count`, `unit+12++` — **no count cap**;
+  `D`(0) -> select unit, gate `idx<=5` (`0x2bd766ce4`);
+  `P`(5)/`S`(6) -> search unit list for `v`, store flag
+  `(mode!=5)` at entry+4 (not-found -> error exit).
+- **[INFERENCE]** Reachable writes from `SVEMap` string:
+  (a) `N<big>` writes arbitrary int32 only to DLB unit+8
+  (`session+2600+48*idx+8`, idx<=5) — kernel `cfg2+8` feeds
+  ConfigEUMap `w8` fallback, clamped by dispatch-min there;
+  (b) repeated `G` tokens write dwords `0..3` at
+  `session+2616+8k` unbounded k — reaching `VPS+3960+0`
+  (`session+7104`, k=561) but only values 0..3, and missing
+  `+3956/+5092/+9204` by 8-alignment. Neither yields
+  `+3960∈[64,255]` (§47.4 table stands). DLB `+12` count via
+  `G` overflow feeds `entry+24` (unclamped on the `+12` branch)
+  but TuneParam consumes it only in comparisons (no loop bound).
+- **[INFERENCE]** SVEMap is closed as a corruption vehicle beyond
+  the §46 skip composition (which needs only `G0`).
 
-- **[DEVICE]** Skip composition (`SVESchedMode=0` + `SVEMap=G0` +
-  NTL=300, 64x64) with long capture: kernel logs
-  `HEVC_VPS::video_parameter_set_rbsp:969 | failed -1001` and
-  `HEVC_VPS::Generate:109 | failed to generate VPS 0 -1001` at
-  Start — i.e. GenerateVPS **failed** in the skip composition too
-  (correcting §46.4's inference that PTL might pass: retained
-  kernel `VPS+8` is not <=6-passing here, whether because the
-  skip path was not taken or retained plugin `VPS+8` is large).
-- **[DEVICE]** Driver HeartBeats every 5s show client 1700 pending
-  (`(1|0)` -> `(2|1)`), then at ~100s:
-  `AVE_HwC::ProcessInputCmd_Process:1776 SKIP CMD ... 1700 ... |
-  1 -1 0x700`, plugin `FrameDone:3964 encoding error -1004`,
-  frame dropped, `CompleteFrames` returns, clean
-  invalidate/destroy (`Input: 2 Proc: 2 Drop: 2`). Callbacks
-  `status=0 sb=0` throughout; no panic; server idle after.
-- **[INFERENCE]** The ~110s stall is a **firmware-completion wait
-  timeout** (HwC skips the command after ~100s), not a kernel
-  spin loop: the kernel thread parks on FW completion while the
-  HeartBeat workqueue continues. The frame was submitted despite
-  GenerateVPS failure (plugin queues to FW with no valid PS),
-  and FW never completes it. No kernel memory corruption is
-  implicated; control-vs-skip difference is only in how far the
-  failed-Generate session proceeds before dropping frames.
-- **[INFERENCE]** Combined with §50.4 (MV: silence after FW load,
-  no SKIP CMD within 240s), MV's hang is longer-lived than the
-  skip HwC timeout — different mechanism (MV audit pending).
+### 54.3 Integrity report for this append
 
-### 51.3 Integrity report for this append
-
-- **Sources checked:** `work/live_test_20261220/skip_long.log`,
-  `skip_long.syslog.log` (AVE-filtered excerpt committed as
-  `skip_long.syslog.filtered.log`, 506 lines; full capture not
-  committed), §§40–50.
+- **Sources checked:** `work/plugin2701_full.asm` ParseCfg segment
+  (`0x2bd766ae8..6d94`), §§42/46/53.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean (`busy=0`). Release/tag state,
-  bundle ID, v0.2.2 assets, signing material, and `login.txt`
-  remain untouched.
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+## 55. IOSurface parse_properties overflow checks; surface creation hardened — 2026-12-20
+
+### 55.1 Scope
+
+Append-only initial audit of the IOSurface creation path as a
+potential crafted-descriptor vehicle (AVE input/DPB surfaces).
+**[REPOSITORY]** = decodes of `IOSurfaceRoot::create_surface_internal`
+(`0xfffffff00a0237a4`, 2019 insns) and `IOSurface::init`/
+`parse_properties` (`0xfffffff00a00a484..0xa00ed24`, 4648 insns).
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 55.2 Findings
+
+- **[REPOSITORY]** `create_surface_internal` contains **no
+  multiply instructions** — it is registration/id assignment;
+  all size computation lives in `IOSurface::parse_properties`
+  (inlined into `IOSurface::init`).
+- **[REPOSITORY]** `parse_properties` size clusters are followed
+  by systematic unsigned-overflow branches: e.g. `mul x10,x9,x8`
+  (`0xa00b3b8`) with `b.lo` fail exits at `0xa00b404` (-> `+0x1d3c`),
+  `mul x8,x8,x25` (`0xa00b488`) -> `b.lo` at `0xa00b4e4`,
+  `mul x8,x8,x9` / `mul x9,x27,x10` (`0xa00b69c`) -> `b.lo` at
+  `0xa00b6d0`, `umull`/`madd` chains (`0xa00bcec..c014`) with
+  `b.lo` guards at `0xa00bf9c`/`0xa00bfe0`, plus scalar range gates
+  (`cmp #128`, `#127` at `0xa023a84`/`0xa023adc` in the caller).
+  The `mul; cmp; b.lo -> error` idiom is the compiler pattern for
+  `__builtin_mul_overflow` checks — present after every size
+  multiply cluster in the audited range.
+- **[INFERENCE]** IOSurface property parsing on 27.0.1 performs
+  overflow-checked size computation; the external F1-style
+  32-bit slice/size wrap (GPU/Metal path, A15, unverified in §29)
+  has no counterpart in the audited parse path. AVE DPB surfaces
+  are kernel-created (`AVE_Surface::CreateIOSurface` with
+  kernel-computed sizes) and input surfaces arrive via
+  CVPixelBufferCreate (framework-validated sizes). Crafted-descriptor
+  IOSurface creation from the app remains theoretically possible
+  via direct IOSurfaceCreate, but no unchecked multiply was found
+  in the audited range; a full 4648-insn audit for a missed cluster
+  is possible future work with low expected yield.
+
+### 55.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/ios_create_full.asm`,
+  `ios_init_full.asm` (fresh `work/dis.py` decodes),
+  `inputs/27.0.1_24A446.kernelcache.decoded.symbols.json`.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+## 56. Spin lifetime: timeout suspension, no deterministic termination — 2026-12-20
+
+### 56.1 Scope
+
+Append-only. **[DEVICE]** = groomseq2–6 sequence (ga3 spin, gb
+wedge x2, ga3 invalidate, gb fast-fail, gc recovery);
+**[REPOSITORY]** = `CalcRefNum_Ext` w5==1 branch decode
+(`0xfffffff0087085f4..8684`). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 56.2 Groom sequence results
+
+- **[DEVICE]** `ga` small-encoded, `gb` small-encoded, `ga` freed.
+  `ga3` (alpha=1 + ramp preset, first encode): spin reproduced
+  (120.5s, callback `-17691`). `gb` encode then wedges at
+  `vt.complete` (>90s client timeout, server still busy); after
+  driver timeout (~110s) complete returns `-17691` with no new
+  callback for the wedged frame. Second `gb` encode wedges again
+  identically. `ga3` invalidate takes 133.7s then succeeds;
+  release OK. `gb` next encode fails **fast** `-12912` (session
+  already dead from timeout invalidation). After `gb`
+  invalidate/release, fresh `gc` (same tier shape, small DPB)
+  encodes normally (280-byte callback, clean release). No panic
+  at any point; baseline 64x64 encode verified after recovery.
+- **[INFERENCE]** The wedge is per-session/driver-queue poisoning
+  cleared by `ga3` teardown + timeout, not persistent neighbor
+  object corruption: a fresh session (`gc`) reusing the allocator
+  afterwards behaves byte-identically to baseline. The spin
+  thread does not exit through its epilogue (no canary panic in
+  any of three reproduced spins); driver timeout (~120s)
+  suspends/abandons it and releases the client lock, freeing the
+  client only on invalidate. Cyclic heap/stack writes therefore
+  run for a bounded ~120s window per spin and cannot be made
+  terminating or deterministic from VT: exit-by-reuse would
+  require `[+3960]` in freed/reused memory to become <=255 while
+  the thread is live, which instead yields the canary check at
+  `vps_extension` epilogue (popcount-overwritten canary) — a
+  panic path, not a controlled return. No writer sets
+  `+3960` to 64..255 (§47.4 table stands).
+
+### 56.3 CalcRefNum_Ext w5==1 branch closed
+
+- **[REPOSITORY]** `AVE_Work_Enc_CalcRefNum_Ext` (`0x8708538`),
+  `w5==1` branch (`0x87085f4`): constants via csel chains
+  (0/8/10 by DevInfo + `[client+7036]*[7040]` vs 16M + level
+  compare), optional `[8240]==3` bump, final `min_s(w0,15)` at
+  `0x870867c..684`. Returns `<=15` always. Combined with the
+  wrapper clamp (`min_s(·,16)`, §31.4) and §41.2 shortcut cap,
+  `w24<=16` on every live path. No new `+3960` writer.
+
+### 56.4 Integrity report for this append
+
+- **Sources checked:** groomseq2–6 control logs (timings,
+  callbacks, `-12912`/`-17691` outcomes quoted above),
+  `/tmp/opencode/calcbuf2.asm` fresh decode, §§40–55.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`, ping OK,
+  baseline encode verified). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+## 57. Direct-IO bypass blocked by aocp-client entitlement — 2026-12-20
+
+### 57.1 Scope
+
+Append-only. **[REPOSITORY]** = `AppleAVE2UserClient` method-table
+decode (`0xfffffff007e29630`, 16×40B entries) and
+`newUserClient`/`Create`/`AVE_Entitlement_Check` decodes.
+**[DEVICE]** = `io.open` type probes. No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 57.2 Method table (selector -> struct sizes)
+
+- **[REPOSITORY]** `externalMethod` (`0x872056c`) validates
+  selector 1..16, dispatches via table at `0xfffffff007e29630`
+  (40B entries: chained func ptr, scalarIn=0 for all,
+  structIn/structOut sizes):
+  sel1 `IO_Open` (func `0x8720784`) in=1896 out=56;
+  sel2 `IO_Close` (`0x872129c`) in=40 out=32;
+  sel3 `IO_Config` (`0x8721aa4`) in=56 out=32;
+  sel4 `IO_Prepare` (`0x8722364`) in=77256 out=32;
+  sel5 `IO_Start` (`0x8722e3c`) in=77272 out=336;
+  sel6 `Start` (`0x872344c`) in=48 out=32;
+  sel7–11 (`IO_Process` family) in=48 out=32;
+  sel12–16 in=0 out=0 (Flush/Reset/etc.).
+  The 77KB Prepare/Start inputs are the full settings blobs —
+  direct calls would bypass all plugin writers (§47.4) if a
+  connection could be opened.
+
+### 57.3 Entitlement wall (verified live)
+
+- **[REPOSITORY]** `AppleAVE2Driver::newUserClient`
+  (`0x872e470`) -> `AppleAVE2UserClient::Create` (`0x8727964`):
+  type low nibble must satisfy `(type&0xf)-1 < 5` (types 1..6);
+  bit11 (`0x800`) triggers `AVE_Entitlement_Check`
+  (`0x872a4c4`: `tbz w2,#11` skip, else entitlement lookup for
+  `aocp-client` on the calling task).
+- **[DEVICE]** `IOServiceOpen("AppleAVE2Driver", type)` from the
+  app: type 0 -> `0xe00002bd` (701, Create type gate);
+  types 1–5 -> `0xe00002e2` (unregistered at IOKit dispatch);
+  types 2048/2049/2050 (bit11) -> `0xe00002bd` (entitlement
+  denied). No type yields a connection. The app's provisioning
+  profile entitlements (get-task-allow, app groups, keychain —
+  §37.2) do not include `aocp-client`, a restricted entitlement
+  held by videocodecd; it cannot be added via zsign (amfid
+  enforces profile ⊆ entitlements).
+- **[INFERENCE]** Direct-IO crafted-blob bypass is **blocked**:
+  the only registered encode-client types require an entitlement
+  this app cannot hold. All kernel AVE work must go through the
+  videocodecd plugin (VT properties), where §§40–56 enumerations
+  apply. This closes the last identified writer-bypass avenue;
+  combined with §47.4, no deterministic terminating kernel write
+  primitive is currently reachable from the app.
+
+### 57.4 Integrity report for this append
+
+- **Sources checked:** method-table read at
+  `0xfffffff007e29630`, decodes of `externalMethod`/`Create`/
+  `Entitlement_Check`/`newUserClient`, live `io.open` probes
+  (types 0–5, 2048–2050), §§40–56.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+## 58. Client allocation geometry: loop-1 range is data-only — 2026-12-20
+
+### 58.1 Scope
+
+Append-only. **[REPOSITORY]** = `AVE_Client_Create` (`0xfffffff0085e2b80`)
+allocator descriptor read and loop-1 range arithmetic vs §38 hints.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 58.2 Findings
+
+- **[REPOSITORY]** AVE client allocation descriptor at
+  `0xfffffff007e2b5b0` (referenced at `0x85e3228`): size dword
+  `0x147c8` (**83,912 bytes**), flags `0x74`. This matches
+  `AVE_Client_Init`'s 83,912-byte clear (§31.2). Verify copies end
+  at `client+83888` (`59864+24024`), and the three SurfacePool
+  slots sit at `client+83888/+83896/+83904` (ConfigSurfacePool
+  base `client+0x14000` +1968/+1976/+1984) — the allocation ends
+  exactly after slot 2. (Corrects §38.4's `0x147b0=84144` slip:
+  slot0 is at decimal 83888 = `0x14750`; live panic geometry at
+  NTL=16463 is unchanged.)
+- **[REPOSITORY + INFERENCE]** Loop-1 writes dwords `w24<=16` at
+  `client+18040+4*i` for `i<=VPS+8` (TuneParam-set). The reachable
+  range `[18040, 83888)` contains **only copied data blobs**
+  (VPSdata tail, SPSdata, PPSdata, RPS blob) — no kernel pointers
+  (PSContext at `client+9432` and all header pointers are below
+  the range; SPS/PPS/RPS objects are separate allocations).
+  Terminating writes are therefore data-only overwrites with
+  values 0..16 at an NTL-chosen end offset; the sole pointer
+  targets are the three pool slots at the very end, whose
+  corruption is the known teardown panic (§38) or NULL-safe
+  zeroing (§38.5). No deterministic terminating write to a
+  dereferenced kernel pointer exists in the loop-1 range.
+- **[REPOSITORY]** Loop-2 (SPSdata+508 / second SPS entry) counts
+  come from `[entry+8]` dwords in the copied blobs (TuneParam
+  mirror for entry 0), capped by the same VPS gate ordering
+  (§42.3): in-bounds data writes only.
+
+### 58.3 Integrity report for this append
+
+- **Sources checked:** `AVE_Client_Create` decode segment
+  (`0x85e2b80..3400`), descriptor read at
+  `0xfffffff007e2b5b0`, Verify copy table (§38.4), pool-slot
+  offsets (§38.4, corrected arithmetic above), §§40–57.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+## 59. Computed-offset writer scan: +4988 writer found, +3960 unchanged — 2026-12-20
+
+### 59.1 Scope
+
+Append-only closure of the computed-base gap in writer enumeration.
+**[REPOSITORY]** = full-plugin scan for `add xN,x19,#imm` +
+`str [xN,#imm2]` effective offsets, kernel `#3960/#3956` site review.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 59.2 Findings
+
+- **[REPOSITORY]** Plugin scan (all functions, 15-insn base window):
+  **zero** computed-base stores with effective offset
+  7100/7104/8236/9864/8152/8132. Direct `[x27,#imm]` stores
+  (x27=session+8132) were previously enumerated (§41.4); `[x20,#imm]`
+  PTL-copy stores max at session+6644 (§54/59 analysis).
+- **[REPOSITORY]** One previously missed writer found:
+  `AVE_Prop_HEVC_SetSEIFeatureOn` (`0x2bd72a418`) and Manage
+  (`0x2bd675a48`, gated on `session+690` bit0) store `1` to
+  `session+8132` = **VPS+4988** (the RBSP `+5008`-count loop gate
+  byte, §40.5). `[INFERENCE]` Effect bounded: with alpha+ramp the
+  `+5008` loop reads plugin-copied SPSdata-region dwords and emits
+  ue bits within writer capacity, then reaches the same extension
+  spin; without alpha the `+3956` gate still blocks. No new
+  primitive, but +4988 is now property-controllable
+  (`SEIFeatureOn`) for future compositions.
+- **[REPOSITORY]** Kernel `#3960` sites outside VPS paths reviewed:
+  `AVE_CHM_SetFwBuf` (`0x85b8cf0`) increments a SurfaceSet counter
+  at `+3960` (struct-local statistic, read-modify-write +1 — not
+  VPSdata); remaining `#3960/#3956` sites are address computations
+  for unrelated structs. No kernel computed writer to
+  `client+18128` exists beyond loop-1/`54b4` (§§40–42).
+
+### 59.3 Integrity report for this append
+
+- **Sources checked:** full-plugin computed-store scan (script in
+  session transcript), `SetSEIFeatureOn` segment (`0x2bd72a418`),
+  Manage segment (`0x2bd675a30`), kernel `#3960` site list,
+  §§40–58.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+## 60. Setter-wide store audit: no +3960 writer (complete) — 2026-12-20
+
+### 60.1 Scope
+
+Append-only. **[REPOSITORY]** = systematic scan of every
+`AVE_Prop_HEVC_Set*` function's store offsets (direct `[x19,#imm]`
+plus computed bases) in `work/plugin2701_full.asm`, followed by
+full decodes of the three setters touching the VPSdata range.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 60.2 Findings
+
+- **[REPOSITORY]** Setter-wide scan (all `AVE_Prop_HEVC_Set*`
+  functions, direct + `add`-base stores): only three setters touch
+  `[3144,14104]`:
+  - `SetUserParameterSetsIds` (`0x2bd6fc560`): count gate
+    `1..21` (`cmp #21 b.gt`, `cmp #1 b.lt`); elements SInt32,
+    negative rejected (`tbnz #31`); stores byte `<=15` (cmp #16)
+    to `session+3144` (VPS+0), halfwords `<=63` (cmp #64) to
+    `session+2188+2i` / `session+74952+4i`, count to
+    `session+2208`. Loop `i<count<=21` — offsets bounded well
+    below `+7104`.
+  - `SetTemporalIDNestingFlag` (`0x2bd706d04`): bool byte to
+    `session+3156` (VPS+12) + mirrors. Bounded 0/1.
+  - `SetRequiredMVHEVCSequenceParameterSetIDs` (`0x2bd70946c`):
+    count gate `==2` exactly (`cmp w24,#2; b.ne`); loop i=0,1
+    stores element SInt32 to `session+75692+4i`, low byte to
+    `SPSdata+444+7284i` (`session+14104` base) and PPS-area byte
+    `session+28672+7+8576i`; tail stores `2` to
+    `session+75688`. All bounded.
+- **[REPOSITORY]** Combined with §§41/54/58/59 enumerations
+  (Prepare direct+computed, Manage/Validate direct+computed,
+  kernel loop-1/`54b4`/SPS-helper), **no writer in plugin or
+  kernel sets `VPS+3960` to 64..255**. The writer enumeration is
+  now complete at setter granularity.
+
+### 60.3 Integrity report for this append
+
+- **Sources checked:** setter-wide scan script (all
+  `AVE_Prop_HEVC_Set*` ranges), full decodes of the three flagged
+  setters (`0x2bd6fc540..720`, `0x2bd706d04` segment,
+  `0x2bd70946c..5a0`), §§40–59.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
