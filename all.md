@@ -4457,6 +4457,41 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 64. Live IOSurface under-allocation probe: creation validation holds — 2026-12-20
+
+### 64.1 Scope
+
+Append-only live verification of §63's static conclusion.
+**[DEVICE]** = `ioscreate` lab command probes (new harness command,
+rebuilt/reinstalled v0.3.3); **[REPOSITORY]** = §55 parse audit.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 64.2 Results
+
+- **[DEVICE]** `ioscreate 64 64 16384` (BGRA, BytesPerElement=4):
+  created (id `0xcd`, bytesPerRow 256, allocSize 16384),
+  `CVPixelBufferCreateWithIOSurface` status 0.
+- **[DEVICE]** `ioscreate 4096 4096 4096` (AllocSize 4096 <<
+  computed 67,108,864): **NULL** — rejected.
+- **[DEVICE]** `ioscreate 268435456 64 4096` (huge width):
+  **NULL** — rejected.
+- **[DEVICE]** `ioscreate 4096 4096 67108864` (exact): created
+  (allocSize 67108864, bytesPerRow 16384), pixel buffer wrap OK.
+- **[INFERENCE]** IOSurface creation enforces exact checked size
+  computation (§55) on device: no undersized-AllocSize surface
+  with large logical dims is obtainable via IOSurfaceCreate, so
+  no crafted descriptor reaches AVE DART mapping. AVE DPB surfaces
+  are kernel-created with CalcBufSize-derived sizes (§63) and fail
+  creation cleanly under wrap. Closed with live evidence.
+
+### 64.3 Integrity report for this append
+
+- **Sources checked:** `ioscreate` live probe log (quoted above),
+  `exploit/0x1break/main.m` (`ioscreate` command), §§55/63.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 62. Loop-1 zero-fill grooming experiment: chunk-bounded, no neighbor reach — 2026-12-20
 
 ### 62.1 Scope
