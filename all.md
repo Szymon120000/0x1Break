@@ -5511,3 +5511,95 @@ KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
   (AGX handles closed in §81 probes; ping OK). Release/tag
   state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched.
+
+## 83. Sel36/sel8 handler decodes: validation present, no live probe warranted — 2026-12-20
+
+### 83.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of
+`s_create_resource_iosurface` wrapper (`0xfffffff009d376e4`) +
+`IOGPUDevice::create_resource_iosurface` (`0xfffffff009d56804`)
+and `s_new_resource` wrapper (`0xfffffff009d36c6c`) +
+userclient pass-through (`0xfffffff009d39524`) +
+`IOGPUDevice::new_resource` prologue (`0xfffffff009d55b10`,
+0xcf4 bytes to next symbol). **No live probe was run**: the
+precondition (a concrete length/descriptor flaw) was not met.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 83.2 Correction to §81 table labels
+
+- **[REPOSITORY]** `IOExternalMethodDispatch` field order is
+  `{function, checkScalarInputCount, checkStructureInputSize,
+  checkScalarOutputCount, checkStructureOutputSize}` (XNU
+  header). §81.2's dump labeled fields 3/4 as
+  out/structIn; correctly: raw `(scalarIn, structIn,
+  scalarOut, structOut)`. Zero-field entries (sel0-5 getters)
+  are unaffected; sel36 is `(3,0,1,0)` = 3 scalar inputs,
+  0 struct in, 1 scalar out, 0 struct out (matches its
+  handler writing one qword to `[args+72]` scalarOutput).
+
+### 83.3 Sel36: create_resource_iosurface — validated
+
+- **[REPOSITORY]** Wrapper reads scalars from
+  `args+32` (scalarInput): s0=`[+0]` (u32 object ID),
+  s1=`[+8]`, s2=`[+16]` (u64 each), calls
+  `IOGPUDevice::create_resource_iosurface(dev, s0, s1, s2, &outId)`;
+  on success writes outId to scalarOutput. No struct input
+  is parsed.
+- **[REPOSITORY]** Device side: looks up object by s0 ID
+  (null -> error), requires type tag `([obj+16] & 0x7f) == 0`,
+  fetches backing memory via `[obj+40]` + `wire()`, then
+  checks: carry-free `s1+s2`, `(s1|s2)>>32 == 0` (both fit
+  u32), and `s1+s2 <= wired_length` (length from memory
+  vtable+176 call). Offset/size are suballocations inside
+  an existing validated backing object — no descriptor
+  length derives from unchecked fields. **No flaw.**
+
+### 83.4 Sel8: new_resource — validated at entry
+
+- **[REPOSITORY]** Wrapper: if `structureInputDescriptor`
+  (`args+64`) present, length comes from the descriptor
+  (kernel IOMemoryDescriptor, map+length calls); else from
+  `args+56` (structureInputSize) with ptr `args+48`. Gate:
+  length `>= 88` (`cmp x3,#88`) and structOutput non-null,
+  else BadArgument. Pass-through to
+  `IOGPUDevice::new_resource` (`0xfffffff009d55b10`).
+- **[REPOSITORY]** Device entry (prologue audited): repeats
+  `len >= 88`; reads args fields (`+56` capacity, `+60`,
+  `+72` size, `+21` byte, `+80`); size field compared
+  against a computed bound with `mul` + `umulh`
+  overflow check (`cmp` at `0x9d55c34`); resource-type
+  dispatch compares against 1/63/64/128/130. The
+  resType=3 group path reaches `newResourceGroup`, whose
+  capacity>=64 guard was verified in §81.4. Full 0xcf4-byte
+  body + callees not exhausted here, but every
+  length/size computation in the entry region is checked.
+  **No concrete flaw identified.**
+
+### 83.5 Assessment
+
+- **[INFERENCE]** Neither handler presents the
+  length/descriptor mismatch precondition for a live probe:
+  sel36 never parses a struct and bounds its offset/size
+  against a wired allocation; sel8's lengths come from a
+  kernel descriptor or a size-checked struct with
+  overflow-checked internal computations. Consistent with
+  A5omics' independent "kernel side tight" result
+  **[EXTERNAL]**. AGX type-1 surface is now dispositioned:
+  dispatch solved (§81), documented flaws patched/gated
+  (§§81-82), remaining creation handlers validated at
+  entry (§83). No kernel-memory change demonstrated; no
+  further AGX live probing justified without a new
+  flaw hypothesis from deeper device-side callees.
+
+### 83.6 Integrity report for this append
+
+- **Sources checked:** sel36 wrapper + device function
+  decodes (key checks quoted), sel8 wrapper +
+  pass-through + device prologue decodes, XNU dispatch
+  struct layout, §§80-82.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
