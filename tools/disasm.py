@@ -5,9 +5,14 @@ from __future__ import annotations
 import subprocess
 import sys
 
+import os
+from pathlib import Path
+
 from kern import Kernel
 
-LLVM_MC = "~/theos/toolchain/linux/iphone/bin/llvm-mc"
+LLVM_MC = os.environ.get(
+    "LLVM_MC", str(Path.home() / "theos/toolchain/linux/iphone/bin/llvm-mc")
+)
 
 
 def disasm(k: Kernel, va: int, size: int) -> list[tuple[int, str]]:

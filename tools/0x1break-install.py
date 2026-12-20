@@ -40,7 +40,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CREDENTIALS = REPO_ROOT / "login.txt"
-DEFAULT_UDID = "<DEVICE_UDID>"
+DEFAULT_UDID = (
+    os.environ.get("OX1BREAK_UDID")
+    or os.environ.get("ISRACE_UDID")
+    or ""
+)
 DEFAULT_LOCKDOWN_DIR = "/var/lib/lockdown"
 DEFAULT_ANISETTE = "https://ani.iloader.app"
 TESTED_ANISETTE_SERVERS = (
@@ -955,7 +959,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--udid",
         default=DEFAULT_UDID,
-        help=f"device UDID visible over Wi-Fi (default: {DEFAULT_UDID})",
+        help="device UDID visible over Wi-Fi (default: $OX1BREAK_UDID or the sole visible device)",
     )
     parser.add_argument("--team", help="Apple developer team ID (skips team picker)")
     parser.add_argument(
@@ -1017,7 +1021,7 @@ def main(argv: list[str]) -> int:
     apple_id, password = load_credentials(credentials_path)
     info(f"Loaded Apple ID and password from private file {credentials_path} (values hidden)")
 
-    if not args.udid or not re.fullmatch(r"[0-9A-Fa-f-]{16,64}", args.udid):
+    if args.udid and not re.fullmatch(r"[0-9A-Fa-f-]{16,64}", args.udid):
         raise InstallerError(f"Invalid UDID: {args.udid!r}")
     use_local_anisette = args.anisette_server.lower() == "local"
     if not use_local_anisette and not re.match(r"^https?://", args.anisette_server):
@@ -1049,6 +1053,15 @@ def main(argv: list[str]) -> int:
 
     manager = NetmuxdManager(runtime, netmuxd, Path(args.lockdown_dir).expanduser())
     devices = manager.ensure_started(args.wait)
+    if not args.udid:
+        if len(devices) == 1:
+            args.udid = next(iter(devices))
+        else:
+            listing = ", ".join(sorted(devices)) or "(none)"
+            raise InstallerError(
+                f"No --udid given and {len(devices)} device(s) visible ({listing}); "
+                "pass --udid to select one."
+            )
     if args.udid not in devices:
         listing = ", ".join(sorted(devices)) or "(none)"
         raise InstallerError(

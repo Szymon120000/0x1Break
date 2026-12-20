@@ -17,10 +17,10 @@ installer's redacting PTY, and interactive 2FA stays available on stdin when
 Apple asks for it.
 
 Examples:
-    ./tools/0x1break-deploy.py --build --host <DEVICE_IP> \\
+    ./tools/0x1break-deploy.py --build --host <iphone-ip> \\
         --checks sanity,live,stale,v33
 
-    ./tools/0x1break-deploy.py --skip-install --host <DEVICE_IP> \\
+    ./tools/0x1break-deploy.py --skip-install --host <iphone-ip> \\
         --checks sanity
 
     ./tools/0x1break-deploy.py --skip-install --skip-launch --checks v33=64
@@ -53,7 +53,7 @@ BUILD_DIR = REPO_ROOT / "build"
 DEFAULT_UDID = (
     os.environ.get("OX1BREAK_UDID")
     or os.environ.get("ISRACE_UDID")
-    or "<DEVICE_UDID>"
+    or ""
 )
 DEFAULT_PORT = int(
     os.environ.get("OX1BREAK_PORT")
@@ -496,8 +496,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "Examples:\n"
-            "  ./tools/0x1break-deploy.py --build --host <DEVICE_IP> --checks sanity,live,stale,v33\n"
-            "  ./tools/0x1break-deploy.py --skip-install --host <DEVICE_IP> --checks v33=64\n"
+            "  ./tools/0x1break-deploy.py --build --host <iphone-ip> --checks sanity,live,stale,v33\n"
+            "  ./tools/0x1break-deploy.py --skip-install --host <iphone-ip> --checks v33=64\n"
             "  ./tools/0x1break-deploy.py --skip-install --skip-launch --checks sanity\n\n"
             "Credentials are read only by tools/0x1break-install.py from login.txt "
             "(or --credentials) and are never touched by this wrapper."
@@ -506,7 +506,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--ipa", help="IPA to deploy (default: newest build/0x1Break-*.ipa)")
     parser.add_argument("--build", action="store_true", help="rebuild with Theos and repackage the IPA first")
     parser.add_argument("--credentials", help="passed to 0x1break-install.py (default: login.txt)")
-    parser.add_argument("--udid", default=DEFAULT_UDID, help=f"device UDID (default: {DEFAULT_UDID})")
+    parser.add_argument("--udid", default=DEFAULT_UDID, help="device UDID (default: $OX1BREAK_UDID or auto-discover)")
     parser.add_argument("--host", default=os.environ.get("OX1BREAK_HOST"), help="iPhone IP/hostname for the control server (default: $OX1BREAK_HOST or Bonjour)")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"control port (default: {DEFAULT_PORT})")
     parser.add_argument("--team", help="passed to 0x1break-install.py (skips team picker)")

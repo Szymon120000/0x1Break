@@ -2,8 +2,9 @@
 """Print the fixed AppleAVE2 disassembly between two virtual addresses."""
 import re
 import sys
+from pathlib import Path
 
-ASM = "~/27.0.1-jb/work/ave2_text_exec_2701_fixed.asm"
+ASM = str(Path(__file__).resolve().parents[2] / "work/ave2_text_exec_2701_fixed.asm")
 
 def main():
     if len(sys.argv) != 3:

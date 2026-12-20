@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-import subprocess,time,json,bisect
+import subprocess,time,json,bisect,os
 from pathlib import Path
 raw=Path('work/ave2_text_exec_2701.bin').read_bytes()
 start=0xfffffff00856b9b0
-LLVM_MC='~/theos/toolchain/linux/iphone/bin/llvm-mc'
+LLVM_MC=os.environ.get('LLVM_MC', str(Path.home()/'theos/toolchain/linux/iphone/bin/llvm-mc'))
 out=[]; bad=0
 chunk=0x8000
 for off in range(0,len(raw),chunk):

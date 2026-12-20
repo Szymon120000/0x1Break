@@ -25,7 +25,7 @@ from annotate import annotate, parse_disassembly  # noqa: E402
 from macho import MachO, load_labels  # noqa: E402
 
 DEFAULT_LLVM_OBJDUMP = (
-    "~/.local/share/swiftly/toolchains/6.4.1/usr/bin/llvm-objdump"
+    str(Path.home() / ".local/share/swiftly/toolchains/6.4.1/usr/bin/llvm-objdump")
 )
 
 

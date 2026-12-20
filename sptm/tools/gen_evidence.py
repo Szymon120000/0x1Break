@@ -33,7 +33,7 @@ from smartio_semantic import (  # noqa: E402
 )
 
 LLVM_OBJDUMP = (
-    "~/.local/share/swiftly/toolchains/6.4.1/usr/bin/llvm-objdump"
+    str(Path.home() / ".local/share/swiftly/toolchains/6.4.1/usr/bin/llvm-objdump")
 )
 LLVM = find_llvm_objdump(LLVM_OBJDUMP)
 

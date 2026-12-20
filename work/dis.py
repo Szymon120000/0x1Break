@@ -3,17 +3,20 @@
 from __future__ import annotations
 import bisect
 import json
+import os
 import re
 import struct
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path('~/27.0.1-jb')
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 from kern import Kernel
 
-LLVM_MC = '~/theos/toolchain/linux/iphone/bin/llvm-mc'
+LLVM_MC = os.environ.get(
+    'LLVM_MC', str(Path.home() / 'theos/toolchain/linux/iphone/bin/llvm-mc')
+)
 DEFAULT_KC = ROOT / 'inputs/27.0.1_24A446.kernelcache.decoded'
 
 

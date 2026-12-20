@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import sys,json,bisect,re,struct
-sys.path.insert(0,'~/27.0.1-jb/tools')
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from kern import Kernel
 from disasm import disasm
 

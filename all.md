@@ -3606,9 +3606,8 @@ No controlled KRW/KASLR/SPTM/jailbreak is established.
   ParseCfg decode (`0x2bd766ae8` segment), NTL getter live check,
   §§40–45.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
-  jailbreak. Device left clean (`vt.list (none)` after scripts,
-  ping OK). Release/tag state, bundle ID, v0.2.2 assets, signing
-  material, and `login.txt` remain untouched.
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
 ## 47. AVC generation closed; attainable-state table final — 2026-12-20
 
@@ -3693,3 +3692,69 @@ timing analysis for §46. No controlled KRW/KASLR/SPTM/jailbreak.
 
 
 
+
+## 48. Allocator descriptors, spin adjacency, and consolidation — 2026-12-20
+
+### 48.1 Scope
+
+Append-only. **[REPOSITORY]** = fresh `PSGen::Init` segment decodes
+(`0x8687b00..7e00`) and allocator-descriptor reads from the
+27.0.1 kernelcache. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 48.2 PSGen allocation order and descriptor sizes
+
+- **[REPOSITORY]** Allocator calls use descriptor table at
+  `0xfffffff007e2d8b0 + 64*n` (via `0x873ba48` =
+  `kalloc_data_require` chain, §31.2). Decoded entries (64B each;
+  size dword at `+44`): AVC SPS/PPS descriptors at `+2224/+2288/+2352`
+  show size word `0x20` at `+44` with flags word `0x64` at `+40`
+  (descriptor layout differs from HEVC entries; AVC object sizes are
+  descriptor-driven elsewhere — not pursued, AVC closed in §47).
+  HEVC_VPS descriptor at `+2416` (`0xfffffff007e2d970`): flags
+  `0x64` at `+40`, **size `0x1018` (4120) at `+44`** — matches the
+  constructor's 4096-byte zeroing at `this+24` (§30.2).
+- **[REPOSITORY]** Allocation order in HEVC Init: HEVC_VPS (4120)
+  first at `0x8687d28`, then SPS objects loop (7284B memcpy ctors),
+  8576B PPS, 3016B PPS, 24024B RPS (§42.3) — all different size
+  buckets from 4120. KeyFrame helper at `0x8687d70` is called between
+  VPS ctor and `0x86a54b4` (args `x1=client+8224`, `x2=[client+7076]`,
+  `x3`=helper result, `w4=bit0([client+8736])`).
+
+### 48.3 Spin-write adjacency assessment
+
+- **[INFERENCE]** Helper phase-1 heap writes (alpha+ramp spin,
+  §40.5) target `HEVC_VPS+24+R*64+col` for `R=64..255`, i.e.
+  object offsets `4120..16406` — past the 4120-byte request into
+  same-bucket (4120-class) neighbor allocations in the zone page
+  and beyond. Neighbors are not AVE's own SPS/PPS/RPS objects
+  (different buckets, allocated afterward); they are
+  system-wide same-class allocations with no VT control over
+  identity or content. Write values are column indices
+  `0..62` (alpha=62) / popcounts `0..63` to the caller stack.
+  The spin never returns (driver timeout abandons it), teardown
+  survived in all observed runs, and no heap-grooming API is known
+  from VT to place a chosen object after HEVC_VPS. **Not a
+  controllable primitive without a separate heap-adjacency
+  research effort** (e.g. identifying same-bucket neighbors via
+  repeated spin+panic outcomes — destructive and slow).
+
+### 48.4 Consolidated primitive inventory (end of 20.12 session)
+
+| Effect | Trigger | Delivery | Assessment |
+|---|---|---|---|
+| Kernel write spin (§40.5) | alpha=1 + tier shape + N=1313 ramp, NTL=2 | none (timeout `-17691`) | uncontrolled cyclic small-byte writes; DoS-grade |
+| Loop-1 slot0 overwrite (§38) | NTL=16463, w24=15/16 | teardown panic | known geometry, crash only |
+| Plugin heap overflow (§§43–44) | UserRPSForFaceTime nested arrays | videocodecd userspace | controlled 16-bit stores, wrong process |
+| MV Process wedge (§42.5) | MVHEVC w/o ramp | hang >230s | availability only |
+| Skip-path stall (§46) | SVESchedMode=0 + SVEMap G0 + NTL=300 | ~110s stall, `sb=0` | site unlocalized |
+| Tier repair (§40.2) | 4096x17 + fps16000 + Main_6_2 | `VPS+20: 410->2` | useful enabler, no corruption alone |
+
+### 48.5 Integrity report for this append
+
+- **Sources checked:** fresh decodes `0x8687b00..7e00`
+  (`/tmp/opencode/psgen_init3.asm`), descriptor reads at
+  `0xfffffff007e2d8b0..970` via `work/dis.py` Kernel reader,
+  §§40–47.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.

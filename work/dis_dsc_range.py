@@ -17,11 +17,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path('~/27.0.1-jb')
+ROOT = Path(__file__).resolve().parent.parent
 DSC = ROOT / 'work/dsc2701/24A446__iPhone17,3'
 INFO = ROOT / 'work/dsc2701_info.txt'
 A2S_PATH = DSC / 'dyld_shared_cache_arm64e.a2s'
-LLVM_MC = '~/theos/toolchain/linux/iphone/bin/llvm-mc'
+LLVM_MC = __import__('os').environ.get('LLVM_MC', str(Path.home() / 'theos/toolchain/linux/iphone/bin/llvm-mc'))
 
 
 def load_maps():

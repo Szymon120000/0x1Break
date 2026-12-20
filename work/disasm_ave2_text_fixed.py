@@ -2,12 +2,12 @@
 # Corrected linear disassembler for the 27.0.1 AppleAVE2 __TEXT_EXEC slice.
 # The earlier script kept partial llvm-mc output and then appended a full
 # fallback for malformed chunks, which duplicated/overlapped addresses.
-import subprocess, json, bisect
+import subprocess, json, bisect, os
 from pathlib import Path
 
 raw = Path('work/ave2_text_exec_2701.bin').read_bytes()
 start = 0xfffffff00856b9b0
-LLVM_MC = '~/theos/toolchain/linux/iphone/bin/llvm-mc'
+LLVM_MC = os.environ.get('LLVM_MC', str(Path.home() / 'theos/toolchain/linux/iphone/bin/llvm-mc'))
 out = []
 bad = []
 chunk = 0x8000
