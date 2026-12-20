@@ -4457,6 +4457,38 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 65. Profile sweep: defaults [908]<=7 for all profiles — 2026-12-20
+
+### 65.1 Scope
+
+Append-only live closure of the §61 inference. **[DEVICE]** =
+profile sweep (Main_4_1, Main_5_2, Main_6_1 small encodes);
+**[REPOSITORY]** = §42.2 direct-path mechanism. No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 65.2 Results
+
+- **[DEVICE]** All three additional profiles encode normally
+  (113-byte callbacks, clean complete/invalidate/release,
+  `vt.list (none)` afterwards). Combined with prior Main_4_0,
+  Main_5_1, Main_6_2, MainStill_4_0 receipts, every VT HEVC
+  profile level string tested passes the PTL `VPS+8<=6` gate on
+  the direct TuneParam path, bounding Manage defaults
+  `[1984]=[table+908]<=7` for all of them.
+- **[INFERENCE]** Skip-path `c=[8272]` (from `[1984]`) is <=7 on
+  every profile: `54b4` writes reach at most `VPS+3928` and
+  SPS-init helper at most `SPS+532` — in-bounds. The §61 closure
+  is now live-backed rather than inferred from defaults-table
+  extraction (which remains unextracted and unnecessary).
+
+### 65.3 Integrity report for this append
+
+- **Sources checked:** profile-sweep live log (callbacks quoted
+  above), §§42/61 mechanisms, §§40–64.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 64. Live IOSurface under-allocation probe: creation validation holds — 2026-12-20
 
 ### 64.1 Scope
