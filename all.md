@@ -5603,3 +5603,64 @@ No controlled KRW/KASLR/SPTM/jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 84. new_resource deeper callee audit: dispatch+entry validated, no flaw — 2026-12-20
+
+### 84.1 Scope
+
+Append-only. **[REPOSITORY]** = full-body decode of
+`IOGPUDevice::new_resource` (`0xfffffff009d55b10`, 0xcf4 B,
+829 insns) + entry-region decodes of three callees:
+`newResourceWithClientBuffer` (`0xfffffff009d41ec4`, 0x380 B),
+`newResourceWithClientAddressRanges`
+(`0xfffffff009d431c0`, 0x510 B), `newResourceWithIOSurface`
+(`0xfffffff009d42e44`, 0x37c B). **No live probe was run**
+(conditional precondition not met). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 84.2 Findings
+
+- **[REPOSITORY]** `new_resource` body beyond the §83
+  prologue contains exactly one multiply pair (the
+  already-audited `mul`/`umulh` at `0x9d55c04/1c`) and one
+  `udiv`; the rest is a resource-type dispatch
+  (compares against 1/3/63/64/128/130, `+4` byte-swapped
+  field `ror #8 <10` gate) to seven callees:
+  `newResourceGroup` (patched guard, §81.4),
+  `newVirtualResource`, `newResourceWithIOSurface`,
+  `newResourceWithParentResourceID`,
+  `newResourceWithClientBuffer`, `newResourceWithOptions`,
+  `newResourceWithClientAddressRanges`. Repeated
+  `cmp #130` type re-checks at `0x9d560d0/0x9d564a4`.
+- **[REPOSITORY]** Callee entry regions: ClientBuffer
+  compares its size arguments against buffer lengths
+  (`cmp x21,w0,sxtw` / `cmp x21,x22`); ClientAddressRanges
+  checks count fields against descriptor length
+  (`cmp x20,#0; ccmp x26,#0; ccmp x26,x8` chain at
+  `0x9d43234..240`, length from `[x3+24]`); IOSurface
+  callee re-checks type fields (`cmp #130/#64`). No
+  unchecked multiply, allocation size, or descriptor
+  length was found in any audited entry region.
+- **[INFERENCE]** The sel8 creation tree is validated at
+  wrapper (§83), device entry (§83), type dispatch, and
+  callee entries (this section). Combined with A5omics'
+  independent subset probing **[EXTERNAL]** (252/354
+  field mutations accepted on macOS, none leaking into
+  downstream behavior), no concrete flaw candidate
+  remains at entry level. Full bodies of the seven
+  callees (0x37c-0x9ac B each) were not exhaustively
+  audited — recorded as the limitation; a flaw there
+  would need deeper per-callee work beyond this round's
+  bounded scope, and trap dispatch remains unmapped (§82).
+
+### 84.3 Integrity report for this append
+
+- **Sources checked:** full `new_resource` decode
+  (`/tmp/opencode/gpu_newres_full.asm` counts: 1 mul-pair,
+  1 udiv, 15 compares), callee prologue decodes, §81.4 fix
+  verification, §§80-83.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
