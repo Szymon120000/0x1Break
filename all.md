@@ -4457,6 +4457,52 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 74. DARTMap length construction: surface-mask bounded — 2026-12-20
+
+### 74.1 Scope
+
+Append-only audit of `AVE_Surface::DARTMap`
+(`0xfffffff0086c8068`) and CHM wrappers
+`AVE_CHM_DARTMapInInput` (`0xfffffff0085c1790`) /
+`AVE_CHM_DARTMapInReady` (`0xfffffff0085c1cf8`).
+**[REPOSITORY]** = fresh decodes. No live probe was run (no
+candidate sink found). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 74.2 Findings
+
+- **[REPOSITORY]** `AVE_Surface::DARTMap(plane, dart, length)`:
+  plane gated `<=3` (`cmp w1,#3; b.hi`); effective length =
+  `length & [surface+272]` then `& ~cacheAttrBits` where
+  cacheAttr = `([surface+288] >> plane*2) & 3`
+  (`0x86c8470..8578`). `[surface+272]` is the kernel surface
+  object's own plane-size mask (set at surface creation from the
+  validated IOSurface allocation, §§55/63/64), and the masked
+  length is passed to `AVE_DART::Map` with the surface's
+  `IOMemoryDescriptor` (`[surface+120]`), which clamps to the
+  descriptor length internally.
+- **[REPOSITORY]** CHM wrappers call `DARTMap` with requested
+  length **`-1`** (all-ones) at every site
+  (`mov x3,#-1` at `0x85c1870/18e8/1960/19d8` et al.) and plane
+  index from the kernel cmdInfo struct (`[x19+40]`). No
+  plugin-controlled length or offset reaches the mapper:
+  effective length always resolves to the surface mask.
+- **[INFERENCE]** No mismatch sink exists between
+  CalcBufSize-derived allocation sizes and DART map lengths:
+  both trace to the same kernel IOSurface object created with
+  validated sizes (§64 live rejection of under-allocated
+  surfaces). FW-command descriptor construction (§71) reads
+  these same kernel surface objects. Closed without a live
+  probe (no candidate sink to probe).
+
+### 74.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/dartmap.asm`,
+  `chm_dart_in.asm` (fresh `work/dis.py` decodes), §§55/63/64/71,
+  §§40–73.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 72. CheckDMVInfo/HEVC_CheckInfo: scalar validators, no loops — 2026-12-20
 
 ### 72.1 Scope
