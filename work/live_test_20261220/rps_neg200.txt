@@ -1,0 +1,15 @@
+log rps neg200 begin
+vt.create rps1 64 64 hevc
+vt.set rps1 PropertyMode 1
+vt.set rps1 ProfileLevel HEVC_Main_5_1
+vt.set rps1 EncoderUsage 0
+vt.set rps1 RCMode 1
+vt.set rps1 NumberOfTemporalLayers 2
+vt.set rps1 Quality float:0.5
+vt.set rps1 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+vt.set rps1 UserRPSForFaceTime rps:count=1,neg=200,pos=0,val=0
+!vt.encode rps1 2
+!vt.complete rps1
+!vt.invalidate rps1
+!vt.release rps1
+log rps neg200 done

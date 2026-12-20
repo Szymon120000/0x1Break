@@ -3398,6 +3398,84 @@ KRW/KASLR/SPTM/jailbreak is established.
   `login.txt` remain untouched; no live device write was performed
   for this section.
 
+## 44. UserRPS harness builder and bounded live probes — 2026-12-20
+
+### 44.1 Scope
+
+Append-only follow-up to §43. **[DEVICE]** = two live probes on
+v0.3.3 (hexdump+rps build); **[REPOSITORY]** = key-string resolution.
+No controlled KRW/KASLR/SPTM/jailbreak is established.
+
+### 44.2 Key strings resolved; harness `rps:` builder added
+
+- **[REPOSITORY]** CFString keys for `AVE_HEVC_ST_RPS_Retrieve`
+  resolved by length + file-cluster order around `NumNegativePics`
+  (file offset `0x1af624` in `work/plugin2701/ave.videoencoder`;
+  CFString objects are chained-fixup pointers, lengths 15/15/16/19/
+  16/19 at the six reference sites): `NumNegativePics`,
+  `NumPositivePics`, `DeltaPOCS0Minus1` (negative array),
+  `UsedByCurrPicS0Flag`, `DeltaPOCS1Minus1` (positive array),
+  `UsedByCurrPicS1Flag`. Prediction-branch keys (same cluster):
+  `InterRefPicSetPredictionFlag`, `DeltaIdxMinus1`, `DeltaRPSSign`,
+  `AbsDeltaRPSMinus1`, `UsedByCurrPicFlag`, `UsedDeltaFlag`.
+- **[REPOSITORY]** `exploit/0x1break/main.m` `labVTSet` now accepts
+  `rps:count=N,neg=M,pos=K,val=V`: builds CFArray of N dicts
+  `{NumNegativePics:(M?1:0), NumPositivePics:(K?1:0),
+  DeltaPOCS0Minus1:[SInt16 V x M], DeltaPOCS1Minus1:[SInt16 V x K],
+  UsedByCurrPicS0Flag:0, UsedByCurrPicS1Flag:0}` (bounds-checked
+  0..100000 in harness). Rebuilt/re-signed offline (`zsign`,
+  bundle `com.nottelling.israce.<TEAM_ID>`), installed via
+  `pymobiledevice3`, relaunched (pid 1011 era build; version still
+  reports 0.3.3).
+
+### 44.3 Bounded probes
+
+- **[DEVICE]** `rps_neg200` (count=1, neg=200, pos=0, val=0; normal
+  64x64 encode): set accepted, both callbacks `status=0 sb=1`
+  (113/21 bytes), clean invalidate/release. The 200-element negative
+  array overflows entry 0 into `session+48844+56+400` region without
+  observable failure — plugin-side overflow is silent at this size.
+- **[DEVICE]** `rps_neg13000` (count=1, neg=13000, val=0x1122):
+  set accepted (`ok`), encode fails immediately
+  `status=-12912` (callback `sb=0`), session auto-invalidated
+  (subsequent `vt.invalidate` -> "no VT session", `vt.release` ok,
+  `vt.list (none)`), app and control server remain alive, no panic.
+  No `AVEIOP0 ERR`/`AVE ERR` lines captured (syslog capture window
+  missed kernel lines again — same intermittency as §42.5).
+  **[INFERENCE]** The 13000-element write reaches
+  `session+74392..` (chunk-2 copy source, §43.2 arithmetic:
+  `48844+56+2*12746 ~= 74392`) with `0x1122` halfwords; Prepare/
+  Validate then rejects the corrupted settings before kernel Start
+  (clean `-12912`, no crash).
+
+### 44.4 Assessment
+
+- **[INFERENCE]** The UserRPS overflow is a real videocodecd
+  userspace heap corruption with controlled 16-bit values at
+  controlled offsets, but escalation past the chunk-2 source region
+  fails cleanly in Prepare validation, and the kernel-bound fields
+  reachable from chunk 2 (`client+3160..6967`) contain no known
+  unbounded loop consumer beyond `[3576]` (already property-
+  controlled). Kernel-relevant chunk-1 fields (`[7036]/[7040]`,
+  `[8272]`, `[8464]`) sit in `session+688..2159`, **below** the RPS
+  array and unreachable by this upward overflow. Recorded as a
+  plugin bug; not pursued as the KRW path without a sandbox-escape
+  chain. Larger-count probes (memset `356*count`) risk videocodecd
+  crash and were not run.
+
+### 44.5 Integrity report for this append
+
+- **Sources checked:** `work/live_test_20261220/rps_neg200.*`,
+  `rps_neg13000.*` (logs + syslogs), `exploit/0x1break/main.m`
+  (`rps:` builder), plugin binary strings/CFString lengths
+  (`work/plugin2701/ave.videoencoder`), §§40–43.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`, ping OK).
+  Release/tag state, bundle ID, v0.2.2 assets, signing material
+  (new `work/0x1Break-rps-signed.ipa`, `work/sign_rps/` remain
+  gitignored/untracked), and `login.txt` remain untouched.
+
+
 
 
 

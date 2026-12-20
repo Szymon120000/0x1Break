@@ -1,0 +1,38 @@
+[0x1break-ctl] uploaded 15 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (15 lines, v0.3.3) ---
+lab[1]> log rps neg200 begin
+lab: rps neg200 begin
+lab[2]> vt.create rps2 64 64 hevc
+lab vt.create rps2 64x64 hevc ok
+lab[3]> vt.set rps2 PropertyMode 1
+lab vt.set rps2 PropertyMode=1 ok
+lab[4]> vt.set rps2 ProfileLevel HEVC_Main_5_1
+lab vt.set rps2 ProfileLevel=HEVC_Main_5_1 ok
+lab[5]> vt.set rps2 EncoderUsage 0
+lab vt.set rps2 EncoderUsage=0 ok
+lab[6]> vt.set rps2 RCMode 1
+lab vt.set rps2 RCMode=1 ok
+lab[7]> vt.set rps2 NumberOfTemporalLayers 2
+lab vt.set rps2 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set rps2 Quality float:0.5
+lab vt.set rps2 Quality=float:0.5 ok
+lab[9]> vt.set rps2 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set rps2 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[10]> vt.set rps2 UserRPSForFaceTime rps:count=1,neg=13000,pos=0,val=4386
+lab vt.set rps2 UserRPSForFaceTime=rps:count=1,neg=13000,pos=0,val=4386 ok
+lab[11]> !vt.encode rps2 2
+lab vt[rps2]: callback[0] status=-12912 sb=0 bytes=0
+lab vt[rps2]: encode[0] status=-12912 flags=0x0
+lab: ignored failure: encode[0] status=-12912
+lab[12]> !vt.complete rps2
+lab vt[rps2]: complete status=-12912 callbacks=1 ok=0 fail=1 last=-12912 bytes=0
+lab: ignored failure: complete status=-12912
+lab[13]> !vt.invalidate rps2
+lab vt[rps2]: invalidate ok
+lab[14]> !vt.release rps2
+lab vt.release rps2 ok
+lab[15]> log rps neg200 done
+lab: rps neg200 done
+--- LAB SCRIPT DONE (15/15 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.09s (log offset=3687)
