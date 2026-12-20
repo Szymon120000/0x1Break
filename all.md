@@ -4457,6 +4457,45 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 77. Chunk-2 kernel consumers: only TuneParam [3576] — 2026-12-20
+
+### 77.1 Scope
+
+Append-only audit of kernel consumers for chunk-2 fields
+(`client+3160..6967`, reachable via UserRPS overflow extent
+§§43–44/50/62) and DW_Retrieve field writers.
+**[REPOSITORY]** = kernel `#3576/#3404/#5832` reference scan +
+`AVE_Prop_Cfg_HEVC_Print` decode. No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 77.2 Findings
+
+- **[REPOSITORY]** Kernel references to `[reg,#3576]`: TuneParam
+  fallback (`0x87081d0`, §42.2) and three loads inside
+  `AVE_Prop_Cfg_HEVC_Print` (`0x86bb55c/59c/5d4`) which are
+  `%lld` logging of a PropCfg struct field (x19=cfg pointer,
+  not client) — no functional consumption. No kernel references
+  to `#3404]` or `#5832]` exist (chunk-2 DW_Retrieve fields at
+  `session+73728+off` have no direct kernel consumers; they act
+  only through plugin Manage/Validate copies already audited).
+- **[INFERENCE]** The UserRPS overflow's kernel-reachable extent
+  (chunk-2 source `session+74392..`) contains exactly one
+  functional kernel consumer field, `[3576]` — already directly
+  controllable via the NTL setter (§46.3). Surgical overflow
+  crafting to other chunk-2 offsets has no kernel effect.
+  Combined with §§50/62 (Prepare validation rejects corrupted
+  chunk-2 fields before Verify in practice), the plugin overflow
+  remains a videocodecd-local issue with no kernel write path.
+
+### 77.3 Integrity report for this append
+
+- **Sources checked:** kernel immediate-reference scans
+  (`#3404/#3576/#5832`), `AVE_Prop_Cfg_HEVC_Print` segment
+  decode, DW_Retrieve inventory, §§40–76.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 76. KernelMap + IOSurfaceRoot bind probe: no crafted-offset write — 2026-12-20
 
 ### 76.1 Scope
