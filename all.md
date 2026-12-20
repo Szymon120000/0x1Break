@@ -3810,6 +3810,53 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 58. Client allocation geometry: loop-1 range is data-only — 2026-12-20
+
+### 58.1 Scope
+
+Append-only. **[REPOSITORY]** = `AVE_Client_Create` (`0xfffffff0085e2b80`)
+allocator descriptor read and loop-1 range arithmetic vs §38 hints.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 58.2 Findings
+
+- **[REPOSITORY]** AVE client allocation descriptor at
+  `0xfffffff007e2b5b0` (referenced at `0x85e3228`): size dword
+  `0x147c8` (**83,912 bytes**), flags `0x74`. This matches
+  `AVE_Client_Init`'s 83,912-byte clear (§31.2). Verify copies end
+  at `client+83888` (`59864+24024`), and the three SurfacePool
+  slots sit at `client+83888/+83896/+83904` (ConfigSurfacePool
+  base `client+0x14000` +1968/+1976/+1984) — the allocation ends
+  exactly after slot 2. (Corrects §38.4's `0x147b0=84144` slip:
+  slot0 is at decimal 83888 = `0x14750`; live panic geometry at
+  NTL=16463 is unchanged.)
+- **[REPOSITORY + INFERENCE]** Loop-1 writes dwords `w24<=16` at
+  `client+18040+4*i` for `i<=VPS+8` (TuneParam-set). The reachable
+  range `[18040, 83888)` contains **only copied data blobs**
+  (VPSdata tail, SPSdata, PPSdata, RPS blob) — no kernel pointers
+  (PSContext at `client+9432` and all header pointers are below
+  the range; SPS/PPS/RPS objects are separate allocations).
+  Terminating writes are therefore data-only overwrites with
+  values 0..16 at an NTL-chosen end offset; the sole pointer
+  targets are the three pool slots at the very end, whose
+  corruption is the known teardown panic (§38) or NULL-safe
+  zeroing (§38.5). No deterministic terminating write to a
+  dereferenced kernel pointer exists in the loop-1 range.
+- **[REPOSITORY]** Loop-2 (SPSdata+508 / second SPS entry) counts
+  come from `[entry+8]` dwords in the copied blobs (TuneParam
+  mirror for entry 0), capped by the same VPS gate ordering
+  (§42.3): in-bounds data writes only.
+
+### 58.3 Integrity report for this append
+
+- **Sources checked:** `AVE_Client_Create` decode segment
+  (`0x85e2b80..3400`), descriptor read at
+  `0xfffffff007e2b5b0`, Verify copy table (§38.4), pool-slot
+  offsets (§38.4, corrected arithmetic above), §§40–57.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 57. Direct-IO bypass blocked by aocp-client entitlement — 2026-12-20
 
 ### 57.1 Scope
