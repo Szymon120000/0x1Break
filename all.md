@@ -5952,3 +5952,100 @@ KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
   Device left clean (handles closed, ping OK). Release/tag
   state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched.
+
+## 89. AGX trap table recovered + contracts decoded; worse_query mechanism assessed — 2026-12-20
+
+### 89.1 Scope
+
+Append-only. **[REPOSITORY]** = trap-table dump (data after
+the restricted method table) + handler decodes (trap0
+`0xfffffff009d38748`, trap4 `0xfffffff009d388d4`, trap5
+`0xfffffff009d38990`, trap13 `0xfffffff009d38f18`).
+**[DEVICE]** = shape-valid trap probes (trap4/5 count=1).
+**[EXTERNAL]** = forcequitOS/worse_query source
+(`worse_query.m`, `pathleak.m`) read directly. No
+controlled KRW/KASLR/SPTM/jailbreak; no kernel-memory
+change demonstrated.
+
+### 89.2 Trap table and contracts (FACT)
+
+- **[REPOSITORY]** Trap dispatch tables sit immediately
+  after the restricted method table
+  (`0xfffffff008170998`, 24-byte entries): first table =
+  full handlers (0x9d38748 submit, 0x9d3885c/868/874 stubs,
+  then `t_group_add_resources` 0x9d388d4,
+  `t_group_update_resources` 0x9d38a50,
+  `t_signal_shared_event`, `t_wait_shared_event`,
+  `t_signal_mtl_event`, `t_wait_mtl_event` ...), second
+  copy at `0x8170ae8` = restricted variants (0x9d38fc0
+  stub x3 etc.) — mirroring method tables A/B. Type-1
+  client uses the first (full) table, consistent with
+  §88 live results.
+- **[REPOSITORY]** Trap0 (submit fast path): args
+  (x1=object/queue id, x2=size, x3=user ptr, x4=out);
+  requires x3!=0 and size in the ~48..64 range
+  (`sub/cmn` range idiom at `0x9d38788`), copies size
+  bytes to a 64-byte kernel stack buffer, looks up the
+  object by id (null -> error), forwards. Trap4
+  (group_add u32): count=x2 capped `<=256`
+  (`cmp #256`), count==0 returns success immediately
+  (explains §88 zero-arg `kr=0`), count==1 uses x3 as the
+  single u32 element, count>=2 copies `count*4` bytes
+  from user ptr x3 to a 1040-byte stack buffer
+  (256*4+8 fits exactly), then device fn. Trap5 identical
+  with u64 elements (2064-byte stack, `count*8`).
+  Trap13 (wait event): x1==0 takes the alternate
+  `checkBackgroundAppRoleAllowed` path (explains §88
+  zero-arg success).
+- **[DEVICE]** Shape-valid probes (handle open, no
+  panic/timeout): trap4 count=1 with a3=0 and a3=1 ->
+  `0xe00002c2`; trap4 count=1 a1=1 -> `0xe00002c2`;
+  trap5 count=1 zeros -> `0xe00002c2`; trap4 count=2
+  NULL ptr -> error (log line truncated at `kr=0xe`).
+  Device-side group/object validation rejects fabricated
+  ids before any group mutation. No kernel-memory change.
+
+### 89.3 worse_query mechanism (assessed, not adopted)
+
+- **[EXTERNAL]** Source read directly: `worse_query()`
+  creates a container query (class 7 appGroup, part 3 =
+  Library/Caches) with a symlink planted at the app-group
+  Caches path pointing at an arbitrary target, obtains a
+  sandbox extension token from containermanagerd via
+  `container_copy_sandbox_token`, and consumes it in its
+  own process (`sandbox_extension_consume`) — extending
+  **its own** sandbox file access. `pathleak()` brute-
+  forces inodes via `fsgetpath` under a prefix.
+- **[INFERENCE]** This changes file-access rights of the
+  consuming process only. IOKit entitlement gates
+  (`aocp-client` for AVE direct IO, GPU client typing)
+  check task entitlements issued by AMFI at exec time —
+  a consumed sandbox extension does not add entitlements
+  and yields no entitled process context. It therefore
+  does not unblock direct IO or kernel R/W, and requires
+  an App Group container our signed profile need not
+  have. Not pursued; no code run.
+
+### 89.4 Assessment
+
+- **[INFERENCE]** AGX trap surface is now dispositioned:
+  table located, contracts decoded (count-capped stack
+  copies, size-ranged submit, id lookups), live
+  shape-valid probes cleanly rejected at device
+  validation. Combined with §§80-88 (methods, creation
+  tree, SysMemory layer) and the worse_query verdict
+  above, no avenue from this app reaches a chosen
+  kernel-memory change. Blocked on evidence; further
+  AGX work would repeat closed audits.
+
+### 89.5 Integrity report for this append
+
+- **Sources checked:** trap-table dump (0x8170998 region,
+  entry->handler mapping quoted), trap0/4/5/13 handler
+  decodes, live log `svc_agx_trap2.txt/.log` (quoted
+  `0xe00002c2` outcomes), worse_query `worse_query.m` +
+  `pathleak.m` full source, §§80-88.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No external code run. Device left clean
+  (handles closed, ping OK). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.

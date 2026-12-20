@@ -1,0 +1,28 @@
+[0x1break-ctl] uploaded 9 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (9 lines, v0.3.3) ---
+lab[1]> log agx trap2 begin
+lab: agx trap2 begin
+lab[2]> io.open ag10 AGXAcceleratorG16P 1
+lab io.open ag10 AGXAcceleratorG16P type=1 ok uc=0x4623
+lab[3]> !io.trap ag10 4 0 1 0 0
+lab io.trap ag10 trap=4 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[4]> !io.trap ag10 4 0 1 1 0
+lab io.trap ag10 trap=4 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[5]> !io.trap ag10 4 1 1 0 0
+lab io.trap ag10 trap=4 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[6]> !io.trap ag10 5 0 1 0 0
+lab io.trap ag10 trap=5 kr=0xe00002c2
+lab: ignored failure: io.trap kr=0xe00002c2
+lab[7]> !io.trap ag10 4 0 2 0 0
+lab io.trap ag10 trap=4 kr=0xe
+lab: ignored failure: io.trap kr=0xe
+lab[8]> !io.close ag10
+lab io.close ag10 ok
+lab[9]> log agx trap2 done
+lab: agx trap2 done
+--- LAB SCRIPT DONE (9/9 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=3319)
