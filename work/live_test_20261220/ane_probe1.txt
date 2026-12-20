@@ -1,0 +1,8 @@
+log ane probe1 begin
+io.open ane7 H1xANELoadBalancer 1
+buf.new anein 136
+!io.call ane7 7 - - 128 - 0
+!io.call ane7 0 - anein 136 - 0
+!io.call ane7 1 - - 0 - 0
+!io.close ane7
+log ane probe1 done

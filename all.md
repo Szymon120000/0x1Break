@@ -6106,3 +6106,88 @@ KRW/KASLR/SPTM/jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 91. ANE load-balancer client: dispatchable, DeviceOpen invocable, state-gated beyond — 2026-12-20
+
+### 91.1 Scope
+
+Append-only first probe of a genuinely new surface outside
+VT/AVE and AGX type-1 (§80 enumeration follow-up).
+**[DEVICE]** = io.open sweep + selector probes on
+`H1xANELoadBalancer`. **[REPOSITORY]** = vtable diff +
+dispatch decode (`H11ANEInUserClient::externalMethod`
+`0xfffffff008bb7514`), 16-entry 2022 table dump at
+`0xfffffff007f00c08`, handler prologues (DeviceOpen
+`0x8bb860c`, GetStatus `0x8bb8ec0`, device `open`
+`0x8bb073c`, `getStatus` `0x8bb2c44`). No controlled
+KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
+
+### 91.2 Reachability and dispatch (FACT)
+
+- **[DEVICE]** `H11ANEIn` all types -> `0xe00002c7`;
+  `ANEClientHints` type0 -> `0xe00002c7`;
+  `H1xANELoadBalancer` **type 1 opens** (`uc` issued).
+- **[REPOSITORY]** Client vtable (`H1xANELoadBalancerClient`
+  `0xfffffff007effeb8`) vs base: idx168 inherits the
+  `IOUserClient2022::externalMethod` panic stub; real
+  dispatch is idx186 `H11ANEInUserClient::externalMethod`
+  (opaque args), gated by mode byte `[this+216] == 2`
+  (else `0xe00002e2`), then `dispatchExternalMethod` with
+  a 16-entry 2022 table (40-byte entries), target
+  `[this+408]`, no per-entry entitlements, `allowAsync=0`
+  everywhere. Table: 0 DeviceOpen (136/136), 1 DeviceClose,
+  2 DoProgramCreate (32 in), 3 PopulateProgramOutput,
+  4 ProgramPrepare (56/56), 5 ProgramUnprepare, 6 ProgramDestroy,
+  7 GetStatus (128 out), 8 GetProgramOutput, 9 DoProgramCreateInstance,
+  10 ProgramChainingPrepare (16 in/24 out), 11-15 null stubs.
+
+### 91.3 Live invocation results (FACT)
+
+- **[DEVICE]** Sel7 GetStatus (128B out, scalar cap 0):
+  `0xe00002c2` both before and after DeviceOpen.
+  Sel0 DeviceOpen (136B zero struct in/out, cap 0):
+  **`kr=0x0`**, output zeroed 136B. Sel1 DeviceClose:
+  `kr=0x0`. Sel2 ProgramCreate (32B zeros) and sel6
+  ProgramDestroy (16B zeros) after open: `0xe00002c2`.
+  No panic/timeout; handles closed cleanly.
+- **[REPOSITORY]** DeviceOpen handler copies the 136-byte
+  input struct to the output buffer and tail-calls
+  `ANEClientDevice::open(info)` (checks struct sizes
+  `>=136` both ways). GetStatus wrapper tail-calls
+  `ANEClientDevice::getStatus(structOut)`. Both device
+  methods are logging-wrapped state machines; the
+  zero-struct open succeeds without binding a program/
+  surface, and dependent selectors reject (BadArgument)
+  in that state. Full ANE program protocol (compiled
+  program bytecode, surfaces, chaining) was not
+  replicated — that is the remaining work any ANE
+  primitive would require, with no flaw hypothesis
+  identified in the audited entry paths.
+
+### 91.4 Assessment
+
+- **[INFERENCE]** ANE load-balancer is a third reachable
+  kernel surface from this app (after AVE entitlement-
+  blocked direct IO and AGX type-1), with dispatch fully
+  mapped and two handlers invocable. Downstream selectors
+  are state-gated behind valid program creation; no
+  unchecked length/descriptor computation was identified
+  in the entry paths audited. No kernel-memory change
+  demonstrated. ANE dispositioned to its state gate
+  pending a concrete flaw hypothesis in the device-side
+  program/surface machinery (not audited here).
+
+### 91.5 Integrity report for this append
+
+- **Sources checked:** live logs `ane_open_sweep.log`,
+  `ane_probe1.txt/.log`, `ane_probe2.txt/.log` (quoted
+  `kr=0x0`/`0xe00002c2` outcomes), vtable diff (idx168/
+  172/173/174/178/186 overrides), 2022 table dump
+  (16 entries), externalMethod + DeviceOpen/GetStatus
+  prologue decodes, §§80-90.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. ANE DeviceOpen success is handler invocation
+  only; no chosen kernel-memory change demonstrated.
+  Device left clean (handles closed, ping OK). Release/tag
+  state, bundle ID, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched.

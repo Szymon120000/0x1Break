@@ -1,0 +1,12 @@
+log ane probe2 begin
+io.open ane8 H1xANELoadBalancer 1
+buf.new az136 136
+buf.new az32 32
+buf.new az16 16
+!io.call ane8 0 - az136 136 - 0
+!io.call ane8 7 - - 128 - 0
+!io.call ane8 2 - az32 0 - 0
+!io.call ane8 6 - az16 0 - 0
+!io.call ane8 1 - - 0 - 0
+!io.close ane8
+log ane probe2 done

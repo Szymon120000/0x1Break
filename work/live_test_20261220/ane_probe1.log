@@ -1,0 +1,24 @@
+[0x1break-ctl] uploaded 8 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (8 lines, v0.3.3) ---
+lab[1]> log ane probe1 begin
+lab: ane probe1 begin
+lab[2]> io.open ane7 H1xANELoadBalancer 1
+lab io.open ane7 H1xANELoadBalancer type=1 ok uc=0xef1b
+lab[3]> buf.new anein 136
+lab buf.new anein size=136
+lab[4]> !io.call ane7 7 - - 128 - 0
+lab io.call ane7 sel=7 kr=0xe00002c2 scalarOut=0 outLen=128
+lab io.call outhex=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+lab: ignored failure: io.call kr=0xe00002c2
+lab[5]> !io.call ane7 0 - anein 136 - 0
+lab io.call ane7 sel=0 kr=0x0 scalarOut=0 outLen=136
+lab io.call outhex=00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000080010000000000000000000000000000000000000000000000000000000000000000000000
+lab[6]> !io.call ane7 1 - - 0 - 0
+lab io.call ane7 sel=1 kr=0x0 scalarOut=0 outLen=0
+lab[7]> !io.close ane7
+lab io.close ane7 ok
+lab[8]> log ane probe1 done
+lab: ane probe1 done
+--- LAB SCRIPT DONE (8/8 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=5836)

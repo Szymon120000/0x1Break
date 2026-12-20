@@ -1,0 +1,34 @@
+[0x1break-ctl] uploaded 12 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (12 lines, v0.3.3) ---
+lab[1]> log ane probe2 begin
+lab: ane probe2 begin
+lab[2]> io.open ane8 H1xANELoadBalancer 1
+lab io.open ane8 H1xANELoadBalancer type=1 ok uc=0x10c53
+lab[3]> buf.new az136 136
+lab buf.new az136 size=136
+lab[4]> buf.new az32 32
+lab buf.new az32 size=32
+lab[5]> buf.new az16 16
+lab buf.new az16 size=16
+lab[6]> !io.call ane8 0 - az136 136 - 0
+lab io.call ane8 sel=0 kr=0x0 scalarOut=0 outLen=136
+lab io.call outhex=00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000080010000000000000000000000000000000000000000000000000000000000000000000000
+lab[7]> !io.call ane8 7 - - 128 - 0
+lab io.call ane8 sel=7 kr=0xe00002c2 scalarOut=0 outLen=128
+lab io.call outhex=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+lab: ignored failure: io.call kr=0xe00002c2
+lab[8]> !io.call ane8 2 - az32 0 - 0
+lab io.call ane8 sel=2 kr=0xe00002c2 scalarOut=0 outLen=0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[9]> !io.call ane8 6 - az16 0 - 0
+lab io.call ane8 sel=6 kr=0xe00002c2 scalarOut=0 outLen=0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[10]> !io.call ane8 1 - - 0 - 0
+lab io.call ane8 sel=1 kr=0x0 scalarOut=0 outLen=0
+lab[11]> !io.close ane8
+lab io.close ane8 ok
+lab[12]> log ane probe2 done
+lab: ane probe2 done
+--- LAB SCRIPT DONE (12/12 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.39s (log offset=7487)
