@@ -6049,3 +6049,60 @@ change demonstrated.
   jailbreak. No external code run. Device left clean
   (handles closed, ping OK). Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 90. group_add_resources_trap + memoryDescriptorWithClientRanges validated — 2026-12-20
+
+### 90.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of
+`IOGPUDevice::group_add_resources_trap` (`0xfffffff009d56e40`,
+0x2a8 B) and `IOGPUSysMemory::memoryDescriptorWithClientRanges`
+(`0xfffffff009d6f7f0`, 0x2c4 B). **No live probe was run**
+(conditional precondition not met). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 90.2 Findings
+
+- **[REPOSITORY]** `group_add_resources_trap(dev, groupId,
+  elems, count)`: count re-checked `cmp x3,#257; b.hs`
+  reject (<=256, matching trap4 handler cap §89); group
+  object looked up by ID, null rejected, type byte
+  `[obj+16] == 3` required; per-element loop performs the
+  same ID lookup + type check for every element before
+  use; auxiliary allocation `count*8` (shift only) gated
+  by `cmp x21,#0x80000; b.hi` reject. No multiplies, no
+  unchecked indexing: element array is the trap handler's
+  kernel-stack copy (§89), count is double-capped.
+- **[REPOSITORY]** `memoryDescriptorWithClientRanges`:
+  0 multiplies; per-range loop (`0x6f868..0x6f940`)
+  compares running offset+size against the limit
+  (`add x10,x9,x8; cmp x10,x23; b.lo` continue) and index
+  against the copied range count (`cmp x26,[sp,#8]`)
+  before descriptor construction. Range fields are
+  bounds-checked per iteration; no count*size arithmetic
+  from client fields exists in the body.
+
+### 90.3 Assessment
+
+- **[INFERENCE]** Both functions validate element/count
+  contracts at every layer (trap handler cap -> device
+  recheck -> per-element lookup/type -> allocation cap;
+  per-range offset bounds). No unchecked path was found,
+  so the conditional live trap4-with-buffer probe was
+  not triggered: with count<=256 enforced in both
+  handler and device fn and the buffer being a bounded
+  kernel-stack copy, there is no length to desynchronize.
+  AGX trap/group surface dispositioned; no kernel-memory
+  change demonstrated.
+
+### 90.4 Integrity report for this append
+
+- **Sources checked:** `group_add_resources_trap` decode
+  (count/type/cap checks quoted),
+  `memoryDescriptorWithClientRanges` decode (per-range
+  bounds loop quoted), §§81-89.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
