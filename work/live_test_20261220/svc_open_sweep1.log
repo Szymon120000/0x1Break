@@ -1,0 +1,27 @@
+[0x1break-ctl] uploaded 13 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (13 lines, v0.3.3) ---
+lab[1]> !io.open g0 AGXAcceleratorG16P 0
+lab: ignored failure: IOServiceOpen(AGXAcceleratorG16P, type=0) kr=0xe00002c7
+lab[2]> !io.open g1 AGXAcceleratorG16P 1
+lab io.open g1 AGXAcceleratorG16P type=1 ok uc=0x8c37
+lab[3]> !io.open g2 AGXAcceleratorG16P 2048
+lab: ignored failure: IOServiceOpen(AGXAcceleratorG16P, type=2048) kr=0xe00002c7
+lab[4]> !io.open g3 AGXAcceleratorG16P 2049
+lab: ignored failure: IOServiceOpen(AGXAcceleratorG16P, type=2049) kr=0xe00002c7
+lab[5]> !io.open a0 ane 0
+lab: ignored failure: service 'ane' not found
+lab[6]> !io.open a1 ane 1
+lab: ignored failure: service 'ane' not found
+lab[7]> !io.open h0 AppleH16IO 0
+lab: ignored failure: IOServiceOpen(AppleH16IO, type=0) kr=0xe00002c7
+lab[8]> !io.open s0 AppleSEPManager 0
+lab: ignored failure: IOServiceOpen(AppleSEPManager, type=0) kr=0xe00002c2
+lab[9]> !io.open d0 dart-ane 0
+lab: ignored failure: service 'dart-ane' not found
+lab[10]> !io.open m0 mapper-ave 0
+lab: ignored failure: service 'mapper-ave' not found
+lab[11]> io.close g0
+lab[11]: FAIL no io handle 'g0'
+--- LAB SCRIPT ABORTED (11/13 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=5459)

@@ -5206,3 +5206,79 @@ change was demonstrated.
   Release/tag state, bundle ID, v0.2.2 assets, signing material
   (new `work/0x1Break-patch-signed.ipa`, `work/sign_patch79/`
   remain gitignored/untracked), and `login.txt` remain untouched.
+
+## 80. Outside VT/AVE: AGX GPU user client opens (type 1); selectors 0-7 reject — 2026-12-20
+
+### 80.1 Scope
+
+Append-only first probe outside the exhausted VT/AppleAVE2
+surface. **[DEVICE]** = service enumeration + `io.open` sweep +
+AGX selector probes from the lab app. **[REPOSITORY]** =
+`AGXDeviceUserClient` vtable decode (chained-pointer decode via
+`tools/ktviews.py:chained_ptr`, base `0xfffffff007004000`).
+No controlled KRW/KASLR/SPTM/jailbreak; no kernel-memory
+change demonstrated.
+
+### 80.2 Service sweep from this app
+
+- **[DEVICE]** Enumeration (`services <filter>`): AGX family
+  present (`AGXAcceleratorG16P`, firmware mappers); ANE family
+  present (`ane`, `dart-ane`, `mapper-ane`, `H11ANE`); SEP
+  family present (`AppleSEPManager`, `dart-sep`, endpoints);
+  `GPU`/`IOGPU`/`IOMobileFramebuffer`/`IOAccelerator` name
+  filters empty.
+- **[DEVICE]** `io.open` results: `AGXAcceleratorG16P`
+  type 1 **opens successfully** (`uc` handle issued); types
+  0/2048/2049 -> `0xe00002c7`. `AppleH16IO` type 0 ->
+  `0xe00002c7`. `AppleSEPManager` type 0 -> `0xe00002c2`.
+  `ane`/`dart-ane`/`mapper-ave` by name -> not found (name
+  matching). Unlike AppleAVE2 direct IO (entitlement-blocked,
+  §57), the AGX device user client is reachable from this
+  sandboxed app at type 1 — the same connection type the
+  graphics stack itself uses.
+
+### 80.3 AGX selector probes and static dispatch
+
+- **[DEVICE]** Selectors 0-7 with empty scalar/struct args on
+  the open AGX handle: **all** return `kr=0xe00002c2`,
+  scalarOut zeroed, no panic/timeout, handle closed cleanly.
+  Uniform rejection — either the dispatch index range does
+  not cover 0-7 for this client, or every handler requires
+  inputs not supplied. No selector produced data.
+- **[REPOSITORY]** `AGXDeviceUserClient` vtable
+  (`0xfffffff007dbc220`, 220 entries decoded): AGX-specific
+  overrides cluster at indices 168-218 (code
+  `0x834d4a0..0x834f300` region, mostly stripped of names in
+  the symbol DB — only ctor/vtable/gMetaClass exported). One
+  candidate dispatch at `0x834d4a0` gates an index `<=2`
+  with a 3-entry u32 table and returns
+  `0xe02c01bc`-class errors out of range, but its class
+  identity (device client vs debug-buffer client) is not
+  yet confirmed. Full `externalMethod` /
+  `getTargetAndMethodForIndex` mapping is unresolved.
+
+### 80.4 Assessment
+
+- **[INFERENCE]** The AGX GPU user client is a real newly
+  reachable kernel surface from this app, but with no known
+  27.0.1 bug hypothesis and an unmapped selector space it
+  yields no primitive yet. Empty-arg probes 0-7 are fully
+  rejected. Pursuing it requires (a) complete method-table
+  recovery for `AGXDeviceUserClient`/`IOGPUUserClient`, and
+  (b) a specific validation flaw in a handler taking
+  lengths/descriptors — neither established here. Recorded
+  as the first outside-surface lead; not a KRW result.
+
+### 80.5 Integrity report for this append
+
+- **Sources checked:** live logs
+  `work/live_test_20261220/svc_open_sweep1.log`,
+  `svc_agx_probe1.txt/.log` (quoted `0xe00002c7`/`0xe00002c2`
+  outcomes and type-1 open success), vtable decode output
+  (indices 168-218 AGX overrides), `0x834d4a0` segment
+  decode, §§40-79 exhaustion record.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No chosen kernel-memory change demonstrated.
+  Device left clean (handles closed, `vt.list` empty, ping OK).
+  Release/tag state, bundle ID, v0.2.2 assets, signing material,
+  and `login.txt` remain untouched.
