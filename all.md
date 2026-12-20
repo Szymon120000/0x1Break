@@ -4457,6 +4457,42 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 76. KernelMap + IOSurfaceRoot bind probe: no crafted-offset write — 2026-12-20
+
+### 76.1 Scope
+
+Append-only audit of `AVE_Surface::KernelMap`
+(`0xfffffff0086c7cc0`) and live IOSurfaceRoot bind probes with
+crafted IDs. **[REPOSITORY]** = KernelMap decode;
+**[DEVICE]** = bind probe (`io.open`/`io.call` selector 4).
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 76.2 Findings
+
+- **[REPOSITORY]** `AVE_Surface::KernelMap` obtains the kernel VA
+  via the IOSurface object's own vtable (`[this+120]` descriptor
+  at `+232`, map at `+120`, results cached at `[this+128/+152]`);
+  no offset/length arithmetic on plugin data — mapping length is
+  the IOSurface allocation's own (creation-validated, §§55/64).
+  CopyData chunk offsets feeding these maps are min-bounded
+  (§71). No crafted-offset kernel copy/write exists here.
+- **[DEVICE]** IOSurfaceRoot bind (selector 4, scalar ID in,
+  3176-byte struct out): ID 65 -> `kr=0xe00002c2` (not found,
+  clean error, zeroed scalars); crafted IDs `0x41414141` and `0`
+  likewise clean-fail with no panic/timeout (script completed,
+  device responsive, `vt.list (none)`). Bind is a fixed-size
+  copy-out + handle retain; no kernel-memory write is reachable
+  via crafted IDs.
+
+### 76.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/kernelmap.asm` fresh
+  decode, live bind-probe log (quoted `0xe00002c2` outcome),
+  §§55/63/64/71, §§40–75.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 75. SVE RC and UCInfoPool: fixed inline arrays, no dims allocation — 2026-12-20
 
 ### 75.1 Scope
