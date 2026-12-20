@@ -3927,6 +3927,75 @@ decodes. **[DEVICE]** = `rps_c70n500` crash probe and
   bundle ID, v0.2.2 assets, signing material, and `login.txt`
   remain untouched.
 
+## 53. Heap-grooming spin experiment: cross-session wedge; MV audit integrated — 2026-12-20
+
+### 53.1 Scope
+
+Append-only. **[DEVICE]** = groom1–6 live sequence (scripts in
+`/tmp/opencode/groom*.txt`, receipts via control log);
+**[REPOSITORY]** = MV Process audit subagent (spot-checked against
+§§50.4/52.2 decodes). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 53.2 Grooming sequence and results
+
+- **[DEVICE]** `ga`+`gb` (4096x17 tier shape) each small-encoded
+  OK (280-byte callbacks). Setting alpha=62+ramp on already-started
+  `ga` and re-encoding: immediate `status=0`, frame silently
+  dropped (no callback) — Generate runs only at Start, and with
+  `+3956=62` the layer loop itself overflows the 2048B writer
+  (`63 cols x 1396 rows` bits) before extension. `ga` freed.
+- **[DEVICE]** `ga2` (alpha=62 preset): first encode returns in
+  0.5s, callback `sb=0` — fast writer-overflow fail, no spin
+  (consistent with layer-loop overflow above, not extension).
+- **[DEVICE]** `ga3` (alpha=1 preset, first encode): spins
+  **120.5s**, callback `-17691 sb=0` — the §40.5 spin reproduced
+  from the freed/reused slot. Immediately after, pre-existing
+  `gb` encode queues `status=0` but `vt.complete` **wedges >98s**
+  with no callback (baseline gb complete was instant). App
+  relaunch (pid 1059) recovers control server, but the first new
+  `vt.create` fails `-12912`; after ~30–60s a retry succeeds and
+  baseline encode works normally (113/21-byte callbacks, clean
+  release). No panic at any point; device pingable throughout.
+- **[INFERENCE]** The spin corrupts shared kernel state beyond its
+  own session (own-frame saved registers/LR via `A[64..]` writes
+  and/or same-bucket heap neighbors, §48.3): effects persist
+  across client close/relaunch until driver timeout cleanup
+  (~2–3 min) frees the wedged work. Cross-session impact is
+  demonstrated, but write values remain popcounts/col-indices
+  (0..63) at cyclic offsets with no terminating return — still
+  not a controlled read/write. Deterministic neighbor identity
+  (gb's VPS object) could not be confirmed (gb wedge may equally
+  be driver-workqueue poisoning from the corrupted spin thread).
+
+### 53.3 MV audit integrated (from subagent, spot-checked)
+
+- **[REPOSITORY]** Kernel Process/Complete/Dispatch paths contain
+  **no unbounded wait and no MV-count loop**: `CondWait` call sites
+  are idle-only; sole `CondTimedWait` is off-path (WorkPool,
+  1s deadline). MV counts in kernel (`client+7076`=session+788,
+  `+7080`=session+792) are ≤2 by setter gates (VideoLayerIDs
+  count==2 exactly; ViewIDs count 1..2; Validate rejects `[792]>=3`);
+  `[7080]` is used only in the HwC modulo gate (`>=2` guarded).
+  ViewIDs defaulting (Validate `0x2bd652b80`) writes only
+  plugin-side bytes (`+9347/+9348/+2904`), leaving kernel dword
+  view array (`client+4400/+4404`) zero — mismatched view state
+  for FW submission. Verdict: **FW-side deadlock** (layer-1 job
+  never acked), not a kernel spin/wait. No terminating OOB in MV
+  Process path. `iaData[Layer]=min(DLBentry+24,2)` (not DPB count);
+  ramp failure at :458 is populated-rows accounting, §52.2.
+
+### 53.4 Integrity report for this append
+
+- **Sources checked:** control-server logs for groom1–6 sequences
+  (session list/callbacks/timings quoted above), MV audit subagent
+  output (addresses spot-checked: setters `0x2bd707220/0x2bd707de8`,
+  Validate defaulting `0x2bd652b80`, HwC gate `0x865f5dc`,
+  CheckExternal `0x86d2068`), §§40–52.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`, ping OK, baseline
+  encode verified post-recovery). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 51. Skip-path stall localized: FW wait + SKIP CMD timeout — 2026-12-20
 
 ### 51.1 Scope
