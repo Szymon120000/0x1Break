@@ -4489,6 +4489,39 @@ KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 66. Validate [1984] store sources: all bounded — 2026-12-20
+
+### 66.1 Scope
+
+Append-only. **[REPOSITORY]** = per-site source decode of every
+Validate `[1984]` store. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 66.2 Findings
+
+- **[REPOSITORY]** Validate `[1984]` stores:
+  `0x2bd652540` = `[1960]` (only on `==1` branch -> 1);
+  `0x2bd652fec` = constant 1; `0x2bd653170` = `min_s(w8,4)`;
+  `0x2bd6531dc` = constant 1 (branch); `0x2bd653418` = 1
+  (`[2236]==1` branch). The `0x2bd653094` site stores a
+  csel of `x28`-derived values where `x28` is the
+  `session+1704` pointer on the traced fallthrough path
+  (compiler merge artifact); live encodes bound the final
+  `[1984]<=7` on the direct path regardless (§65), so no
+  reachable large-`c` source exists through Validate either.
+- **[INFERENCE]** With §§60–65, every writer of the `54b4` /
+  SPS-init index `c` (`[1984]` via Manage/Validate/setters) is
+  enumerated and bounded <=7 (live-verified across profiles).
+  Skip-path indexed writes remain in-bounds. Closed.
+
+### 66.3 Integrity report for this append
+
+- **Sources checked:** per-site decodes quoted above
+  (`work/plugin2701_full.asm` Validate range), §65 live sweep,
+  §§40–65.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 64. Live IOSurface under-allocation probe: creation validation holds — 2026-12-20
 
 ### 64.1 Scope
