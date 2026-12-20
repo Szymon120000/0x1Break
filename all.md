@@ -4457,6 +4457,45 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 75. SVE RC and UCInfoPool: fixed inline arrays, no dims allocation — 2026-12-20
+
+### 75.1 Scope
+
+Append-only audit of remaining kernel allocation consumers.
+**[REPOSITORY]** = decodes of `AVE_SVERC::Init`
+(`0xfffffff0086fc9d0`) and `AVE_Client_InitUCInfoPool`
+(`0xfffffff0085da624`). No live test run for this section.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 75.2 Findings
+
+- **[REPOSITORY]** `AVE_SVERC::Init`: all state arrays are inline
+  in the client object (bases `client+57344`, `+59528`, `+59660`,
+  `+59704`, `+60152`, `+60224`); loops are fixed-count
+  (4x12 init at `0x86fcb3c..b78` gated `cmp #4`, 8-iteration
+  bit-ratio init, 3-iteration tail) with index math
+  `mul x8,x8,#1240` over the fixed array — no dims-driven
+  allocation and no loop bound from session width/height.
+  Arg gates `cmp #4/#9 hi` reject out-of-range modes.
+- **[REPOSITORY]** `AVE_Client_InitUCInfoPool`: fixed 128-byte
+  entries into the inline client pool region (`client+1464..`),
+  count from the kernel-internal Init caller (not plugin data).
+  No user-sized allocation.
+- **[INFERENCE]** No remaining kernel consumer reachable via VT
+  session properties allocates or iterates by plugin-controlled
+  dimensions/counts outside the already-closed paths
+  (generation loops §§42–49, descriptors §§63–64/71/74, info
+  checks §72, allocation geometry §58/62). The VT→AVE surface
+  is exhausted for deterministic terminating writes.
+
+### 75.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/sverc_init.asm` fresh
+  decode, UCInfoPool segment decode, §§40–74.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 74. DARTMap length construction: surface-mask bounded — 2026-12-20
 
 ### 74.1 Scope
