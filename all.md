@@ -4404,6 +4404,59 @@ No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 63. AVE_Surface/DART descriptor audit: wrapped sizes fail at IOSurface creation — 2026-12-20
+
+### 63.1 Scope
+
+Append-only audit of AVE surface descriptor construction from
+plugin-controlled inputs (session dims, DPBPixelFormat,
+NumberOfFrames). **[REPOSITORY]** = decodes of
+`AVE_CalcBufSizeOfDPB` (`0xfffffff0085a8c48`), `CalcSurfaceInfo`
+helper (`0xfffffff008708a30`), `AVE_Surface::CreateIOSurface`
+(`0xfffffff0086c438c`), `AVE_Surface::CreateDict`
+(`0xfffffff0086c3cb4`). No controlled KRW/KASLR/SPTM/jailbreak,
+and no live device write was performed for this section.
+
+### 63.2 Findings
+
+- **[REPOSITORY]** `AVE_CalcBufSizeOfDPB`: all arithmetic is
+  32-bit (`mul w12,w10,w11; mul w26,w12,w9` at `0x85a8cc8` etc.,
+  block counts `((dim+35)>>5)`, strides via clz round-ups) —
+  products wrap modulo 2^32 for huge dims. Result feeds
+  `iaData[Size]` (SurfaceInfoSet `[+268]`, §52.2) and surface
+  allocation sizes.
+- **[REPOSITORY]** `AVE_Surface::CreateDict` contains **no
+  multiply at all**: it packs caller-supplied w/h/allocsize into
+  an OSDictionary via OSNumber helpers. `CreateIOSurface` passes
+  `CalcBufSizeOfDPB`'s (wrapped) size through as AllocSize.
+- **[REPOSITORY]** IOSurface-side `parse_properties` (§55)
+  recomputes plane sizes from Width/Height with per-multiply
+  `b.lo` overflow checks and AllocSize consistency validation;
+  a wrapped-small AllocSize mismatches the checked plane-size
+  computation and creation fails. AVE surfaces are created by
+  the kernel with CalcBufSize-derived sizes, so the failure
+  surfaces at Prepare/CreateExternalSurfaces (`-1019` class,
+  §50.4) — no short allocation with a large descriptor survives
+  to DART mapping or CopyData.
+- **[INFERENCE]** No size/stride overflow in AVE_Surface/DART
+  descriptor construction yields a deterministic terminating
+  kernel write: the 32-bit wrap in CalcBufSizeOfDPB is caught by
+  IOSurface's checked re-computation at creation time. Input-frame
+  surfaces via CVPixelBufferCreate are framework-sized. Closed
+  without a live probe (creation failure is statically certain
+  from the validation chain; a device probe would only reconfirm
+  the clean `-1019`/`-17691` failure class already observed).
+
+### 63.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/calcbufsize.asm`,
+  `calcsurf.asm`, `surf_create_ios.asm`, `surf_createdict.asm`
+  (fresh `work/dis.py` decodes), §55 IOSurface parse audit,
+  §§40–62.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 62. Loop-1 zero-fill grooming experiment: chunk-bounded, no neighbor reach — 2026-12-20
 
 ### 62.1 Scope
