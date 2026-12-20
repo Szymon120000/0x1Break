@@ -3810,6 +3810,49 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 59. Computed-offset writer scan: +4988 writer found, +3960 unchanged — 2026-12-20
+
+### 59.1 Scope
+
+Append-only closure of the computed-base gap in writer enumeration.
+**[REPOSITORY]** = full-plugin scan for `add xN,x19,#imm` +
+`str [xN,#imm2]` effective offsets, kernel `#3960/#3956` site review.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 59.2 Findings
+
+- **[REPOSITORY]** Plugin scan (all functions, 15-insn base window):
+  **zero** computed-base stores with effective offset
+  7100/7104/8236/9864/8152/8132. Direct `[x27,#imm]` stores
+  (x27=session+8132) were previously enumerated (§41.4); `[x20,#imm]`
+  PTL-copy stores max at session+6644 (§54/59 analysis).
+- **[REPOSITORY]** One previously missed writer found:
+  `AVE_Prop_HEVC_SetSEIFeatureOn` (`0x2bd72a418`) and Manage
+  (`0x2bd675a48`, gated on `session+690` bit0) store `1` to
+  `session+8132` = **VPS+4988** (the RBSP `+5008`-count loop gate
+  byte, §40.5). `[INFERENCE]` Effect bounded: with alpha+ramp the
+  `+5008` loop reads plugin-copied SPSdata-region dwords and emits
+  ue bits within writer capacity, then reaches the same extension
+  spin; without alpha the `+3956` gate still blocks. No new
+  primitive, but +4988 is now property-controllable
+  (`SEIFeatureOn`) for future compositions.
+- **[REPOSITORY]** Kernel `#3960` sites outside VPS paths reviewed:
+  `AVE_CHM_SetFwBuf` (`0x85b8cf0`) increments a SurfaceSet counter
+  at `+3960` (struct-local statistic, read-modify-write +1 — not
+  VPSdata); remaining `#3960/#3956` sites are address computations
+  for unrelated structs. No kernel computed writer to
+  `client+18128` exists beyond loop-1/`54b4` (§§40–42).
+
+### 59.3 Integrity report for this append
+
+- **Sources checked:** full-plugin computed-store scan (script in
+  session transcript), `SetSEIFeatureOn` segment (`0x2bd72a418`),
+  Manage segment (`0x2bd675a30`), kernel `#3960` site list,
+  §§40–58.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 58. Client allocation geometry: loop-1 range is data-only — 2026-12-20
 
 ### 58.1 Scope
