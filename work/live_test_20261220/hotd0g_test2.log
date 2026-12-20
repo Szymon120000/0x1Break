@@ -1,0 +1,66 @@
+[0x1break-ctl] uploaded 4 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (4 lines, v0.3.3) ---
+lab[1]> log hotd0g test2 begin
+lab: hotd0g test2 begin
+lab[2]> hd.grant /private/var/mobile/Library/Preferences
+hd: grant /private/var/mobile/Library/Preferences
+hd:   BEFORE exists=1 readable=0 writable=0 listable=0 entries=-1 errno=0
+hd:   bookmark built: 1184 B
+hd:   resolveBookmarkData -> wrapper=nil url=nil scope=0B error=NSPOSIXErrorDomain 1
+lab hd.grant -> {
+    after =     {
+        entryCount = "-1";
+        errnoValue = 0;
+        exists = 1;
+        gid = 501;
+        isDir = 1;
+        listable = 0;
+        modeString = "drwxr-xr-x";
+        mtime = 1797783376;
+        readable = 0;
+        size = 17248;
+        uid = 501;
+        writable = 0;
+    };
+    before =     {
+        entryCount = "-1";
+        errnoValue = 0;
+        exists = 1;
+        gid = 501;
+        isDir = 1;
+        listable = 0;
+        modeString = "drwxr-xr-x";
+        mtime = 1797783376;
+        readable = 0;
+        size = 17248;
+        uid = 501;
+        writable = 0;
+    };
+    error = "NSPOSIXErrorDomain 1";
+    handle = "-1";
+    ok = 0;
+    resolvedPath = "";
+    stage = "no-token";
+    tokenBytes = 0;
+    tokenClass = none;
+}
+lab[3]> hd.status /private/var/mobile/Library/Preferences
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 1;
+    listable = 0;
+    modeString = "drwxr-xr-x";
+    mtime = 1797783376;
+    readable = 0;
+    size = 17248;
+    uid = 501;
+    writable = 0;
+}
+lab[4]> log hotd0g test2 done
+lab: hotd0g test2 done
+--- LAB SCRIPT DONE (4/4 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.61s (log offset=2908)

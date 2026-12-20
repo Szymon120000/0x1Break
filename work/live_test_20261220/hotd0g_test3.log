@@ -1,0 +1,71 @@
+[0x1break-ctl] uploaded 6 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (6 lines, v0.3.3) ---
+lab[1]> log hotd0g test3 begin
+lab: hotd0g test3 begin
+lab[2]> hd.fidgrant /private/var/mobile/Library/Preferences
+hd: inode sweep: 1200000 tried, 78470 resolved, 54816 hidden, 6.36s
+hd:    other apps' data containers      total 46553  hidden 37439
+hd:    user Library                     total 13933  hidden 11011
+hd:    app extensions                   total 10050  hidden 2077
+hd:    app groups                       total 7455  hidden 4142
+hd:    other                            total 479  hidden 147
+hd: inode map: 152422 paths
+hd: grant /private/var/mobile/Library/Mobile Documents
+hd:   BEFORE exists=1 readable=0 writable=0 listable=0 entries=-1 errno=0
+hd:   bookmark built: 1204 B
+hd:   resolveBookmarkData -> wrapper=FPSandboxingURLWrapper url=/private/var/mobile/Library/Mobile Documents scope=216B error=none
+hd:   token class=read (216 B), sandbox_extension_consume -> 1
+hd:   AFTER  readable=1 writable=0 listable=1 entries=26
+hd:   >>> NEW ACCESS (was denied before the grant)
+lab hd.fidgrant -> {
+    detail = "NSPOSIXErrorDomain 1 The operation couldn\U2019t be completed. Operation not permitted";
+    entries = "-1";
+    ino = 17;
+    ok = 0;
+    path = "/private/var/mobile/Library/Preferences";
+    resolved = "";
+    stage = refused;
+    tokenBytes = 0;
+    tokenClass = none;
+    writable = 0;
+}
+lab[3]> hd.status /private/var/mobile/Library/Preferences
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 1;
+    listable = 0;
+    modeString = "drwxr-xr-x";
+    mtime = 1797783386;
+    readable = 0;
+    size = 17248;
+    uid = 501;
+    writable = 0;
+}
+lab[4]> hd.photosgrant /private/var/mobile/Library/Preferences
+lab hd.photosgrant -> {
+    error = "path must be under /private/var/mobile/Media or /private/var/mobile/Containers";
+    ok = 0;
+}
+lab[5]> hd.status /private/var/mobile/Library/Preferences
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 1;
+    listable = 0;
+    modeString = "drwxr-xr-x";
+    mtime = 1797783386;
+    readable = 0;
+    size = 17248;
+    uid = 501;
+    writable = 0;
+}
+lab[6]> log hotd0g test3 done
+lab: hotd0g test3 done
+--- LAB SCRIPT DONE (6/6 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 6.74s (log offset=5184)

@@ -1,0 +1,59 @@
+[0x1break-ctl] uploaded 6 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (6 lines, v0.3.3) ---
+lab[1]> log hotd0g test5 begin
+lab: hotd0g test5 begin
+lab[2]> hd.status /private/var/mobile/Library/Preferences/.GlobalPreferences.plist
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 0;
+    listable = 0;
+    modeString = "-rw-------";
+    mtime = 1797764733;
+    readable = 1;
+    size = 20268;
+    uid = 501;
+    writable = 0;
+}
+lab[3]> hd.fidgrant /private/var/mobile/Library/Preferences/.GlobalPreferences.plist
+lab hd.fidgrant -> {
+    detail = "NSPOSIXErrorDomain 1 The operation couldn\U2019t be completed. Operation not permitted";
+    entries = "-1";
+    ino = 3186835;
+    ok = 0;
+    path = "/private/var/mobile/Library/Preferences/.GlobalPreferences.plist";
+    resolved = "";
+    stage = refused;
+    tokenBytes = 0;
+    tokenClass = none;
+    writable = 0;
+}
+lab[4]> hd.status /private/var/mobile/Library/Preferences/.GlobalPreferences.plist
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 0;
+    listable = 0;
+    modeString = "-rw-------";
+    mtime = 1797764733;
+    readable = 1;
+    size = 20268;
+    uid = 501;
+    writable = 0;
+}
+lab[5]> hd.read /private/var/mobile/Library/Preferences/.GlobalPreferences.plist 0 64
+lab hd.read -> {
+    data = {length = 64, bytes = 0x62706c69 73743030 df101601 02030405 ... 414b4c61 73744c6f };
+    errnoValue = 0;
+    ok = 1;
+    size = 20268;
+}
+lab[6]> log hotd0g test5 done
+lab: hotd0g test5 done
+--- LAB SCRIPT DONE (6/6 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=9265)

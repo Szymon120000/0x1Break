@@ -6191,3 +6191,100 @@ KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
   Device left clean (handles closed, ping OK). Release/tag
   state, bundle ID, v0.2.2 assets, signing material, and
   `login.txt` remain untouched.
+
+## 92. hotd0g sandbox escape verified live on 27.0.1 (file access only); ANE open state decoded — 2026-12-20
+
+### 92.1 Scope
+
+Append-only. **[DEVICE]** = hotd0g PoC shim (GPL-3.0,
+lostfnm) integrated into the lab harness
+(`exploit/0x1break/Hotd0gShim.{h,m}` verbatim + `hd.*` lab
+commands, FileProvider linked) and exercised against
+`siriactionsd` (`com.apple.siri.VoiceShortcuts.xpc`).
+**[REPOSITORY]** = `ANEClientDevice::open` decode
+(`0xfffffff008bb073c`, 0x414 B). **[EXTERNAL]** = hotd0g
+README/PoC claims. worse_query assessed §89, not run.
+No controlled KRW/KASLR/SPTM/jailbreak. Sandbox escape
+below is file-access only — no kernel-memory change, no
+entitlements gained, no kernel R/W claimed.
+
+### 92.2 Live results (verified on device)
+
+- **[DEVICE]** `hd.connect`: frameworks dlopen ok, real
+  `VCVoiceShortcutManagerXPCInterface` protocol used,
+  control `getVoiceShortcuts` replied (count=0).
+  siriactionsd XPC is reachable from this app.
+- **[DEVICE]** `hd.grant` with a genuine bookmark for
+  `/private/var/mobile/Library/Preferences`: daemon
+  returns wrapper=nil, `NSPOSIXErrorDomain 1` (EPERM) —
+  real-bookmark path denied for outside-sandbox paths.
+- **[DEVICE]** `hd.fidgrant` (LocalStorage `fid=<inode>`)
+  on Preferences dir and on `.GlobalPreferences.plist`
+  (inode 3186835): both `stage=refused`, EPERM, no token.
+  (Shim's internal fsgetpath inode sweep in the same run
+  resolved 78,470 paths; its carrier grant to
+  `/private/var/mobile/Library/Mobile Documents` returned
+  a read token (216 B, consume -> handle 1) with status
+  changing readable/listable 0->1, 26 entries — new iCloud
+  container access, in-process.)
+- **[DEVICE]** `hd.photosgrant` on
+  `/private/var/mobile/Containers/Data/Application`:
+  **ok=1, newOpenAccess=1** — forged FPID
+  (`com.apple.mobileslideshow.PhotosFileProvider` +
+  `../../../../Data/Application` traversal item, carrier
+  HMAC blob reused) resolved by siriactionsd, scope token
+  consumed in-process; before-open EPERM -> after-open ok.
+  This is a demonstrated cross-container sandbox escape
+  (read/write-class access to other apps' container tree
+  root) on iOS 27.0.1 from this signed app.
+- **[DEVICE]** Caveats: `hd.read` of `.GlobalPreferences.plist`
+  returned data (`ok=1`, bplist) but that file may be
+  ordinarily readable — not counted as granted access.
+  `hd.list` on Mobile Documents returned ok=0/errno=2 in
+  a later script despite status-listable=1 in test3 —
+  shim APIs disagree; only the grant/consume receipts
+  above are claimed.
+
+### 92.3 ANE open-state decode (companion finding)
+
+- **[REPOSITORY]** `ANEClientDevice::open(info)`:
+  writes device-derived fields back into info (+112 from
+  `[dev+32]+16]+148`, +120 byte), queries program info
+  via `(devObj, info+84)`, early-returns success when
+  device state `[dev+60]==2`, else copies `info+8` (16B)
+  to `[dev+200]` and calls
+  `ANE_AddClientForProgram(core=[dev+32], info, task=[dev+48])`;
+  null result falls back to an internal helper filling
+  `[dev+216]/[dev+232]` then rechecks state. Zero-info
+  open (§91) therefore binds no program — matching the
+  downstream BadArgument rejections. Field-valid open
+  requires a legitimate ANEDeviceInfo (program resource
+  at +84 etc.), not replicated here.
+
+### 92.4 Assessment
+
+- **[INFERENCE]** hotd0g gives a real, reproducible
+  sandbox escape on this device/build (Photos traversal
+  route verified; LocalStorage fid route refused for
+  Library paths tested). It yields file read/write under
+  mobile-owned container trees in our own process. It
+  does **not** yield kernel R/W, entitlements, or an
+  entitled process context (§89 analysis applies equally
+  to daemon-minted extensions consumed locally). Kernel
+  objective remains blocked; the escape is a new capability
+  recorded for completeness and possible future chaining
+  (e.g., daemon-writable mobile paths), with no chain
+  demonstrated.
+
+### 92.5 Integrity report for this append
+
+- **Sources checked:** hotd0g README + PoC shim source
+  (integrated verbatim, GPL notice retained), live logs
+  `hotd0g_test1..5.txt/.log` (quoted ok/newOpenAccess/
+  EPERM outcomes), ANE open decode, §§89-91.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Sandbox escape demonstrated is file-access
+  only; no kernel-memory change. Device left clean
+  (handles closed, ping OK; consumed extensions are
+  in-process only). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.

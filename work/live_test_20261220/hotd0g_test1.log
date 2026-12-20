@@ -1,0 +1,39 @@
+[0x1break-ctl] uploaded 4 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (4 lines, v0.3.3) ---
+lab[1]> log hotd0g test1 begin
+lab: hotd0g test1 begin
+lab[2]> hd.connect
+hd: dlopen VoiceShortcuts -> ok
+hd: dlopen LinkServices -> ok
+hd: dlopen LinkMetadata -> ok
+hd: dlopen WorkflowKit -> ok
+hd: dlopen FileProvider -> ok
+hd: interface built from REAL VCVoiceShortcutManagerXPCInterface
+hd: xpc_connect com.apple.siri.VoiceShortcuts.xpc -> resumed
+hd: CONTROL getVoiceShortcuts -> count=0 error=none
+lab hd.connect -> {
+    control = "0 shortcuts";
+    ok = 1;
+    protocolReal = 1;
+    shortcutCount = 0;
+}
+lab[3]> hd.status /private/var/mobile/Library/Preferences
+lab hd.status -> {
+    entryCount = "-1";
+    errnoValue = 0;
+    exists = 1;
+    gid = 501;
+    isDir = 1;
+    listable = 0;
+    modeString = "drwxr-xr-x";
+    mtime = 1797783376;
+    readable = 0;
+    size = 17248;
+    uid = 501;
+    writable = 0;
+}
+lab[4]> log hotd0g test1 done
+lab: hotd0g test1 done
+--- LAB SCRIPT DONE (4/4 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.42s (log offset=1322)
