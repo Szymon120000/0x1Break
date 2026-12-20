@@ -1,0 +1,16 @@
+log chunk2 probe80ord begin
+vt.create p80 64 64 hevc
+vt.set p80 PropertyMode 1
+vt.set p80 UserRPSForFaceTime rps:count=1,neg=200,pos=0,val=0
+vt.set p80 ProfileLevel HEVC_Main_5_1
+vt.set p80 EncoderUsage 0
+vt.set p80 RCMode 1
+vt.set p80 NumberOfTemporalLayers 2
+vt.set p80 Quality float:0.5
+vt.set p80 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p80 2
+!vt.complete p80
+!vt.invalidate p80
+!vt.release p80
+log chunk2 probe80ord done
+vt.list

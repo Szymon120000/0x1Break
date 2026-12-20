@@ -1,0 +1,16 @@
+log chunk2 probe81m begin
+vt.create p81 64 64 hevc
+vt.set p81 PropertyMode 1
+vt.set p81 UserRPSForFaceTime rps:count=1,neg=6000,pos=0,val=0
+vt.set p81 ProfileLevel HEVC_Main_5_1
+vt.set p81 EncoderUsage 0
+vt.set p81 RCMode 1
+vt.set p81 NumberOfTemporalLayers 2
+vt.set p81 Quality float:0.5
+vt.set p81 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p81 2
+!vt.complete p81
+!vt.invalidate p81
+!vt.release p81
+log chunk2 probe81m done
+vt.list

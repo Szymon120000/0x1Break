@@ -1,0 +1,16 @@
+log chunk2 probe78z begin
+vt.create p78 64 64 hevc
+vt.set p78 PropertyMode 1
+vt.set p78 UserRPSForFaceTime rps:count=1,neg=12460,pos=0,val=0
+vt.set p78 ProfileLevel HEVC_Main_5_1
+vt.set p78 EncoderUsage 0
+vt.set p78 RCMode 1
+vt.set p78 NumberOfTemporalLayers 2
+vt.set p78 Quality float:0.5
+vt.set p78 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p78 2
+!vt.complete p78
+!vt.invalidate p78
+!vt.release p78
+log chunk2 probe78z done
+vt.list

@@ -5046,3 +5046,85 @@ No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 78. Chunk-2 consumers beyond [3576] exist, but zero-overflow cannot reach chunk-2 past a pre-chunk gate — 2026-12-20
+
+### 78.1 Scope
+
+Append-only follow-up to §77 (which scanned only
+`#3404/#3576/#5832`). **[REPOSITORY]** = full immediate scan of
+`3160..6967` in `work/ave2_text_exec_2701_fixed.asm` (181 distinct
+offsets; most bases are CHM/Cmd/FrameInfo/RPS/VPS objects, not
+client) + segment decodes. **[DEVICE]** = count=1 UserRPS
+zero/ones overflow bracket probes (64x64 HEVC_Main_5_1 shape of
+§44, `rps:` set first, other setters after). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 78.2 Static map: other client-base chunk-2 consumers
+
+- **[REPOSITORY]** Client-base (x19=client) functional consumers
+  beyond `[3576]` (TuneParam): `[3172]` in `AVE_Client_Config`
+  (`0x85dfb5c`, encType `[624]` in {1,2}) feeds
+  `AVE_Perf_DecideInputQueueNum` and is packed into the FW cmd
+  (`bfi/orr` at `0x85dfb7c..98`); `[3568]`/`[3572]` (encType==2
+  only) and `[5688]` (`cmp #1; b.lt`) are boolean gates in
+  `AVE_Work_Enc_CalcRefNum` that `csel`-zero the ref-num
+  candidate (`0x8709698..9704`); `[4160]`/`[4164]` in
+  `AVE_Client_Config`; `[3200]`/`[3204]`/`[3800]`/`[4180]`/
+  `[5708]` in `AVE_Client_DecidePFThroughputMode`. All are
+  small-integer config/flag consumers — none is a loop bound
+  or pointer in the audited segments.
+- **[REPOSITORY]** `[3552]` hits are **not** client fields:
+  stores/loads are on the `HEVC_RPS` `this` object
+  (`HEVC_RPS::Init 0x8736a4c`, `calc_rps 0x8738d04`) and
+  `AVE_Prop_Cfg_HEVC_Print` logging. `[5660]`/`[6036]`
+  (`AVE_Client_CheckCommonInfo`, base x21) are not proven
+  client-based (x21 is the UserKernel_Data-derived pointer in
+  that function family); not counted as chunk-2 consumers.
+- **[INFERENCE]** A surviving chunk-2 field other than `[3576]`
+  does exist statically (chiefly `[3172]`, `[3568]`, `[5688]`),
+  but all are bounded config flags whose corruption changes
+  queue/ref-num *decisions*, not a terminating write.
+
+### 78.3 Live bracket: Prepare gate sits before chunk-2
+
+- **[DEVICE]** Baseline `chunk2_base78` (no RPS): callbacks
+  `status=0 sb=1 bytes=113/21`, clean. `rps-first` order control
+  `neg=200 val=0`: identical success (113/21, status 0) — order
+  is not the failure cause.
+- **[DEVICE]** Zero-fill extent failures (all clean
+  `status=-12912 sb=0`, no panic/timeout, `vt.list (none)`):
+  `neg=12000` (end `session+73900`) **passes** (113B callback);
+  `neg=12150` (end `session+74200`) fails; `neg=12246` (end
+  exactly `session+74392`, chunk-2 source start) fails;
+  `neg=12460` (into chunk-2, covering `[3576]`) fails. The
+  Prepare/Validate gate field(s) zeroing breaks lie in
+  `session+73900..74200` (DW-cfg head `session+73728+172..472`),
+  **before** the chunk-2 copy source.
+- **[DEVICE]** Uniform `val=1 neg=12460` fails earlier still:
+  the following `DPBRequirements` setter itself returns
+  `-12912` (script aborted at the setter; session cleaned up).
+  No uniform-pattern (all-0 or all-1) count=1 overflow reaches
+  chunk-2 with a surviving encode.
+- **[INFERENCE]** Reaching chunk-2 requires a surgical pattern
+  (correct values at the `73900..74200` gate halfwords, target
+  value at the chunk-2 field) — the current uniform `rps:`
+  builder cannot express it, and the gate defaults are not
+  known from any getter. Even if crafted, the reachable
+  non-`[3576]` consumers are bounded flags (§78.2), so this
+  avenue yields no deterministic terminating kernel write.
+  Recorded closed for uniform patterns; surgical-pattern
+  extension is not pursued without a payoff consumer.
+
+### 78.4 Integrity report for this append
+
+- **Sources checked:** kernel immediate scan `3160..6967`
+  (181 offsets, bases classified by function), CalcRefNum
+  (`0x8709660..`) and Client_Config (`0x85dfb40..`) segment
+  decodes, live logs `work/live_test_20261220/chunk2_*.txt/.log`
+  (base78, probe78z/79z/80ord/81m/82m/83m/84v1; quoted
+  `status=0/-12912` outcomes), §§42–44/77.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`, ping OK).
+  Release/tag state, bundle ID, v0.2.2 assets, signing material,
+  and `login.txt` remain untouched.

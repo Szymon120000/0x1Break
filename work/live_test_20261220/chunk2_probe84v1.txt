@@ -1,0 +1,16 @@
+log chunk2 probe84v1 begin
+vt.create p84 64 64 hevc
+vt.set p84 PropertyMode 1
+vt.set p84 UserRPSForFaceTime rps:count=1,neg=12460,pos=0,val=1
+vt.set p84 ProfileLevel HEVC_Main_5_1
+vt.set p84 EncoderUsage 0
+vt.set p84 RCMode 1
+vt.set p84 NumberOfTemporalLayers 2
+vt.set p84 Quality float:0.5
+vt.set p84 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p84 2
+!vt.complete p84
+!vt.invalidate p84
+!vt.release p84
+log chunk2 probe84v1 done
+vt.list

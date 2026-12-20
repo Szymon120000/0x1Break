@@ -1,0 +1,25 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.3) ---
+lab[1]> log chunk2 probe84v1 begin
+lab: chunk2 probe84v1 begin
+lab[2]> vt.create p84 64 64 hevc
+lab vt.create p84 64x64 hevc ok
+lab[3]> vt.set p84 PropertyMode 1
+lab vt.set p84 PropertyMode=1 ok
+lab[4]> vt.set p84 UserRPSForFaceTime rps:count=1,neg=12460,pos=0,val=1
+lab vt.set p84 UserRPSForFaceTime=rps:count=1,neg=12460,pos=0,val=1 ok
+lab[5]> vt.set p84 ProfileLevel HEVC_Main_5_1
+lab vt.set p84 ProfileLevel=HEVC_Main_5_1 ok
+lab[6]> vt.set p84 EncoderUsage 0
+lab vt.set p84 EncoderUsage=0 ok
+lab[7]> vt.set p84 RCMode 1
+lab vt.set p84 RCMode=1 ok
+lab[8]> vt.set p84 NumberOfTemporalLayers 2
+lab vt.set p84 NumberOfTemporalLayers=2 ok
+lab[9]> vt.set p84 Quality float:0.5
+lab vt.set p84 Quality=float:0.5 ok
+lab[10]> vt.set p84 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab[10]: FAIL VTSessionSetProperty(DPBRequirements) status=-12912
+--- LAB SCRIPT ABORTED (10/16 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.20s (log offset=50323)

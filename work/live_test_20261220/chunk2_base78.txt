@@ -1,0 +1,15 @@
+log chunk2 base78 begin
+vt.create b78 64 64 hevc
+vt.set b78 PropertyMode 1
+vt.set b78 ProfileLevel HEVC_Main_5_1
+vt.set b78 EncoderUsage 0
+vt.set b78 RCMode 1
+vt.set b78 NumberOfTemporalLayers 2
+vt.set b78 Quality float:0.5
+vt.set b78 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode b78 2
+!vt.complete b78
+!vt.invalidate b78
+!vt.release b78
+log chunk2 base78 done
+vt.list

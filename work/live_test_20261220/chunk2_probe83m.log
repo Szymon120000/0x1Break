@@ -1,0 +1,40 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.3) ---
+lab[1]> log chunk2 probe83m begin
+lab: chunk2 probe83m begin
+lab[2]> vt.create p83 64 64 hevc
+lab vt.create p83 64x64 hevc ok
+lab[3]> vt.set p83 PropertyMode 1
+lab vt.set p83 PropertyMode=1 ok
+lab[4]> vt.set p83 UserRPSForFaceTime rps:count=1,neg=12150,pos=0,val=0
+lab vt.set p83 UserRPSForFaceTime=rps:count=1,neg=12150,pos=0,val=0 ok
+lab[5]> vt.set p83 ProfileLevel HEVC_Main_5_1
+lab vt.set p83 ProfileLevel=HEVC_Main_5_1 ok
+lab[6]> vt.set p83 EncoderUsage 0
+lab vt.set p83 EncoderUsage=0 ok
+lab[7]> vt.set p83 RCMode 1
+lab vt.set p83 RCMode=1 ok
+lab[8]> vt.set p83 NumberOfTemporalLayers 2
+lab vt.set p83 NumberOfTemporalLayers=2 ok
+lab[9]> vt.set p83 Quality float:0.5
+lab vt.set p83 Quality=float:0.5 ok
+lab[10]> vt.set p83 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set p83 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[11]> !vt.encode p83 2
+lab vt[p83]: callback[0] status=-12912 sb=0 bytes=0
+lab vt[p83]: encode[0] status=-12912 flags=0x0
+lab: ignored failure: encode[0] status=-12912
+lab[12]> !vt.complete p83
+lab vt[p83]: complete status=-12912 callbacks=1 ok=0 fail=1 last=-12912 bytes=0
+lab: ignored failure: complete status=-12912
+lab[13]> !vt.invalidate p83
+lab vt[p83]: invalidate ok
+lab[14]> !vt.release p83
+lab vt.release p83 ok
+lab[15]> log chunk2 probe83m done
+lab: chunk2 probe83m done
+lab[16]> vt.list
+lab vt.list (none)
+--- LAB SCRIPT DONE (16/16 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.51s (log offset=49221)

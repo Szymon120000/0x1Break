@@ -1,0 +1,42 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.3) ---
+lab[1]> log chunk2 probe81m begin
+lab: chunk2 probe81m begin
+lab[2]> vt.create p81 64 64 hevc
+lab vt.create p81 64x64 hevc ok
+lab[3]> vt.set p81 PropertyMode 1
+lab vt.set p81 PropertyMode=1 ok
+lab[4]> vt.set p81 UserRPSForFaceTime rps:count=1,neg=6000,pos=0,val=0
+lab vt.set p81 UserRPSForFaceTime=rps:count=1,neg=6000,pos=0,val=0 ok
+lab[5]> vt.set p81 ProfileLevel HEVC_Main_5_1
+lab vt.set p81 ProfileLevel=HEVC_Main_5_1 ok
+lab[6]> vt.set p81 EncoderUsage 0
+lab vt.set p81 EncoderUsage=0 ok
+lab[7]> vt.set p81 RCMode 1
+lab vt.set p81 RCMode=1 ok
+lab[8]> vt.set p81 NumberOfTemporalLayers 2
+lab vt.set p81 NumberOfTemporalLayers=2 ok
+lab[9]> vt.set p81 Quality float:0.5
+lab vt.set p81 Quality=float:0.5 ok
+lab[10]> vt.set p81 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set p81 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[11]> !vt.encode p81 2
+lab vt[p81]: encode[0] status=0 flags=0x1
+lab vt[p81]: callback[0] status=0 sb=1 bytes=113
+lab vt[p81]: callback[0] datahex=0000003b4e01053247564adc5c4c433f94efc5113cd143a801000003000103000003000102000087000b000003000003000008ca0c03912b010dffffffff800000002e2801af128be8ea6b137fff856d2ffb4243ff4dc2c99704dfa12f0bd507cbc5a1051dda91da9109157f8231be6cf0
+lab vt[p81]: encode[1] status=0 flags=0x1
+lab[12]> !vt.complete p81
+lab vt[p81]: callback[1] status=0 sb=1 bytes=21
+lab vt[p81]: callback[1] datahex=000000110201d001177c5a72f7778df110938c47f4
+lab vt[p81]: complete status=0 callbacks=2 ok=2 fail=0 last=0 bytes=21
+lab[13]> !vt.invalidate p81
+lab vt[p81]: invalidate ok
+lab[14]> !vt.release p81
+lab vt.release p81 ok
+lab[15]> log chunk2 probe81m done
+lab: chunk2 probe81m done
+lab[16]> vt.list
+lab vt.list (none)
+--- LAB SCRIPT DONE (16/16 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.36s (log offset=45829)
