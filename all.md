@@ -3042,3 +3042,90 @@ or jailbreak is established.
   and release/tag state remain untouched; `login.txt`, IPAs, signing
   material, `.zsign_*`, and `work/sign_*` staging remain uncommitted.
 
+## 41. Shortcut and `54b4` leads closed; writer enumerations complete — 2026-12-20
+
+### 41.1 Scope
+
+Append-only closure of two §40.7 leads, plus complete writer enumerations
+for `VPS+3956/+3960/+5092`. **[REPOSITORY]** plugin/kernel disassembly;
+**[DEVICE]** previously recorded live receipts only. No new live test was
+run for this section, and the wedged-session composition of §40.5 was not
+repeated.
+
+### 41.2 `[client+8828]` is `EncoderUsage`; the CalcRefNum shortcut is dead
+
+- **[REPOSITORY]** `client+8828` maps (Verify chunk map, §31.2) to
+  `pSettings+5660 <- pINS+2540`. The only non-zero writers to
+  `session+2540` in `plugin2701_full.asm` are the Usage setters:
+  `AVE_Prop_HEVC_SetUsage` (`0x2bd7111b0`) accepts 0 (stores 0), 1 (stores
+  1 at `0x2bd7115fc`), 20 (stores 20), 37 (stores 0); all other values
+  return `-2004`. `AVE_Prop_AVC_SetUsage` (`0x2bd6ba24c`) is the AVC twin.
+  Session creation zero-initializes `[2540]` (`0x2bd63bdb4`).
+- **[REPOSITORY]** Therefore the `AVE_Work_Enc_CalcRefNum` shortcut
+  (`[8828]==1 && bit0([client+9200]) && [client+9204]!=0 -> w24=[9204]-1`,
+  §31.4/§38.3) requires `EncoderUsage=1` + `AllocateRVRABuffers=true`.
+  But kernel `AVE_Client_CheckCommonInfo` (`0x85dcf6c..f94`, §34.5) applies
+  exactly under `Usage==1 && bit0(9200)` and requires
+  `([9204]-2) < 16` unsigned, i.e. `9204 in 2..17`. Hence shortcut
+  `w24 in 1..16`, then the signed `min(w0,16)` clamp. **No negative or
+  >=64 `w24` is reachable through the shortcut** — the check that guards
+  the same condition pair closes it. With bit0(9200) clear the check is
+  skipped but the shortcut is also not taken, and `CalcRefNum_Ext` paths
+  return bounded small values (`AVE_DRC::calcRefNum` 1..9; the
+  `Usage in {0,20,37}` add path is gated off by TuneParam's
+  `[client+8292]>=2 -> 1` rewrite, §38.3).
+
+### 41.3 `0x86a54b4` indexed writer cannot rescue `+3956` under the PTL gate
+
+- **[REPOSITORY]** `0x86a54b4` (fresh decode `/tmp/opencode/vps_54b4.asm`):
+  skipped when `w4&1` (`w4` = bit0 of `[client+8736]` from PSGen::Init);
+  branch A (`c=[x1,#48]=[client+8272]>=2`) stores `([x1,#16]!=0 ? 2 : 0)`
+  to `VPS+3900+4*(c-1)` — computed as `sbfiz(c<<2)-4`, i.e.
+  `VPS+3896+4c` — and `4` to `VPS+3868+4c`. Branch B writes only
+  `VPS+3900`.
+- **[INFERENCE]** `c=15` would write `VPS+3956=0/2` while preserving ramped
+  `+3960`, but `c` is the NTL-derived `[8272]` (unclamped only on
+  TuneParam's fallback path `0x87081d0`, which simultaneously sets kernel
+  `VPS+8=[3576]-1=14` for NTL=15). PTL's sublayer gate (`VPS+8 in 1..6`,
+  enforced in the PTL writer called before the extension section) then
+  fails before the layer loop. On the clamped path `c<=4` and no
+  `+3956` write occurs. `c=299` (for `+5092=0/2`) needs `VPS+8=298` on
+  the fallback path — same PTL failure. **Dead end.**
+
+### 41.4 Complete writer enumerations (plugin, for `+3956/+3960/+5092`)
+
+- **[REPOSITORY]** Grep over `plugin2701_full.asm`:
+  `+3956` (`[session+7100]`): exactly 4 stores, all in
+  `AVE_PrepareVideoAndSequenceHeader` — MV branch (`0x2bd64cee0`,
+  `0x2bd64cff0`), alpha branch (`0x2bd64cf78`, `alpha&0xff`), merged block
+  (`0x2bd64d33c`, min over layer IDs). `+3960` (`[session+7104]`): exactly
+  4 stores, same branches — MV (`=3`, `=[792]-1`), merged (`=1`, twice);
+  alpha branch has none. `+5092` (`[session+8132,#104]`): exactly 3 stores,
+  each `strb 1` (alpha `0x2bd64cf50`, MV-common `0x2bd64d03c`, merged
+  `0x2bd64d380`). No setter, Manage, or Validate writes any of the three.
+  Kernel-side writers are loop-1 (`w24`, §40.3) and `0x86a54b4` (0/2/4)
+  only. **The attainable-state table of §40.5/§40.7 is therefore complete
+  for the current writer set:** `+3960 in 64..255` has no writer.
+- **[REPOSITORY]** PTL writer tail (`0x87322ac..258c`, fresh decode
+  `/tmp/opencode/ptl_writer.asm`) reads per-sublayer bytes with index
+  bounded by the `VPS+8` count loop and masks every byte `&1` before
+  writing — ramped bytes at `VPS+340..420` are bit-flags only, no
+  indexed/stack access. Dead end.
+
+### 41.5 Integrity report for this append
+
+- **Sources checked:** `work/plugin2701_full.asm` (SetUsage HEVC/AVC,
+  Manage `[2540]` read at `0x2bd6746c0`, PrepareVideo store greps),
+  `work/ave2_text_exec_2701_fixed.asm` (`0x86a54b4` fresh decode,
+  TuneParam `0x8707ca8..81f0` fresh decode, PTL writer
+  `0x8732024..25ac` fresh decode, CalcRefNum/CheckCommonInfo as recorded
+  in §§31.4/34.5/38.3), and live receipts cited in §40. One Manage/level
+  subagent hit the free-usage limit with no output; all claims above were
+  re-derived locally.
+- **Not upgraded:** still no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. §40.5's stall remains an uncontrolled kernel write loop
+  aborted by driver timeout. Release/tag state, source bundle ID
+  `com.nottelling.israce`, v0.2.2 assets, signing material, and
+  `login.txt` remain untouched; no private artifacts are committed.
+
+
