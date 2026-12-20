@@ -3610,6 +3610,83 @@ No controlled KRW/KASLR/SPTM/jailbreak is established.
   ping OK). Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 47. AVC generation closed; attainable-state table final — 2026-12-20
+
+### 47.1 Scope
+
+Append-only. **[REPOSITORY]** = fresh decodes of AVC SPS generation
+(`0xfffffff00857d59c` Generate, `0xfffffff00857dc60` RBSP writer) and
+PSGen encType dispatch (`0x86879a0..7b04`). **[DEVICE]** = capture
+timing analysis for §46. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 47.2 AVC path
+
+- **[REPOSITORY]** PSGen::Init encType dispatch: `==1` (AVC) computes
+  `w24=min(w25, AVC_CalcMaxDpbSize(...))` (`0x86879bc..9dc`) and goes
+  **directly** to the byte-store tail (`0x8687ad4`:
+  `strb w24,[client+11852]`) — **no fill loops at all** (loop-1/2 are
+  HEVC-only, `encType==2` at `0x86879e0`). `==3` stores
+  `strb w25,[client+8464]` (`0x8687aa8`) and likewise skips loops;
+  `GenerateVPS` dispatch (`0x8688f6c..88`) returns early for
+  encType 1/3 (`w21=0` at `0x8688f7c`) and only calls
+  `HEVC_VPS::Generate` for `==2`.
+- **[REPOSITORY]** AVC_SPS::Generate (`0x857d59c`) is logging +
+  writer alloc + RBSP call (`0x857d878` -> `0x857dc60`). RBSP writer
+  scalar gates include profile_idc `<=56` unsigned (`0x857dd4c cmp #56;
+  b.hi` fail) and chroma_format_idc `<8` (`0x857ddf0 cmp #8; b.hs`
+  fail) before any loop; remaining loops are the standard fixed
+  scaling-list/HRD structures with small plugin-written counts.
+  DPB ramp values (~500+) in profile/chroma fields fail these gates
+  immediately; plugin Prepare repair of AVC SPS fields is analogous
+  to HEVC but leaves only bounded counts. **AVC closed** as a
+  ramp-to-OOB vehicle (no fill loops, early scalar gates).
+
+### 47.3 Skip-stall capture lesson
+
+- **[DEVICE]** The §46 skip run's kernel syslog contains no
+  AppleAVE2 lines because capture was stopped ~62s in, before the
+  ~110s wedge resolved; the `syslog.err` copy is byte-identical to
+  the `.log` (pymobiledevice3 writes both). `idevicesyslog` over the
+  custom netmuxd unix socket does not connect (`idevice_id -l`:
+  "Unable to retrieve device list" with `USBMUXD_SOCKET_ADDRESS`
+  set; waits without it). Future stall localization must run
+  `pymobiledevice3 syslog live` for >=150s spanning the resolution
+  and grep both output files. Not re-run: all observed stalls are
+  timeout-shaped with no buffer delivery, so localization has low
+  marginal value for the KRW goal.
+
+### 47.4 Final attainable-state table (VPS extension route)
+
+| `VPS+3960` source | Range | Extension outcome |
+|---|---|---|
+| DPB ramp (alpha preserves) | >=1046+B1 (>255) | layer loop reads OOB; helper phase-1 **non-terminating spin** (§40.5) |
+| Loop-1 (`w24`) | 0..16 | bounded, in-bounds |
+| MV (`[792]-1`) / aux / merged | 1 or 3 | bounded |
+| CalcRefNum shortcut | 1..16 (CheckCommonInfo-capped, §41.2) | bounded |
+| `54b4` indexed | 0/2/4 (c<=4 by TuneParam, §42) | bounded |
+| Needed for terminating OOB | **64..255** | **no writer exists** (§§41–42 enumerations) |
+
+- **[INFERENCE]** The VPS `vps_extension` route is exhausted barring
+  a new writer discovery: every writer of `+3956/+3960/+5092` in
+  plugin and kernel is enumerated, and the conjunction
+  (`+3956<=62` ∧ `+3960∈[64,255]` ∧ tier repaired ∧ `VPS+8<=6`)
+  is unattainable. Remaining observed kernel effects are
+  timeout-shaped hangs/spins (alpha+ramp spin, MV Process wedge,
+  skip-path stall) with no sample delivery, plus the videocodecd
+  userspace heap overflow (§§43–44). **No controlled kernel
+  read/write has been achieved.**
+
+### 47.5 Integrity report for this append
+
+- **Sources checked:** fresh decodes `0x857d59c..e600`
+  (`/tmp/opencode/avc_sps_gen.asm`, `avc_sps_rbsp.asm`), PSGen
+  dispatch segment `0x86879a0..7b04`, §46 receipts and capture
+  files, `idevice_id -l` probe output.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+
 
 
 
