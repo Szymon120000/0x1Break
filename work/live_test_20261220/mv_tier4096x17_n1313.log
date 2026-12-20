@@ -1,0 +1,30 @@
+[0x1break-ctl] uploaded 17 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (17 lines, v0.3.3) ---
+lab[1]> log mv tier4096x17 n1313 begin
+lab: mv tier4096x17 n1313 begin
+lab[2]> vt.create mv17 4096 17 hevc
+lab vt.create mv17 4096x17 hevc ok
+lab[3]> vt.set mv17 PropertyMode 1
+lab vt.set mv17 PropertyMode=1 ok
+lab[4]> vt.set mv17 ProfileLevel HEVC_Main_6_2
+lab vt.set mv17 ProfileLevel=HEVC_Main_6_2 ok
+lab[5]> vt.set mv17 EncoderUsage 0
+lab vt.set mv17 EncoderUsage=0 ok
+lab[6]> vt.set mv17 RCMode 1
+lab vt.set mv17 RCMode=1 ok
+lab[7]> vt.set mv17 NumberOfTemporalLayers 2
+lab vt.set mv17 NumberOfTemporalLayers=2 ok
+lab[8]> vt.set mv17 Quality float:0.5
+lab vt.set mv17 Quality=float:0.5 ok
+lab[9]> vt.set mv17 ExpectedFrameRate 16000
+lab vt.set mv17 ExpectedFrameRate=16000 ok
+lab[10]> vt.set mv17 InputPixelFormat 0x34323076
+lab vt.set mv17 InputPixelFormat=0x34323076 ok
+lab[11]> !vt.get mv17 InputPixelFormat
+lab vt[mv17]: get InputPixelFormat = 875704438
+lab[12]> vt.set mv17 MVHEVCVideoLayerIDs arr:0,1
+lab vt.set mv17 MVHEVCVideoLayerIDs=arr:0,1 ok
+lab[13]> !vt.encode mv17 1
+lab vt[mv17]: encode[0] status=0 flags=0x1
+lab[14]> !vt.complete mv17

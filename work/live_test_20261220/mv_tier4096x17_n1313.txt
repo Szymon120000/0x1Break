@@ -1,0 +1,17 @@
+log mv tier4096x17 n1313 begin
+vt.create mv17 4096 17 hevc
+vt.set mv17 PropertyMode 1
+vt.set mv17 ProfileLevel HEVC_Main_6_2
+vt.set mv17 EncoderUsage 0
+vt.set mv17 RCMode 1
+vt.set mv17 NumberOfTemporalLayers 2
+vt.set mv17 Quality float:0.5
+vt.set mv17 ExpectedFrameRate 16000
+vt.set mv17 InputPixelFormat 0x34323076
+!vt.get mv17 InputPixelFormat
+vt.set mv17 MVHEVCVideoLayerIDs arr:0,1
+!vt.encode mv17 1
+!vt.complete mv17
+!vt.invalidate mv17
+!vt.release mv17
+log mv tier4096x17 n1313 done

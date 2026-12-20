@@ -3128,4 +3128,187 @@ repeated.
   `com.nottelling.israce`, v0.2.2 assets, signing material, and
   `login.txt` remain untouched; no private artifacts are committed.
 
+## 42. TuneParam branch table, SPS/PPS/slice generation audit, MV wedge, and skip-path closure — 2026-12-20
+
+### 42.1 Scope
+
+Append-only. **[REPOSITORY]** = fresh `work/dis.py` decodes + two static
+subagent audits (TuneParam branch table; SPS/PPS/slice generation audit)
+spot-checked locally against `work/plugin2701_full.asm` /
+`work/ave2_text_exec_2701_fixed.asm`. **[DEVICE]** = new live receipts
+(`mv_tier4096x17_n1313`). A third subagent (RPS/slice user-data) returned
+no text; its slice-generation portion is covered by §42.3's audit, and
+the user-RPS setter bounds remain open (§42.5). No controlled KRW, KASLR
+leak, SPTM bypass, or jailbreak is established.
+
+### 42.2 TuneParam complete branch table (corrections to §§27.3/38.3/41.3)
+
+- **[REPOSITORY]** Top level (`0x8707d04`): `w23=entry+20` (from
+  `ConfigEUMap` `0x8709fbc` via `ConfigDLB`).
+  `w23==0`: if `entry+24<2` → `0x8707e6c` (zero it, exit `0x87082f4`);
+  if `>=2` → clear bits, exit. **Both sub-paths touch neither
+  `[8272]` nor `VPS+8`** (the "skip path"). `w23∉{0,1}` → error exit,
+  also untouched. `w23==1` → middle path below.
+- **[REPOSITORY]** Defaults, no SVE properties: cfg1 (`S_AVE_Cfg` static
+  image) all zero; cfg2 Runtime units (`session+2600+48*i`, set by
+  `AVE_SetEncoderDefault_HEVC` `0x2bd61df10`) have `+4=-1,+8=0,+12=0`.
+  So `ConfigEUMap` takes `w21<0` with `w8<1` dispatch:
+  `entry+20=DecideSchedMode(client)` (`0x8709ce0`, returns 1 iff
+  `[Dev+28]>1 && w28>1 && w28>w27`, cancelled if `[Dev+12]==26 &&
+  [6996]==1`), `entry+24=min(dispatchA,dispatchB)`. **[INFERENCE]**
+  Normal HEVC sessions take `entry+20=1` (matches all live runs where
+  TuneParam effects were observed). Deterministic `entry+20=0`
+  requires `Runtime+4>=0` — via property `SVESchedMode` (setter
+  `0x2bd719df8`, unsigned `<2`, writes `session+2604`) — **and**
+  `w8>=1` (Runtime+12, or Runtime+8 via `SVEMap` string
+  `AVE_DLB_ParseCfg` `0x2bd766ae8`: `'N'->+8`, `'G'->` list count at
+  `+12`); with `Runtime+4=0,w8>=1` ConfigEUMap stores
+  `entry+20=0,entry+24=w8` (`stp wzr,w8` at `0x870a044`) — the crafted
+  skip. Property key strings present in the plugin binary: `SVESchedMode`,
+  `SVEMap`, `DLBType` **[REPOSITORY, strings]**.
+- **[REPOSITORY]** Middle path (`w23==1`): `[8240]` (default `-1` from
+  HEVC_Create `0x2bd63bdc4`; `SetAllowFrameReordering` true->3,
+  false->0 with `[8244]=1`) decides: `[8240]<=2` or `[8244]<=2` →
+  **direct** `0x8707f10` (`w9=[8272]` raw, `[8272]` untouched) →
+  merge `0x87081c8`. Else encType block -> log2 loop over `[8016]` ->
+  **clamp head** `0x8708110`: `w9=min_s(max-driven w9,4)`,
+  `str w9,[8272]` at `0x8708160`. Merge `0x87081c8`: `w9>1` →
+  `VPS+8=w9-1` (`0x87081dc`, unclamped on direct entry); `w9<=1` →
+  reload `[3576]`, `VPS+8=[3576]-1` if `>=2` (unclamped), else
+  untouched. Second clamp-exit store: `[8016]==[8876]` sub-path sets
+  `[8272]=1` at `0x87081bc` then falls into the `[3576]` reload.
+- **[REPOSITORY]** Field origins: `[3576]` <- Verify chunk2 <-
+  plugin `session+74808` (memcpy site `ProcessTile 0x2bd626e6c`:
+  src `session+73728+664`), sole writer
+  `AVE_Prop_HEVC_SetNumberOfTemporalLayers` (`0x2bd6f4370`): signed
+  `>0` only, **no upper bound in 27.0.1**. `[8272]` <- chunk1 <-
+  `session+1984`; writers: default 1, Manage copy
+  `[1984]=[FrameSettings+908]` if `>=1` (`0x2bd6758ec`; FrameSettings
+  here is the static per-profile defaults table entry `x20`, **not**
+  the VT property — small sane defaults), `SetAllowFrameReordering`
+  (->1), Validate small assignments, and
+  `AVE_Prop_HEVC_SetNumOfTemporalLayer` (`0x2bd7230c8`, `(v-1)<4` ->
+  1..4 -> `[1984]`). `[8736]` bit0 <- `session+2448`, sole store
+  `SetUserRPSForFaceTime` (`strb 1` when array count>0; never cleared).
+- **[INFERENCE, corrected]** Normal first-Start path is **direct**
+  (`[8240]=-1<=2`): `VPS+8=[1984]-1` with `[1984]` = Manage table
+  default (small). The §38 live `VPS+8=16462` at NTL=16463 therefore
+  came from the `w9<=1` exit reloading `[3576]=74808` (setter value),
+  **not** from `[8272]`. `[3576]` (setter) and `[8272]` (Manage) are
+  independent fields that coincide numerically only because VT feeds
+  the same property into both paths. §41.3's conclusion stands
+  numerically (`[8272]>=15` with `VPS+8<=6` impossible on the middle
+  path) but by the direct/clamp/fallback split above, not by a single
+  clamp.
+
+### 42.3 SPS/PPS/slice generation: all bounded (audit)
+
+- **[REPOSITORY]** PSGen::Init order fixed: loop-1
+  (`client+18040`, count `[14176]`), loop-2 entries x2
+  (`client+25128`/`+32412` SPSdata copies +508, count `[entry+8]`,
+  fill `w24`), byte store `w24->client+8464`, HEVC_VPS ctor
+  (`0x8687d4c`), `0x86a54b4` (`0x8687d98`), SPS alloc loop (7284B
+  memcpy ctors + SPS-init helper `0x87328b8`), PPS/RPS ctors (constant
+  memcpy 8576/3016/24024), `HEVC_RPS::Init`, then `GenerateVPS`
+  (`0x868804c`) — **non-zero aborts Init; SPS/PPS generation not
+  reached**. VPS gate `[VPS+8]<=6` unsigned (`0x86a5aa4`) bounds
+  loop-1 to <=7 stores before any SPS generation: reachable loop-2
+  fill is `SPS+508..`, <=7 dwords of `w24<=16`. Loop-2 entry-1's
+  `[SPS1+8]` is the user-blob value below loop-1-overwrite threshold
+  but is itself plugin-default small; NTL>=3596 would be capped by
+  loop-1's `w24` overwrite to <=17 — still in-array (arrays
+  `+508/+536/+564`, 7 dwords each, next scalars at `+592`).
+- **[REPOSITORY]** Every SPS RBSP loop is pre-checked: PTL sublayer
+  (`[SPS+8]<=6` at `0x8733130`), short-term ref pic sets
+  (`[RPS+0]<=64` at `0x8733d0`, rechecked `0x873794`), delta-POC
+  loops (`<=16` gates at `0x873934/0x873b34/0x873bac`), long-term
+  (`<=16` at `0x87344c`), scaling-list and VUI fixed. PPS
+  `GenerateAll` count `<=10` signed (`0x734e54`), PTL helper gates
+  `idx<=7` (`0x7342a0`), `[+8508]<=5`, `[+104]/[+108]<=256` — all
+  arrays in-allocation. SyntaxWriter UE/SE/Bits do **not** reject
+  oversize values but capacity-check every byte store (`-1019`) and
+  terminate. Slice generation: fixed copies/loops, clamped
+  arithmetic, no SPS/PPS array indexed by slice/RPS fields;
+  `HEVC_SetSliceRPS` consumes fixed FrameInfo blocks.
+  **Verdict: no terminating OOB in SPS/PPS/slice generation.**
+
+### 42.4 Init-time indexed writers and the skip path — closed by `[1984]` provenance
+
+- **[REPOSITORY]** SPS-init helper `0x87328b8` (call `0x8688180`)
+  writes `4 -> SPS+508+4*(c-1)`, `0/2 -> SPS+536+4*(c-1)`,
+  `c=[client+8272]`; VPS helper `0x86a54b4` writes
+  `VPS+3900+4*(c-1)`, `VPS+3872+4*(c-1)`. On the TuneParam skip path
+  (`entry+20=0`) `c` retains its Verify value `session+1984`.
+- **[REPOSITORY + INFERENCE]** But `[1984]` is overwritten by Manage
+  from the static defaults table every Prepare (`[FS+908]>=1` ->
+  `[1984]=[FS+908]`, small profile defaults), and its only other
+  writers store 1 or 1..4. No VT property writes `[1984]` unbounded
+  (the unbounded setter writes `74808`, which maps to `[3576]`, a
+  different field). **Skip-path `c` is therefore small; the Init-time
+  OOB-write candidate is not reachable with a large index.** The
+  remaining skip-path effect (retained plugin `VPS+8`) is bounded by
+  Validate/Prepare writes (<= `[1984]-1` small, or MV/alpha 0/1).
+
+### 42.5 New live observation: MVHEVC composition wedges `CompleteFrames`
+
+- **[DEVICE]** `mv_tier4096x17_n1313` (tier shape + `InputPixelFormat=
+  0x34323076` accepted (getter `875704438`) + `MVHEVCVideoLayerIDs=
+  arr:0,1` accepted + N=1313, NTL=2): `vt.encode` returned `status=0`
+  (queued) but `vt.complete` blocked >230s with no callback; app was
+  relaunched via `tools/0x1break-deploy.py --skip-install` (new pid
+  1011), control server recovered, no panic, device stayed reachable.
+  **[INFERENCE]** Contrary to the static prediction (MV branch
+  `+3960=1` bounded), the MV composition reaches a long kernel/plugin
+  spin downstream of queueing (unlike alpha's ~110s Start abort,
+  `CompleteFrames` has no timeout in the harness). Exact spin site
+  unresolved (no kernel syslog captured for this run); **do not
+  repeat MV compositions without a kill plan**. Whether the MV setter
+  actually set `[792]=2` in this run is inferred from set-acceptance
+  only (no getter exists in the harness for it).
+
+### 42.6 Remaining open items
+
+1. User-RPS setter bounds (`AVE_HEVC_ST_RPS_RetrieveArray`
+   `0x2bd6dda5c`) and kernel RPS object capacity vs user entry counts
+   (`HEVC_RPS::Init` itself is pre-checked `<=64`/`<=16` per §42.3,
+   but plugin-side RetrieveArray field clamps for
+   `NumNegativePics/NumPositivePics/delta_poc` are unaudited).
+2. MV spin site (§42.5) — needs kernel syslog capture with a bounded
+   wait + app-relaunch recovery plan.
+3. `SVESchedMode=0` + `SVEMap` composition to force the TuneParam
+   skip path deterministically, **only** to confirm retained-field
+   behavior (no large-`c` payoff expected per §42.4).
+4. PSContext slice-offset arithmetic in `HEVC_VPS::Generate`
+   (`[PSContext+0]` -> `w22` offset, `0x86a55ec..5618`): PSContext is
+   zeroed (336B at `client+9432`) before `GenerateVPS` per §42.3;
+   who increments `[PSContext+0]` across VPS/SPS/PPS Generate calls
+   is unaudited.
+
+### 42.7 Integrity report for this append
+
+- **Sources checked:** fresh `work/dis.py` decodes (TuneParam
+  `0x8707ca8..83f0`, clamp region `0x8708100..8200`, PSGen::Init
+  `0x86877f4..7b00`, SPS writer `0x8732ecc..353c`, PTL writer,
+  GenerateVPS `0x8688edc..8fa4`), `work/plugin2701_full.asm`
+  (SetSVESchedMode/SVEMap/DLBType strings + Runtime unit defaults,
+  MVHEVC setter `[792]` stores, Manage `[1984]` copy, Validate
+  `[1984]` stores, NTL setters), `work/live_test_20261220/
+  mv_tier4096x17_n1313.log`, and the two completed subagent audits
+  (branch table; SPS/PPS/slice) spot-checked against the fresh
+  decodes. The RPS subagent returned no text.
+- **Provenance:** branch tables/gates **[REPOSITORY]**; MV wedge
+  **[DEVICE]** (timings, recovery); skip-path closure
+  **[INFERENCE]** from `[1984]` writer enumeration; `entry+20=1`
+  normal-path claim **[INFERENCE]** (DevCap table values not
+  extracted on-device).
+- **Corrections:** §27.3's `[8292]`-clamp-on-w23=0 claim is wrong
+  (skip-path exits before it); §38.3/§41.3's single-fallback mechanism
+  is superseded by the direct/clamp/fallback split in §42.2; default
+  `[8240]=-1` forces the direct path, making clamp a
+  second-call/property-dependent state.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
+
+
 
