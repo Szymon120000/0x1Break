@@ -3758,3 +3758,54 @@ Append-only. **[REPOSITORY]** = fresh `PSGen::Init` segment decodes
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 49. Kernel RPS Init/update audit: wrap trick closed — 2026-12-20
+
+### 49.1 Scope
+
+Append-only audit of the kernel side of the UserRPSForFaceTime path
+(§§43–44 plugin side). **[REPOSITORY]** = fresh decodes
+`HEVC_RPS::Init` (`0xfffffff008736950`),
+`update_sps_rps_internal_variables` (`0xfffffff008736c80`),
+`short_term_ref_pic_set` (`0xfffffff00873376c`). No live test run for
+this section. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 49.2 Findings
+
+- **[REPOSITORY]** `HEVC_RPS::Init`: user-RPS branch (stack-arg byte
+  at `x29+16` != 0) gates entry count `[RPSobj+0] <= 64` unsigned
+  (`0x736990 cmp #64; b.hi` -> `-1001` at `0x736a6c`), then per entry
+  calls `update_sps_rps_internal_variables(entry)` (356B stride).
+- **[REPOSITORY]** Update helper: prediction-flag entries
+  (`entry+0` bit0) take the error/exit path at `0x737078`.
+  Otherwise `NumDeltaPocs = entry+48 + entry+52` (signed 32-bit add,
+  wraps) stored at `entry+352` (`0x736cb4..cc0`). Gate at
+  `0x736dbc`: `cmp [352],#16; b.gt` (signed) and `cmp #1; b.lt` —
+  a wrapped negative sum **passes** the `>16` check. The following
+  loop (body `0x736e00`, tail `cmp x25,x8; b.lt` at `0x737068`,
+  signed, bound = `[352]`) then executes **at most one iteration**
+  for a negative bound (do-while body once, `1 < negative` false).
+  No unbounded iteration; reads/writes are `entry+56+2i`,
+  `entry+88+i`, `entry+104+4i`, `entry+168+i`, `entry+192+i`,
+  `entry+208+i`, `entry+224+4i`, `entry+288+4i` for `i<=15` in the
+  non-wrapped case — all inside the 356B entry.
+- **[REPOSITORY]** SPS writer `short_term_ref_pic_set` independently
+  gates the **individual** counts unsigned: `entry+48 <= 16`
+  (`0x733b34 cmp #16; b.hi`), `entry+52 <= 16` (`0x733bac`), plus
+  signed `[352]>16` (`0x733934`). The wrap trick (`NumNeg=0x7fffffff,
+  NumPos=2`) fails the unsigned per-count gates. Writer SyntaxWriter
+  capacity checks (`-1019`) bound emission regardless (§42.3).
+- **[INFERENCE]** Kernel RPS consumption of user dict values is
+  bounded on every path: entry count `<=64`, per-entry delta counts
+  `<=16` (unsigned, direct fields), signed-sum loops exit
+  immediately on wrap. The §44 plugin overflow remains userspace
+  only; no kernel read/write/leak via UserRPS was found.
+
+### 49.3 Integrity report for this append
+
+- **Sources checked:** fresh decodes `/tmp/opencode/rps_init.asm`,
+  `rps_update.asm`, `sps_st_rps.asm` (via `work/dis.py` on
+  `inputs/27.0.1_24A446.kernelcache.decoded`), §§42–44.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
+  material, and `login.txt` remain untouched.
