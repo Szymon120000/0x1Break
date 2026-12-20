@@ -4563,6 +4563,43 @@ section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 68. LeftAndRightViewIDs setter: bounded; writer enumeration complete — 2026-12-20
+
+### 68.1 Scope
+
+Append-only last-setter audit. **[REPOSITORY]** =
+`AVE_Prop_HEVC_SetMVHEVCLeftAndRightViewIDs` (`0x2bd70896c`)
+decode. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 68.2 Findings
+
+- **[REPOSITORY]** Count gate `==2` exactly (`cmp w24,#2;
+  b.ne` error at `0x2bd7089d8`); loop i=0,1 stores element
+  SInt32 to dword array `[x26+4i]` (aux-area base, cf. §60
+  MVSeq setter bases) and low byte to byte array `[x27+i]`.
+  No store reaches `session+7104`, `[1984]`, or `[3576]`;
+  values bounded by count==2 geometry regardless of element
+  content.
+- **[INFERENCE]** With §§59–67, the writer enumeration for
+  `VPS+3960` is complete at every granularity (direct,
+  computed-base, setter-wide, Manage/Validate sources, kernel
+  loops): attainable values are ramp (>255), loop-1/MV/aux/
+  merged (<=16), and defaults (0/1). No writer sets 64..255,
+  and no deterministic terminating kernel write primitive was
+  found in any audited consumer. Remaining kernel effects are
+  the §40.5 spin (timeout-suspended), FW wedges (§§42/53), and
+  the videocodecd userspace overflow (§§43–44) — none is a
+  controlled kernel read/write, and direct-IO bypass requires
+  the Apple-restricted `aocp-client` entitlement (§57).
+
+### 68.3 Integrity report for this append
+
+- **Sources checked:** `0x2bd70896c` segment decode,
+  §§59–67 enumerations, §§40–67.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 64. Live IOSurface under-allocation probe: creation validation holds — 2026-12-20
 
 ### 64.1 Scope
