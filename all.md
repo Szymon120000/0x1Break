@@ -5664,3 +5664,60 @@ KRW/KASLR/SPTM/jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 85. All seven newResourceWith* callee bodies audited: no unchecked arithmetic — 2026-12-20
+
+### 85.1 Scope
+
+Append-only completion of §84's stated limitation.
+**[REPOSITORY]** = full-body decodes of all seven
+`IOGPUDevice::new_resource` callees in the 27.0.1
+kernelcache, script-scanned for multiplies/divides,
+compares, and backward-branch loops. **No live probe was
+run** (conditional precondition not met). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 85.2 Findings
+
+- **[REPOSITORY]** Full-body arithmetic census:
+  `newVirtualResource` (619 insns, 0x9ac B): 0 mul/div,
+  0 loops, 11 compares (type tags 130/64/3 + null/16).
+  `newResourceWithClientBuffer` (224 insns): 0 mul, 0 loops.
+  `newResourceWithClientAddressRanges` (324 insns): 0 mul,
+  0 loops. `newResourceWithIOSurface` (223 insns): 0 mul,
+  0 loops. `newResourceWithParentResourceID` (305 insns):
+  0 mul/div, 0 loops. `newResourceWithOptions`
+  (330 insns): 0 mul/div, 0 loops. `newResourceGroup`
+  entry guard verified §81.4.
+- **[REPOSITORY]** The only multiply in the entire sel8
+  creation tree remains the device-entry pair
+  (`mul`+`umulh` overflow-checked, §83.4). Every callee
+  delegates sizing to descriptor/wire lengths or fixed
+  allocations via SysMemory helpers; no allocation size,
+  copy length, or loop bound is computed from
+  plugin-controlled struct fields anywhere in the tree.
+- **[INFERENCE]** The AGX sel8 surface is now dispositioned
+  end-to-end (wrapper -> device dispatch -> all seven
+  callees): no concrete unchecked length/descriptor flaw
+  exists in the audited code, matching A5omics'
+  independent subset-probing result **[EXTERNAL]**. Trap
+  dispatch remains unmapped from symbols (§82) but was
+  externally probed shape-only by A5omics; recovering it
+  locally would require vtable-slot identification beyond
+  stripped symbols, with no flaw hypothesis to test.
+  A kernel-memory change via AGX type-1 is therefore not
+  pursued further without new evidence.
+
+### 85.3 Integrity report for this append
+
+- **Sources checked:** full-body decodes
+  (`gpu_virt_full.asm`, `gpu_cb_full.asm`,
+  `gpu_ranges_full.asm`, `gpu_iosr_full.asm`,
+  `gpu_parent_full.asm`, `gpu_options_full.asm` in /tmp;
+  census counts quoted), `new_resource` full decode §84,
+  §§80-84.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
