@@ -4362,3 +4362,44 @@ No controlled KRW/KASLR/SPTM/jailbreak.
 - **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 61. Skip-path `c` and entry+24 closure — 2026-12-20
+
+### 61.1 Scope
+
+Append-only. **[REPOSITORY]** = Manage copy-site decodes;
+**[DEVICE]** = prior live encodes across five profiles.
+No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 61.2 Findings
+
+- **[REPOSITORY]** The `[1984]` copy at `0x2bd6758ec`
+  (`if ([table+908]>=1) [1984]=[table+908]`) reads the static
+  per-profile defaults struct. Direct table extraction was not
+  completed in this segment (pointer chain via `[x27]` profile
+  struct), but live evidence bounds it: every tested profile
+  (Main_4_0, Main_5_1, Main_6_2, MainStill_4_0) encodes normally
+  at small NTL, which on the direct TuneParam path requires
+  `VPS+8=[1984]-1<=6`, i.e. `[1984]<=7`. **[INFERENCE]** No tested
+  profile yields `c=[8272]>=16` on the skip path; the
+  `54b4`/SPS-init indexed writes (§§42/52) stay in-bounds.
+- **[REPOSITORY]** `entry+24` via Runtime+12 (SVEMap `G` count,
+  unbounded token count) reaches TuneParam only as `w21`
+  comparisons (`>=2`, `==w21-1` vs `[8240]`) and
+  `CalcSurfaceInfo`'s `min_s(entry+24,2)` for `iaData[Layer]`
+  (§53.3) — clamped at the only loop-adjacent consumer. No loop
+  bound reads `entry+24` raw.
+- **[INFERENCE]** Skip-path (`SVESchedMode=0`) composition is
+  fully closed: retained fields are small ([1984]<=7 by live
+  evidence), loops are count-1/small, and the observed stall is
+  FW-wait timeout (§51), not a kernel write.
+
+### 61.3 Integrity report for this append
+
+- **Sources checked:** Manage copy sites (`0x2bd6758a0..910`),
+  TuneParam branch table (§42.2), CalcSurfaceInfo iaData
+  derivation (§53.3), live encode receipts across profiles
+  (§§34–53), §§40–60.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
