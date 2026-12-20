@@ -4563,6 +4563,56 @@ section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 71. CopyData/SetFwBuf consumer audit: min-bounded, no mismatch sink — 2026-12-20
+
+### 71.1 Scope
+
+Append-only audit of FW-command/DART descriptor consumption after
+surface creation. **[REPOSITORY]** = decodes of
+`AVE_Surface::CopyData` (`0xfffffff0086c89ec`) and
+`AVE_CHM_SetFwBuf` segment (`0xfffffff0085b8c80..8d40`).
+No live probe was run for this section (no candidate sink was
+found to probe; the §64 live IOSurface creation probe covers the
+creation side). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 71.2 Findings
+
+- **[REPOSITORY]** `AVE_Surface::CopyData(src, dst, plane, buf)`:
+  total length = signed min of three values —
+  `min(srcSize=[src+256], dstSize=[dst+256])` then
+  `min(requested, that)` (`0x86c8b8c..ba8` csel chains; negative
+  totals skip the loop and return 0). Transfer is chunked
+  through a bounce buffer sized by the caller's buf struct
+  (`[buf+8]`, default 1024-byte allocation at `0x86c8b70`):
+  per-chunk read/write counts are returned by the surface
+  vtable calls and the loop subtracts actuals
+  (`subs w27,w0; b.gt`) — a short/zero read aborts with `-1000`.
+  Sizes `[surf+256]` come from kernel IOSurface objects
+  (creation-validated, §§55/63/64), never from plugin fields.
+  **No length/allocation mismatch sink.**
+- **[REPOSITORY]** `AVE_CHM_SetFwBuf`: descriptor entries are
+  written at 16-byte stride (`+19304/+19320/+19336/+19352`…
+  counters at `+9880/+9884` incremented per entry) with the
+  per-dimension loop hard-capped at 17 (`cmp x23,#16; b.eq`
+  exit at `0x85b8cc8`), matching `CheckExternalInSurfaces`'
+  17-cap (§52.2). FW cmd buffer is a fixed CHM struct; entry
+  fields derive from kernel SurfaceSet objects. Bounded.
+- **[INFERENCE]** FW-command/DART descriptor consumption after
+  creation contains no deterministic terminating kernel copy
+  with wrapped-size destination and true-length source: every
+  length is either min-bounded (CopyData), creation-validated
+  (IOSurface parse), or hard-capped (17-entry loops). The
+  CalcBufSize 32-bit wrap (§63) is neutralized at creation.
+
+### 71.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/copydata.asm` (fresh
+  `work/dis.py` decode of `0x86c89ec..8e00`), SetFwBuf segment
+  (`0x85b8c80..8d40`), §§52/55/63/64, §§40–70.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 70. Bucket-fill groom with syslog: uniform wedge, no neighbor corruption — 2026-12-20
 
 ### 70.1 Scope
