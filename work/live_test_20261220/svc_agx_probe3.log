@@ -1,0 +1,110 @@
+[0x1break-ctl] uploaded 9 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (9 lines, v0.3.3) ---
+lab[1]> log agx probe3 begin
+lab: agx probe3 begin
+lab[2]> io.open ag3 AGXAcceleratorG16P 1
+lab io.open ag3 AGXAcceleratorG16P type=1 ok uc=0x7edb
+lab[3]> !io.call ag3 263 - - 0
+lab io.call ag3 sel=263 kr=0xe00002c2 scalarOut=16 outLen=0
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab io.call scalarOut[4]=0x0
+lab io.call scalarOut[5]=0x0
+lab io.call scalarOut[6]=0x0
+lab io.call scalarOut[7]=0x0
+lab io.call scalarOut[8]=0x0
+lab io.call scalarOut[9]=0x0
+lab io.call scalarOut[10]=0x0
+lab io.call scalarOut[11]=0x0
+lab io.call scalarOut[12]=0x0
+lab io.call scalarOut[13]=0x0
+lab io.call scalarOut[14]=0x0
+lab io.call scalarOut[15]=0x0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[4]> !io.call ag3 263 - - 64
+lab io.call ag3 sel=263 kr=0xe00002c2 scalarOut=16 outLen=64
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab io.call scalarOut[4]=0x0
+lab io.call scalarOut[5]=0x0
+lab io.call scalarOut[6]=0x0
+lab io.call scalarOut[7]=0x0
+lab io.call scalarOut[8]=0x0
+lab io.call scalarOut[9]=0x0
+lab io.call scalarOut[10]=0x0
+lab io.call scalarOut[11]=0x0
+lab io.call scalarOut[12]=0x0
+lab io.call scalarOut[13]=0x0
+lab io.call scalarOut[14]=0x0
+lab io.call scalarOut[15]=0x0
+lab io.call outhex=00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+lab: ignored failure: io.call kr=0xe00002c2
+lab[5]> !io.call ag3 6 - - 16
+lab io.call ag3 sel=6 kr=0xe00002c2 scalarOut=16 outLen=16
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab io.call scalarOut[4]=0x0
+lab io.call scalarOut[5]=0x0
+lab io.call scalarOut[6]=0x0
+lab io.call scalarOut[7]=0x0
+lab io.call scalarOut[8]=0x0
+lab io.call scalarOut[9]=0x0
+lab io.call scalarOut[10]=0x0
+lab io.call scalarOut[11]=0x0
+lab io.call scalarOut[12]=0x0
+lab io.call scalarOut[13]=0x0
+lab io.call scalarOut[14]=0x0
+lab io.call scalarOut[15]=0x0
+lab io.call outhex=00000000000000000000000000000000
+lab: ignored failure: io.call kr=0xe00002c2
+lab[6]> !io.call ag3 7 0 - 0
+lab io.call ag3 sel=7 kr=0xe00002c2 scalarOut=16 outLen=0
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab io.call scalarOut[4]=0x0
+lab io.call scalarOut[5]=0x0
+lab io.call scalarOut[6]=0x0
+lab io.call scalarOut[7]=0x0
+lab io.call scalarOut[8]=0x0
+lab io.call scalarOut[9]=0x0
+lab io.call scalarOut[10]=0x0
+lab io.call scalarOut[11]=0x0
+lab io.call scalarOut[12]=0x0
+lab io.call scalarOut[13]=0x0
+lab io.call scalarOut[14]=0x0
+lab io.call scalarOut[15]=0x0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[7]> !io.call ag3 55 - - 0
+lab io.call ag3 sel=55 kr=0xe00002c2 scalarOut=16 outLen=0
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab io.call scalarOut[4]=0x0
+lab io.call scalarOut[5]=0x0
+lab io.call scalarOut[6]=0x0
+lab io.call scalarOut[7]=0x0
+lab io.call scalarOut[8]=0x0
+lab io.call scalarOut[9]=0x0
+lab io.call scalarOut[10]=0x0
+lab io.call scalarOut[11]=0x0
+lab io.call scalarOut[12]=0x0
+lab io.call scalarOut[13]=0x0
+lab io.call scalarOut[14]=0x0
+lab io.call scalarOut[15]=0x0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[8]> io.close ag3
+lab io.close ag3 ok
+lab[9]> log agx probe3 done
+lab: agx probe3 done
+--- LAB SCRIPT DONE (9/9 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.30s (log offset=20619)

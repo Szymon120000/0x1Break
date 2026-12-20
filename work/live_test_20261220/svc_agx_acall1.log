@@ -1,0 +1,26 @@
+[0x1break-ctl] uploaded 8 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (8 lines, v0.3.3) ---
+lab[1]> log agx acall1 begin
+lab: agx acall1 begin
+lab[2]> io.open ag4 AGXAcceleratorG16P 1
+lab io.open ag4 AGXAcceleratorG16P type=1 ok uc=0x82db
+lab[3]> !io.acall ag4 0 - - 64
+lab io.acall ag4 sel=0 submit_kr=0xe00002c2 outsize=64
+lab: ignored failure: io.acall submit kr=0xe00002c2
+lab[4]> !io.acall ag4 2 - - 536
+lab io.acall ag4 sel=2 submit_kr=0xe00002c2 outsize=536
+lab: ignored failure: io.acall submit kr=0xe00002c2
+lab[5]> !io.acall ag4 6 - - 16
+lab io.acall ag4 sel=6 submit_kr=0xe00002c2 outsize=16
+lab: ignored failure: io.acall submit kr=0xe00002c2
+lab[6]> !io.acall ag4 263 - - 0
+lab io.acall ag4 sel=263 submit_kr=0x0 outsize=0
+lab io.acall ag4 sel=263 TIMEOUT mr=0x10004003
+lab: ignored failure: io.acall timeout
+lab[7]> io.close ag4
+lab io.close ag4 ok
+lab[8]> log agx acall1 done
+lab: agx acall1 done
+--- LAB SCRIPT DONE (8/8 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 8.44s (log offset=1268)

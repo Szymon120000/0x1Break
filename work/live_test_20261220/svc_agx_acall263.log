@@ -1,0 +1,17 @@
+[0x1break-ctl] uploaded 5 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (5 lines, v0.3.3) ---
+lab[1]> log agx acall263 begin
+lab: agx acall263 begin
+lab[2]> io.open ag5 AGXAcceleratorG16P 1
+lab io.open ag5 AGXAcceleratorG16P type=1 ok uc=0x6943
+lab[3]> !io.acall ag5 263 - - 0
+lab io.acall ag5 sel=263 submit_kr=0x0 outsize=0
+lab io.acall ag5 sel=263 TIMEOUT mr=0x10004003
+lab: ignored failure: io.acall timeout
+lab[4]> io.close ag5
+lab io.close ag5 ok
+lab[5]> log agx acall263 done
+lab: agx acall263 done
+--- LAB SCRIPT DONE (5/5 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 60.32s (log offset=860)

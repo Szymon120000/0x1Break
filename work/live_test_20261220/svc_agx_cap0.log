@@ -1,0 +1,30 @@
+[0x1break-ctl] uploaded 11 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (11 lines, v0.3.3) ---
+lab[1]> log agx cap0 begin
+lab: agx cap0 begin
+lab[2]> io.open ag6 AGXAcceleratorG16P 1
+lab io.open ag6 AGXAcceleratorG16P type=1 ok uc=0x3113
+lab[3]> !io.call ag6 0 - - 64 - 0
+lab io.call ag6 sel=0 kr=0x0 scalarOut=0 outLen=64
+lab io.call outhex=40430000000000000000000000000000000000000000000002000000000000000080555501000000000000000100000000000000000000000000000000000000
+lab[4]> !io.call ag6 2 - - 536 - 0
+lab io.call ag6 sel=2 kr=0x0 scalarOut=0 outLen=536
+lab io.call outhex=0000830201000000080000000800000000000000800000000000000004000000080000000c0000001000000014000000180000001c0000002000000024000000280000002c0000003000000034000000380000003c0000004000000044000000480000004c0000005000000054000000580000005c0000006000000064000000680000006c0000007000000074000000780000007c0000008000000084000000880000008c0000009000000094000000980000009c000000a0000000a4000000a8000000ac000000b0000000b4000000b8000000bc000000c0000000c4000000c8000000cc000000d0000000d4000000d8000000dc000000e0000000e4000000...(280 more)
+lab[5]> !io.call ag6 3 - - 8 - 0
+lab io.call ag6 sel=3 kr=0x0 scalarOut=0 outLen=8
+lab io.call outhex=0000000000000000
+lab[6]> !io.open ag7 AGXAcceleratorG16P 1048581
+lab: ignored failure: IOServiceOpen(AGXAcceleratorG16P, type=1048581) kr=0xe00002c7
+lab[7]> !io.call ag7 0 - - 64 - 0
+lab: ignored failure: no io handle 'ag7'
+lab[8]> !io.call ag7 2 - - 536 - 0
+lab: ignored failure: no io handle 'ag7'
+lab[9]> !io.close ag6
+lab io.close ag6 ok
+lab[10]> !io.close ag7
+lab: ignored failure: no io handle 'ag7'
+lab[11]> log agx cap0 done
+lab: agx cap0 done
+--- LAB SCRIPT DONE (11/11 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.34s (log offset=2013)

@@ -5282,3 +5282,148 @@ change demonstrated.
   Device left clean (handles closed, `vt.list` empty, ping OK).
   Release/tag state, bundle ID, v0.2.2 assets, signing material,
   and `login.txt` remain untouched.
+
+## 81. AGX dispatch solved: scalar-capacity was the BadArgument; handlers invoke; CVE-2025-24257 fix verified locally — 2026-12-20
+
+### 81.1 Scope
+
+Append-only deep-dive on the AGX/IOGPU user client opened in
+§80. **[REPOSITORY]** = kernelcache decodes (method tables,
+handlers, vtable diffs) + XNU `IOUserClient.h` struct layouts.
+**[DEVICE]** = live selector invocations from the lab app.
+**[EXTERNAL]** = A5omics/agx-research (macOS 26.3 audit),
+saaramar restricted-userclient notes, Apple advisories/NVD,
+DFSEC CVE-2025-24257 writeup, SKVLENT iOS27 PoCs — all
+unverified until matched locally. Harness gained `io.acall`
+(async) and an exact scalar-output-capacity option on
+`io.call` (`-` outbuf placeholder + cap arg). No controlled
+KRW/KASLR/SPTM/jailbreak; no chosen kernel-memory change
+demonstrated. First successful AGX handler invocations are
+recorded honestly below.
+
+### 81.2 Method table recovered (FACT, local decode)
+
+- **[REPOSITORY]** `IOGPUDeviceUserClient::getTargetAndMethodForIndex`
+  (`0xfffffff009d393f4`): selector `<=55`, 24-byte
+  `IOExternalMethodDispatch` entries, two tables selected by
+  `[this+259]&1` (`0x103`): full `sDeviceMethods`
+  (`0xfffffff00816ff10`) vs restricted stub table
+  (`0xfffffff008170450`, entries 27+ -> `0x9d38738` returning
+  `0xe00002e2`). AGX wrapper (vtable idx168, `0x834f0f8`):
+  selector 263 swaps in a private dispatch, else tail-calls
+  the above. Architecture contrast: AVE/IOSurfaceRoot clients
+  override legacy `externalMethod` directly (idx186) and
+  never pass this gate; AGX does.
+- **[REPOSITORY]** Full table (B) handlers include:
+  0/1 info getters, 2 (536-byte info), 6 `s_new_command_queue`,
+  8 `s_new_resource` (variable sizes), 25
+  `s_submit_command_buffers`, 36 `s_create_resource_iosurface`
+  (3 scalars + struct), 38/39 resource backing replace,
+  42 `s_create_io_command_queue`, 45 `s_submit_io_commands`,
+  49 `s_perform_io`, 52/53 group add/remove resources.
+
+### 81.3 Root cause of uniform BadArgument (FACT)
+
+- **[REPOSITORY + DEVICE]** Two independent gates, both
+  returning `0xe00002c2`:
+  1. Sync: base `IOUserClient::externalMethod` exact-count
+     checks (XNU source semantics). AGX sel0-5 require
+     `scalarOutputCount == 0`, but the harness passed its
+     capacity (16) in `scalarOutputCount` -> BadArgument
+     before any handler ran. AVE/IOSurfaceRoot selectors use
+     variable-size checks (`0xffffffff`), hiding the bug.
+  2. Async (<=55): `getTargetAndMethodForIndex` rejects
+     `[args+16] != 0`; `IOExternalMethodArguments+16` is
+     `asyncReference` (XNU header layout: version, selector,
+     asyncWakePort, asyncReference, ...). Async submission
+     presets it -> BadArgument by design; these legacy-table
+     methods are sync-only through this dispatch.
+- **[DEVICE]** With exact capacity 0: sel0 (64B), sel2
+  (536B), sel3 (8B) all return `kr=0x0` with structured data.
+  sel16 (8B), sel17 (4B) also `kr=0`. Sel21 `kr=0` proves the
+  type-1 client uses the **full** table (restricted stub
+  would return `0xe00002e2`); `[this+259]` bit0 is the
+  `com.apple.private.gpu-restricted` entitlement cache —
+  lacking it yields the full table (inverted polarity,
+  saaramar **[EXTERNAL]**, confirmed locally by the stub
+  discriminator). Sel27 returns handler-internal
+  `0xe00002c2` for scalar 0 (validation, not dispatch).
+- **[DEVICE]** Type `0x100005` (Metal's, per A5omics
+  **[EXTERNAL]**) open from this app: `0xe00002c7`
+  (NotPrivileged). Type 1 is the app-reachable type.
+- **[DEVICE]** `io.acall` sel263: submit accepted (`kr=0`,
+  bypasses both gates via `b.hi`), handler (`0x834f12c`,
+  one-time init w/ device lock+flag) never completes within
+  60s over two attempts. `io.acall` completion parsing
+  (`res@+96`) is inherited from the AVE wake format and is
+  unverified for AGX notifications — untested because no
+  AGX async completion has been observed. Hypothesis:
+  handler expects `asyncReference[0..2]` registration data
+  (wake port + refs) we did not supply in valid form.
+
+### 81.4 Documented flaws checked against this build
+
+- **[EXTERNAL -> REPOSITORY verified]** CVE-2025-24257
+  (IOGPUFamily `newResourceGroup` capacity<64 underflow ->
+  OOB read/write; fixed iOS 18.4, Wang Yu / DFSEC writeup):
+  local `IOGPUResource::newResourceGroup`
+  (`0xfffffff009d436d0`) begins `cmp w2,#63; b.hi` ->
+  log-and-return-NULL, then power-of-two check. **Fix
+  present in 27.0.1; avenue closed.** (s_new_resource
+  resType=3 reaches this function, so the guard covers the
+  documented PoC shape.)
+- **[EXTERNAL]** CVE-2024-44197 (IOGPUFamily, fixed macOS
+  15.1/14.7.1/13.7.1, Oct 2024): real per Apple/NVD; no iOS
+  listing found; predates this build by ~2 years.
+- **[EXTERNAL]** A5omics macOS 26.3 AGX audit (M2/M3/M4):
+  full selector map, chain replicator, conclusion "no
+  exploitable bugs found; kernel side tight" — including
+  trap-0 fast path, slow-path `count*cb_size` overflow
+  checks (`umulh` + exact-size + `cb_size == queue.limit`),
+  PAC-authenticated `group_add_resources` first qword.
+  Their selector numbering differs slightly from this
+  build's (max 0x3b there vs 55+263 here); treat as guide,
+  not ground truth.
+- **[EXTERNAL]** SKVLENT iOS 27.0.1 PoCs independently
+  confirm CVE-2026-112705 is panic-only (matches §§38/62).
+
+### 81.5 Assessment and open questions
+
+- **[INFERENCE]** AGX at type 1 is now a *callable* surface
+  (info getters proven live), with the full dispatch table.
+  No validation flaw has been found in it on this build:
+  the one documented OOB (CVE-2025-24257) is patched
+  locally, and the independent macOS audit found the
+  submission/resource paths tightly checked. Remaining
+  unprobed areas: trap dispatch (`getTargetAndTrapForIndex`,
+  harness has no trap command), `s_create_resource_iosurface`
+  (sel36) struct validation, `s_new_resource` variable-size
+  handling beyond the patched group path, and sel263's
+  async registration contract. None is a demonstrated
+  kernel-memory change; pursuing them needs a new-flaw
+  hypothesis, not more reachability probes.
+- **Unanswered:** exact `IOExternalMethodArguments` field
+  semantics beyond +16/+88 (structureOutput confirmed at
+  +88 in sel0 handler); sel263 handler's expected reference
+  triple; whether trap-0 validation differs from the
+  method path on this build.
+
+### 81.6 Integrity report for this append
+
+- **Sources checked:** local method-table dumps (both
+  tables, 56 entries),(sel0 handler, `newResourceGroup`
+  prologue, stub `0x9d38738`, vtable diffs idx168/186 for
+  AGX/AVE/IOSurfaceRoot), live logs
+  `svc_agx_cap0.log`/`svc_agx_table.log`/`svc_agx_acall1.log`/
+  `svc_agx_acall263.log` (quoted `kr=0x0` successes and
+  `0xe00002c2` failures), XNU `IOUserClient.h` (structure
+  layouts, 2022 dispatch semantics), A5omics selector-map +
+  README, saaramar restricted notes, Apple/NVD CVE-2024-44197
+  and CVE-2025-24257 records, DFSEC writeup, SKVLENT README,
+  §§40-80.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. AGX info-getter success is reachability +
+  handler invocation only; no chosen kernel-memory change
+  demonstrated. Device left clean (handles closed, ping OK).
+  Release/tag state, bundle ID, v0.2.2 assets, signing material,
+  and `login.txt` remain untouched.

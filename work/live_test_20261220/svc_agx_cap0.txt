@@ -1,0 +1,11 @@
+log agx cap0 begin
+io.open ag6 AGXAcceleratorG16P 1
+!io.call ag6 0 - - 64 - 0
+!io.call ag6 2 - - 536 - 0
+!io.call ag6 3 - - 8 - 0
+!io.open ag7 AGXAcceleratorG16P 1048581
+!io.call ag7 0 - - 64 - 0
+!io.call ag7 2 - - 536 - 0
+!io.close ag6
+!io.close ag7
+log agx cap0 done

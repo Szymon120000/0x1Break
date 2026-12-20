@@ -1,0 +1,29 @@
+[0x1break-ctl] uploaded 8 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (8 lines, v0.3.3) ---
+lab[1]> log agx table begin
+lab: agx table begin
+lab[2]> io.open ag8 AGXAcceleratorG16P 1
+lab io.open ag8 AGXAcceleratorG16P type=1 ok uc=0x3c33
+lab[3]> !io.call ag8 21 - - 48 - 0
+lab io.call ag8 sel=21 kr=0x0 scalarOut=0 outLen=48
+lab io.call outhex=000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+lab[4]> !io.call ag8 27 0 - 0 - 4
+lab io.call ag8 sel=27 kr=0xe00002c2 scalarOut=4 outLen=0
+lab io.call scalarOut[0]=0x0
+lab io.call scalarOut[1]=0x0
+lab io.call scalarOut[2]=0x0
+lab io.call scalarOut[3]=0x0
+lab: ignored failure: io.call kr=0xe00002c2
+lab[5]> !io.call ag8 16 - - 8 - 0
+lab io.call ag8 sel=16 kr=0x0 scalarOut=0 outLen=8
+lab io.call outhex=12cc571800000000
+lab[6]> !io.call ag8 17 - - 4 - 0
+lab io.call ag8 sel=17 kr=0x0 scalarOut=0 outLen=4
+lab io.call outhex=01000000
+lab[7]> !io.close ag8
+lab io.close ag8 ok
+lab[8]> log agx table done
+lab: agx table done
+--- LAB SCRIPT DONE (8/8 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.39s (log offset=3023)
