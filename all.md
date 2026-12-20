@@ -4522,6 +4522,47 @@ Validate `[1984]` store. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 67. ISP metadata + frame-option parsers: no target-field stores — 2026-12-20
+
+### 67.1 Scope
+
+Append-only audit of `AVE_ISP_CheckMetadata` (`0x2bd64f184`),
+`AVE_ISP_CopyCFMetadata` (`0x2bd659c88`), and per-frame option
+handling on the encode path, for computed stores into
+kernel-bound session fields (`+7104`/`[1984]`/`[3576]`).
+**[REPOSITORY]** = plugin decodes. No live test run for this
+section. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 67.2 Findings
+
+- **[REPOSITORY]** `AVE_ISP_CheckMetadata`: copies the pixel
+  buffer's attachment dictionary (`AVE_ISP_CopyCFMetadata`:
+  `CVBufferCopyAttachment`-family stub + `CFDictionaryGetValue`
+  + retain/release), checks one key's presence, returns 0 /
+  `-1008`. **No stores to session fields at all** (caller stores
+  result-derived 1/2 to a FrameInfo-local slot `[2460]`).
+- **[REPOSITORY]** Per-frame VT options (e.g. `POCLsb` %lld,
+  force-keyframe, quality) are parsed into the stack FrameInfo
+  struct and copied to kernel at fixed sizes (364/424B, §42.3);
+  POC/delta values are clamped in slice RPS calc
+  (`[-128,127]`, §42.3) and emitted via capacity-checked writer.
+  No computed stores to `session+7104`, `[1984]`, or `[3576]`
+  exist in frame-option handlers (global store-offset scan,
+  §§59–60/66, covers these functions).
+- **[INFERENCE]** Attachment/frame-option parsers are closed as
+  writers to the target fields: at most they influence bounded
+  FrameInfo scalars consumed by already-audited slice paths.
+
+### 67.3 Integrity report for this append
+
+- **Sources checked:** `AVE_ISP_CheckMetadata` /
+  `AVE_ISP_CopyCFMetadata` decodes (`0x2bd64f184`, `0x2bd659c88`),
+  frame-option string inventory (`POCLsb` etc.), store-offset
+  scans of §§59–66, §§40–66.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 64. Live IOSurface under-allocation probe: creation validation holds — 2026-12-20
 
 ### 64.1 Scope
