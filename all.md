@@ -4457,6 +4457,45 @@ and no live device write was performed for this section.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 72. CheckDMVInfo/HEVC_CheckInfo: scalar validators, no loops — 2026-12-20
+
+### 72.1 Scope
+
+Append-only audit of per-feature kernel info checks on 27.0.1.
+**[REPOSITORY]** = decodes of `AVE_Client_CheckDMVInfo`
+(`0xfffffff0085dd804`, 505 insns) and `AVE_HEVC_CheckInfo`
+(`0xfffffff0085dc4c0`, 565 insns). No live test run for this
+section. No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 72.2 Findings
+
+- **[REPOSITORY]** `AVE_Client_CheckDMVInfo`: no backward
+  branches (no loops), one scalar `cmp #1` gate plus logging
+  calls. `AVE_HEVC_CheckInfo`: scalar gates only
+  (`cmp #1/#2/#9` at `0x85dc4f8/508/840` et al.) plus logging;
+  no loops, no multiplies, no copies with blob-derived lengths.
+  Neither reads `VPS+3956/+3960` (consistent with §39.5: bounds
+  checks for extension fields are 27.2 additions; 27.0.1 relies
+  on the RBSP-internal gates at `0x86a5cd0`/`0x86a7004`).
+- **[INFERENCE]** Per-feature info checks on 27.0.1 contain no
+  blob-count-bounded loop consumer. Combined with §§40–71, every
+  kernel consumer of plugin-controlled session fields reachable
+  via VT properties has been audited: generation writers (gated),
+  RPS/slice (pre-checked), surface descriptors (creation-validated,
+  min-bounded copies), info checks (scalar), and allocation
+  geometry (chunk-bounded). No deterministic terminating kernel
+  write primitive and no `VPS+3960∈[64,255]` writer remain
+  unexamined in this surface.
+
+### 72.3 Integrity report for this append
+
+- **Sources checked:** `/tmp/opencode/checkdmv.asm`,
+  `hevc_checkinfo.asm` (fresh `work/dis.py` decodes), symbol
+  inventory for `AVE_*_Check*Info`, §§40–71.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 65. Profile sweep: defaults [908]<=7 for all profiles — 2026-12-20
 
 ### 65.1 Scope
