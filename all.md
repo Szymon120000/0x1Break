@@ -3810,6 +3810,65 @@ this section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Release/tag state, bundle ID, v0.2.2 assets, signing
   material, and `login.txt` remain untouched.
 
+## 56. Spin lifetime: timeout suspension, no deterministic termination — 2026-12-20
+
+### 56.1 Scope
+
+Append-only. **[DEVICE]** = groomseq2–6 sequence (ga3 spin, gb
+wedge x2, ga3 invalidate, gb fast-fail, gc recovery);
+**[REPOSITORY]** = `CalcRefNum_Ext` w5==1 branch decode
+(`0xfffffff0087085f4..8684`). No controlled KRW/KASLR/SPTM/jailbreak.
+
+### 56.2 Groom sequence results
+
+- **[DEVICE]** `ga` small-encoded, `gb` small-encoded, `ga` freed.
+  `ga3` (alpha=1 + ramp preset, first encode): spin reproduced
+  (120.5s, callback `-17691`). `gb` encode then wedges at
+  `vt.complete` (>90s client timeout, server still busy); after
+  driver timeout (~110s) complete returns `-17691` with no new
+  callback for the wedged frame. Second `gb` encode wedges again
+  identically. `ga3` invalidate takes 133.7s then succeeds;
+  release OK. `gb` next encode fails **fast** `-12912` (session
+  already dead from timeout invalidation). After `gb`
+  invalidate/release, fresh `gc` (same tier shape, small DPB)
+  encodes normally (280-byte callback, clean release). No panic
+  at any point; baseline 64x64 encode verified after recovery.
+- **[INFERENCE]** The wedge is per-session/driver-queue poisoning
+  cleared by `ga3` teardown + timeout, not persistent neighbor
+  object corruption: a fresh session (`gc`) reusing the allocator
+  afterwards behaves byte-identically to baseline. The spin
+  thread does not exit through its epilogue (no canary panic in
+  any of three reproduced spins); driver timeout (~120s)
+  suspends/abandons it and releases the client lock, freeing the
+  client only on invalidate. Cyclic heap/stack writes therefore
+  run for a bounded ~120s window per spin and cannot be made
+  terminating or deterministic from VT: exit-by-reuse would
+  require `[+3960]` in freed/reused memory to become <=255 while
+  the thread is live, which instead yields the canary check at
+  `vps_extension` epilogue (popcount-overwritten canary) — a
+  panic path, not a controlled return. No writer sets
+  `+3960` to 64..255 (§47.4 table stands).
+
+### 56.3 CalcRefNum_Ext w5==1 branch closed
+
+- **[REPOSITORY]** `AVE_Work_Enc_CalcRefNum_Ext` (`0x8708538`),
+  `w5==1` branch (`0x87085f4`): constants via csel chains
+  (0/8/10 by DevInfo + `[client+7036]*[7040]` vs 16M + level
+  compare), optional `[8240]==3` bump, final `min_s(w0,15)` at
+  `0x870867c..684`. Returns `<=15` always. Combined with the
+  wrapper clamp (`min_s(·,16)`, §31.4) and §41.2 shortcut cap,
+  `w24<=16` on every live path. No new `+3960` writer.
+
+### 56.4 Integrity report for this append
+
+- **Sources checked:** groomseq2–6 control logs (timings,
+  callbacks, `-12912`/`-17691` outcomes quoted above),
+  `/tmp/opencode/calcbuf2.asm` fresh decode, §§40–55.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean (`vt.list (none)`, ping OK,
+  baseline encode verified). Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 55. IOSurface parse_properties overflow checks; surface creation hardened — 2026-12-20
 
 ### 55.1 Scope
