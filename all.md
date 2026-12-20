@@ -4563,6 +4563,47 @@ section. No controlled KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean. Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
 
+## 69. Syslog-captured groom: workqueue poisoning, not neighbor corruption — 2026-12-20
+
+### 69.1 Scope
+
+Append-only. **[DEVICE]** = groomS sequence with continuous
+syslog capture (filtered excerpt committed as
+`work/live_test_20261220/groom_spin_syslog.filtered.log`;
+full 91MB capture retained locally only). No controlled
+KRW/KASLR/SPTM/jailbreak.
+
+### 69.2 Timeline (kernel HeartBeats + client IDs)
+
+- **[DEVICE]** `ga`=client 2040 (closed 16:07:50), `gv`=2050,
+  `ga3`=2060. During ga3 spin (16:08:00–16:09:55) HeartBeats
+  show `2050(1|1) 2060(0|0)` every 5s: victim idle-complete,
+  attacker pending in Start/Generate. At 16:10:00 victim retest
+  frame submits (`2050(2|1)`) and **never processes** —
+  `(2|1)` persists through ga3 invalidate (16:12:4x) and past
+  capture end (16:13:15+), while retest `complete` returns
+  `-17691` at ~120s and the victim session then fast-fails
+  `-12912`. Fresh session `gc` afterwards encodes normally.
+- **[INFERENCE]** Mechanism is single-workqueue head-of-line
+  poisoning: the spinning Generate holds `AVE_Drv::Process`
+  serialization; victim frames queue behind it and time out.
+  No evidence of neighbor-object corruption: victim's pre-spin
+  frame completed normally, no altered bytes/crash, fresh
+  sessions unaffected after teardown. (Neighbor VPSobj matrix
+  corruption would in any case be unobservable — Generate runs
+  only at Start and the ctor re-zeroes the matrix on reuse.)
+  Deterministic neighbor corruption via spin writes: **not
+  demonstrated and not observable by construction**.
+
+### 69.3 Integrity report for this append
+
+- **Sources checked:** groomS1–S6 control logs (timings,
+  callbacks, `-17691`/`-12912` outcomes), filtered syslog
+  timeline quoted above, §§40–68.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. Device left clean. Release/tag state, bundle ID,
+  v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
 ## 68. LeftAndRightViewIDs setter: bounded; writer enumeration complete — 2026-12-20
 
 ### 68.1 Scope
