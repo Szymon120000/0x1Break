@@ -5721,3 +5721,69 @@ KRW/KASLR/SPTM/jailbreak.
   section (conditional probe not triggered). Device left
   clean. Release/tag state, bundle ID, v0.2.2 assets,
   signing material, and `login.txt` remain untouched.
+
+## 86. SysMemory helper layer + trap-slot candidates exhausted — 2026-12-20
+
+### 86.1 Scope
+
+Append-only. **[REPOSITORY]** = decodes of the
+`0xfffffff009d73xxx` helper thunks, `IOGPUSysMemory::wire`
+(`0xfffffff009d706a4`, 0x610 B full body), and vtable-slot
+candidates idx86/87/172 from the AGX/IOGPUDevice-vs-base
+diff (§81). **No live probe was run** (conditional
+precondition not met). No controlled KRW/KASLR/SPTM/
+jailbreak.
+
+### 86.2 Findings
+
+- **[REPOSITORY]** The `0x9d73xxx` addresses dominating
+  callee call graphs are PLT-style thunks
+  (`adrp x17; ldr x16,[x17]; braa x16,x17`) to GOT-resolved
+  IOKit base functions (log, alloc, wire helpers) — not
+  inline logic. Real `IOGPUSysMemory::wire` full body
+  (388 insns): **0 multiplies/divides, 0 loops**; its
+  length value derives from the stored
+  descriptor-derived field `[this+56]` and descriptor
+  object `[this+144]`, set at SysMemory creation from a
+  kernel IOMemoryDescriptor — never from client struct
+  fields at call time. This closes the delegated sizing
+  layer under §§83-85: sel36's `s1+s2 <= wired_length`
+  bound and sel8's descriptor lengths both trace to
+  kernel-owned descriptors.
+- **[REPOSITORY]** Trap-dispatch slot hunt from the base
+  vtable diff: idx86 base = `IOService::start` (dev
+  override is start-family, §82); idx87 dev override is
+  the `[this+256]` bit0-gated wrapper (§82); idx172
+  (`0x9d3937c`, inherited by AGX) takes no index argument
+  (calls `[dev+288]` vtable+160 if present, then own
+  vtable+752 with `w1=0`, returns 0) — a no-arg lifecycle
+  virtual, not trap dispatch. No `Trap` symbols exist in
+  the DB, and remaining override slots (14/169/173/182/
+  185-198) were already dispositioned in §§81-84 as
+  method/start/lifecycle functions. Trap dispatch
+  remains unmapped; with A5omics' external shape-only
+  trap-0 result **[EXTERNAL]** and no local flaw
+  hypothesis, no trap harness/probe is justified.
+
+### 86.3 Assessment
+
+- **[INFERENCE]** The AGX type-1 surface is now audited
+  end-to-end at every layer reachable from this app:
+  open/dispatch (§§80-81), info+creation handlers
+  (§§81-85), delegated SysMemory sizing (this section),
+  documented flaws (§§81-82), external corroboration
+  (§82). No unchecked length/descriptor computation and
+  no trap flaw candidate exists in the evidence. Blocked
+  on evidence for AGX; further work here would repeat
+  closed audits.
+
+### 86.4 Integrity report for this append
+
+- **Sources checked:** thunk decodes (`0x9d73bb0/73eb0`),
+  `wire` full-body census (0 mul, 0 loops), idx86/87/172
+  decodes + base-vtable identities, §§80-85.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No live device write was performed for this
+  section (conditional probe not triggered). Device left
+  clean. Release/tag state, bundle ID, v0.2.2 assets,
+  signing material, and `login.txt` remain untouched.
