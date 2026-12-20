@@ -1,0 +1,16 @@
+log chunk2 patch79 begin
+vt.create p85 64 64 hevc
+vt.set p85 PropertyMode 1
+vt.set p85 UserRPSForFaceTime rps:count=1,neg=12260,pos=0,val=0,patch=12000~12150~1;12252=7;12253=0
+vt.set p85 ProfileLevel HEVC_Main_5_1
+vt.set p85 EncoderUsage 0
+vt.set p85 RCMode 1
+vt.set p85 NumberOfTemporalLayers 2
+vt.set p85 Quality float:0.5
+vt.set p85 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p85 2
+!vt.complete p85
+!vt.invalidate p85
+!vt.release p85
+log chunk2 patch79 done
+vt.list

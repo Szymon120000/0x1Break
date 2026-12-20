@@ -1,0 +1,16 @@
+log chunk2 patch79 begin
+vt.create p90 64 64 hevc
+vt.set p90 PropertyMode 1
+vt.set p90 UserRPSForFaceTime rps:count=1,neg=12260,pos=0,val=0,patch=12026=1;12252=7;12253=0
+vt.set p90 ProfileLevel HEVC_Main_5_1
+vt.set p90 EncoderUsage 0
+vt.set p90 RCMode 1
+vt.set p90 NumberOfTemporalLayers 2
+vt.set p90 Quality float:0.5
+vt.set p90 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p90 2
+!vt.complete p90
+!vt.invalidate p90
+!vt.release p90
+log chunk2 patch79 done
+vt.list

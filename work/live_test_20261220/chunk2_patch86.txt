@@ -1,0 +1,16 @@
+log chunk2 patch79 begin
+vt.create p86 64 64 hevc
+vt.set p86 PropertyMode 1
+vt.set p86 UserRPSForFaceTime rps:count=1,neg=12260,pos=0,val=0,patch=12018~12037~1;12252=7;12253=0
+vt.set p86 ProfileLevel HEVC_Main_5_1
+vt.set p86 EncoderUsage 0
+vt.set p86 RCMode 1
+vt.set p86 NumberOfTemporalLayers 2
+vt.set p86 Quality float:0.5
+vt.set p86 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+!vt.encode p86 2
+!vt.complete p86
+!vt.invalidate p86
+!vt.release p86
+log chunk2 patch79 done
+vt.list

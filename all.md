@@ -5128,3 +5128,81 @@ KRW/KASLR/SPTM/jailbreak.
   jailbreak. Device left clean (`vt.list (none)`, ping OK).
   Release/tag state, bundle ID, v0.2.2 assets, signing material,
   and `login.txt` remain untouched.
+
+## 79. Surgical UserRPS pattern: gate value not 0/1 at tested positions; avenue closed — 2026-12-20
+
+### 79.1 Scope
+
+Append-only follow-up to §78.3. **[REPOSITORY]** = harness
+`rps:` builder extended with surgical `patch=` support
+(ranges `S~E~V`, singles `IDX=V` over negative-array halfword
+indices; `exploit/0x1break/main.m`), rebuilt/re-signed offline
+(v0.3.3, same bundle/version reporting) and installed.
+**[DEVICE]** = extent bisection + surgical probes targeting
+chunk-2 `[3172]` (`session+74404`, idx 12252) with value 7.
+No controlled KRW/KASLR/SPTM/jailbreak. No kernel-memory
+change was demonstrated.
+
+### 79.2 Extent bisection (zero-fill, val=0)
+
+- **[DEVICE]** Passing extents: `neg=12000` (end
+  `session+73900`), `neg=12018` (end 73936), `neg=12022`
+  (end 73944) — all `status=0 sb=1 bytes=113/21`.
+  Failing extents: `neg=12027` (end 73954) and above —
+  clean `status=-12912 sb=0`. The Prepare gate halfword(s)
+  whose zeroing breaks validation lie in
+  `session+73944..73954` (idx 12022..12026; DW-cfg
+  `session+73728+216..226`). No DW_Retrieve store at
+  `+216..+226` exists in the Retrieve region (computed
+  bases); field identity unresolved.
+
+### 79.3 Surgical patch attempts (all neg=12260, [3172]=7)
+
+- **[DEVICE]** `patch=12022~12150~1` (wide gate=1): following
+  `DPBRequirements` setter itself fails `-12912` (script
+  aborted at setter; session cleaned up).
+- **[DEVICE]** `patch=12018~12037~1`: same DPB-setter
+  `-12912` failure.
+- **[DEVICE]** `patch=12022=1` (single): setters pass,
+  encode fails clean `-12912 sb=0`.
+- **[DEVICE]** `patch=12022~12027~1` (narrow gate=1):
+  setters pass, encode fails clean `-12912` (long
+  invalidate lag ~88s, then clean busy=0).
+- **[DEVICE]** `patch=12024=1` and `patch=12026=1`
+  (singles, after app relaunch recovery): both fail clean
+  `-12912 sb=0` at encode.
+- **[DEVICE]** Side effect: after some failed patch
+  sessions the next `vt.create` wedged >300s (videocodecd
+  workqueue poisoning, cf. §§69–70); recovered by lab-app
+  relaunch (`--skip-install` deploy), baseline create then
+  verified ok. No panic at any point; final state
+  `vt.list (none)`, busy=0, ping OK.
+
+### 79.4 Assessment
+
+- **[INFERENCE]** The gate field(s) at `session+73944..73954`
+  accept neither 0 (encode `-12912`) nor 1 in any tested
+  placement (singles at idx 12022/12024/12026, narrow or
+  wide ranges) — the correct value is some other
+  default/range value, not discoverable from any getter.
+  Brute-forcing it would at best reach `[3172]` — a bounded
+  input-queue config flag (§78.2) with no terminating
+  kernel write. The surgical UserRPS avenue is therefore
+  **closed**: uniform patterns gated before chunk-2 (§78),
+  surgical patterns gated at `73944..73954` with unknown
+  required values and no payoff consumer beyond it.
+
+### 79.5 Integrity report for this append
+
+- **Sources checked:** `exploit/0x1break/main.m` (`rps:`
+  builder patch support), live logs
+  `work/live_test_20261220/chunk2_patch*.txt/.log`,
+  `chunk2_bis12022.log`, `chunk2_recover78.*` (quoted
+  `-12912`/`status=0` outcomes and wedge/relaunch recovery),
+  DW_Retrieve region store scan (+208..+232: none), §§77–78.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. No chosen kernel-memory value change was
+  demonstrated. Device left clean (`vt.list (none)`, busy=0).
+  Release/tag state, bundle ID, v0.2.2 assets, signing material
+  (new `work/0x1Break-patch-signed.ipa`, `work/sign_patch79/`
+  remain gitignored/untracked), and `login.txt` remain untouched.

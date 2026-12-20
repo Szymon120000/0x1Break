@@ -1,0 +1,40 @@
+[0x1break-ctl] uploaded 16 script line(s)
+[0x1break-ctl] OK STARTED script
+--- LAB SCRIPT START (16 lines, v0.3.3) ---
+lab[1]> log chunk2 patch79 begin
+lab: chunk2 patch79 begin
+lab[2]> vt.create p90 64 64 hevc
+lab vt.create p90 64x64 hevc ok
+lab[3]> vt.set p90 PropertyMode 1
+lab vt.set p90 PropertyMode=1 ok
+lab[4]> vt.set p90 UserRPSForFaceTime rps:count=1,neg=12260,pos=0,val=0,patch=12026=1;12252=7;12253=0
+lab vt.set p90 UserRPSForFaceTime=rps:count=1,neg=12260,pos=0,val=0,patch=12026=1;12252=7;12253=0 ok
+lab[5]> vt.set p90 ProfileLevel HEVC_Main_5_1
+lab vt.set p90 ProfileLevel=HEVC_Main_5_1 ok
+lab[6]> vt.set p90 EncoderUsage 0
+lab vt.set p90 EncoderUsage=0 ok
+lab[7]> vt.set p90 RCMode 1
+lab vt.set p90 RCMode=1 ok
+lab[8]> vt.set p90 NumberOfTemporalLayers 2
+lab vt.set p90 NumberOfTemporalLayers=2 ok
+lab[9]> vt.set p90 Quality float:0.5
+lab vt.set p90 Quality=float:0.5 ok
+lab[10]> vt.set p90 DPBRequirements dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076
+lab vt.set p90 DPBRequirements=dict:NumberOfFrames=17,AllocateRVRABuffers=true,DPBPixelFormat=0x34323076 ok
+lab[11]> !vt.encode p90 2
+lab vt[p90]: callback[0] status=-12912 sb=0 bytes=0
+lab vt[p90]: encode[0] status=-12912 flags=0x0
+lab: ignored failure: encode[0] status=-12912
+lab[12]> !vt.complete p90
+lab vt[p90]: complete status=-12912 callbacks=1 ok=0 fail=1 last=-12912 bytes=0
+lab: ignored failure: complete status=-12912
+lab[13]> !vt.invalidate p90
+lab vt[p90]: invalidate ok
+lab[14]> !vt.release p90
+lab vt.release p90 ok
+lab[15]> log chunk2 patch79 done
+lab: chunk2 patch79 done
+lab[16]> vt.list
+lab vt.list (none)
+--- LAB SCRIPT DONE (16/16 lines, v0.3.3) ---
+[0x1break-ctl] script finished after 0.43s (log offset=2325)
