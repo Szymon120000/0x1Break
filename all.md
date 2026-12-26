@@ -7542,6 +7542,26 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **[BUILD]** GitHub Actions run `52021621540` completed the unsigned iOS
   build and package steps successfully. The downloaded IPA metadata and
   SHA-256 are recorded in §105.5.
-- **[NOT VERIFIED]** The user has not yet tested 1.0.9 on device. No claim is
-  made that gravity now works or that the retained-view approach prevents
-  another SpringBoard respring.
+- **[DEVICE]** `Demo (5).log` is the 1.0.9 gravity-only retest. It reaches 22
+  windows, scans 28 nodes, and completes 56 successful one-second run-loop
+  check-ins before a remote `NSMutableArray addObject:` call stops returning.
+  The new 15-second bound reports the timeout rather than waiting forever;
+  there is no `GRAVITY result=APPLIED` record.
+- **[DEVICE]** Cleanup reports
+  `target_handler_retained=1 ... reboot_required=1` and `guard_restored=1`.
+  Reboot the device before another Duo RemoteCall. This log does not establish
+  that the SpringBoard view pointers themselves were stale; the 1.0.9
+  per-view-retention approach did not make gravity succeed.
+- **[NOT VERIFIED]** Gravity has still not been verified on device.
+
+### 106.3 1.0.10 snapshot-retention change
+
+- **[REPOSITORY]** Replace per-child view retention with retained copies of
+  the window and subview arrays. Their snapshots keep queued child views alive
+  across run-loop yields while avoiding a remote mutable-array insertion for
+  every child view. Preallocate the keeper array to the traversal bound to
+  avoid repeated capacity growth.
+- **[REPOSITORY]** Preserve per-node diagnostics, bounded RemoteCall waits,
+  traversal limits, and the same-boot reboot guard. This is a diagnostic
+  iteration based on the 1.0.9 timeout; it does not establish that gravity
+  succeeds or that the new snapshot calls cannot stall.

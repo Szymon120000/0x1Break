@@ -9300,21 +9300,33 @@ static BOOL RCDuoRemotePhasePause(
     return YES;
 }
 
-static BOOL RCDuoGravityHoldView(
+static BOOL RCDuoGravitySnapshotArray(
     RCDuoPACSigner *signer, uint64_t targetThread,
     uint64_t targetOriginalOptions, mach_port_t exceptionPort,
     RCDuoExceptionMessage *pending, BOOL *pendingActive,
-    uint64_t objcMsgSend, uint64_t retainedViews, uint64_t view,
-    krw_log_block_t logger, NSError **error) {
-    if (!view) {
+    uint64_t objcMsgSend, uint64_t retainedArrays, uint64_t sourceArray,
+    uint64_t *snapshotOut, krw_log_block_t logger, NSError **error) {
+    if (!sourceArray || !snapshotOut) {
         if (error) *error = RCError(235,
-            @"SpringBoard view traversal encountered a nil object");
+            @"SpringBoard view traversal encountered a nil array");
         return NO;
     }
-    return RCDuoRemoteMessage(
-        signer, targetThread, targetOriginalOptions, exceptionPort,
-        pending, pendingActive, objcMsgSend, retainedViews, "addObject:",
-        1, view, 0, 0, 0, NULL, logger, error);
+    uint64_t snapshot = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, sourceArray, "copy",
+            0, 0, 0, 0, 0, &snapshot, logger, error) ||
+        !snapshot ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, retainedArrays, "addObject:",
+            1, snapshot, 0, 0, 0, NULL, logger, error) ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, snapshot, "release",
+            0, 0, 0, 0, 0, NULL, logger, error)) return NO;
+    *snapshotOut = snapshot;
+    return YES;
 }
 
 static BOOL RCDuoEnableNoPtrauthThreadState(
@@ -9450,6 +9462,8 @@ static BOOL RCDuoRunIconGravity(
         RCDuoGravityNodeLimit = 2048,
         RCDuoGravityIconLimit = 128,
         RCDuoGravityWindowLimit = 128,
+        RCDuoGravitySnapshotLimit =
+            RCDuoGravityNodeLimit + RCDuoGravityWindowLimit + 65,
         RCDuoGravityMaxDepth = 16,
     };
     uint64_t objcMsgSend = (uint64_t)(uintptr_t)dlsym(
@@ -9545,20 +9559,22 @@ static BOOL RCDuoRunIconGravity(
         return NO;
     }
 
-    // Run-loop yields can mutate SpringBoard's hierarchy; hold queued objects.
-    uint64_t retainedViews = 0;
+    // Retained copies keep queued views alive across run-loop yields.
+    uint64_t retainedArrays = 0;
     if (!RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, arrayClass, "alloc",
-            0, 0, 0, 0, 0, &retainedViews, logger, error) ||
-        !retainedViews ||
+            0, 0, 0, 0, 0, &retainedArrays, logger, error) ||
+        !retainedArrays ||
         !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, retainedViews, "init",
-            0, 0, 0, 0, 0, &retainedViews, logger, error) ||
-        !retainedViews) return NO;
+            pending, pendingActive, objcMsgSend, retainedArrays,
+            "initWithCapacity:", 1, RCDuoGravitySnapshotLimit,
+            0, 0, 0, &retainedArrays, logger, error) ||
+        !retainedArrays) return NO;
 
-    uint64_t application = 0, windows = 0, windowCount = 0;
+    uint64_t application = 0, windows = 0, windowSnapshot = 0;
+    uint64_t windowCount = 0;
     if (!RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, applicationClass,
@@ -9567,7 +9583,7 @@ static BOOL RCDuoRunIconGravity(
         !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, application, "windows",
-            0, 0, 0, 0, 0, &windows, logger, error) ||
+            0, 0, 0, 0, 0, &windows, logger, error) || !windows ||
         !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, windows, "count",
@@ -9576,10 +9592,20 @@ static BOOL RCDuoRunIconGravity(
             @"SpringBoard did not expose its window list");
         return NO;
     }
-    if (!RCDuoGravityHoldView(
+    if (windowCount > RCDuoGravityWindowLimit) {
+        if (error) *error = RCError(234, [NSString stringWithFormat:
+            @"SpringBoard window count %llu exceeded the supported limit %u",
+            (unsigned long long)windowCount, RCDuoGravityWindowLimit]);
+        return NO;
+    }
+    if (!RCDuoGravitySnapshotArray(
             signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, retainedViews, windows,
-            logger, error)) return NO;
+            pending, pendingActive, objcMsgSend, retainedArrays, windows,
+            &windowSnapshot, logger, error) ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, windowSnapshot, "count",
+            0, 0, 0, 0, 0, &windowCount, logger, error)) return NO;
     if (!RCDuoRemotePhasePause(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, 1, difftimeFn, runLoopFn, runLoopMode,
@@ -9600,17 +9626,14 @@ static BOOL RCDuoRunIconGravity(
             if (!RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, objcMsgSend,
-                    windows, "objectAtIndex:", 1, index, 0, 0, 0, &window,
+                    windowSnapshot, "objectAtIndex:", 1, index, 0, 0, 0,
+                    &window,
                     logger, error)) return NO;
             if (!window || nodeCount == RCDuoGravityNodeLimit) {
                 if (error) *error = RCError(235,
                     @"SpringBoard window traversal exceeded its bound");
                 return NO;
             }
-            if (!RCDuoGravityHoldView(
-                    signer, targetThread, targetOriginalOptions,
-                    exceptionPort, pending, pendingActive, objcMsgSend,
-                    retainedViews, window, logger, error)) return NO;
             nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
             if ((index + 1) % 4 == 0 && index + 1 < windowCount &&
                 !RCDuoRemotePhasePause(
@@ -9621,7 +9644,8 @@ static BOOL RCDuoRunIconGravity(
         }
     } else {
         uint64_t sceneClass = RCDuoClass(signer, "UIWindowScene");
-        uint64_t connectedScenes = 0, sceneArray = 0, sceneCount = 0;
+        uint64_t connectedScenes = 0, sceneArray = 0, sceneSnapshot = 0;
+        uint64_t sceneCount = 0;
         if (!sceneClass ||
             !RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
@@ -9639,6 +9663,19 @@ static BOOL RCDuoRunIconGravity(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
                 pending, pendingActive, objcMsgSend, sceneArray, "count",
                 0, 0, 0, 0, 0, &sceneCount, logger, error) ||
+            !sceneCount || sceneCount > 64 ||
+            !RCDuoGravitySnapshotArray(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, retainedArrays,
+                sceneArray, &sceneSnapshot, logger, error)) {
+            if (error && !*error) *error = RCError(234,
+                @"SpringBoard exposed no application windows or scenes");
+            return NO;
+        }
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, sceneSnapshot, "count",
+                0, 0, 0, 0, 0, &sceneCount, logger, error) ||
             !sceneCount || sceneCount > 64) {
             if (error && !*error) *error = RCError(234,
                 @"SpringBoard exposed no application windows or scenes");
@@ -9649,7 +9686,7 @@ static BOOL RCDuoRunIconGravity(
             if (!RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, objcMsgSend,
-                    sceneArray, "objectAtIndex:", 1, index, 0, 0, 0,
+                    sceneSnapshot, "objectAtIndex:", 1, index, 0, 0, 0,
                     &scene, logger, error) ||
                 !RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
@@ -9657,16 +9694,32 @@ static BOOL RCDuoRunIconGravity(
                     scene, "isKindOfClass:", 1, sceneClass, 0, 0, 0,
                     &isWindowScene, logger, error)) return NO;
             if (!isWindowScene) continue;
-            uint64_t sceneWindows = 0, sceneWindowCount = 0;
+            uint64_t sceneWindows = 0, sceneWindowSnapshot = 0;
+            uint64_t sceneWindowCount = 0;
             if (!RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, objcMsgSend,
                     scene, "windows", 0, 0, 0, 0, 0, &sceneWindows,
-                    logger, error) ||
+                    logger, error) || !sceneWindows ||
                 !RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, objcMsgSend,
                     sceneWindows, "count", 0, 0, 0, 0, 0,
+                    &sceneWindowCount, logger, error)) return NO;
+            if (sceneWindowCount > RCDuoGravityWindowLimit - nodeCount) {
+                if (error) *error = RCError(235,
+                    @"SpringBoard scene windows exceeded the supported limit");
+                return NO;
+            }
+            if (!RCDuoGravitySnapshotArray(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    retainedArrays, sceneWindows, &sceneWindowSnapshot,
+                    logger, error) ||
+                !RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    sceneWindowSnapshot, "count", 0, 0, 0, 0, 0,
                     &sceneWindowCount, logger, error)) return NO;
             if (sceneWindowCount > RCDuoGravityWindowLimit - nodeCount) {
                 if (error) *error = RCError(235,
@@ -9679,16 +9732,13 @@ static BOOL RCDuoRunIconGravity(
                 if (!RCDuoRemoteMessage(
                         signer, targetThread, targetOriginalOptions,
                         exceptionPort, pending, pendingActive, objcMsgSend,
-                        sceneWindows, "objectAtIndex:", 1, windowIndex,
+                        sceneWindowSnapshot, "objectAtIndex:", 1,
+                        windowIndex,
                         0, 0, 0, &window, logger, error) || !window) {
                     if (error && !*error) *error = RCError(235,
                         @"SpringBoard scene contained an invalid window");
                     return NO;
                 }
-                if (!RCDuoGravityHoldView(
-                        signer, targetThread, targetOriginalOptions,
-                        exceptionPort, pending, pendingActive, objcMsgSend,
-                        retainedViews, window, logger, error)) return NO;
                 nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
             }
         }
@@ -9732,7 +9782,7 @@ static BOOL RCDuoRunIconGravity(
         }
         if (node.depth >= RCDuoGravityMaxDepth) continue;
 
-        uint64_t subviews = 0, subviewCount = 0;
+        uint64_t subviews = 0, subviewSnapshot = 0, subviewCount = 0;
         if (!RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
                 pending, pendingActive, objcMsgSend, node.view, "subviews",
@@ -9747,22 +9797,31 @@ static BOOL RCDuoRunIconGravity(
                 @"SpringBoard view traversal exceeded its node bound");
             return NO;
         }
+        if (!RCDuoGravitySnapshotArray(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, retainedArrays,
+                subviews, &subviewSnapshot, logger, error)) return NO;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, subviewSnapshot, "count",
+                0, 0, 0, 0, 0, &subviewCount, logger, error)) return NO;
+        if (subviewCount > RCDuoGravityNodeLimit - nodeCount) {
+            if (error) *error = RCError(237,
+                @"SpringBoard view traversal exceeded its node bound");
+            return NO;
+        }
         for (uint64_t index = 0; index < subviewCount; ++index) {
             uint64_t child = 0;
             if (!RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, objcMsgSend,
-                    subviews, "objectAtIndex:", 1, index, 0, 0, 0,
+                    subviewSnapshot, "objectAtIndex:", 1, index, 0, 0, 0,
                     &child, logger, error)) return NO;
             if (!child) {
                 if (error) *error = RCError(238,
                     @"SpringBoard view hierarchy contained a nil child");
                 return NO;
             }
-            if (!RCDuoGravityHoldView(
-                    signer, targetThread, targetOriginalOptions,
-                    exceptionPort, pending, pendingActive, objcMsgSend,
-                    retainedViews, child, logger, error)) return NO;
             nodes[nodeCount++] = (RCDuoIconGravityNode){
                 child, (uint8_t)(node.depth + 1)
             };
@@ -9810,7 +9869,7 @@ static BOOL RCDuoRunIconGravity(
         }
         if (!RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
-                pending, pendingActive, objcMsgSend, retainedViews, "release",
+                pending, pendingActive, objcMsgSend, retainedArrays, "release",
                 0, 0, 0, 0, 0, NULL, logger, error)) return NO;
         RCLog(logger, @"RC DUO GRAVITY result=REMOVED icons=%zu",
               iconCount);
@@ -10001,13 +10060,13 @@ static BOOL RCDuoRunIconGravity(
         }
         (void)RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, retainedViews, "release",
+            pending, pendingActive, objcMsgSend, retainedArrays, "release",
             0, 0, 0, 0, 0, NULL, logger, NULL);
         return NO;
     }
     if (!RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, retainedViews, "release",
+            pending, pendingActive, objcMsgSend, retainedArrays, "release",
             0, 0, 0, 0, 0, NULL, logger, error)) return NO;
     RCLog(logger,
         @"RC DUO GRAVITY result=APPLIED icons=%zu direction=(%.2f,%.2f) tilt_updates_after_install=0",

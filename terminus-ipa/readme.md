@@ -92,15 +92,16 @@ This fork turns `Demo` into a single-button **0x1Break** app for
 - Tapping **run 0x1Break** runs KASLR recovery, the Terminus kernel R/W setup,
   then the Duo RemoteCall into SpringBoard. On success the app exits and the
   logo bounces edge-to-edge in a full-screen SpringBoard overlay.
-- Version 1.0.9 (build 10) keeps SpringBoard views strongly referenced while
-  gravity scans yield to the run loop, logs each scanned view, and times out a
-  stalled RemoteCall instead of waiting forever. It retains the 1.0.8
-  reboot-required marker, which blocks another Duo RemoteCall on the same boot
-  after cleanup requests a reboot. It also keeps nil-subview handling, the
-  optional DVD logo overlay, periodic run-loop check-ins, and connected-scene
-  fallback. Gravity samples device tilt while Demo is open, then installs a
-  looping Core Animation on SpringBoard's icon views; motion is not tracked
-  after Demo exits. Turn gravity off and run again to remove the animation.
+- Version 1.0.10 (build 11) keeps bounded copies of SpringBoard's window and
+  subview arrays alive during gravity scans, preallocates their keeper, logs
+  each scanned view, and times out a stalled RemoteCall instead of waiting
+  forever. It retains the 1.0.8 reboot-required marker, which blocks another
+  Duo RemoteCall on the same boot after cleanup requests a reboot. It also
+  keeps nil-subview handling, the optional DVD logo overlay, periodic run-loop
+  check-ins, and connected-scene fallback. Gravity samples device tilt while
+  Demo is open, then installs a looping Core Animation on SpringBoard's icon
+  views; motion is not tracked after Demo exits. Turn gravity off and run again
+  to remove the animation.
 - The standard iPhone 16 (`iPhone17,3`) on build `24B119` is not supported.
   Its exact ANE profile and RemoteCall layout remain unvalidated, and support
   is deferred because no test device is available.
