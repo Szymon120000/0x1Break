@@ -3,9 +3,20 @@
 </p>
 
 > [!WARNING]
-> **THIS PROJECT DOES NOT WORK.** There is no working exploit, kernel read/write (KRW), KASLR leak, SPTM bypass, jailbreak, or usable payload in this repository. Everything here is unfinished security research, diagnostic code, and static/live evidence. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+> **THE IOSURFACEROOT / APPLEAVE2 RESEARCH APP DOES NOT WORK.** There is no working IOSurfaceRoot race exploit, AppleAVE2 controlled write, SPTM bypass, or jailbreak in the research app described below. Crashes and panics are not exploitation. Check `STATUS.md` for details.
+>
+> **Exception — experimental Terminus IPA:** the `terminus-ipa/` directory and this repository's Releases contain an unsigned `0x1Break` IPA built on Terminus's ANE HWX parser bug. It achieves KASLR recovery and kernel read/write on iPhone 15 Pro Max (`iPhone16,2`, iOS 27.0.1 `24A446`); the SpringBoard RemoteCall overlay is experimental and may fail, panic, or reboot the device. Use at your own risk.
 
 # 0x1Break — iOS 27.0.1 security research (CVE-2026-112477 & CVE-2026-112705)
+
+## Terminus unsigned IPA — moved back into this repository
+
+The unsigned `0x1Break` Terminus IPA was previously developed and released from the separate `Szymon120000/0x1break-terminus-ipa` repository. **It has been moved back into `Szymon120000/0x1Break`** (under [`terminus-ipa/`](terminus-ipa/)) because existing links still point to this older repository. All new CI builds, tags, and IPA releases now live here:
+
+- **Releases / IPA downloads:** https://github.com/Szymon120000/0x1Break/releases
+- **CI workflow:** [`.github/workflows/build-unsigned-ipa.yml`](.github/workflows/build-unsigned-ipa.yml) (builds on `macos-26`, unsigned, `arm64e`, bundles the exact 24A446 kernelcache)
+- **Source and docs:** [`terminus-ipa/readme.md`](terminus-ipa/readme.md), [`terminus-ipa/demo/`](terminus-ipa/demo/)
+- The former `0x1break-terminus-ipa` repository is archived; its releases remain online for old links, but new builds are published here.
 
 0x1Break is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient
 registry lifecycle race** on **iOS 27.0.1 (24A446)**, primarily aimed at
@@ -19,9 +30,10 @@ and rejecting later `register` calls for that owner under the same root lock.
 > **v0.2.1** (build 4, AVE probe opt-in), **v0.2.2** (build 5, single-button
 > AVE UI), **v0.3** (build 6, remote VT/AVE lab harness) and **v0.3.1** (build 7,
 > lab callback status/byte counters and `float:`/`int:` scalar syntax). Bundle
-> id `com.nottelling.israce` is kept for in-place upgrades. GitHub Releases/tags
-> were removed; earlier builds remain in the git history and local-only ignored
-> `build/` directory. The top-right app label is now `0x1Break v0.3.1`.
+> id `com.nottelling.israce` is kept for in-place upgrades. Earlier research-app
+> GitHub Releases/tags were removed; earlier research builds remain in the git
+> history and local-only ignored `build/` directory. (The Terminus IPA releases
+> below are separate and are published from this repository.) The top-right app label is now `0x1Break v0.3.1`.
 >
 > The IOSurfaceRootUserClient line of work (CVE-2026-112477) proved the
 > notification/walker pipeline end to end and measured teardown timing, but produced
@@ -80,10 +92,11 @@ work: there is no exploit, KRW, KASLR leak, SPTM bypass, or jailbreak.**
 
 ## Quick start / building
 
-Prebuilt signed diagnostic builds and Makefiles are intentionally **not**
-tracked in this repository. GitHub Releases and tags have been removed; the
-source tree and git history are the reference for earlier ISRace and 0x1Break
-builds. The last locally produced and installed diagnostic artifact was the
+Prebuilt signed diagnostic builds and Makefiles for the research app are
+intentionally **not** tracked in this repository. Earlier research-app GitHub
+Releases and tags were removed; the source tree and git history are the
+reference for earlier ISRace and 0x1Break research builds. The Terminus IPA in
+`terminus-ipa/` is separate and is built and released from this repository. The last locally produced and installed diagnostic artifact was the
 rebuilt **0x1Break v0.3.1** (`build/0x1Break-0.3.1.ipa`, 135,235 bytes, SHA-256
 `54ac00b39bc61ed88e96e7f23d52fedbe14efa9f30144dac5ff7f551efcbbf9e`, locally
 only). The project still does not work.
@@ -1076,9 +1089,11 @@ launch.
 
 Builds `ISRace-0.1.ipa` through `ISRace-3.6.ipa` (and `0x1Break-0.1.ipa`,
 `0.2`, `0.2.1`, `0.2.2`, `0.3`, and `0.3.1`) were produced locally during
-development but are **not tracked in this repository** per owner request. GitHub Releases and tags
-referenced in historical notes below have been deleted; use the source tree
-and git history. The milestones below are the documented iterations. None of
+development but are **not tracked in this repository** per owner request.
+Earlier research-app GitHub Releases and tags referenced in historical notes
+below have been deleted; use the source tree and git history. The Terminus IPA
+releases now published from this repository are separate from those research
+builds. The milestones below are the documented iterations. None of
 them is a working exploit, KRW primitive, KASLR leak, SPTM bypass, or jailbreak.
 
 ### v0.1–v0.2 — harness and oracle
@@ -1738,16 +1753,19 @@ the same arc.
    historical IOSurface sequence. AVE commands are panic-capable: capture a
    panic receipt before running anything that crosses a known boundary, and do
    not run casual large `N` tests. It reports logs live; no manual
-   `0x1break.log` copy is needed while the app is reachable. GitHub Releases and
-   tags must not be restored; commit meaningful updates to the repo and keep
-   `login.txt` ignored/private.
+   `0x1break.log` copy is needed while the app is reachable. Do not restore
+   historical research-app releases/tags; the only releases published here are
+   the Terminus IPA builds under `terminus-ipa/`. Commit meaningful updates to
+   the repo and keep `login.txt` ignored/private.
 
 ---
 
 ## Build hashes and artifacts
 
-GitHub Releases and tags have been removed; earlier release/tag links in this
-repository's history are dead. All retained builds live under `build/`.
+Earlier research-app GitHub Releases and tags have been removed; research-app
+release/tag links in this repository's history are dead. All retained local
+research builds live under `build/`. The Terminus IPA downloads are published
+in this repository's Releases and built from `terminus-ipa/`.
 
 | File | SHA-256 | Notes |
 |---|---|---|
@@ -1775,9 +1793,10 @@ repository's history are dead. All retained builds live under `build/`.
 | `build/ISRace-3.6.ipa` | `c7f9dc7039ec15f0fafe22f684270a60fb7f6f0765f41a8ab895d7e3e82cb912` | v3.6 per-attempt sentinel-walker diagnostic + invalid-selector pressure hammers; device run: Sanity/Live pass, Stale/v33 no hit, held target calls shown counted (post-`__ipc++`) |
 
 Older builds `ISRace-0.1.ipa` through `ISRace-2.3.ipa` are also in the local
-ignored `build/` directory for reproducibility of earlier experiments. GitHub
-Releases/tags are intentionally absent; IPAs and build outputs are not tracked,
-so the source tree and git history are the reference artifacts.
+ignored `build/` directory for reproducibility of earlier experiments.
+Research-app IPAs and build outputs are not tracked, so the source tree and git
+history are the reference artifacts. The Terminus IPA in `terminus-ipa/` is
+released through GitHub Releases instead.
 
 ---
 

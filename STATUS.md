@@ -19,6 +19,12 @@
 If you are looking for a working iOS 27.0.1 jailbreak or exploit, this
 repository is **not** one.
 
+> Exception: the `terminus-ipa/` directory (and this repository's Releases)
+> contains an experimental unsigned Terminus-based IPA that reaches KASLR and
+> kernel read/write on iOS 27.0.1 `24A446`; its RemoteCall overlay is still
+> experimental. The statements above apply to the IOSurfaceRoot/AppleAVE2
+> research app.
+
 ## Current local state (2026-12-19)
 
 - **Installed test build:** locally rebuilt **0x1Break v0.3.1** (build 7),

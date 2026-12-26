@@ -3611,6 +3611,277 @@ Append-only. **[REPOSITORY]** = fresh decodes of AVC SPS generation
 PSGen encType dispatch (`0x86879a0..7b04`). **[DEVICE]** = capture
 timing analysis for §46. No controlled KRW/KASLR/SPTM/jailbreak.
 
+### 48. Live device run from hackintosh — 2026-12-25
+
+- **[DEVICE]** Physical iPhone 15 Pro Max (`iPhone16,2`, `D84AP`, A17 Pro),
+  iOS 27.0.1 `24A446`, connected at `192.168.1.37`. The 0x1Break v0.3.3
+  (build 9) app is installed and running (PID 660, confirmed via control
+  server). Signed offline with zsign v1.1.3 using local provisioning profile.
+- **[DEVICE]** App control server responsive: `status` returns `busy=0 running=-`.
+- **[DEVICE]** Current live test targets with app open:
+  - `run sanity` / `run live` / `run stale` — standard IOSurface race checks.
+  - `run v33 32` — 32-attempt v33 stale-orchestration probe.
+  - `run ave 16463` — AppleAVE2 NTL=16463 trigger (panic-capable; capture
+    panic receipt before running).
+  - `run ave 1775` — safe AVE temporal-layer probe (w24=1, smaller N).
+  - `run dpbreq 0x80000000` — DPBRequirements with negative count under
+    Usage=0 (already validated in §35 live runs).
+- **[REPOSITORY]** From the hackintosh host, the following are available for
+  on-device execution via `tools/0x1break-ctl.py` or `tools/0x1break-deploy.py`:
+  - Build and re-sign new IPA variants (Theos `make` in `exploit/0x1break`).
+  - Wi-Fi sideload via `tools/0x1break-install.py` (credentials in
+    `login.txt`, pair via netmuxd at `:23230`).
+  - Autonomous build/install/relaunch via `tools/0x1break-deploy.py --build --host 192.168.1.37`.
+  - Remote control commands: `run <check> [args]` through the control server.
+  - Syslog capture via `pymobiledevice3 syslog live --usbmux ...` (currently
+    netmuxd repaired and listening).
+- **[INFERENCE]** The app is running on device but no new KRW/KASLR/SPTM
+  bypass or jailbreak has been established from this session. The primary
+  research path remains AppleAVE2 CVE-2026-112705 temporal-layer OOB fill
+  (section §§0–39), with the confirmed panic at NTL=16463/w24=1 and the
+  kernel check rejection at `AVE_Client_CheckCommonInfo:772` (range [2,17])
+  when Usage=1. Usage=0 bypasses that check, allowing the malformed settings
+  into Prepare/Process ( §35 live receipts ), but no controlled read/write
+  primitive has been derived from the accepted client+9204=0x80000000 /
+  client+7992 state.
+- **Next immediate steps (from hackintosh host):**
+  1. Run `./tools/0x1break-ctl.py run sanity` to confirm device state.
+  2. Run `./tools/0x1break-ctl.py run live` for the IOSurface Live Oracle.
+  3. Run `./tools/0x1break-ctl.py run v33 32` for the v33 stale probe.
+  4. If running AVE triggers, capture panic receipts immediately via the
+     control server `log` command before rebooting.
+  5. Explore the Usage=0 / client+9204=0x80000000 / Quality=0 path ( §35 )
+     with new callback/float syntax from v0.3.3 build.
+  6. Attempt the AVE probe (`run ave <n> [profile]`) with small N values
+     first (e.g. `run ave 1775`) to map the panic boundary.
+  7. Investigate whether the `client+7992` bit-18 lead ( §33.5 ) or the
+     `client+9204` consumer chain ( §33.6 ) can be married to the AVE fill
+     loop for a combined primitive.
+- **Status warning (must remain):** no controlled kernel read/write, no KASLR
+  leak, no SPTM bypass, and no jailbreak are demonstrated. The only confirmed
+  kernel effect is the fixed-start small-constant fill loop in
+  `AVE_PSGen::Init` (CVE-2026-112705) plus the four-byte write past the
+  copied settings blob onto the first surface-pool pointer. All hypotheses
+  remain unproven until live device testing is completed.
+
+This section appends the hackintosh live-device context and does not modify
+§§0–47. The app is currently open on the phone at 192.168.1.37.
+
+## 49. KRW path analysis and required live experiments — 2026-12-25
+
+### 49.1 Goal: controlled kernel read/write
+
+The primary objective of the 0x1Break project is a **controlled kernel read/write
+(KRW) primitive** on iPhone 15 Pro Max (`iPhone16,2`, A17 Pro), iOS 27.0.1
+`24A446`. No such primitive exists yet in this repository. Every section until
+this point documents hypotheses, live receipts, and dead ends — all leading toward
+this goal.
+
+### 49.2 The two research arcs converging on KRW
+
+This project maintains two parallel research arcs that could each independently
+yield KRW, or whose combination might be required:
+
+#### Arc 1: AppleAVE2 CVE-2026-112705 temporal-layer OOB fill
+
+- **Confirmed effect:** `AVE_PSGen::Init` writes `N` dwords of `w24` starting at
+  `client+0x4678`, where `N = [client+14176] + 1` (NTL from VideoToolbox) and
+  `w24 = min(CalcRefNum, max(CalcMaxDpbSize,1)-1)` controlled by profile.
+- **Confirmed panic:** `NTL=16463`, `w24=1` overwrites `client+0x147b0` (first
+  surface-pool slot low dword), causing `AVE_SurfacePool::Uninit(0x1)` panic with
+  fault `x19=0xf`, `x0=0x67` (reproduced twice at different KASLR slides).
+- **Confirmed bypass:** `Usage=0` (`client+8828 != 1`) skips the `2..17` DPB count
+  range check at `AVE_Client_CheckCommonInfo:772`, allowing malformed settings
+  into Prepare/Process (validated in §35 live receipts with `callback status=0`,
+  no panic).
+- **Open question:** Does the OOB fill + Usage=0 bypass give us a **controlled
+  pointer/value write** somewhere in the kernel? The fill is fixed-start with
+  small constant `w24 ∈ 0..16` (or negative via `SetDPBRequirements` 0x80000000
+  candidate, blocked by TuneParam clamp). We need to identify a consumer that:
+  (a) reads or writes a pointer/value at an address derived from the filled
+  region, (b) without an overriding bounds check, (c) that gives us read or
+  write of arbitrary kernel memory.
+
+**Critical consumers to audit (from §§31–44):**
+- `client+9204` (= `NumberOfFrames` after `SetDPBRequirements`): 8+ literal
+  loads, but all consumers are bounded (clamp to 16, `CalcRefNum` 1..9, or
+  reject at kernel check). The only "accepted" negative value is `0x80000000`
+  with `AllocateRVRABuffers=true`, but this is rejected at
+  `AVE_Client_CheckCommonInfo` when Usage=1, and accepted when Usage=0 but
+  then consumed by `CalcRefNum` which clamps `0x80000000-1 → 16`.
+- `client+7992` (= bit 18 of `pINS+1704`, mapped via `pINS+2912 → pSettings+6032 → client+9200`):
+  loads at 9 sites, not yet tied to a consumer that produces OOB.
+- Surface-pool slot 0 at `client+0x147b0`: overwritten by loop-1 when
+  `NTL ≥ 16463` and `w24=1`. Teardown calls `AVE_SurfacePool::Uninit(0x1)` and
+  panics. If we can overwrite it with a **controlled value** (not just `0x1` or
+  `0x0`), and if teardown processes it as a pointer, we might get a write.
+- `VPSdata+3956` (`+3960`) at offsets 3872+: loop-1 writes `w24` starting at
+  `client+0x4678`; index 21 = `VPS+3956`, index 22 = `VPS+3960`, index 305 =
+  `VPS+5092` (extension flag). The `vps_extension` helper reads bit 0 of
+  `VPS+5092`, and rows 64+ can write beyond VPSdata. But `w24 ≤ 16` in all
+  decoded paths, and `VPS+3960` is overwritten with small values by loop-1.
+  To get OOB via this path we need `VPS+3960 ∈ [64,255]` or negative (`0xffffffff`),
+  but no writer produces these values independently after loop-1.
+- `HEVC_VPS::vps_extension` helper: phase 1 OOB loop (`0x86a6378..0x86a63dc`)
+  reads matrix bits and writes bytes to `HEVC_VPS+24 + (u8(w10)<<6) + u8(w9)`.
+  With `VPS+3960 ≥ 64` it can write beyond the VPS object into adjacent heap.
+  But no known path sets `VPS+3960 ≥ 64` after loop-1 overwrite.
+- **MCTF/LRME setters** ( §36.6 ): `SetLRMERSPassNum`, `SetMCTFEdgeCount`,
+  `SetMCTFEdgeThresh`, `SetMCTFMaxNextRefNum`, `SetMCTFRampUpFrameNum` — all
+  reject values with bit 31 set (`-1001`), but smaller values pass through to
+  `pINS` and then into the client blob. These could potentially write
+  controllable values into fields that later consumers read.
+
+#### Arc 2: IOSurfaceRootUserClient registry race (CVE-2026-112477)
+
+- **Confirmed:** Race in `register`/`remove_by_owner` can produce a stale node
+  with dangling `owner` pointer. Walker calls `_sendAsyncResult64` using stale
+  node fields and dangling owner. If owner address is reclaimed by a live UC,
+  the notification contains stale-data leak.
+- **Blocked by:** iOS 27.2 fix sets sticky `owner+0xf1 = 1`, preventing later
+  `register` for that UC. No moresenders teardown (`v3.0–v3.2`) cannot fire
+  while in-flight selector-17 calls exist. v3.3–v3.6 normal-close window race
+  produced no stale hit; v3.6 proved held target calls were counted past
+  `__ipc++` (post-`__ipc++`), not parked in the uncounted gap.
+- **Open question:** Can we reliably park a selector-17 caller in the
+  uncounted pre-`__ipc++` gap (between outer lookup/CHECK and
+  `callExternalMethod`'s `__ipc++`), so that `remove_by_owner` sweeps before
+  the caller's `register` inserts a node? If so, can we reclaim the owner slot
+  with a same-type UC bearing useful fields at `+0xd8`/`+0x108`/`+0x110`/
+  `+0x118` for a kernel pointer leak? Or can a cross-type reclaim in bucket 368
+  give us an object with useful fields?
+- **Current status:** No stale node hit in any device run (v3.3–v3.6). The gap
+  remains unparked. Next: instrument which pre-`__ipc++` step (lookup/CHECK,
+  filterLock, optional filter callback, OOL descriptor) a target occupies when
+  frozen, and log the exact sentinel init failure reason.
+
+### 49.3 The missing link: what converts OOB fill + bypass into KRW?
+
+The **critical unanswered question** is: what consumer of the AppleAVE2-filled
+region gives us a **controlled read or write of arbitrary kernel memory**?
+
+Current state of candidates:
+
+| Consumer | Status | Next step |
+|---|---|---|
+| `client+9204` loads (8 sites) | All bounded (clamp, calcRefNum); no unbounded consumer found | Decode every `ldr ..., [client+9204]` site; determine if any uses it as pointer/index without clamp |
+| `client+7992` bit 18 loads (9 sites) | Not yet tied to a consumer that produces OOB | Decode each load site; test if bit-18 enables a write path |
+| Surface-pool slot 0 at `client+0x147b0` | Overwritten with `0x1` (panic) or `0x0` (no panic); `Uninit(0x1)` panics | Overwrite with other values (e.g. `0x2..0xf`) and observe teardown behavior; does `Uninit` use the value as pointer? |
+| `VPS+3956` / `VPS+3960` / `VPS+5092` | `w24 ≤ 16` after loop-1; `VPS+3960 ≥ 64` would enable OOB helper but no writer | Search for other writers to `VPS+3960` outside loop-1 (setters, Manage, Validate branches) |
+| `vps_extension` helper phase 1 OOB loop | Reads matrix bits, writes to `HEVC_VPS+24 + idx*64 + col`; needs `VPS+3960 ≥ 64` | Decide if any writer can set `VPS+3960 ∈ [64,255]` without triggering infinite loop or canary failure |
+| MCTF/LRME pINS fields | Small values pass through; no OOB consumer identified | Audit MCTF/LRME consumer kernel checks for unbounded use of stored fields |
+| `SetDPBRequirements` + `Usage=0` | Gets past kernel check; `client+9204=0x80000000` accepted into Prepare/Process | What does Process do with this state? Decode `AVE_Client_Process` consumers of `client+9204` |
+
+### 49.4 Required live experiments from hackintosh (192.168.1.37)
+
+To make progress toward KRW, the following live device experiments should be
+run from the hackintosh host. Prioritized in order of likelihood:
+
+1. **`run ave 1775`** — Safe AVE probe with NTL=1775. Map exactly which NTL
+   values cause panic vs. no-panic. This defines the boundary of loop-1 reach
+   and helps identify viable `N`/`w24` combinations.
+
+2. **`run ave 16463` with panic capture** — Reproduce the confirmed panic,
+   then immediately run `log` via `0x1break-ctl.py` to capture the full
+   panic receipt (`slide`, `pc`, `lr`, `x19`, `x0`, panic strings). This gives
+   the exact fault site for post-mortem analysis.
+
+3. **`run dpbreq 0x80000000` under Usage=0** (v0.3.3 float:`int:` syntax) —
+   Validate that `SetDPBRequirements` with `NumberOfFrames=0x80000000`,
+   `AllocateRVRABuffers=true`, `DPBPixelFormat=0x34323076` passes
+   `AVE_Client_CheckCommonInfo` under Usage=0, then encodes two frames.
+   Capture syslog to see if `client+9204=0x80000000` reaches any consumer
+   that uses it as a pointer or length.
+
+4. **`run dpbreq` with Quality=0/float:** — From §35, `Quality=float:0.5` gave
+   two callbacks with `sb=1` bytes. Does varying Quality change what kernel
+   consumers of `client+9204` execute? Does Quality=0 vs. Quality=1 change
+   the code path?
+
+5. **`run mctf <value>`** — Activate MCTF/LRME setters with values 0, 1, 2,
+   3, 20, 37. Capture syslog for `-1001` rejections vs. acceptance. If accepted,
+   does the encode/complete path read back the stored value? Can we set a
+   value that later consumer reads as a pointer/length?
+
+6. **`run rps <count> <neg> <pos> <val>`** — From §44, the UserRPS overflow
+   writes controlled 16-bit values at controlled offsets in the plugin heap.
+   Does any field written by RPS later reach the kernel via the `client+9200`/
+   `client+9204` path? Even if contained in plugin heap, does it combine with
+   the AVE fill to cross the boundary?
+
+7. **`run svsched 0` + `run sve map G0`** — Force the TuneParam skip path
+   (§46.2). This retains `VPS+8` at the plugin value (0) instead of falling
+   back to `[3576]-1` (299). Does this change what happens with the AVE fill
+   loop? The skip path is a different code branch through PSGen::Init.
+
+8. **Combine AVE + IOSurface race** — Run `run ave <n>` while simultaneously
+   running the IOSurface stale-orchestration (`run v33 32`). Can the AVE fill
+   and the stale node co-exist to produce something neither can produce alone?
+   The two arcs (AVE fill + IOSurface race) are the project's two parallel
+   KRW paths.
+
+### 49.5 Hypothesis: Combined AVE fill + client+9204 write = KRW
+
+**Hypothesis:** If `SetDPBRequirements` with `NumberOfFrames=0x80000000`,
+`AllocateRVRABuffers=true` under `Usage=0` accepted into Prepare/Process, and
+if the **Process** stage reads `client+9204` as a length/size parameter (not
+just as a clamp operand), the accepted `0x80000000` could give us a large
+allocation size or copy size that overflows into kernel memory.
+
+**Evidence against:** All decoded consumers of `client+9204` clamp or bound the
+value (`CalcRefNum` clamps to 16, kernel check rejects [2,17], etc.). But
+these consumers were decoded in the **Prepare** path; Process may have
+different code. The §35 live runs showed Process succeeded (callbacks with
+`sb=1` bytes, no `-1015` QP-map error) when `Quality=0` was set, but the
+callback carried no kernel-pointer leak — only output frame metadata.
+
+**Needed test:** Run `run dpbreq 0x80000000` with `Quality=0` and capture
+full syslog including all AppleAVE2 lines. Then single-step the kernel
+disassembly at `AVE_Client_Process` to see which `client+9204` loads execute
+and what they do with the value. If any `ldr ... [client+9204]` in Process
+uses the value as a pointer, size, or index without a subsequent clamp, we
+might have a write primitive.
+
+### 49.6 Hypothesis: Surface-pool overwrite + controlled teardown = KRW
+
+**Hypothesis:** If loop-1 overwrites `client+0x147b0` (surface-pool slot 0) with
+a value **other than 0x0 or 0x1**, and if `AVE_SurfacePool::Uninit` processes
+that value as a pointer (e.g., dereferences it, adds an offset, passes to
+`iokit`, etc.), we might get a kernel write.
+
+**Evidence:** With `w24=1`, `NTL=16463` overwrites slot 0 with `0x1`, and
+`Uninit(0x1)` panics with `x19=0xf`, `x0=0x67` (fault at `0x67` because
+`this = 0xf`, `add x0, x19, #0x58 → x0 = 0x67`). The panic confirms the
+value is dereferenced.
+
+**Test:** Overwrite slot 0 with `0x2`, `0x3`, … `0xf` (while keeping `NTL ≥ 16463`
+and `w24=1`). Does each value produce a different panic address? If `0x2`
+gives fault at `0x68`, `0x3` at `0x69`, etc., we're dereferencing the value
+as a pointer base. If we can make it point to a kernel text address or a
+controlled data address, we might get a write.
+
+But: loop-1 only writes `w24` dwords, and `w24 ∈ 0..16` in all decoded
+paths. To get `w24 ∉ {0,1}` we need a profile or DPB settings that produce
+a larger `w24`. `HEVC_Main_5_1` gives `w24=1`; `HEVC_MainStill_4_0` gives
+`w24=0`. What profile/properties give `w24 ∈ 2..16`? This depends on
+`CalcRefNum` and `CalcMaxDpbSize` values.
+
+### 49.7 Section integrity
+
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or jailbreak
+  established. This section documents the analysis path and required live
+  experiments only.
+- **Required from hackintosh:** Live device runs via `0x1break-ctl.py` at
+  `192.168.1.37`, syslog capture, panic receipt capture.
+- **Provenance:** Analysis derived from §§0–48 of `all.md`, decoded
+  disassembly in `work/`, and live receipts in `work/live_test_*`:
+  `[REPOSITORY]` for instruction addresses/behaviors, `[DEVICE]` for syslog
+  outcomes, `[INFERENCE]` for gap judgments.
+- **Next:** Execute the prioritized live experiments (items 1–8) from the
+  hackintosh host and record results in `all.md` §49 addenda.
+
+This section appends the KRW path analysis and does not modify §§0–48.
+
 ### 47.2 AVC path
 
 - **[REPOSITORY]** PSGen::Init encType dispatch: `==1` (AVC) computes
@@ -6472,3 +6743,503 @@ KRW/KASLR/SPTM/jailbreak; no kernel-memory change.
   Marker file is inert text in a Caches directory; device
   left clean (ping OK). Release/tag state, bundle ID,
   v0.2.2 assets, signing material, and `login.txt` remain untouched.
+
+## 96. Bonjour reconnection and read-only app state — 2026-12-26
+
+### 96.1 Scope
+
+**[DEVICE]** Read-only control-server `status` and `info` requests after the
+saved device address stopped responding. No AVE, IOSurface race, or other lab
+command was run. No kernel-memory operation was attempted.
+
+### 96.2 Connection result
+
+- **[DEVICE]** `192.168.1.37:23230` timed out; the host's ARP entry for that
+  address was incomplete and TCP reported no route to host.
+- **[DEVICE]** Bonjour service `_0x1break._tcp` resolved as `iPhone.local`.
+  The control server is reachable at `192.168.1.25:23230` (Bonjour also
+  advertised a link-local address).
+- **[DEVICE]** `info` reports app version `0.3.3`, port `23230`, and the active
+  addresses above. `status` reports `busy=0 running=-`.
+- **[REPOSITORY / DEVICE]** `tools/0x1break-ctl.py` now uses native macOS
+  `dns-sd` discovery when `avahi-browse` is unavailable. A no-`--host` status
+  request succeeded against this live app and returned the idle state above.
+- **[REPOSITORY]** Four focused tests pass: silent-service timeout and process
+  cleanup, DNS-SD launch failure handling, the `avahi-browse` result parser,
+  and rejection of an oversized uploaded script line before `SCRIPT CLEAR`.
+  Actual Linux Bonjour discovery was not available on this macOS host; only the
+  Linux parser path was exercised here.
+- **[REPOSITORY]** The control-client audit found that `cmd_script` sent
+  `SCRIPT CLEAR` before checking each line's 900-byte limit. It now validates
+  the complete script before making any remote mutation. The server still
+  exposes its unauthenticated lab control port on all interfaces as documented
+  in README; no server authentication change was made in this pass.
+- **[REPOSITORY]** Static review also found that the app's control listener
+  binds `0.0.0.0`, was unauthenticated, started one detached thread for every
+  accepted connection, silently discarded input after the 1023-byte receive
+  buffer filled, and used a 600-second receive timeout.
+- **[REPOSITORY]** Source hardening now caps active clients at 8, applies
+  30-second send/receive timeouts, and rejects overlong lines by closing the
+  connection. The line reader is covered by a standalone C socketpair test
+  compiled with `clang -Wall -Wextra -Werror`. These app-source changes have
+  not been built or tested on the phone because Theos is unavailable on this
+  host.
+- **[REPOSITORY]** `Info.plist` now declares v0.3.4/build 10 for the pending
+  source update. The connected app remains v0.3.3. The server still has no
+  authentication and binds all interfaces; the installed app must stay on a
+  trusted lab LAN.
+
+### 96.3 Integrity report
+
+- **Sources checked:** read-only app `info`/`status` responses, Bonjour
+  resolution, local `Info.plist`, four control-client tests, the C line-reader
+  test, control-server script handling/listener source, and the saved §48
+  device address.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or jailbreak.
+  Connection recovery only; no lab run or kernel-memory change.
+
+## 97. Hackintosh v0.3.4 build, plumesign login 503s, and v0.3.3 device receipts — 2026-12-26
+
+### 97.1 Scope
+
+**[REPOSITORY]** = host build/toolchain work on the Hackintosh
+(`MacBookPro16,1`, x86_64, macOS 26.7.5, CLT only — no Xcode/Theos/no sudo).
+**[DEVICE]** = control-server runs against the installed v0.3.3 app at
+`192.168.1.25:23230` (user authorized all on-device runs, including
+destructive ones). **No controlled KRW, KASLR leak, SPTM bypass, or jailbreak
+is claimed.**
+
+### 97.2 v0.3.4 build completed on this host
+
+- **[REPOSITORY]** Theos cloned to `~/theos` (recursive, depth 1);
+  `iPhoneOS16.5.sdk` placed in `~/theos/sdks/` (the 15.6 SDK ships no IOKit
+  headers). Reconstructed the owner-policy-gitignored local Makefile
+  (`exploit/0x1break/Makefile`, untracked): `iphone:clang:16.5:15.0`, files
+  `main.m`+`Hotd0gShim.m`, frameworks UIKit/Foundation/CoreFoundation/IOKit/
+  IOSurface/VideoToolbox/CoreMedia/CoreVideo/FileProvider, `-fobjc-arc` with
+  `-Wno-error=unused-but-set-variable -Wno-error=unused-variable
+  -Wno-error=arc-performSelector-leaks`.
+- **[REPOSITORY]** Two SDK-compat fixes in `exploit/0x1break/main.m` (tracked):
+  (a) after the IOKit import, `#define kIOMasterPortDefault kIOMainPortDefault`
+  (16.5 SDK marks the former unavailable on iOS; synonym is available);
+  (b) `IOConnectTrap4` is exported in the 16.5 tbd only for macOS targets, so
+  it is now resolved at runtime via `dlsym(RTLD_DEFAULT, "IOConnectTrap4")`
+  through a static wrapper (returns `0xe00002c2` if unresolved). Both symbols
+  exist on-device (trap sweep §88). Adhoc signing uses `ldid`
+  (ProcursusTeam v2.1.5-procursus8 `ldid_macosx_x86_64` in `~/bin`).
+- **[REPOSITORY]** Build succeeded: `.theos/obj/debug/0x1Break.app`, universal
+  arm64+arm64e executable (783K), `Info.plist` v0.3.4/build 10. Packaged
+  `build/0x1Break-0.3.4.ipa`: 301K (debug, unstripped), SHA-256
+  `f70f2c23c22458f4da8c47a4531ba6998a208b442ace0a87de7e579b023adb22`.
+  Host tests re-verified: 4 python unittest cases pass; C line-reader test
+  compiles/passes with `clang -Wall -Wextra -Werror`.
+
+### 97.3 Signing/login state (temp account)
+
+- **[DEVICE]** No signing material existed on this host (no keychain
+  identities, no profiles, no sideloader state). The owner supplied a temp
+  Apple ID (`login.txt`, gitignored, mode 600).
+- **[REPOSITORY]** Fast path taken: `plumesign-macos-universal` (Impactor
+  v2.7.3, downloaded to gitignored `work/tools/impactor/`; `account login`,
+  `sign --apple-id`, `device --install` subcommands verified via `--help`).
+  Splice CLI publishes only an arm64 macOS binary (cannot run on this Intel
+  host); a source-build fallback (LDC 1.41.0 + dub + libimobiledevice/
+  libplist user-space builds under `work/tools/prefix`) was started but is
+  not the primary path.
+- **[DEVICE]** `account login` (4 attempts): remote anisette provisioning
+  succeeds (`mac-ani.jkcoxson.com`, GrandSlam MidService provisioning OK),
+  then `POST https://gsa.apple.com/grandslam/GsService2` returns
+  **HTTP 503** every time — same Apple-side class as §37. No account stored.
+  **[INFERENCE]** Most likely the new temp account is not yet trusted by
+  GrandSlam (needs an interactive icloud.com/developer.apple.com sign-in and
+  completion of any verification prompts first); a background retry loop
+  (`work/tools/plume-login-loop.sh`, attempts every 120s, logging to
+  `work/tools/plume-login.log` with credentials redacted) was left running
+  so login completes autonomously once the account is verified. If login
+  reaches a 2FA prompt, stdin EOF fails that attempt and the loop retries.
+- **[DEVICE]** Installed v0.3.3 profile expiry per §37 was
+  `2026-12-26T19:29:03Z`; reinstall of v0.3.4 is therefore time-sensitive
+  once login succeeds. v0.3.4 is **built but not yet signed/installed**.
+
+### 97.4 Device receipts on installed v0.3.3 (this session)
+
+- **[DEVICE]** `run sanity`: pass — `IOServiceOpen kr=0x0`, selector17 async
+  `0x0`, selector18 `0xe00002c2`, `IOSurfaceCreate` OK (log offset 571).
+- **[DEVICE]** `run live`: pass — `live result: 1 marked wake(s), expect 1`,
+  selector18 unlink `0x0` (log offset 1654).
+- **[DEVICE]** `run v33 32`: **no-hit** (consistent with §§25–27 history):
+  32/32 done, 73,065 calls, `prime=1 aftSetOk=1 stuck=0`, diag #31
+  unavailable, walker `tagged=0` (log offset 17209). Device idle afterwards
+  (`busy=0 running=-`).
+
+### 97.5 Integrity report
+
+- **Sources checked:** build logs, `plumesign --help` outputs, login loop
+  log, control-server sanity/live/v33 receipts quoted above, git status
+  (only pre-existing modifications plus the two noted `main.m` compat fixes;
+  Makefile/IPA/tools remain gitignored).
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or jailbreak.
+  v0.3.4 hardening source now compiles on macOS (previously unbuilt); the
+  temp-account login is blocked on Apple-side 503 pending account
+  verification, with an autonomous retry loop running.
+
+## 98. v33-512 kernel panic receipt (IOSurfaceRootUserClient lock op on zeroed +0xd8), probe sweep, CVE-2026-86950 note — 2026-12-26
+
+### 98.1 Scope
+
+**[DEVICE]** = control-server runs on installed v0.3.3 (user-authorized,
+including somewhat-destructive tests; deliberate panic triggers avoided per
+user instruction after this section's accidental receipt) + panic report
+pulled via `pymobiledevice3` (uv-managed venv in gitignored `work/tools/`,
+native macOS usbmuxd, device `00008130-00181469263A001C`).
+**[REPOSITORY]** = kernelcache decodes (`tools/kern.py` + capstone).
+**[EXTERNAL]** = CVE-2026-86950 public writeups. No controlled KRW claimed.
+
+### 98.2 The panic (FACT, decoded)
+
+- **[DEVICE]** `run v33 512` (started ~01:42 local) produced kernel panic
+  `panic-full-2026-12-26-014336.0002.ips` (pulled to gitignored
+  `work/device_crash_20261226/`). This was the connection-refused observed
+  mid-run; the phone rebooted and the app relaunched with a fresh log. It
+  was **not** a deliberate trigger. Earlier/later `v33 32` and `v33 128`
+  batches completed no-hit with no panic.
+- **[DEVICE]** Panic: `Kernel data abort`, `far=0x8`, `x0=0x0`,
+  `x19=0xffffffe996b01060`; KernelCache slide `0x2cd30000`.
+  Static: pc `0xfffffff00a7e5ff4` = `lck_mtx_destroy+0xfc` (symbol range
+  covering internal lck routines), lr `0xfffffff00a02f260` =
+  `IOSurfaceRootUserClient::add_client_buffer+0x290` region.
+- **[REPOSITORY]** Faulting instruction at pc: `casa x8, x9, [x10]` with
+  `x10 = x0+8`, `x0 = 0` — a compare-and-swap on address `0x8` inside the
+  lck_mtx unlock/destroy-family routine. Caller helper at
+  `0xfffffff00a02f21c` (inside `add_client_buffer`, saved to
+  `work/iosurface_addclient_2701.asm`): `ldr x0,[x0,#0xd8]; bl thunk`
+  (+0x240 GOT slot -> `0xfffffff00a7e5fe0`, the faulting routine),
+  then `getSurfaceClient`, then a second lck call on `[x22,#0xd8]`
+  (GOT +0x250 -> `0xfffffff00a7e6b18`), and on `getSurfaceClient != 0`
+  a call via GOT +0x358 -> `IOUserClient::_sendAsyncResult64+0x25c`
+  (the Arc2 walker notification sender, §49.2).
+- **[INFERENCE]** During v33 spray/bind/teardown churn, a user client's
+  qword at `+0xd8` (the lock-pointer field, one of the Arc2-flagged
+  offsets) was `0` when `add_client_buffer`'s helper ran its lck
+  operation — consistent with the freed/reclaimed-owner lifecycle the
+  race targets. This is the first IOSurfaceRootUserClient panic receipt
+  from v33 orchestration. **Not yet a primitive:** `casa` semantics would
+  be a conditional write of the per-CPU value (`[tpidr_el1+0x4e8]`) to
+  `[ptr+8]` gated on `[ptr+8]==0` *if* `+0xd8` held a controlled pointer;
+  no controlled value at `+0xd8` has been demonstrated, and deliberate
+  re-panicking is deferred per user instruction. Next static steps:
+  decode the full helper + `add_client_buffer` callers (which selector,
+  when `+0xd8` is set/cleared), and the two lck thunks' exact identities.
+
+### 98.3 Type-0 probe sweep (20 services, script `probe_sweep.txt`)
+
+- **[DEVICE]** Opens at type 0 (`open_kr=0x0`, closed cleanly):
+  `IOSurfaceRoot`, `IOMobileFramebuffer`, `AppleJPEGDriver`,
+  `AppleM2ScalerCSCDriver` (matches §29 kexproof surface map).
+  Rejections: `0xe00002c7` (NotPrivileged) for `AGXAcceleratorG16P`,
+  `H1xANELoadBalancer`, `H11ANEIn`, `ANEClientHints`, `AppleSEPARTService`,
+  `AppleSEPXARTService`, `AppleH16IO`, `IODTNVRAM`, `IOResources`;
+  `0xe00002e2` for `AppleS8000AESAccelerator`; `0xe00002c2` for
+  `com_apple_driver_FairPlayIOKit`, `AppleDiskImagesController`,
+  `AppleSEPManager`, `ASIOKit`, `AppleT8110DART`. `IOAccelerator` not found
+  by name. No new type-0 surface beyond §80/§29.
+
+### 98.4 MCTF/LRME live probe (negative)
+
+- **[DEVICE]** Script `mctf_probe.txt` (keys `MCTFEdgeCount` etc. guessed
+  from setter names): `vt.set vt0 MCTFEdgeCount 2` aborted the script
+  (VT error → `LAB_ARG_FAIL`); session cleaned up. The guessed strings are
+  not registered VT property keys under those names; exact keys must be
+  taken from the VideoToolbox binary strings before retrying. Static
+  setter bounds remain as §36.6 (bit31 rejected).
+
+### 98.5 CVE-2026-86950 (external, user-flagged video)
+
+- **[EXTERNAL]** "iOS 26 Hacked by a Font?!": CoreGraphics anti-aliased
+  glyph rasterizer integer overflow → OOB write via malicious TrueType
+  composite glyphs in PDFs (Calif "Great Glyph Grift"); patched in iOS
+  26.7.1/18.7.11. **[INFERENCE]** iOS 27.0.1 (later branch) almost
+  certainly contains the fix; no local verification done yet (needs
+  dyld-cache CoreGraphics diff or a render harness command — neither
+  available without the v0.3.4 install). Recorded as unverified lead only;
+  VT harness cannot render fonts/PDFs.
+
+### 98.6 Integrity report
+
+- **Sources checked:** panic report header/registers, symbol JSON lookups,
+  capstone decodes (`add_client_buffer` helper + thunks + fault insn),
+  `probe_sweep.txt`/`mctf_probe.txt` receipts, git status.
+- **Not upgraded:** no controlled KRW, KASLR leak, SPTM bypass, or
+  jailbreak. The §98.2 panic is a crash receipt from race churn (null
+  lock-pointer deref), not a controlled write. Temp-account GrandSlam
+  login still 503 at last loop attempt; v0.3.4 remains uninstalled.
+
+## 99. Second identical v33 panic; race batches halted; CVE-2026-86950 correction — 2026-12-26
+
+### 99.1 Second panic at the identical site
+
+- **[DEVICE]** A second panic `panic-full-2026-12-26-015341.0002.ips`
+  (pulled to gitignored `work/device_crash_20261226/`) occurred during the
+  overnight `v33 128` batch sequence (batch 2 of 3; batches 1 and 3
+  completed no-hit). Signature matches §98.2 exactly at static offsets:
+  pc `...5ff4` in the lck routine, lr `...f260` in the
+  `add_client_buffer` helper, `x0=0`, `x10=0x8`, `x22` = heap UC pointer.
+  Two independent slides, same instruction — the `+0xd8` lock-pointer
+  deref is reproducible under v33 churn at roughly 1 panic per
+  few-hundred attempts in this session (512-batch: 1; 128-batches: 1 in
+  batch 2, none in batches 1/3/earlier 32s).
+- **[DEVICE]** Per explicit user instruction after this receipt, **all
+  v33/race batches are halted** (panic risk too high for unattended
+  overnight runs; the phone was relaunched by the user). Arc2 continues
+  static-only until a safer harness/discriminator exists.
+
+### 99.2 CVE-2026-86950 status correction (supersedes §98.5 inference)
+
+- **[EXTERNAL]** User report: Apple lists iOS 27.0.1 as having no
+  published CVE entries, and reports describe CVE-2026-86950's exploited
+  CoreGraphics issue as affecting versions *before* iOS 27 (fix documented
+  for 26.7.1/18.7.11). Whether the 27.0.1 source tree silently contains
+  the bounds-check fix is **unverified** either way; §98.5's "almost
+  certainly patched" inference is downgraded to open. Resolution requires
+  a 27.0.1 dyld-cache CoreGraphics rasterizer diff against a fixed build
+  or a live render trigger (needs a font/PDF lab command — blocked on
+  v0.3.4 install).
+
+### 99.3 Integrity report
+
+- **Sources checked:** second panic header/registers (suffix-identical
+  pc/lr, slide-independent), batch outputs, user CVE report.
+- **Not upgraded:** still no controlled KRW/KASLR/SPTM/jailbreak. The
+  reproducible panic is a null lock-pointer CAS fault, not a controlled
+  write; GrandSlam login still 503 (loop at 10-min backoff); v0.3.4
+  uninstalled. No further race batches will be run unattended.
+
+### 99.4 Static lifecycle map for `+0xd8/+0x108/+0x110/+0x118` (post-panic)
+
+- **[REPOSITORY]** Symbol-scoped scan of all 41 `IOSurfaceRootUserClient`
+  methods (90 references saved to gitignored
+  `work/iosurface_uc_refs.txt`): `UC::init` stores the lock pointer at
+  `+0xd8` (`0xfffffff00a02a024`) and zeroes `+0xd8` on its failure path
+  (`0xa02a3a4`); `IOSurfaceRoot::client_stopped` zeroes the
+  `+0x108/+0x110/+0x118` lock-word group (multiple sites) and `+0x118`;
+  `create_surface` and the `add_client_buffer` helper load `[UC+0xd8]`
+  for their lck operations. **[INFERENCE]** The panic is the dying-UC
+  race in a second selector: `add_client_buffer` dispatched on a UC
+  whose teardown already zeroed `+0xd8`. A controlled-write variant
+  would require `+0xd8` to hold an attacker-chosen pointer at that
+  moment (reclaim with a crafted qword at `+0xd8`); the observed value
+  was `0`. Static-only follow-ups (no device risk): decode `init`'s
+  `+0xd8` allocation, `client_stopped` ordering vs `remove_by_owner`,
+  and the `add_client_buffer` selector's dispatch gating.
+
+## 100. UC::init `+0xd8` lifecycle decoded; CVE-2026-86950 recreation started — 2026-12-26
+
+### 100.1 UC::init lock-pointer lifecycle
+
+- **[REPOSITORY]** `IOSurfaceRootUserClient::init` (saved to
+  `work/iosurface_uc_init_2701.asm`): lock A allocated via thunk
+  `0xfffffff00a0390ec`, stored `[UC+0xd8]` at `0xa02a024`, null-checked
+  (alloc failure -> cleanup `0xa02a108`); lock B via thunk `0xa03919c`
+  stored `[UC+0xe0]`, similarly checked. Cleanup/failure path
+  (`0xa02a398`): if `[UC+0xd8]` nonzero, call free thunk `0xa0390fc`,
+  then store zero to `+0xd8`; same pattern for `+0xe0` (`0xa0391ac`).
+  Thunk GOT targets land in coarse symbol ranges (internal lck
+  alloc/free routines); exact names unresolved and not needed here.
+- **[REPOSITORY]** Contrast with the panic helper (`0xa02f21c`): it loads
+  `[UC+0xd8]` and calls the lck routine **without** a null check, while
+  init's own cleanup null-checks before freeing. **[INFERENCE]** The
+  reachable window is dispatch of `add_client_buffer` on a UC that is
+  mid-init (before the `+0xd8` store) or post-failure-zeroing — i.e.
+  the object is reachable before init completes. A controlled-pointer
+  variant requires reclaiming the UC slot with a chosen qword at
+  `+0xd8` at exactly that window; not demonstrated.
+
+### 100.2 CVE-2026-86950 Calif PoC recreated locally
+
+- **[EXTERNAL]** Calif writeup + PoC cloned (sparse, gitignored
+  `work/cve-2026-86950/`): `gen_font.py`/`gen_pdf.py`/`render.c`
+  (ImageIO thumbnail path). Bug mechanics per Calif: `aa_double_to_fixed`
+  overflow differential (`FCVTZS` saturate in `aa_moveto` vs vector
+  `FCVTZS`+`XTN` truncate in `aa_lineto`) wraps the `aa_add_edges`
+  bounding-box delta, undersizing the `aa_cache_render` coverage buffer
+  (`width>1015` → heap `malloc(4*(w+16))`, else `alloca`) → OOB write.
+  Primitive (Calif): controlled-offset 16-bit increment on adjacent
+  16-bit pair, attacker-chosen allocation size/stack-vs-heap.
+- **[DEVICE]** Local recreation on this Hackintosh (macOS 26.7.5):
+  harness built with clang (ImageIO/CoreGraphics/CoreFoundation);
+  prebuilt Calif `trigger.pdf` **survives** (patched build, exit 0);
+  regenerated trigger (`fonttools` 4.69.1 in the uv venv) also survives.
+  Negative control confirmed; harness itself is correct.
+- **[REPOSITORY]** 27.0.1 status still open: no published CVE entries for
+  27.0.1 (§99.2); framework stub files carry no binary (DSC-resident).
+  Full 24A446 IPSW download started in background
+  (`work/cve-2026-86950/`, curl -C -) to extract the DSC and check
+  CoreGraphics `aa_*` sites for the 26.7.1 clamp pattern
+  (`isnan` + clamp to `±1073737729.0` / `0x3FFFF001`). Ranged DSC
+  extraction via `ipsw extract --remote --files --ranged` matched only
+  framework stub files, not the cache itself.
+- **[INFERENCE]** If 27.0.1 retains the vulnerable conversion, device
+  recreation still needs a font/PDF render command in the lab app
+  (v0.3.4 harness addition — source it now, deploy blocked on login);
+  the VT harness cannot render glyphs.
+
+### 100.3 Integrity report
+
+- **Sources checked:** Calif writeup/PoC tree, local harness runs
+  (prebuilt + regenerated triggers), `UC::init` decode + thunk GOT
+  resolution, ipsw-diffs tree listing (no 27.0.1 CoreGraphics diff file;
+  26.7→26.7.1 pair present).
+- **Not upgraded:** no controlled KRW/KASLR/SPTM/jailbreak. The
+  `+0xd8` panic remains a null-deref receipt; CVE-2026-86950 applicability
+  to 27.0.1 is undetermined pending the DSC check. GrandSlam login still
+  503 at the 02:11 loop attempt; v0.3.4 uninstalled; race batches remain
+  halted per user instruction.
+
+## 101. Terminus (ANE HWX parser K/W) — iPhone16,2 target + 0x1Break bouncing-logo IPA
+
+### 101.1 Source and target profile
+
+- **[EXTERNAL]** Public repo `Revealer-team/Terminus` (cloned gitignored
+  `work/terminus/`, `work/terminus16/`): ANE HWX parser plane-ID OOB bug
+  (iOS 27.0–27.2.1, fixed 27.3) giving mapped kernel R/W via
+  `host_statistics64` cache redirect, plus LZFSE freed-stack KASLR resolver
+  and a SpringBoard RemoteCall overlay demo. Only exact device/build
+  profiles are accepted; iPhone16,2 was not in upstream main.
+- **[EXTERNAL]** Fork `H4CNPE/Terminus` branch `iphone16-2-24a446`
+  (PR #15) adds an `iphone16,2-24A446` profile: addresses match our
+  `inputs/27.0.1_24A446.kernelcache.decoded` (sha256 `71d3232a…`),
+  H18 carrier geometry with A17 `hwxCPUSubtype=7`, `zero_h18` template,
+  and an iPhone16,2 Duo RemoteCall table. PR body reports physical-device
+  KRW proof, RemoteCall `getpid=37`, and overlay PASS.
+- **[INFERENCE]** Not independently verified by us on-device; profile
+  relies on the PR author's runtime validation.
+
+### 101.2 0x1Break IPA build
+
+- **[REPOSITORY]** `work/terminus16` (fork commit `8e35f63`) built by
+  GitHub Actions `xcode-27` (local host has no Xcode, only CLT + old Theos
+  SDKs): Demo target → `0x1Break` display name, one button, button starts
+  KASLR + KRW + SpringBoard overlay. Replaced `revealer_squircle.png` with
+  200×200 RGBA rounded-tile render of `assets/0x1break-logo.png` (loaded at
+  2× → 100 pt) and app icon with 1024×1024 logo. Overlay animation:
+  `position.x` 50→380 over 4.0 s, `position.y` 50→882 over 10.1 s
+  (430×932 pt screen), linear autoreverse → bounce off all four edges.
+  Bundled exact kernelcache `resources/kernelcache.iphone16,2-24A446`
+  (sha256 `71d3232a…`) so KASLR needs no network download.
+- **[REPOSITORY]** Public build repo `Szymon120000/0x1break-terminus-ipa`
+  (branch `iphone16-2-24a446`); Actions run `51943326437` succeeded in 46 s;
+  release `v0.1-iphone16.2` hosts asset. Local artifact:
+  `build/0x1Break-Terminus-unsigned.ipa` (23 MB compressed, 70 MB
+  kernelcache inside; sha256 `7f9ed0b48e1d36ce8fb1ddd7e5e8a9c0cd5232a78f461f7169cb59c5cff12487`).
+  Unsigned; user will sideload/sign it themselves.
+- **[DEVICE]** Not installed or run by us. User instruction: they will
+  sideload themselves; no cable/signing action from this host.
+
+### 101.3 Integrity report
+
+- **Checked:** static audits (`tests/audit_static.py`,
+  `demo/tests/audit_static.py`) PASS; built IPA contents (arm64e binary,
+  `CFBundleDisplayName=0x1Break`, bundle id `com.forcequit.demo`, minimum
+  iOS 27.0, bundled kernelcache sha256 matches profile, 200×200 RGBA
+  overlay PNG, unsigned).
+- **Not claimed:** on-device KRW/overlay success is the PR author's
+  reported result, not reproduced here; no device test performed.
+
+## 102. 0x1Break IPA diagnostics, OTA log retrieval, and exact-kernelcache SpringBoard lookup fix
+
+### 102.1 1.0.1–1.0.3 history
+
+- **[DEVICE]** 1.0.0 (`v0.1-iphone16.2`, run `51943326437`) log pulled
+  via usbmux showed: KASLR slide `0x41788000`, KRW ready
+  (`capabilities=0xbff`), self PID 345 resolved via the PID hash, then
+  `process SpringBoard was absent from allproc`. Only the self PID hash
+  worked; the `allproc` walk failed.
+- **[REPOSITORY]** 1.0.1 (`bf2308f`, `v0.1.1-iphone16.2`, sha256
+  `7ce0bbdc774bbb498ebf42335fddf68211c5d1d814a9b75fb7bb0a9139835ba7`)
+  added a `sysctl(KERN_PROC_ALL)` name lookup before the PID-hash path.
+  User reported it still failed after finding SpringBoard.
+- **[REPOSITORY]** 1.0.2 (`587cd58`) added `DemoLastFailureText()` and
+  on-screen display of the last failure line. 1.0.3 (`f54b30b`) added
+  `DemoUploadLogOTA()`: on failure/progress lines the app POSTs the tail
+  of `Documents/Demo.log` to private ntfy topic
+  `0x1break-log-8c4f2a91d7e35b6f`. CI moved to `runs-on: macos-26` with
+  `IPHONEOS_DEPLOYMENT_TARGET=26.0` (`0c8766b`), README documented the
+  demo/OTA path (`03093e7`), and a warning callout plus docs-only
+  `paths-ignore` were added (`5db40af`). 1.0.3 IPA sha256
+  `73b64fb327a4bd6e60a95c5d70515e18904049adae0a9a3a8a9d57a017ba3975`.
+
+### 102.2 OTA log actually received from the device
+
+- **[DEVICE]** Polling `https://ntfy.sh/0x1break-log-8c4f2a91d7e35b6f/json?poll=1&since=all`
+  at 12:44Z returned 7 long messages posted 12:30:00–12:30:07Z, plus the
+  12:14Z manual test and endpoint test messages. Logs saved under
+  `work/terminus_gc/logs/ota2/`. Latest 3799-byte tail:
+  - `KASLR CACHE HIT slide=0x0000000031134000 base=0xfffffff038140000`
+  - `KASLR PASS ... exact_store=ready fixed_copyout_relay=ready`
+  - `KRW_API INIT ready ... capabilities=0xbff elapsed_ms=105`
+  - `KRW_API bulk_session_begin PASS elapsed_ms=4978`
+  - `RC DUO PROC-FIND pid_hash_hit wanted=892 proc=0xffffffe0aea295a0
+    link=0xffffffe0aea29640 chain=0` — self PID 892 (Demo app) resolved
+    through the PID hash table with `shift=55 mask=0x1ff`
+  - `RC DUO FAIL error=process SpringBoard was absent from allproc` /
+    `Duo RemoteCall failed: process SpringBoard was absent from allproc`
+- **[INFERENCE]** Because the only `pid_hash_hit` was for `wanted=892`
+  (self) and the fallback `allproc` error followed immediately, the
+  sandboxed `sysctl(KERN_PROC_ALL)` path found no SpringBoard entry and
+  the fallback walked the wrong `allproc` head (`0xfffffff00b31da48`,
+  which reads zero in the exact kernelcache). The 1.0.3 OTA uploader
+  works, though it fired once per milestone line (7 duplicate tails).
+
+### 102.3 Exact 24A446 kernelcache disassembly
+
+- **[REPOSITORY]** `inputs/27.0.1_24A446.kernelcache.decoded` sha256
+  `71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243`,
+  byte-identical to bundled `resources/kernelcache.iphone16,2-24A446`.
+- **[REPOSITORY]** `proc_iterate` at `0xfffffff00acea1d8`:
+  - `0xfffffff00acea2d0`: `adrp x8, #0xfffffff00b364000`;
+    `0xfffffff00acea2d4`: `ldr x25, [x8, #0x580]` → **allproc =
+    `0xfffffff00b364580`**
+  - `0xfffffff00acea30c`: `ldr x25, [x25]` → `p_list.le_next` at
+    `proc+0x0`; loop skips `proc+0xe08 == 1` and tests `proc+0x454 & 0x20`
+  - `p_pid` at `proc+0x60` (confirmed earlier against `pid_for_task_trap`).
+- **[EXTERNAL]** XNU `bsd/sys/proc_internal.h`: `command_t p_comm`
+  (`MAXCOMLEN+1` = 17 bytes) immediately precedes `proc_name_t p_name`
+  (33 bytes). **[REPOSITORY]** In 24A446 code, stackshot/name handling
+  reads `proc+0x56d` with length `0x20` (e.g.
+  `kdp_stackshot_record_task+0x1b3c`) and falls back to `proc+0x55c`
+  (`proc_dirtycontrol+0x1f8c`). Therefore **`p_comm = proc+0x55c`** and
+  **`p_name = proc+0x56d`**. The profile's `proc_name = 0x56d` was
+  reading the path-like `p_name`, which would also break every 17-byte
+  `strcmp(name, "SpringBoard")` validation. Both values corrected in
+  `offsets_24a94425.h` and `device_profiles/iphone16,2-24a446.json`;
+  profile `remotecall.status`/`validation` downgraded to unverified
+  because the inherited `getpid=37/overlay=PASS` claims were not
+  reproduced in this fork.
+
+### 102.4 1.0.4 changes (commit `896193a`)
+
+- **[REPOSITORY]** `RCResolveProcByName`: keeps `sysctl(KERN_PROC_ALL)`
+  only as an optional fast path with error/count logging, then walks
+  `o->allproc + slide` (`0xfffffff00b364580`), reading `p_pid` at
+  `+0x60`, `p_comm` at `+0x55c`, `p_name` at `+0x56d` for diagnostics;
+  logs `allproc_head`, first 8 processes, any `Spring`-prefixed process,
+  the match, list end, and any read/next failure.
+- **[REPOSITORY]** `DemoUploadLogOTA`: `ntfy.sh` primary with
+  `ntfy.adminforge.de` fallback, background serialization, 4 retries
+  with backoff, upload status `NSLog`, coalescing via `gDemoOTAPending`,
+  triggered on failures and on RemoteCall milestones (KRW ready, KASLR,
+  `RC DUO BEGIN/TASKS/THREADS/HANDLER/CALL overlay=`).
+- **[REPOSITORY]** Version bumped to `1.0.4` build `5`; README and
+  profile updated; static audits `demo/tests/audit_static.py` and
+  `tests/audit_static.py` both PASS.
+- **[REPOSITORY]** Pushed to `ox1` branch `iphone16-2-24a446`; GitHub
+  Actions run `51949026747` queued on `macos-26`.
+
+### 102.5 Integrity report
+
+- **Checked:** exact kernelcache (sha256 match, `proc_iterate` disassembly
+  re-run), ntfy topic poll (saved `ota2/` messages), XNU struct field order
+  via `proc_internal.h`, profile/offset edits, static audits PASS.
+- **Not claimed:** no on-device run of 1.0.4 yet; RemoteCall overlay is not
+  verified; the phone remains unreachable from this host except via its OTA
+  uploads; macOS runner queue time is outside our control.

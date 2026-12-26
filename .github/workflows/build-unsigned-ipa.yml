@@ -1,0 +1,72 @@
+name: Build 0x1Break Terminus unsigned IPA
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "terminus-ipa/**"
+      - ".github/workflows/build-unsigned-ipa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build Demo (unsigned)
+        working-directory: terminus-ipa/demo
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project Demo.xcodeproj \
+            -target Demo \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$GITHUB_WORKSPACE/build" \
+            ARCHS=arm64e \
+            ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=26.0 \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+      - name: Package unsigned IPA with bundled exact kernelcache
+        run: |
+          set -euo pipefail
+          APP_PATH="$GITHUB_WORKSPACE/build/Release-iphoneos/Demo.app"
+          test -d "$APP_PATH"
+          cp "$GITHUB_WORKSPACE/terminus-ipa/resources/kernelcache.iphone16,2-24A446" \
+             "$APP_PATH/kernelcache.iphone16,2-24A446"
+          rm -rf Payload 0x1Break-Terminus-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/Demo.app
+          zip -qry 0x1Break-Terminus-unsigned.ipa Payload
+          rm -rf Payload
+          unzip -l 0x1Break-Terminus-unsigned.ipa | tail -30
+          ls -lh 0x1Break-Terminus-unsigned.ipa
+          shasum -a 256 0x1Break-Terminus-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 0x1Break-Terminus-unsigned-ipa
+          path: 0x1Break-Terminus-unsigned.ipa
+          if-no-files-found: error
