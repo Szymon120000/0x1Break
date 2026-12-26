@@ -7371,3 +7371,119 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **Not claimed:** 1.0.4 was built and verified on one device/run; no claim
   of long-term stability, repeated-run reliability, or jailbreak. The phone
   remains unreachable except via OTA uploads.
+
+## 105. Optional SpringBoard effects, gravity scan failures, and 1.0.8 reboot gate
+
+### 105.1 UI and effect behavior
+
+- **[REPOSITORY]** 1.0.5 (build 6) added two independently selectable
+  SpringBoard effects to the 0x1Break Demo:
+  - **DVD logo overlay** defaults on. The RemoteCall adds a small 0x1Break
+    image view to a SpringBoard window and applies a 20-second, linear,
+    autoreversing position animation so it bounces around the screen.
+  - **Home Screen gravity** defaults off. While Demo is open, CoreMotion
+    samples the device gravity vector at 30 Hz and passes its x/y components
+    to the RemoteCall. SpringBoard `SBIconView` layers receive additive
+    translation animations whose direction follows the last sampled vector.
+    Each axis uses an 11-point fall-and-bounce curve and repeats for a long
+    duration. These are layer animations on existing SpringBoard icon views,
+    not persistent changes to the Home Screen icon layout or saved icon
+    positions. Motion sampling stops when Demo disappears; changing the
+    gravity toggle off and running again removes the keyed animations.
+  - The UI persists the selected toggles with `AppStorage`. It records whether
+    gravity was applied so that a later run can request its removal.
+- **[REPOSITORY]** These effects use the exact-build Duo RemoteCall path;
+  supported-device checks are based on both `hw.machine` and
+  `kern.osversion`, not the marketed device name or iOS major version. The
+  app currently maps `iPhone16,2/24A446`, `iPhone19,2/24A446`,
+  `iPhone19,4/24A94425`, and `iPad12,1`/`iPad12,2` on `24A446` to gravity
+  capable RemoteCall targets. `iPhone12,8/24B156` has the legacy overlay path
+  but is not gravity-capable in the Demo. Other targets fail closed.
+- **[REPOSITORY]** There are no in-app respring or reboot buttons. No
+  validated, safe privileged implementation was available; a hardware
+  reboot is required when a run's cleanup says so.
+
+### 105.2 Gravity scan regression and diagnosis
+
+- **[DEVICE]** On 1.0.6 (build 7), the user's iPhone 15 Pro Max
+  (`iPhone16,2`, iOS 27.0.1 `24A446`) resprung during gravity traversal and
+  left the app at RemoteCall stage 1/3. The supplied log reached SpringBoard
+  window collection (`GRAVITY windows=19`) and then stopped during a remote
+  `isKindOfClass:` call while scanning icon views. It did not log
+  `GRAVITY result=APPLIED`.
+- **[REPOSITORY]** 1.0.7 (build 8) added SpringBoard run-loop check-ins during
+  window collection and bounded view traversal. The later user-supplied
+  `Demo (2).log` shows the check-ins succeeding in two gravity attempts and
+  the RemoteCall returning rather than stalling at the earlier scan point.
+  Both attempts nevertheless ended with the generic `Duo RemoteCall action
+  failed`.
+- **[DEVICE]** The 1.0.7 log shows `subviews` returning a nil object for a
+  view. The old traversal treated that successful nil return as an error
+  without setting a specific `NSError`, producing the generic failure. Both
+  cleanup records also said
+  `target_handler_retained=1 reason=threads-ro-rotated reboot_required=1`.
+  The old build allowed another run in the same boot despite that cleanup
+  state.
+
+### 105.3 1.0.8 (build 9) changes
+
+- **[REPOSITORY]** Commit `dab39c2` bumps Demo to version `1.0.8`, build `9`.
+  In `RCDuoRunIconGravity`, a successful `subviews` call returning nil is
+  treated as an empty child list (a leaf view); a failed RemoteCall still
+  fails the scan.
+- **[REPOSITORY]** Duo cleanup logging that contains
+  `reboot_required=1` now sets an in-process guard and writes the current boot
+  identity to `Documents/duo_remote_call_reboot_required`. Before calling
+  `krw_init`, later X1/Duo attempts check that marker and fail with reboot
+  guidance if it belongs to the current boot. On a later boot, the stale
+  marker is removed and the run can proceed. Marker-write errors are logged;
+  this guard is distinct from the existing legacy bulk-session marker.
+- **[REPOSITORY]** Run-loop check-ins, bounded window/scene fallback, and the
+  independent overlay/gravity toggles are retained. No gravity algorithm,
+  SpringBoard layout, or target profile was added by 1.0.8.
+- **[REPOSITORY]** The static audit `terminus-ipa/demo/tests/audit_static.py`
+  and `git diff --check` passed before commit. Local Xcode is unavailable;
+  iOS compile/package verification is performed by GitHub Actions.
+
+### 105.4 Overlay-only device result and cleanup requirement
+
+- **[DEVICE]** The user-supplied `Demo (3).log` is an overlay-only run on
+  `iPhone16,2/24A446` (iOS 27.0.1); no gravity option was selected. It logs
+  `RC DUO OVERLAY animation=dvd-logo bounds=430x932 points=13 period=20.0s`,
+  `overlay=PASS`, and
+  `RC DUO PASS function=dvd-logo pid=37`. The user independently confirmed
+  that the DVD overlay worked.
+- **[DEVICE]** This successful overlay run still ends with
+  `target_handler_retained=1 reason=threads-ro-rotated reboot_required=1`.
+  Success does not clear the reboot requirement: do not start another Duo
+  RemoteCall (including gravity) until the device has rebooted. The log does
+  not include the app version; it was supplied while the 1.0.8 Actions build
+  was still running, so it is not evidence that 1.0.8's same-boot guard was
+  exercised.
+- **[NOT VERIFIED]** There is no device test of gravity after the nil-leaf fix
+  and no device test of the 1.0.8 reboot gate yet. The overlay result does
+  not establish that gravity works.
+
+### 105.5 Build and release record
+
+- **[REPOSITORY]** Version/build and push history on
+  `feature/1.0.5-home-screen-gravity`:
+  - 1.0.5/build 6: commit `d73dd96`.
+  - 1.0.6/build 7: commit `8e52799`; Actions run `52011043959` succeeded.
+  - 1.0.7/build 8: commits `4c94dd7`, `bb81b62`; Actions run
+    `52016888743` succeeded. The verified IPA was placed in Downloads as
+    `0x1Break-Terminus-unsigned-1.0.7.ipa` (SHA-256
+    `7413c839b817497b5294f303d006d40421b3b529f97b4b2a08b0c77c21b09d67`).
+  - 1.0.8/build 9: commit `dab39c2`; Actions run `52018579924` completed
+    successfully, including build, unsigned IPA packaging, and artifact
+    upload. The downloaded IPA is
+    `/Users/nottelling/Downloads/0x1Break-Terminus-unsigned-1.0.8.ipa`,
+    SHA-256
+    `fb793f4701dbfd057e08d4694c8caa42c48fba526961044bd98ce1525dbac13a`.
+    Its `Info.plist` reports bundle id `com.forcequit.demo`, version
+    `1.0.8`, build `9`, and minimum OS `26.0`. It is unsigned and must be
+    signed/sideloaded by the tester.
+- **[LIMITATION]** Standard iPhone 16 (`iPhone17,3`) on `24B119` and other
+  iPhone 16/iOS 27.2 combinations are not in the Demo target table. No
+  support is claimed for those combinations. Terminus compatibility must be
+  derived and validated for each exact machine/build pair.
