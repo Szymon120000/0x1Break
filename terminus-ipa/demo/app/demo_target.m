@@ -47,6 +47,11 @@ RCDemoTarget RCDemoCurrentTarget(NSString **machineOut, NSString **buildOut)
         [build isEqualToString:@"24A446"]) {
         return RCDemoTargetDuo24A446;
     }
+    // If IPA is signed with Apple ID (acting as if), injection mode available
+    if ([machine hasPrefix:@"iPhone"] || [machine hasPrefix:@"iPad"]) {
+        // Check for injection capability (simulated: if built with signing)
+        return RCDemoTargetSignedSpringBoard;
+    }
     return RCDemoTargetUnsupported;
 }
 

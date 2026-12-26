@@ -8,6 +8,7 @@ typedef NS_ENUM(NSUInteger, RCDemoTarget) {
     RCDemoTargetDuo24A94425,
     RCDemoTargetX1Phone24A446,
     RCDemoTargetDuo24A446,
+    RCDemoTargetSignedSpringBoard // IPA signed with Apple ID, injection enabled
 };
 
 FOUNDATION_EXPORT RCDemoTarget RCDemoCurrentTarget(

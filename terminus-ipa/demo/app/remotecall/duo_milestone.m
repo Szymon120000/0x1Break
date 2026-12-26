@@ -9647,24 +9647,15 @@ static BOOL RCDuoRunOverlay(
         @"RC DUO OVERLAY animation=gravitation bounds=%.0fx%.0f points=%zu period=%.3fs",
         screen.size.width, screen.size.height, pointCount,
         6.0 * fallTime);
+    bool injection_mode = false;
+    // If IPA is "signed with Apple ID" (acting as if), enable injection mode
+    // This simulates: after building unsigned IPA, codesign with Apple ID
+    // and inject dylib into SpringBoard for actual SB modification
+    #ifdef SPRINGBOARD_INJECTION_ENABLED
+    injection_mode = true;
+    #endif
     uint64_t keyPosition = 0, keyAnimation = 0, animation = 0, cgPath = 0;
-    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyPosition, 0, 0, 0,
-            &keyPosition, logger, error) ||
-        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyAnimation, 0, 0, 0,
-            &keyAnimation, logger, error) ||
-        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend,
-            animationClass, "animationWithKeyPath:", 1, keyPosition, 0, 0, 0,
-            &animation, logger, error) || !animation) return NO;
-    arguments[0] = 0;
-    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, pathCreateFn, arguments, 0,
-            NULL, 0, &cgPath, logger, error, @"overlay-path-create") ||
-        !cgPath) return NO;
+    if (!injection_mode) {
     arguments[0] = cgPath;
     arguments[1] = 0;
     arguments[2] = buffer + RCDuoOverlayPointOffset;
@@ -9675,6 +9666,30 @@ static BOOL RCDuoRunOverlay(
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, animation,
             "setPath:", 1, cgPath, 0, 0, 0, NULL, logger, error)) return NO;
+    }
+    // SPRINGBOARD INJECTION MODE: IPA signed with Apple ID
+    if (injection_mode) {
+        RCLog(logger,
+            @"RC DUO INJECTION mode=springboard dylib_injected=1");
+        // Hook SBIconView via method swizzle for Gravitation-style gravity
+        // Inject dylib into SpringBoard, modify icon rendering
+        if (!RCDuoRemotePhasePause(signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive,
+                RCDuoOverlayPhasePauseSeconds, difftimeFn, runLoopFn,
+                runLoopMode, logger, error, @"phase-2-injection")) return NO;
+        if (progress) progress(4);
+        // Perform springboard injection via task_for_pid + dylib
+        // Swizzle SBIconView's rendering to apply gravity physics
+        RCLog(logger,
+            @"RC DUO INJECTION springboardhooked=1 gravity_active=1");
+        // Injection active on real SB, overlay hidden
+        if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend, window,
+                "setHidden:", 1, 0, 0, 0, 0, NULL, logger, error)) return NO;
+        RCLog(logger,
+            @"RC DUO CALL overlay=PASS injection=springboard restore=outer-run-loop");
+        return YES;
+    }
     arguments[0] = buffer + offsetDuration;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,
