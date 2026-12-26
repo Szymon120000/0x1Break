@@ -1,10 +1,12 @@
 > [!WARNING]
 > **Experimental — may fail, panic, or reboot the device.** This fork's
 > 0x1Break demo targets only `iPhone16,2` on iOS 27.0.1 (`24A446`). It runs a
-> kernel exploit and is not end-to-end verified: KASLR and kernel R/W run on
-> device, but the RemoteCall overlay path has not yet completed in our tests.
-> There is no jailbreak, and crashes, panics, or reboots are not success. Use
-> at your own risk, keep a backup, and do not use on a daily-driver device.
+> kernel exploit; 1.0.4 completed end-to-end on a physical device on
+> 2026-12-26 (KASLR, kernel R/W, SpringBoard lookup at `allproc` index 524 /
+> PID 37, RemoteCall `overlay=PASS` with the bouncing logo visible).
+> There is no jailbreak; failures, panics, or reboots remain possible and are
+> not success. Use at your own risk, keep a backup, and do not use on a
+> daily-driver device.
 
 # Terminus
 
@@ -172,13 +174,15 @@ The `iPhone19,2` / `24A446` profile is runtime-validated on iPhone 18 Pro. Its
 I/O proof and acknowledged bulk session were all verified on the exact build.
 
 The `iPhone16,2` / `24A446` profile keeps the older 39-bit `0xfffffff...`
-kernel VA layout. KASLR recovery and kernel R/W have been runtime-validated on
-iPhone 15 Pro Max with the exact kernelcache. The Duo RemoteCall path uses the
-x1 24A446 thread offsets shifted by -0x10; its overlay completion has not yet
-been reproduced in this fork, so the path is experimental. The earlier
-`allproc` and `proc_name` values in the profile were wrong (`allproc` read zero
-and `proc_name` pointed at `p_name` instead of `p_comm`) and have been corrected
-from the exact kernelcache disassembly.
+kernel VA layout. KASLR recovery, kernel R/W, and the Duo RemoteCall overlay
+have been runtime-validated on iPhone 15 Pro Max with the exact kernelcache
+(1.0.4, 2026-12-26: `allproc` index 524, PID 37, `comm=SpringBoard`,
+`RC DUO CALL overlay=PASS window=0x00000079a451fc00
+image_view=0x00000079a9a41400 restore=outer-run-loop`). The Duo RemoteCall
+path uses the x1 24A446 thread offsets shifted by -0x10. Earlier 1.0.x builds
+failed because the profile's `allproc` and `proc_name` values were wrong
+(`allproc` read zero and `proc_name` pointed at `p_name` instead of `p_comm`);
+both were corrected from the exact kernelcache disassembly.
 
 ## Credits
 

@@ -5,7 +5,7 @@
 > [!WARNING]
 > **THE IOSURFACEROOT / APPLEAVE2 RESEARCH APP DOES NOT WORK.** There is no working IOSurfaceRoot race exploit, AppleAVE2 controlled write, SPTM bypass, or jailbreak in the research app described below. Crashes and panics are not exploitation. Check `STATUS.md` for details.
 >
-> **Exception — experimental Terminus IPA:** the `terminus-ipa/` directory and this repository's Releases contain an unsigned `0x1Break` IPA built on Terminus's ANE HWX parser bug. It achieves KASLR recovery and kernel read/write on iPhone 15 Pro Max (`iPhone16,2`, iOS 27.0.1 `24A446`); the SpringBoard RemoteCall overlay is experimental and may fail, panic, or reboot the device. Use at your own risk.
+> **Exception — experimental Terminus IPA:** the `terminus-ipa/` directory and this repository's Releases contain an unsigned `0x1Break` IPA built on Terminus's ANE HWX parser bug. It achieves KASLR recovery, kernel read/write, and the SpringBoard RemoteCall bouncing-logo overlay on iPhone 15 Pro Max (`iPhone16,2`, iOS 27.0.1 `24A446`). End-to-end overlay success was confirmed on device with **1.0.4** on 2026-12-26 (`overlay=PASS`); it remains experimental and may fail, panic, or reboot the device. Use at your own risk.
 
 # 0x1Break — iOS 27.0.1 security research (CVE-2026-112477 & CVE-2026-112705)
 
@@ -16,6 +16,7 @@ The unsigned `0x1Break` Terminus IPA was previously developed and released from 
 - **Releases / IPA downloads:** https://github.com/Szymon120000/0x1Break/releases
 - **CI workflow:** [`.github/workflows/build-unsigned-ipa.yml`](.github/workflows/build-unsigned-ipa.yml) (builds on `macos-26`, unsigned, `arm64e`, bundles the exact 24A446 kernelcache)
 - **Source and docs:** [`terminus-ipa/readme.md`](terminus-ipa/readme.md), [`terminus-ipa/demo/`](terminus-ipa/demo/)
+- **Verified end-to-end (1.0.4, 2026-12-26):** on iPhone 15 Pro Max (`iPhone16,2` / `24A446`), KASLR + kernel R/W + SpringBoard lookup (`allproc` index 524, PID 37, `p_comm=SpringBoard`) + RemoteCall overlay completed with `RC DUO CALL overlay=PASS window=0x00000079a451fc00 image_view=0x00000079a9a41400 restore=outer-run-loop` and the bouncing 0x1Break logo visible on screen.
 - The former `0x1break-terminus-ipa` repository is archived; its releases remain online for old links, but new builds are published here.
 
 0x1Break is a research and diagnostic iOS app targeting the **IOSurfaceRootUserClient

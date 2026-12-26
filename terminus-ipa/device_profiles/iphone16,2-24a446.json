@@ -124,7 +124,7 @@
       "0x3b8",
       "0x3c0"
     ],
-    "status": "Kernel KASLR and KRW runtime-validated on device. RemoteCall/overlay not yet reproduced in this fork; earlier overlay validation claim is unverified.",
+    "status": "Runtime-verified on device with IPA 1.0.4 build 5 (2026-12-26): allproc index=524 pid=37 comm=SpringBoard; RemoteCall overlay PASS with bouncing 0x1Break logo visible.",
     "note": "iPhone16,2/24A446 uses the old 0xfffffff... 39-bit VA kernel layout. Thread offsets are the x1 24A446 table minus 0x10; ast 0x42c and the four mach_exc stores 0x3b0/0x3b4/0x3b8/0x3c0 were confirmed in the kernelcache disassembly (function at 0xfffffff00a8343c0). Worker pointer canonicalization must use the 39-bit layout (mask 0x7fffffffff, sign 0x4000000000).",
     "proc_pid_hash_link": "0xa0",
     "proc_pid": "0x60",
@@ -133,7 +133,12 @@
     "session_hash": "0xfffffff00b3a5218",
     "validation": {
       "date": "2026-12-26",
-      "result": "unverified: upstream validation record retained for reference only; this fork has not reached RemoteCall pass on device"
+      "ipa": "1.0.4 build 5 (sha256 3e10c6f5b10045988f5c79c0f3b867ac2e590da0b27f343116009bb85a880946)",
+      "device": "iPhone15 Pro Max iPhone16,2, iOS 27.0.1 24A446, slide 0x31134000",
+      "evidence": "OTA ntfy message BQStT480T9pr at 2026-12-26T13:03:26Z; user confirmed overlay animation on screen",
+      "springboard": "allproc index=524 proc=0xffffffe0b1e023c0 pid=37 comm=SpringBoard p_name=SpringBoard",
+      "result": "RC DUO CALL overlay=PASS window=0x00000079a451fc00 image_view=0x00000079a9a41400 restore=outer-run-loop",
+      "calls": "setDuration: repeat-duration-y setRepeatDuration: setAutoreverses: setTimingFunction: stringWithUTF8String: addAnimation:forKey: x2 setHidden:"
     },
     "proc_name": "0x55c",
     "proc_name_note": "p_comm (17 bytes) at proc+0x55c; proc+0x56d is the 33-byte p_name. Verified against proc_iterate and stackshot name handling in the 24A446 kernelcache.",

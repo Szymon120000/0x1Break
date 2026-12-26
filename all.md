@@ -7318,3 +7318,56 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   unchanged since the 1.0.3 12:30Z upload batch); RemoteCall overlay is
   still unverified; migrating the tags rebinds them to the import commit
   rather than the original fork commits, which remain in the archived repo.
+
+## 104. 1.0.4 end-to-end success on iPhone 15 Pro Max — SpringBoard found, RemoteCall overlay PASS
+
+- **[DEVICE]** On 2026-12-26 the user sideloaded **1.0.4**
+  (`v0.1.3-iphone16.2`, sha256 `3e10c6f5...`) and ran it on the iPhone 15
+  Pro Max (`iPhone16,2`, iOS 27.0.1 `24A446`). The app's OTA uploader sent
+  new logs to the ntfy topic at 13:00:50Z, 13:00:51Z, 13:01:05Z (two
+  messages), and 13:03:26Z (coalesced, no longer one upload per line).
+  Latest message id `BQStT480T9pr`, 3899 bytes; saved at
+  `work/terminus_gc/logs/ota2/run_success_latest.txt`.
+- **[DEVICE]** SpringBoard lookup with the corrected offsets:
+  - `RC DUO PROC-FIND sysctl_proc_all unavailable rc=-1 errno=1 len=0`
+    (EPERM — confirms the sandbox blocks `KERN_PROC_ALL`)
+  - `RC DUO PROC-FIND allproc_head addr=0xfffffff03c498580 raw=0xffffffe0ae72b1e0 proc=0xffffffe0ae72b1e0`
+    (slide `0x31134000` + static `0xfffffff00b364580`)
+  - index 0–7 names: `biomesyncd`, `Demo`, `AudioConverterSe`,
+    `ThumbnailsBlastD`, `Notification`, `NotificationServ`,
+    `UASharedPasteboa`, `CGPDFService`
+  - `allproc index=524 proc=0xffffffe0b1e023c0 pid=37 comm=SpringBoard name=SpringBoard`
+  - `allproc_hit index=524 proc=0xffffffe0b1e023c0 pid=37 comm=SpringBoard`
+  - `RC DUO TASKS selfProc=0xffffffe0ae72cf00 targetProc=0xffffffe0b1e023c0
+    selfTask=0xffffffe0ae72d668 targetTask=0xffffffe0b1e02b28`
+  - `RC DUO THREADS targetThread=0xffffffdfcc5e12a0
+    targetTro=0xffffffddfffc4020 ... targetCtid=233011`
+  - `RC DUO TARGET pid=37 ... ctid=0x38e33 list=head-oldest`,
+    `DUMMY candidate=1/1`, `PAC ... self_slide=0x04fac000
+    target_slide=0x04fac000`, `STATE_MODE no_ptrauth=1`,
+    `SNAPSHOT ... ast=0x0000000007000000`,
+    `INJECT fields_ready=1 info=0x17 code=0x200001000000f503`.
+- **[DEVICE]** RemoteCall proceeded through the queued exception-handled
+  replies: `objc:setDuration:`, `repeat-duration-y`, `objc:setRepeatDuration:`,
+  `objc:setAutoreverses:`, `objc:setTimingFunction:`,
+  `objc:stringWithUTF8String:`, `objc:addAnimation:forKey:` (twice), and
+  `objc:setHidden:`. Final line:
+  `RC DUO CALL overlay=PASS window=0x00000079a451fc00 image_view=0x00000079a9a41400 restore=outer-run-loop`.
+- **[DEVICE]** User confirmed the progress steps ("remotecalling 1/3 2/3
+  3/3") and the bouncing 0x1Break overlay appeared on screen ("holy fuck it
+  workedddd"). This closes the end-to-end chain: KASLR → KRW/bulk worker →
+  exact `allproc` + `p_comm` SpringBoard resolution → RemoteCall → overlay.
+- **[REPOSITORY]** Updated `README.md`, `terminus-ipa/readme.md` and
+  `terminus-ipa/device_profiles/iphone16,2-24a446.json` to record the
+  verified 1.0.4 device validation (replacing "RemoteCall unverified"
+  wording). No new IPA build is required for these docs/profile edits.
+
+### 104.1 Integrity report
+
+- **Checked:** full 13:03:26Z OTA message from ntfy (`BQStT480T9pr`, 3899
+  bytes), exact log lines for `allproc_head`, `allproc_hit`, TASKS, THREADS,
+  TARGET, INJECT and final `RC DUO CALL overlay=PASS`; user confirmation of
+  visible bouncing logo; docs/profile consistency.
+- **Not claimed:** 1.0.4 was built and verified on one device/run; no claim
+  of long-term stability, repeated-run reliability, or jailbreak. The phone
+  remains unreachable except via OTA uploads.
