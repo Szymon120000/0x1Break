@@ -7550,8 +7550,9 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   build and package steps successfully. The downloaded IPA metadata and
   SHA-256 are recorded in §105.5.
 - **[DEVICE]** `Demo (5).log` is the 1.0.9 gravity-only retest. It reaches 22
-  windows, scans 28 nodes, and completes 56 successful one-second run-loop
-  check-ins before a remote `NSMutableArray addObject:` call stops returning.
+  windows and scans 28 nodes. It completes 14 scan yields, 5 window-list
+  yields, and the initial gravity-start yield before a remote
+  `NSMutableArray addObject:` call stops returning.
   The new 15-second bound reports the timeout rather than waiting forever;
   there is no `GRAVITY result=APPLIED` record.
 - **[DEVICE]** Cleanup reports
@@ -7575,6 +7576,22 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **[BUILD]** The static audit passed. GitHub Actions run `52025105327`
   completed the unsigned iOS build, IPA packaging, and artifact upload. The
   verified IPA metadata and SHA-256 are recorded in §105.5.
-- **[NOT VERIFIED]** 1.0.10 has not been tested on device. Reboot after the
-  1.0.9 failure before trying it, and do not interpret a successful build as
-  proof that gravity works.
+- **[NOT VERIFIED]** Build success did not establish that gravity works; the
+  1.0.10 device retest is recorded below.
+
+### 106.4 1.0.10 device retest
+
+- **[DEVICE]** `Demo (6).log` targets `iphone16,2-24A446`. It finds 19
+  application windows and visits 23 view nodes. At node 23, the subview array
+  reports 75 children; snapshot creation and retention succeed, as do 23
+  `objectAtIndex:` reads. The next `objectAtIndex:` call does not return within
+  15 seconds.
+- **[DEVICE]** The run has 1 gravity-start yield, 4 window-list yields, and 11
+  scan yields. No `GRAVITY result=APPLIED` record appears. Cleanup reports
+  `target_handler_retained=1 ... reboot_required=1` and `guard_restored=1`;
+  fully reboot before any further Duo RemoteCall.
+- **[INFERENCE]** The stalled selector changed from `addObject:` in 1.0.9 to
+  `objectAtIndex:` after 1.0.10 successfully created and retained the array
+  snapshots. This does not identify `objectAtIndex:` itself as the cause; it
+  indicates that the remote traversal/return path remains unreliable. Gravity
+  is still not verified on device.
