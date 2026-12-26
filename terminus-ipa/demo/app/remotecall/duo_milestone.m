@@ -9421,6 +9421,7 @@ static BOOL RCDuoRunIconGravity(
         RCDuoGravityBufferSize = 4096,
         RCDuoGravityNodeLimit = 2048,
         RCDuoGravityIconLimit = 128,
+        RCDuoGravityWindowLimit = 128,
         RCDuoGravityMaxDepth = 16,
     };
     uint64_t objcMsgSend = (uint64_t)(uintptr_t)dlsym(
@@ -9521,40 +9522,122 @@ static BOOL RCDuoRunIconGravity(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, applicationClass,
             "sharedApplication", 0, 0, 0, 0, 0, &application,
-            logger, error) ||
-        !application ||
+            logger, error) || !application ||
         !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, application, "windows",
             0, 0, 0, 0, 0, &windows, logger, error) ||
-        !windows ||
         !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, windows, "count",
-            0, 0, 0, 0, 0, &windowCount, logger, error) ||
-        windowCount == 0 || windowCount > 16) {
+            0, 0, 0, 0, 0, &windowCount, logger, error)) {
         if (error && !*error) *error = RCError(234,
-            @"SpringBoard did not expose a bounded window list");
+            @"SpringBoard did not expose its window list");
+        return NO;
+    }
+    if (windowCount > RCDuoGravityWindowLimit) {
+        if (error) *error = RCError(234, [NSString stringWithFormat:
+            @"SpringBoard window count %llu exceeded the supported limit %u",
+            (unsigned long long)windowCount, RCDuoGravityWindowLimit]);
         return NO;
     }
 
     RCDuoIconGravityNode nodes[RCDuoGravityNodeLimit] = {{0}};
     uint64_t iconViews[RCDuoGravityIconLimit] = {0};
     size_t nodeCount = 0, nextNode = 0, iconCount = 0, visited = 0;
-    for (uint64_t index = 0; index < windowCount; ++index) {
-        uint64_t window = 0;
-        if (!RCDuoRemoteMessage(
+    if (windowCount) {
+        for (uint64_t index = 0; index < windowCount; ++index) {
+            uint64_t window = 0;
+            if (!RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    windows, "objectAtIndex:", 1, index, 0, 0, 0, &window,
+                    logger, error)) return NO;
+            if (!window || nodeCount == RCDuoGravityNodeLimit) {
+                if (error) *error = RCError(235,
+                    @"SpringBoard window traversal exceeded its bound");
+                return NO;
+            }
+            nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
+        }
+    } else {
+        uint64_t sceneClass = RCDuoClass(signer, "UIWindowScene");
+        uint64_t connectedScenes = 0, sceneArray = 0, sceneCount = 0;
+        if (!sceneClass ||
+            !RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
-                pending, pendingActive, objcMsgSend, windows,
-                "objectAtIndex:", 1, index, 0, 0, 0, &window,
-                logger, error)) return NO;
-        if (!window || nodeCount == RCDuoGravityNodeLimit) {
-            if (error) *error = RCError(235,
-                @"SpringBoard window traversal exceeded its bound");
+                pending, pendingActive, objcMsgSend, application,
+                "connectedScenes", 0, 0, 0, 0, 0, &connectedScenes,
+                logger, error) ||
+            !connectedScenes ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, connectedScenes,
+                "allObjects", 0, 0, 0, 0, 0, &sceneArray,
+                logger, error) ||
+            !sceneArray ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, sceneArray, "count",
+                0, 0, 0, 0, 0, &sceneCount, logger, error) ||
+            !sceneCount || sceneCount > 64) {
+            if (error && !*error) *error = RCError(234,
+                @"SpringBoard exposed no application windows or scenes");
             return NO;
         }
-        nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
+        for (uint64_t index = 0; index < sceneCount; ++index) {
+            uint64_t scene = 0, isWindowScene = 0;
+            if (!RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    sceneArray, "objectAtIndex:", 1, index, 0, 0, 0,
+                    &scene, logger, error) ||
+                !RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    scene, "isKindOfClass:", 1, sceneClass, 0, 0, 0,
+                    &isWindowScene, logger, error)) return NO;
+            if (!isWindowScene) continue;
+            uint64_t sceneWindows = 0, sceneWindowCount = 0;
+            if (!RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    scene, "windows", 0, 0, 0, 0, 0, &sceneWindows,
+                    logger, error) ||
+                !RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    sceneWindows, "count", 0, 0, 0, 0, 0,
+                    &sceneWindowCount, logger, error)) return NO;
+            if (sceneWindowCount > RCDuoGravityWindowLimit - nodeCount) {
+                if (error) *error = RCError(235,
+                    @"SpringBoard scene windows exceeded the supported limit");
+                return NO;
+            }
+            for (uint64_t windowIndex = 0;
+                 windowIndex < sceneWindowCount; ++windowIndex) {
+                uint64_t window = 0;
+                if (!RCDuoRemoteMessage(
+                        signer, targetThread, targetOriginalOptions,
+                        exceptionPort, pending, pendingActive, objcMsgSend,
+                        sceneWindows, "objectAtIndex:", 1, windowIndex,
+                        0, 0, 0, &window, logger, error) || !window) {
+                    if (error && !*error) *error = RCError(235,
+                        @"SpringBoard scene contained an invalid window");
+                    return NO;
+                }
+                nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
+            }
+        }
     }
+    if (!nodeCount) {
+        if (error) *error = RCError(234,
+            @"SpringBoard exposed an empty window hierarchy");
+        return NO;
+    }
+    RCLog(logger,
+        @"RC DUO GRAVITY windows=%zu source=%@",
+        nodeCount, windowCount ? @"UIApplication.windows" : @"connectedScenes");
 
     while (nextNode < nodeCount) {
         RCDuoIconGravityNode node = nodes[nextNode++];
@@ -9853,7 +9936,6 @@ enum {
     RCDuoOverlayPointOffset = 0x100,
     RCDuoOverlayPayloadMax = 0x1000,
     RCDuoOverlayPointsMax = 128,
-    RCDuoOverlaySimulationSteps = 96,
 };
 
 typedef struct {
@@ -9861,39 +9943,69 @@ typedef struct {
     double y;
 } RCDuoOverlayPoint;
 
-/* Build a seamless gravity-driven bounce loop for the 100 pt overlay logo:
- * it falls from the top edge under constant downward acceleration, rebounds
- * elastically off the bottom edge, and drifts across the full width with
- * elastic rebounds off both side edges.  The 96 samples are uniformly spaced
- * in time (so the default linear CABasicAnimation path pacing reproduces
- * the ballistic acceleration), put every bounce corner on the sample grid,
- * and return to the exact starting point for an endless loop. */
-static size_t RCDuoGravityOverlayPath(double width, double height,
-                                      RCDuoOverlayPoint *points,
-                                      size_t capacity) {
+/* Build a constant-speed, edge-to-edge DVD-logo path with exact bounce
+ * corners and a seamless endpoint. */
+static size_t RCDuoDVDLogoPath(double width, double height,
+                               RCDuoOverlayPoint *points,
+                               size_t capacity) {
     const double radius = 50.0;
-    const double gravity = 1800.0;
-    if (!points || capacity < RCDuoOverlaySimulationSteps + 1) return 0;
     double spanX = width - 2.0 * radius;
     double spanY = height - 2.0 * radius;
-    if (!isfinite(spanX) || !isfinite(spanY) ||
+    if (!points || capacity < 2 ||
+        !isfinite(spanX) || !isfinite(spanY) ||
         spanX < 1.0 || spanY < 1.0) return 0;
-    double fallTime = sqrt(2.0 * spanY / gravity);
-    double period = 6.0 * fallTime;
-    for (size_t index = 0; index <= RCDuoOverlaySimulationSteps; ++index) {
-        double t = period * (double)index /
-            (double)RCDuoOverlaySimulationSteps;
-        double vertical = fmod(t, 2.0 * fallTime);
-        double drop = vertical <= fallTime ?
-            vertical / fallTime : 2.0 - vertical / fallTime;
-        double y = radius + spanY * drop * drop;
-        double travel = fmod(t / (1.5 * fallTime), 2.0);
-        double slide = travel <= 1.0 ? travel : 2.0 - travel;
-        double x = radius + spanX * slide;
-        points[index] = (RCDuoOverlayPoint){x, y};
+    unsigned cyclesX = 1, cyclesY = 1;
+    double bestError = HUGE_VAL;
+    for (unsigned x = 1; x <= 12; ++x) {
+        for (unsigned y = 1; y <= 12; ++y) {
+            double speedX = spanX * x;
+            double speedY = spanY * y;
+            double error = fabs(speedX - speedY) /
+                fmax(speedX, speedY);
+            if (error < bestError) {
+                bestError = error;
+                cyclesX = x;
+                cyclesY = y;
+            }
+        }
     }
-    points[RCDuoOverlaySimulationSteps] = points[0];
-    return RCDuoOverlaySimulationSteps + 1;
+
+    const double period = 20.0;
+    double events[RCDuoOverlayPointsMax] = {0};
+    size_t eventCount = 0;
+    events[eventCount++] = 0.0;
+    for (unsigned index = 1; index < 2 * cyclesX; ++index)
+        events[eventCount++] = period * index / (2.0 * cyclesX);
+    for (unsigned index = 1; index < 2 * cyclesY; ++index)
+        events[eventCount++] = period * index / (2.0 * cyclesY);
+    events[eventCount++] = period;
+    for (size_t index = 1; index < eventCount; ++index) {
+        double value = events[index];
+        size_t insertion = index;
+        while (insertion > 0 && events[insertion - 1] > value) {
+            events[insertion] = events[insertion - 1];
+            --insertion;
+        }
+        events[insertion] = value;
+    }
+
+    size_t pointCount = 0;
+    double previousTime = -1.0;
+    for (size_t index = 0; index < eventCount; ++index) {
+        double time = events[index];
+        if (previousTime >= 0.0 && fabs(time - previousTime) < 1e-9)
+            continue;
+        double phaseX = fmod(2.0 * cyclesX * time / period, 2.0);
+        double phaseY = fmod(2.0 * cyclesY * time / period, 2.0);
+        double travelX = phaseX <= 1.0 ? phaseX : 2.0 - phaseX;
+        double travelY = phaseY <= 1.0 ? phaseY : 2.0 - phaseY;
+        points[pointCount++] = (RCDuoOverlayPoint){
+            radius + spanX * travelX,
+            radius + spanY * travelY,
+        };
+        previousTime = time;
+    }
+    return pointCount;
 }
 
 static BOOL RCDuoRunOverlay(
@@ -9964,22 +10076,17 @@ static BOOL RCDuoRunOverlay(
 
     CGRect screen = RCDuoOverlayScreenBounds();
     RCDuoOverlayPoint points[RCDuoOverlayPointsMax] = {{0}};
-    size_t pointCount = RCDuoGravityOverlayPath(
+    size_t pointCount = RCDuoDVDLogoPath(
         screen.size.width, screen.size.height, points,
         RCDuoOverlayPointsMax);
     if (pointCount < 2) {
         if (error) *error = RCError(166,
-            @"overlay gravity path generation failed");
+            @"DVD logo path generation failed");
         return NO;
     }
-    /* The gravitational loop duration is twice the elapsed time of six
-     * vertical half-cycles; serialize it as text because only the integer
-     * argument registers can be seeded across the exception boundary and
-     * atof leaves the parsed double in d0 for setDuration:. */
-    double fallTime = sqrt(2.0 * (screen.size.height - 100.0) / 1800.0);
+    /* atof seeds the animation duration in d0 across the exception boundary. */
     char durationText[48] = {0};
-    snprintf(durationText, sizeof(durationText), "%.6f",
-             6.0 * fallTime);
+    snprintf(durationText, sizeof(durationText), "20.0");
 
     char header[RCDuoOverlayPointOffset] = {0};
     size_t length = 0;
@@ -9993,8 +10100,9 @@ static BOOL RCDuoRunOverlay(
     memcpy(header + length, text, sizeof(text)); \
     length += sizeof(text)
     RC_DUO_APPEND_TEXT(offsetKeyPosition, "position");
-    RC_DUO_APPEND_TEXT(offsetKeyAnimation, "0x1break-gravitation");
+    RC_DUO_APPEND_TEXT(offsetKeyAnimation, "0x1break-dvd-logo");
     RC_DUO_APPEND_TEXT(offsetDuration, durationText);
+    RC_DUO_APPEND_TEXT(offsetCalculationMode, "paced");
     RC_DUO_APPEND_TEXT(offsetStar, "star.fill");
 #undef RC_DUO_APPEND_TEXT
     if (length > sizeof(header)) return NO;
@@ -10146,9 +10254,8 @@ static BOOL RCDuoRunOverlay(
             "layer", 0, 0, 0, 0, 0, &layer, logger, error)) return NO;
 
     RCLog(logger,
-        @"RC DUO OVERLAY animation=gravitation bounds=%.0fx%.0f points=%zu period=%.3fs",
-        screen.size.width, screen.size.height, pointCount,
-        6.0 * fallTime);
+        @"RC DUO OVERLAY animation=dvd-logo bounds=%.0fx%.0f points=%zu period=20.0s",
+        screen.size.width, screen.size.height, pointCount);
     uint64_t keyAnimation = 0, animation = 0, cgPath = 0;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, pathCreateFn, NULL, 0,
@@ -10174,6 +10281,16 @@ static BOOL RCDuoRunOverlay(
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, animation,
             "setPath:", 1, cgPath, 0, 0, 0, NULL, logger, error)) return NO;
+    uint64_t calculationMode = 0;
+    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
+            "stringWithUTF8String:", 1, buffer + offsetCalculationMode,
+            0, 0, 0, &calculationMode, logger, error) ||
+        !calculationMode ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, animation,
+            "setCalculationMode:", 1, calculationMode,
+            0, 0, 0, NULL, logger, error)) return NO;
     arguments[0] = buffer + offsetDuration;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,
@@ -10232,7 +10349,7 @@ static BOOL RCDuoRunOverlay(
     return YES;
 }
 
-static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
+static BOOL RCRunDuoRemoteCall(BOOL showOverlay, BOOL enableGravity,
                                BOOL disableGravity,
                                void (^progress)(NSInteger),
                                pid_t *remotePID, krw_log_block_t logger,
@@ -10307,7 +10424,8 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
 
     gRCProcFindLogger = logger;
     RCLog(logger, @"RC DUO BEGIN slide=0x%016llx", info.kernelSlide);
-    if (runOverlay && progress) progress(0);
+    BOOL actionRequested = showOverlay || enableGravity || disableGravity;
+    if (actionRequested && progress) progress(0);
     pid_t springBoardPID = RCTargetPIDFromArguments();
     if (!RCReadSessionBegin(&operationError,
                             @"remote-call discovery")) goto cleanup;
@@ -10754,26 +10872,28 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
         returnException.state.pc, returnException.state.x[0], validReturnTrap);
 
     BOOL pendingActive = YES;
-    BOOL actionPassed = !runOverlay;
+    BOOL actionPassed = YES;
     RCDuoThreadState phaseOriginalState = firstException.state;
-    if (runOverlay && validReturnTrap && observedPID == springBoardPID) {
+    if (actionRequested && validReturnTrap &&
+        observedPID == springBoardPID) {
         if (enableGravity || disableGravity) {
-            if (progress) progress(1);
+            if (!showOverlay && progress) progress(1);
             actionPassed = RCDuoRunIconGravity(
                 &pacSigner, targetThread, targetOriginalOptions,
                 exceptionPort, &returnException, &pendingActive,
                 disableGravity, logger, &operationError);
-            if (actionPassed && progress) {
+            if (actionPassed && !showOverlay && progress) {
                 progress(2);
                 progress(3);
             }
-        } else {
+        }
+        if (actionPassed && showOverlay) {
             actionPassed = RCDuoRunOverlay(
                 &pacSigner, targetThread, targetOriginalOptions,
                 exceptionPort, &returnException, &pendingActive, progress,
                 logger, &operationError);
         }
-    } else if (runOverlay && !operationError) {
+    } else if (actionRequested && !operationError) {
         operationError = RCError(46, [NSString stringWithFormat:
             @"remote getpid preflight returned %d, expected %d",
             observedPID, springBoardPID]);
@@ -10862,7 +10982,7 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
             springBoardPID]);
         goto cleanup;
     }
-    if (runOverlay && !actionPassed) {
+    if (actionRequested && !actionPassed) {
         if (!operationError)
             operationError = RCError(167, @"Duo RemoteCall action failed");
         goto cleanup;
@@ -10870,9 +10990,13 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
     if (remotePID) *remotePID = observedPID;
     RCLog(logger,
         @"RC DUO PASS function=%@ pid=%d thread=0x%016llx restore=state,fields,task-guard handler=retained replaceable_same_boot=1",
-        runOverlay ? (enableGravity ? @"home-screen-gravity" :
-                      (disableGravity ? @"remove-home-screen-gravity" :
-                       @"remote-call")) : @"getpid",
+        !actionRequested ? @"getpid" :
+            (enableGravity ? (showOverlay ? @"home-screen-gravity+dvd-logo" :
+                              @"home-screen-gravity") :
+             (disableGravity ? (showOverlay ?
+                                @"remove-home-screen-gravity+dvd-logo" :
+                                @"remove-home-screen-gravity") :
+              @"dvd-logo")),
         observedPID, targetThread);
     success = YES;
 
@@ -11036,9 +11160,10 @@ BOOL krw_duo_remotecall_getpid(pid_t *remotePID, krw_log_block_t logger,
     return RCRunDuoRemoteCall(NO, NO, NO, nil, remotePID, logger, error);
 }
 
-BOOL krw_duo_remote_call(BOOL enableGravity, BOOL disableGravity,
+BOOL krw_duo_remote_call(BOOL showOverlay, BOOL enableGravity,
+                         BOOL disableGravity,
                          void (^progress)(NSInteger),
                          krw_log_block_t logger, NSError **error) {
-    return RCRunDuoRemoteCall(YES, enableGravity, disableGravity,
+    return RCRunDuoRemoteCall(showOverlay, enableGravity, disableGravity,
                               progress, NULL, logger, error);
 }

@@ -12,6 +12,7 @@
 //
 
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #import <mach/mach.h>
 #import <mach/mach_port.h>
 #import <pthread.h>
@@ -20,6 +21,7 @@
 #import <stdlib.h>
 #import <sys/sysctl.h>
 #import <sys/time.h>
+#import <math.h>
 
 #ifndef MPO_PROVISIONAL_ID_PROT_OPTOUT
 #define MPO_PROVISIONAL_ID_PROT_OPTOUT 0x8000
@@ -2102,7 +2104,7 @@ static void rc_store_sb_proc(uint64_t proc, int32_t pid)
     [cache writeToFile:rc_sb_cache_path() atomically:YES];
 }
 
-int rc_run(void (^progress)(NSInteger stage))
+int rc_run(BOOL showOverlay, void (^progress)(NSInteger stage))
 {
     int ok = 0;
     NSLog(@"[rc] demo start");
@@ -2161,10 +2163,12 @@ int rc_run(void (^progress)(NSInteger stage))
     if (!setjmpFn) setjmpFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "_setjmp");
     uint64_t difftimeFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "difftime");
     uint64_t atofFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "atof");
+    uint64_t getpidFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "getpid");
     NSLog(@"[rc] demo: setjmp=%#llx difftime=%#llx atof=%#llx", setjmpFn,
           difftimeFn, atofFn);
-    if (!g_rcMsgSend || !mallocFn || !memsetFn || !setjmpFn || !difftimeFn ||
-        !atofFn) {
+    if (!getpidFn || (showOverlay &&
+        (!g_rcMsgSend || !mallocFn || !memsetFn || !setjmpFn || !difftimeFn ||
+         !atofFn))) {
         return -1;
     }
 
@@ -2173,53 +2177,64 @@ int rc_run(void (^progress)(NSInteger stage))
     void *linearSym = dlsym(RTLD_DEFAULT, "kCAMediaTimingFunctionLinear");
     uint64_t linearName = linearSym ? *(uint64_t *)linearSym : 0;
 
-    uint64_t appCls = rc_nsclass("UIApplication");
-    uint64_t winCls = rc_nsclass("UIWindow");
-    uint64_t imgCls = rc_nsclass("UIImage");
-    uint64_t ivCls = rc_nsclass("UIImageView");
-    uint64_t cfgCls = rc_nsclass("UIImageSymbolConfiguration");
-    uint64_t strCls = rc_nsclass("NSString");
-    uint64_t numCls = rc_nsclass("NSNumber");
-    uint64_t animCls = rc_nsclass("CABasicAnimation");
-    uint64_t timingCls = rc_nsclass("CAMediaTimingFunction");
-    if (!appCls || !winCls || !imgCls || !ivCls || !strCls || !numCls ||
-        !animCls) {
+    uint64_t appCls = 0, winCls = 0, imgCls = 0, ivCls = 0;
+    uint64_t cfgCls = 0, strCls = 0, numCls = 0, animCls = 0, timingCls = 0;
+    if (showOverlay) {
+        appCls = rc_nsclass("UIApplication");
+        winCls = rc_nsclass("UIWindow");
+        imgCls = rc_nsclass("UIImage");
+        ivCls = rc_nsclass("UIImageView");
+        cfgCls = rc_nsclass("UIImageSymbolConfiguration");
+        strCls = rc_nsclass("NSString");
+        numCls = rc_nsclass("NSNumber");
+        animCls = rc_nsclass("CABasicAnimation");
+        timingCls = rc_nsclass("CAMediaTimingFunction");
+    }
+    if (showOverlay &&
+        (!appCls || !winCls || !imgCls || !ivCls || !strCls || !numCls ||
+         !animCls)) {
         NSLog(@"[rc] demo: class resolution failed");
         return -1;
     }
 
     // String table: the @2x logo's absolute path plus animation keys.
-    NSString *imgPath =
+    NSString *imgPath = showOverlay ?
         [[NSBundle mainBundle] pathForResource:@"revealer_squircle"
-                                        ofType:@"png"];
-    if (!imgPath.length) {
+                                        ofType:@"png"] : nil;
+    if (showOverlay && !imgPath.length) {
         NSLog(@"[rc] demo: revealer_squircle.png missing from the app bundle");
         return -1;
     }
     char table[RC_TABLE_MAX] = {0};
     size_t len = 0;
-    const char *path = imgPath.fileSystemRepresentation;
-    size_t pathLen = strlen(path) + 1;
-    if (pathLen >= RC_TABLE_MAX) return -1;
-    memcpy(table, path, pathLen);
-    len = pathLen;
-    size_t offKeyX = len;
-    strcpy(table + len, "position.x"); len += sizeof("position.x");
-    size_t offKeyY = len;
-    strcpy(table + len, "position.y"); len += sizeof("position.y");
-    size_t offKeyBX = len;
-    strcpy(table + len, "x"); len += sizeof("x");
-    size_t offKeyBY = len;
-    strcpy(table + len, "y"); len += sizeof("y");
-    size_t offDurX = len;
-    strcpy(table + len, "4.0"); len += sizeof("4.0");
-    size_t offDurY = len;
-    strcpy(table + len, "10.1"); len += sizeof("10.1");
-    size_t offStar = len;
-    strcpy(table + len, "star.fill"); len += sizeof("star.fill");
-    if (len > RC_TABLE_MAX) return -1;
-    int spills = (int)((len + RC_SPILL_BYTES - 1) / RC_SPILL_BYTES);
-    NSLog(@"[rc] demo: table=%zu bytes spills=%d path=%s", len, spills, path);
+    size_t offKeyX = 0, offKeyY = 0, offKeyBX = 0, offKeyBY = 0;
+    size_t offDurX = 0, offDurY = 0, offStar = 0;
+    int spills = 0;
+    if (showOverlay) {
+        const char *path = imgPath.fileSystemRepresentation;
+        size_t pathLen = strlen(path) + 1;
+        if (pathLen >= RC_TABLE_MAX) return -1;
+        memcpy(table, path, pathLen);
+        len = pathLen;
+        offKeyX = len;
+        strcpy(table + len, "position.x"); len += sizeof("position.x");
+        offKeyY = len;
+        strcpy(table + len, "position.y"); len += sizeof("position.y");
+        offKeyBX = len;
+        strcpy(table + len, "x"); len += sizeof("x");
+        offKeyBY = len;
+        strcpy(table + len, "y"); len += sizeof("y");
+        offDurX = len;
+        strcpy(table + len, "4.0"); len += sizeof("4.0");
+        offDurY = len;
+        strcpy(table + len, "10.1"); len += sizeof("10.1");
+        offStar = len;
+        strcpy(table + len, "star.fill"); len += sizeof("star.fill");
+        if (len > RC_TABLE_MAX) return -1;
+        spills = (int)((len + RC_SPILL_BYTES - 1) / RC_SPILL_BYTES);
+        NSLog(@"[rc] demo: table=%zu bytes spills=%d path=%s",
+              len, spills, path);
+    }
 
     rc_session s;
     if (!rc_session_start(&s, thread, tro, task)) {
@@ -2227,6 +2242,18 @@ int rc_run(void (^progress)(NSInteger stage))
         return -1;
     }
     if (progress) progress(1);
+    if (!showOverlay) {
+        if (progress) progress(2);
+        uint64_t remotePID = rc_session_call(&s, getpidFn, NULL, 0, 8000);
+        if (remotePID != pid) {
+            NSLog(@"[rc] getpid preflight failed got=%llu expected=%u",
+                  (unsigned long long)remotePID, pid);
+            goto out;
+        }
+        if (progress) progress(3);
+        ok = 1;
+        goto out;
+    }
 
     // ---- phase 1: scratch buffer, planted strings, overlay window ----
     uint64_t buf = rc_session_call(&s, mallocFn, (uint64_t[]){0x400}, 1, 8000);
@@ -2310,7 +2337,12 @@ int rc_run(void (^progress)(NSInteger stage))
                                    keyX, 0, 0, 0) : 0;
     uint64_t n50 = rc_msg(&s, numCls, "numberWithInt:", 1, 50, 0, 0, 0);
     if (animX && n50) rc_msg(&s, animX, "setFromValue:", 1, n50, 0, 0, 0);
-    uint64_t n325 = rc_msg(&s, numCls, "numberWithInt:", 1, 380, 0, 0, 0);
+    CGFloat width = UIScreen.mainScreen.bounds.size.width;
+    CGFloat height = UIScreen.mainScreen.bounds.size.height;
+    int endX = (int)lrint(width - 50.0);
+    int endY = (int)lrint(height - 50.0);
+    if (endX <= 50 || endY <= 50) goto out;
+    uint64_t n325 = rc_msg(&s, numCls, "numberWithInt:", 1, endX, 0, 0, 0);
     NSLog(@"[rc] demo: phase 2 done, restoring for run-loop checkin");
     rc_session_stop(&s, 8000);
     usleep(RC_PHASE_PAUSE_US);
@@ -2342,7 +2374,7 @@ int rc_run(void (^progress)(NSInteger stage))
     uint64_t animY = keyY ? rc_msg(&s, animCls, "animationWithKeyPath:", 1,
                                    keyY, 0, 0, 0) : 0;
     if (animY && n50) rc_msg(&s, animY, "setFromValue:", 1, n50, 0, 0, 0);
-    uint64_t n617 = rc_msg(&s, numCls, "numberWithInt:", 1, 882, 0, 0, 0);
+    uint64_t n617 = rc_msg(&s, numCls, "numberWithInt:", 1, endY, 0, 0, 0);
     if (animY && n617) rc_msg(&s, animY, "setToValue:", 1, n617, 0, 0, 0);
     rc_session_call(&s, atofFn, (uint64_t[]){buf + offDurY}, 1, 8000);
     if (animY) rc_msg(&s, animY, "setDuration:", 0, 0, 0, 0, 0);

@@ -155,10 +155,10 @@ FOUNDATION_EXPORT BOOL krw_duo_remotecall_getpid(
     krw_log_block_t _Nullable logger,
     NSError **error);
 
-/// Runs the SpringBoard overlay or gravity action through the exact Duo
-/// target-key PAC session. Progress values 0...3 match rc_run().
+/// Runs the selected SpringBoard overlay or gravity action through the exact
+/// Duo target-key PAC session. Progress values 0...3 match rc_run().
 FOUNDATION_EXPORT BOOL krw_duo_remote_call(
-    BOOL enableGravity, BOOL disableGravity,
+    BOOL showOverlay, BOOL enableGravity, BOOL disableGravity,
     void (^ _Nullable progress)(NSInteger stage),
     krw_log_block_t _Nullable logger,
     NSError **error);

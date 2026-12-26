@@ -185,7 +185,7 @@ static void ReportRemoteCallStage(void (^report)(DemoPhase), NSInteger stage)
     }
 }
 
-static BOOL RunDuo(BOOL enableGravity, BOOL disableGravity,
+static BOOL RunDuo(BOOL showOverlay, BOOL enableGravity, BOOL disableGravity,
                    void (^report)(DemoPhase))
 {
     RCDuoWorkerIOPrepareLocalToken();
@@ -198,7 +198,7 @@ static BOOL RunDuo(BOOL enableGravity, BOOL disableGravity,
     BOOL connected = RCDuoWorkerIOConnect(&io, NULL, &error);
     BOOL attached = connected && krw_duo_attach_worker_io(&io, &error);
     BOOL passed = attached && krw_duo_remote_call(
-        enableGravity, disableGravity,
+        showOverlay, enableGravity, disableGravity,
         ^(NSInteger stage) { ReportRemoteCallStage(report, stage); },
         ^(NSString *line) { DemoLog(line); }, &error);
 
@@ -222,7 +222,13 @@ BOOL DemoGravitySupported(void)
         target == RCDemoTargetDuo24A446;
 }
 
-static BOOL RunLegacy(KRWInfo info, void (^report)(DemoPhase))
+BOOL DemoOverlaySupported(void)
+{
+    return RCDemoCurrentTarget(NULL, NULL) != RCDemoTargetUnsupported;
+}
+
+static BOOL RunLegacy(KRWInfo info, BOOL showOverlay,
+                      void (^report)(DemoPhase))
 {
     rc_compat_init(info.kernelSlide);
 
@@ -233,7 +239,7 @@ static BOOL RunLegacy(KRWInfo info, void (^report)(DemoPhase))
         return NO;
     }
 
-    int status = rc_run(^(NSInteger stage) {
+    int status = rc_run(showOverlay, ^(NSInteger stage) {
         ReportRemoteCallStage(report, stage);
     });
 
@@ -250,7 +256,8 @@ static BOOL RunLegacy(KRWInfo info, void (^report)(DemoPhase))
     return YES;
 }
 
-void RemoteCallRun(BOOL enableGravity, BOOL disableGravity,
+void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
+                   BOOL disableGravity,
                    void (^phase)(DemoPhase))
 {
     void (^report)(DemoPhase) = [phase copy];
@@ -310,8 +317,8 @@ void RemoteCallRun(BOOL enableGravity, BOOL disableGravity,
         target == RCDemoTargetX1Phone24A446 ||
         target == RCDemoTargetDuo24A446;
         BOOL passed = x1RemoteCall ?
-            RunDuo(enableGravity, disableGravity, report) :
-            RunLegacy(info, report);
+            RunDuo(showOverlay, enableGravity, disableGravity, report) :
+            RunLegacy(info, showOverlay, report);
         report(passed ? DemoPhaseDone : DemoPhaseFailed);
     });
 }

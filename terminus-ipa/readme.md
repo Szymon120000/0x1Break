@@ -92,11 +92,13 @@ This fork turns `Demo` into a single-button **0x1Break** app for
 - Tapping **run 0x1Break** runs KASLR recovery, the Terminus kernel R/W setup,
   then the Duo RemoteCall into SpringBoard. On success the app exits and the
   logo bounces edge-to-edge in a full-screen SpringBoard overlay.
-- Version 1.0.5 (build 6) adds an optional **Home Screen gravity** mode on
-  exact supported RemoteCall targets. It samples device gravity while Demo is
-  open, then installs a looping Core Animation on SpringBoard's icon views;
-  the animation keeps running after Demo exits, but does not keep tracking
-  device motion. Turn the option off and run again to remove the animation.
+- Version 1.0.6 (build 7) adds an option to disable the SpringBoard DVD logo
+  overlay and restores its constant-speed, edge-bouncing path. Gravity mode
+  searches up to 128 SpringBoard windows and falls back to connected scene
+  windows when the application window list is empty. As before, it samples
+  device gravity while Demo is open, then installs a looping Core Animation
+  on SpringBoard's icon views; motion is not tracked after Demo exits. Turn
+  gravity off and run again to remove the animation.
 - The standard iPhone 16 (`iPhone17,3`) on build `24B119` is not supported.
   Its exact ANE profile and RemoteCall layout remain unvalidated, and support
   is deferred because no test device is available.

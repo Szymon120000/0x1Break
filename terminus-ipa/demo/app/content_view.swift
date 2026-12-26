@@ -16,6 +16,7 @@ struct ContentView: View {
     }
 
     @State private var phase: Phase = .idle
+    @AppStorage("dvdLogoOverlayEnabled") private var dvdLogoOverlayEnabled = true
     @AppStorage("homeScreenGravityEnabled") private var gravityEnabled = false
     @AppStorage("homeScreenGravityApplied") private var gravityApplied = false
     @State private var motionManager = CMMotionManager()
@@ -49,6 +50,15 @@ struct ContentView: View {
     var body: some View {
         VStack {
             Spacer()
+            Toggle("DVD logo overlay", isOn: $dvdLogoOverlayEnabled)
+                .disabled(!isEnabled || !DemoOverlaySupported())
+                .padding(.horizontal, 32)
+            Text("Adds the classic bouncing 0x1Break logo to SpringBoard.")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
             Toggle("Home Screen gravity", isOn: $gravityEnabled)
                 .disabled(!isEnabled || !DemoGravitySupported())
                 .padding(.horizontal, 32)
@@ -158,7 +168,8 @@ struct ContentView: View {
         phase = .kaslr
         // Long exploit phases: keep the display from sleeping mid-run.
         UIApplication.shared.isIdleTimerDisabled = true
-        RemoteCallRun(enableGravity, disableGravity) { newPhase in
+        RemoteCallRun(dvdLogoOverlayEnabled, enableGravity, disableGravity) {
+            newPhase in
             DispatchQueue.main.async {
                 if let mapped = Phase(rawValue: Int(newPhase.rawValue)) {
                     phase = mapped
@@ -174,8 +185,8 @@ struct ContentView: View {
                         } else if disableGravity {
                             gravityApplied = false
                         }
-                        // Drop to the Home Screen so the SpringBoard overlay
-                        // or icon animation is what remains, then exit the app.
+                        // Drop to the Home Screen so the selected effect
+                        // remains visible, then exit the app.
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                             UIApplication.shared.perform(
                                 NSSelectorFromString("suspend"))
