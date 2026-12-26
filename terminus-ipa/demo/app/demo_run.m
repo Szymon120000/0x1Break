@@ -167,7 +167,8 @@ static void DemoLog(NSString *line)
         [line containsString:@"RC DUO TASKS"] ||
         [line containsString:@"RC DUO THREADS"] ||
         [line containsString:@"RC DUO HANDLER"] ||
-        [line containsString:@"RC DUO CALL overlay="];
+        [line containsString:@"RC DUO CALL overlay="] ||
+        [line containsString:@"RC DUO GRAVITY"];
     if (failed || milestone) {
         DemoUploadLogOTA();
     }
@@ -184,7 +185,8 @@ static void ReportRemoteCallStage(void (^report)(DemoPhase), NSInteger stage)
     }
 }
 
-static BOOL RunDuo(void (^report)(DemoPhase))
+static BOOL RunDuo(BOOL enableGravity, BOOL disableGravity,
+                   void (^report)(DemoPhase))
 {
     RCDuoWorkerIOPrepareLocalToken();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -195,11 +197,10 @@ static BOOL RunDuo(void (^report)(DemoPhase))
     NSError *error = nil;
     BOOL connected = RCDuoWorkerIOConnect(&io, NULL, &error);
     BOOL attached = connected && krw_duo_attach_worker_io(&io, &error);
-    BOOL passed = attached && krw_duo_remote_call(^(NSInteger stage) {
-        ReportRemoteCallStage(report, stage);
-    }, ^(NSString *line) {
-        DemoLog(line);
-    }, &error);
+    BOOL passed = attached && krw_duo_remote_call(
+        enableGravity, disableGravity,
+        ^(NSInteger stage) { ReportRemoteCallStage(report, stage); },
+        ^(NSString *line) { DemoLog(line); }, &error);
 
     if (attached) krw_duo_detach_worker_io();
     if (io.fd >= 0 && !krw_duo_worker_io_quarantined()) {
@@ -211,6 +212,14 @@ static BOOL RunDuo(void (^report)(DemoPhase))
             error.localizedDescription ?: @"unknown error"]);
     }
     return passed;
+}
+
+BOOL DemoGravitySupported(void)
+{
+    RCDemoTarget target = RCDemoCurrentTarget(NULL, NULL);
+    return target == RCDemoTargetDuo24A94425 ||
+        target == RCDemoTargetX1Phone24A446 ||
+        target == RCDemoTargetDuo24A446;
 }
 
 static BOOL RunLegacy(KRWInfo info, void (^report)(DemoPhase))
@@ -241,7 +250,8 @@ static BOOL RunLegacy(KRWInfo info, void (^report)(DemoPhase))
     return YES;
 }
 
-void RemoteCallRun(void (^phase)(DemoPhase))
+void RemoteCallRun(BOOL enableGravity, BOOL disableGravity,
+                   void (^phase)(DemoPhase))
 {
     void (^report)(DemoPhase) = [phase copy];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -251,6 +261,19 @@ void RemoteCallRun(void (^phase)(DemoPhase))
         if (target == RCDemoTargetUnsupported) {
             DemoLog([NSString stringWithFormat:@"unsupported target %@/%@",
                 machine, build]);
+            report(DemoPhaseFailed);
+            return;
+        }
+        if ((enableGravity || disableGravity) &&
+            !DemoGravitySupported()) {
+            DemoLog([NSString stringWithFormat:
+                @"Home Screen gravity is unsupported on %@/%@",
+                machine, build]);
+            report(DemoPhaseFailed);
+            return;
+        }
+        if (enableGravity && disableGravity) {
+            DemoLog(@"Home Screen gravity enable/disable modes conflict");
             report(DemoPhaseFailed);
             return;
         }
@@ -285,9 +308,9 @@ void RemoteCallRun(void (^phase)(DemoPhase))
 
         BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
         target == RCDemoTargetX1Phone24A446 ||
-        target == RCDemoTargetDuo24A446 ||
-        target == RCDemoTargetSignedSpringBoard;
-        BOOL passed = x1RemoteCall ? RunDuo(report) :
+        target == RCDemoTargetDuo24A446;
+        BOOL passed = x1RemoteCall ?
+            RunDuo(enableGravity, disableGravity, report) :
             RunLegacy(info, report);
         report(passed ? DemoPhaseDone : DemoPhaseFailed);
     });

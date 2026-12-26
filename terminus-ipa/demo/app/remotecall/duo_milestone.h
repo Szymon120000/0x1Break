@@ -155,11 +155,15 @@ FOUNDATION_EXPORT BOOL krw_duo_remotecall_getpid(
     krw_log_block_t _Nullable logger,
     NSError **error);
 
-/// Runs ForceQuit's three-phase SpringBoard overlay through the exact Duo
+/// Runs the SpringBoard overlay or gravity action through the exact Duo
 /// target-key PAC session. Progress values 0...3 match rc_run().
 FOUNDATION_EXPORT BOOL krw_duo_remote_call(
+    BOOL enableGravity, BOOL disableGravity,
     void (^ _Nullable progress)(NSInteger stage),
     krw_log_block_t _Nullable logger,
     NSError **error);
+
+/// Publishes the latest in-plane gravity vector sampled by CoreMotion.
+FOUNDATION_EXPORT void krw_duo_set_gravity_vector(double x, double y);
 
 NS_ASSUME_NONNULL_END

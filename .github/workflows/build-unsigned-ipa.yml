@@ -58,18 +58,20 @@ jobs:
           test -d "$APP_PATH"
           cp "$GITHUB_WORKSPACE/terminus-ipa/resources/kernelcache.iphone16,2-24A446" \
              "$APP_PATH/kernelcache.iphone16,2-24A446"
-          rm -rf Payload 0x1Break-Terminus-unsigned.ipa
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")
+          IPA_NAME="0x1Break-Terminus-unsigned-${VERSION}.ipa"
+          rm -rf Payload "$IPA_NAME"
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/Demo.app
-          zip -qry 0x1Break-Terminus-unsigned.ipa Payload
+          zip -qry "$IPA_NAME" Payload
           rm -rf Payload
-          unzip -l 0x1Break-Terminus-unsigned.ipa | tail -30
-          ls -lh 0x1Break-Terminus-unsigned.ipa
-          shasum -a 256 0x1Break-Terminus-unsigned.ipa
+          unzip -l "$IPA_NAME" | tail -30
+          ls -lh "$IPA_NAME"
+          shasum -a 256 "$IPA_NAME"
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 0x1Break-Terminus-unsigned-ipa
-          path: 0x1Break-Terminus-unsigned.ipa
+          name: 0x1Break-Terminus-unsigned-ipa-1.0.5
+          path: 0x1Break-Terminus-unsigned-*.ipa
           if-no-files-found: error

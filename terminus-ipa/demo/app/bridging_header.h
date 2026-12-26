@@ -13,10 +13,17 @@ typedef NS_ENUM(NSInteger, DemoPhase) {
     DemoPhaseRemoteCall3 = 8,  // remotecall'ing... (3/3)
 };
 
-/// Runs KASLR + the kernel exploit (via the KRW engine) and then the RemoteCall
-/// overlay demo.  Executes on a background queue; the block is called on that
-/// queue and must hop to the main queue itself.
-void RemoteCallRun(void (^phase)(DemoPhase phase));
+/// Runs KASLR + the kernel exploit (via the KRW engine) and then the
+/// SpringBoard RemoteCall action. Executes on a background queue; the block
+/// is called on that queue and must hop to the main queue itself.
+void RemoteCallRun(BOOL enableGravity, BOOL disableGravity,
+                   void (^phase)(DemoPhase phase));
+
+/// True only for exact targets with the validated Duo RemoteCall path.
+BOOL DemoGravitySupported(void);
+
+/// Publishes the latest device-motion gravity vector to the RemoteCall worker.
+void krw_duo_set_gravity_vector(double x, double y);
 
 /// Last logged failure line, for on-screen diagnostics.
 const char *DemoLastFailureText(void);

@@ -92,6 +92,14 @@ This fork turns `Demo` into a single-button **0x1Break** app for
 - Tapping **run 0x1Break** runs KASLR recovery, the Terminus kernel R/W setup,
   then the Duo RemoteCall into SpringBoard. On success the app exits and the
   logo bounces edge-to-edge in a full-screen SpringBoard overlay.
+- Version 1.0.5 (build 6) adds an optional **Home Screen gravity** mode on
+  exact supported RemoteCall targets. It samples device gravity while Demo is
+  open, then installs a looping Core Animation on SpringBoard's icon views;
+  the animation keeps running after Demo exits, but does not keep tracking
+  device motion. Turn the option off and run again to remove the animation.
+- The standard iPhone 16 (`iPhone17,3`) on build `24B119` is not supported.
+  Its exact ANE profile and RemoteCall layout remain unvalidated, and support
+  is deferred because no test device is available.
 - The exact-build kernelcache is bundled as
   `resources/kernelcache.iphone16,2-24A446` (sha256
   `71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243`), so no
@@ -114,9 +122,10 @@ This fork turns `Demo` into a single-button **0x1Break** app for
 #### Building the unsigned IPA
 
 The repository-root `.github/workflows/build-unsigned-ipa.yml` builds `Demo`
-from `terminus-ipa/` unsigned on a GitHub-hosted macOS runner and packages `Payload/Demo.app` with the bundled
-exact kernelcache as `0x1Break-Terminus-unsigned.ipa`. The app is not signed;
-sign/sideload it with your own certificate. Local builds require an Xcode
+from `terminus-ipa/` unsigned on a GitHub-hosted macOS runner and packages
+`Payload/Demo.app` with the bundled exact kernelcache as
+`0x1Break-Terminus-unsigned-<version>.ipa`. The app is not signed; sign/sideload
+it with your own certificate. Local builds require an Xcode
 installation with a compatible iOS SDK (Xcode 27 requires Apple silicon and
 macOS Tahoe 26.6 or later).
 

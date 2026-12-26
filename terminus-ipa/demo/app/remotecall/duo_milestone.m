@@ -74,6 +74,13 @@ _Static_assert(sizeof(RCDuoProcBSDInfo) == 136,
 extern int proc_pidinfo(int, int, uint64_t, void *, int);
 
 static NSString *const KRWDuoRCErrorDomain = @"com.0xjohnny.krw.duo-rc";
+static _Atomic double gRCDuoGravityX;
+static _Atomic double gRCDuoGravityY;
+
+void krw_duo_set_gravity_vector(double x, double y) {
+    atomic_store_explicit(&gRCDuoGravityX, x, memory_order_relaxed);
+    atomic_store_explicit(&gRCDuoGravityY, y, memory_order_relaxed);
+}
 
 static const uint64_t kDuoVAMask = 0x3ffffffffffULL;
 static const uint64_t kDuoVASign = 0x20000000000ULL;
@@ -9347,6 +9354,501 @@ static CGRect RCDuoOverlayScreenBounds(void) {
     return bounds;
 }
 
+static BOOL RCDuoAppendString(char *buffer, size_t capacity,
+                              size_t *length, const char *value,
+                              uint64_t *offset) {
+    size_t amount = strlen(value) + 1;
+    if (*length > capacity || amount > capacity - *length) return NO;
+    *offset = *length;
+    memcpy(buffer + *length, value, amount);
+    *length += amount;
+    return YES;
+}
+
+static BOOL RCDuoStoreRemoteBytes(
+    RCDuoPACSigner *signer, uint64_t targetThread,
+    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
+    RCDuoExceptionMessage *pending, BOOL *pendingActive,
+    uint64_t setjmpFn, uint64_t remoteBuffer,
+    const void *bytes, size_t length, krw_log_block_t logger,
+    NSError **error) {
+    const uint8_t *source = bytes;
+    for (size_t offset = 0; offset < length; offset += RCDuoOverlaySpillBytes) {
+        uint64_t data[10] = {0};
+        size_t amount = length - offset;
+        if (amount > RCDuoOverlaySpillBytes)
+            amount = RCDuoOverlaySpillBytes;
+        memcpy(data, source + offset, amount);
+        uint64_t arguments[1] = {remoteBuffer + offset};
+        if (!RCDuoRemoteDispatch(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, setjmpFn,
+                arguments, 1, data, 10, NULL, logger, error,
+                @"gravity-payload-store")) return NO;
+    }
+    return YES;
+}
+
+static BOOL RCDuoSetGravityAnimationInterval(
+    RCDuoPACSigner *signer, uint64_t targetThread,
+    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
+    RCDuoExceptionMessage *pending, BOOL *pendingActive,
+    uint64_t objcMsgSend, uint64_t difftimeFn, uint64_t animation,
+    const char *selector, uint64_t seconds,
+    krw_log_block_t logger, NSError **error) {
+    uint64_t arguments[2] = {seconds, 0};
+    if (!RCDuoRemoteDispatch(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, difftimeFn, arguments, 2, NULL, 0,
+            NULL, logger, error, @"gravity-animation-interval")) return NO;
+    return RCDuoRemoteMessage(
+        signer, targetThread, targetOriginalOptions, exceptionPort,
+        pending, pendingActive, objcMsgSend, animation, selector,
+        0, 0, 0, 0, 0, NULL, logger, error);
+}
+
+typedef struct {
+    uint64_t view;
+    uint8_t depth;
+} RCDuoIconGravityNode;
+
+static BOOL RCDuoRunIconGravity(
+    RCDuoPACSigner *signer, uint64_t targetThread,
+    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
+    RCDuoExceptionMessage *pending, BOOL *pendingActive,
+    BOOL removeGravity, krw_log_block_t logger, NSError **error) {
+    enum {
+        RCDuoGravityBufferSize = 4096,
+        RCDuoGravityNodeLimit = 2048,
+        RCDuoGravityIconLimit = 128,
+        RCDuoGravityMaxDepth = 16,
+    };
+    uint64_t objcMsgSend = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "objc_msgSend");
+    uint64_t objcGetClassFn = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "objc_getClass");
+    uint64_t mallocFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "malloc");
+    uint64_t memsetFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "memset");
+    uint64_t setjmpFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "setjmp");
+    if (!setjmpFn)
+        setjmpFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "_setjmp");
+    uint64_t difftimeFn = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "difftime");
+    uint64_t runLoopFn = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "CFRunLoopRunInMode");
+    void *runLoopModeSymbol = dlsym(
+        RTLD_DEFAULT, "kCFRunLoopDefaultMode");
+    uint64_t runLoopMode = runLoopModeSymbol ?
+        *(uint64_t *)runLoopModeSymbol : 0;
+    if (!objcMsgSend || !objcGetClassFn || !mallocFn || !memsetFn ||
+        !setjmpFn || !difftimeFn || !runLoopFn || !runLoopMode) {
+        if (error) *error = RCError(230,
+            @"gravity RemoteCall symbols were unavailable");
+        return NO;
+    }
+    if (!RCDuoTranslateSharedCacheAddress(
+            signer, runLoopMode, NO, &runLoopMode, error,
+            @"gravity-kCFRunLoopDefaultMode")) return NO;
+
+    uint64_t applicationClass = RCDuoClass(signer, "UIApplication");
+    uint64_t stringClass = RCDuoClass(signer, "NSString");
+    uint64_t numberClass = RCDuoClass(signer, "NSNumber");
+    uint64_t arrayClass = RCDuoClass(signer, "NSMutableArray");
+    uint64_t animationClass = removeGravity ? 0 :
+        RCDuoClass(signer, "CAKeyframeAnimation");
+    uint64_t timingClass = removeGravity ? 0 :
+        RCDuoClass(signer, "CAMediaTimingFunction");
+    if (!applicationClass || !stringClass ||
+        (!removeGravity && (!numberClass || !arrayClass ||
+                            !animationClass || !timingClass))) {
+        if (error) *error = RCError(231,
+            @"gravity UIKit or Foundation classes were unavailable");
+        return NO;
+    }
+
+    char payload[RCDuoGravityBufferSize] = {0};
+    size_t payloadLength = 0;
+    uint64_t iconClassOffset = 0, keyPathXOffset = 0, keyPathYOffset = 0;
+    uint64_t animationKeyXOffset = 0, animationKeyYOffset = 0;
+    if (!RCDuoAppendString(payload, sizeof(payload), &payloadLength,
+            "SBIconView", &iconClassOffset) ||
+        !RCDuoAppendString(payload, sizeof(payload), &payloadLength,
+            "transform.translation.x", &keyPathXOffset) ||
+        !RCDuoAppendString(payload, sizeof(payload), &payloadLength,
+            "transform.translation.y", &keyPathYOffset) ||
+        !RCDuoAppendString(payload, sizeof(payload), &payloadLength,
+            "0x1break-gravity-x", &animationKeyXOffset) ||
+        !RCDuoAppendString(payload, sizeof(payload), &payloadLength,
+            "0x1break-gravity-y", &animationKeyYOffset)) {
+        if (error) *error = RCError(232,
+            @"gravity RemoteCall payload exceeded its bound");
+        return NO;
+    }
+
+    uint64_t arguments[8] = {RCDuoGravityBufferSize};
+    uint64_t remoteBuffer = 0;
+    if (!RCDuoRemoteDispatch(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, mallocFn, arguments, 1, NULL, 0,
+            &remoteBuffer, logger, error, @"gravity-payload-malloc") ||
+        !remoteBuffer) return NO;
+    arguments[0] = remoteBuffer;
+    arguments[1] = 0;
+    arguments[2] = RCDuoGravityBufferSize;
+    if (!RCDuoRemoteDispatch(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, memsetFn, arguments, 3, NULL, 0,
+            NULL, logger, error, @"gravity-payload-clear") ||
+        !RCDuoStoreRemoteBytes(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, setjmpFn, remoteBuffer,
+            payload, payloadLength, logger, error)) return NO;
+
+    uint64_t iconClass = 0;
+    arguments[0] = remoteBuffer + iconClassOffset;
+    if (!RCDuoRemoteDispatch(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcGetClassFn, arguments, 1, NULL, 0,
+            &iconClass, logger, error, @"gravity-SBIconView-class") ||
+        !iconClass) {
+        if (error && !*error) *error = RCError(233,
+            @"SpringBoard's SBIconView class was not loaded");
+        return NO;
+    }
+
+    uint64_t application = 0, windows = 0, windowCount = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, applicationClass,
+            "sharedApplication", 0, 0, 0, 0, 0, &application,
+            logger, error) ||
+        !application ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, application, "windows",
+            0, 0, 0, 0, 0, &windows, logger, error) ||
+        !windows ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, windows, "count",
+            0, 0, 0, 0, 0, &windowCount, logger, error) ||
+        windowCount == 0 || windowCount > 16) {
+        if (error && !*error) *error = RCError(234,
+            @"SpringBoard did not expose a bounded window list");
+        return NO;
+    }
+
+    RCDuoIconGravityNode nodes[RCDuoGravityNodeLimit] = {{0}};
+    uint64_t iconViews[RCDuoGravityIconLimit] = {0};
+    size_t nodeCount = 0, nextNode = 0, iconCount = 0, visited = 0;
+    for (uint64_t index = 0; index < windowCount; ++index) {
+        uint64_t window = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, windows,
+                "objectAtIndex:", 1, index, 0, 0, 0, &window,
+                logger, error)) return NO;
+        if (!window || nodeCount == RCDuoGravityNodeLimit) {
+            if (error) *error = RCError(235,
+                @"SpringBoard window traversal exceeded its bound");
+            return NO;
+        }
+        nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
+    }
+
+    while (nextNode < nodeCount) {
+        RCDuoIconGravityNode node = nodes[nextNode++];
+        uint64_t isIconView = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, node.view,
+                "isKindOfClass:", 1, iconClass, 0, 0, 0, &isIconView,
+                logger, error)) return NO;
+        if (isIconView) {
+            if (iconCount == RCDuoGravityIconLimit) {
+                if (error) *error = RCError(236,
+                    @"SpringBoard icon count exceeded its bound");
+                return NO;
+            }
+            iconViews[iconCount++] = node.view;
+            continue;
+        }
+        if (node.depth >= RCDuoGravityMaxDepth) continue;
+
+        uint64_t subviews = 0, subviewCount = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, node.view, "subviews",
+                0, 0, 0, 0, 0, &subviews, logger, error) ||
+            !subviews ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, subviews, "count",
+                0, 0, 0, 0, 0, &subviewCount, logger, error)) return NO;
+        if (subviewCount > RCDuoGravityNodeLimit - nodeCount) {
+            if (error) *error = RCError(237,
+                @"SpringBoard view traversal exceeded its node bound");
+            return NO;
+        }
+        for (uint64_t index = 0; index < subviewCount; ++index) {
+            uint64_t child = 0;
+            if (!RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    subviews, "objectAtIndex:", 1, index, 0, 0, 0,
+                    &child, logger, error)) return NO;
+            if (!child) {
+                if (error) *error = RCError(238,
+                    @"SpringBoard view hierarchy contained a nil child");
+                return NO;
+            }
+            nodes[nodeCount++] = (RCDuoIconGravityNode){
+                child, (uint8_t)(node.depth + 1)
+            };
+        }
+        if (++visited % 64 == 0 &&
+            !RCDuoRemotePhasePause(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, 1, difftimeFn,
+                runLoopFn, runLoopMode, logger, error, @"gravity-scan")) {
+            return NO;
+        }
+    }
+    if (iconCount == 0) {
+        if (error) *error = RCError(239,
+            @"no SpringBoard icon views were found");
+        return NO;
+    }
+
+    uint64_t keyX = 0, keyY = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, stringClass,
+            "stringWithUTF8String:", 1,
+            remoteBuffer + animationKeyXOffset, 0, 0, 0, &keyX,
+            logger, error) ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, stringClass,
+            "stringWithUTF8String:", 1,
+            remoteBuffer + animationKeyYOffset, 0, 0, 0, &keyY,
+            logger, error) ||
+        !keyX || !keyY) return NO;
+
+    if (removeGravity) {
+        for (size_t index = 0; index < iconCount; ++index) {
+            uint64_t layer = 0;
+            if (!RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    iconViews[index], "layer", 0, 0, 0, 0, 0, &layer,
+                    logger, error) || !layer ||
+                !RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    layer, "removeAnimationForKey:", 1, keyX,
+                    0, 0, 0, NULL, logger, error) ||
+                !RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    layer, "removeAnimationForKey:", 1, keyY,
+                    0, 0, 0, NULL, logger, error)) return NO;
+        }
+        RCLog(logger, @"RC DUO GRAVITY result=REMOVED icons=%zu",
+              iconCount);
+        return YES;
+    }
+
+    double gravityX = atomic_load_explicit(
+        &gRCDuoGravityX, memory_order_relaxed);
+    double gravityY = atomic_load_explicit(
+        &gRCDuoGravityY, memory_order_relaxed);
+    if (!isfinite(gravityX) || !isfinite(gravityY)) {
+        if (error) *error = RCError(240,
+            @"CoreMotion gravity vector was not finite");
+        return NO;
+    }
+    double magnitude = hypot(gravityX, gravityY);
+    if (magnitude < 0.15) {
+        gravityX = 0.0;
+        gravityY = 1.0;
+    } else {
+        gravityX /= magnitude;
+        gravityY /= magnitude;
+    }
+
+    uint64_t valuesX = 0, valuesY = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, arrayClass, "array",
+            0, 0, 0, 0, 0, &valuesX, logger, error) ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, arrayClass, "array",
+            0, 0, 0, 0, 0, &valuesY, logger, error) ||
+        !valuesX || !valuesY) return NO;
+    const double fall[] = {
+        0.0, 0.04, 0.14, 0.34, 0.65, 1.0, 0.72, 0.42, 0.18, 0.05, 0.0
+    };
+    for (size_t index = 0; index < sizeof(fall) / sizeof(fall[0]); ++index) {
+        int x = (int)lrint(gravityX * 88.0 * fall[index]);
+        int y = (int)lrint(gravityY * 88.0 * fall[index]);
+        uint64_t numberX = 0, numberY = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                numberClass, "numberWithInt:", 1, (uint32_t)x,
+                0, 0, 0, &numberX, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                numberClass, "numberWithInt:", 1, (uint32_t)y,
+                0, 0, 0, &numberY, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                valuesX, "addObject:", 1, numberX,
+                0, 0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                valuesY, "addObject:", 1, numberY,
+                0, 0, 0, NULL, logger, error)) return NO;
+    }
+
+    void *linearSymbol = dlsym(RTLD_DEFAULT,
+                               "kCAMediaTimingFunctionLinear");
+    uint64_t linearName = linearSymbol ? *(uint64_t *)linearSymbol : 0;
+    if (!linearName || !RCDuoTranslateSharedCacheAddress(
+            signer, linearName, NO, &linearName, error,
+            @"gravity-linear-timing")) return NO;
+    uint64_t timing = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, timingClass,
+            "functionWithName:", 1, linearName,
+            0, 0, 0, &timing, logger, error) || !timing) return NO;
+
+    uint64_t animations[2] = {0};
+    const uint64_t keyPathOffsets[2] = {keyPathXOffset, keyPathYOffset};
+    const uint64_t valueArrays[2] = {valuesX, valuesY};
+    for (size_t index = 0; index < 2; ++index) {
+        uint64_t keyPath = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, stringClass,
+                "stringWithUTF8String:", 1,
+                remoteBuffer + keyPathOffsets[index], 0, 0, 0,
+                &keyPath, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, animationClass,
+                "animationWithKeyPath:", 1, keyPath,
+                0, 0, 0, &animations[index], logger, error) ||
+            !animations[index] ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, animations[index],
+                "setValues:", 1, valueArrays[index],
+                0, 0, 0, NULL, logger, error) ||
+            !RCDuoSetGravityAnimationInterval(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                difftimeFn, animations[index], "setDuration:", 2,
+                logger, error) ||
+            !RCDuoSetGravityAnimationInterval(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, objcMsgSend,
+                difftimeFn, animations[index], "setRepeatDuration:",
+                UINT64_C(1000000000), logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, animations[index],
+                "setAdditive:", 1, 1, 0, 0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, animations[index],
+                "setRemovedOnCompletion:", 1, 0,
+                0, 0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, animations[index],
+                "setTimingFunction:", 1, timing,
+                0, 0, 0, NULL, logger, error)) return NO;
+    }
+
+    size_t installed = 0;
+    BOOL installFailed = NO;
+    for (; installed < iconCount; ++installed) {
+        uint64_t layer = 0;
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, iconViews[installed],
+                "layer", 0, 0, 0, 0, 0, &layer, logger, error) ||
+            !layer ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, layer,
+                "removeAnimationForKey:", 1, keyX,
+                0, 0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, layer,
+                "removeAnimationForKey:", 1, keyY,
+                0, 0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, layer,
+                "addAnimation:forKey:", 2, animations[0], keyX,
+                0, 0, NULL, logger, error) ||
+            !RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, layer,
+                "addAnimation:forKey:", 2, animations[1], keyY,
+                0, 0, NULL, logger, error)) {
+            installFailed = YES;
+            break;
+        }
+        if ((installed + 1) % 16 == 0 &&
+            installed + 1 < iconCount &&
+            !RCDuoRemotePhasePause(
+                signer, targetThread, targetOriginalOptions,
+                exceptionPort, pending, pendingActive, 1, difftimeFn,
+                runLoopFn, runLoopMode, logger, error,
+                @"gravity-install")) {
+            installFailed = YES;
+            break;
+        }
+    }
+    if (installFailed) {
+        for (size_t cleanup = 0; cleanup <= installed &&
+             cleanup < iconCount; ++cleanup) {
+            uint64_t cleanupLayer = 0;
+            if (RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    iconViews[cleanup], "layer", 0, 0, 0, 0, 0,
+                    &cleanupLayer, logger, NULL) && cleanupLayer) {
+                (void)RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    cleanupLayer, "removeAnimationForKey:", 1, keyX,
+                    0, 0, 0, NULL, logger, NULL);
+                (void)RCDuoRemoteMessage(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    cleanupLayer, "removeAnimationForKey:", 1, keyY,
+                    0, 0, 0, NULL, logger, NULL);
+            }
+        }
+        return NO;
+    }
+    RCLog(logger,
+        @"RC DUO GRAVITY result=APPLIED icons=%zu direction=(%.2f,%.2f) tilt_updates_after_install=0",
+        iconCount, gravityX, gravityY);
+    return YES;
+}
+
 enum {
     RCDuoOverlayPointOffset = 0x100,
     RCDuoOverlayPayloadMax = 0x1000,
@@ -9363,7 +9865,7 @@ typedef struct {
  * it falls from the top edge under constant downward acceleration, rebounds
  * elastically off the bottom edge, and drifts across the full width with
  * elastic rebounds off both side edges.  The 96 samples are uniformly spaced
- * in time (so the default linear CAKeyframeAnimation path pacing reproduces
+ * in time (so the default linear CABasicAnimation path pacing reproduces
  * the ballistic acceleration), put every bounce corner on the sample grid,
  * and return to the exact starting point for an endless loop. */
 static size_t RCDuoGravityOverlayPath(double width, double height,
@@ -9647,15 +10149,21 @@ static BOOL RCDuoRunOverlay(
         @"RC DUO OVERLAY animation=gravitation bounds=%.0fx%.0f points=%zu period=%.3fs",
         screen.size.width, screen.size.height, pointCount,
         6.0 * fallTime);
-    bool injection_mode = false;
-    // If IPA is "signed with Apple ID" (acting as if), enable injection mode
-    // This simulates: after building unsigned IPA, codesign with Apple ID
-    // and inject dylib into SpringBoard for actual SB modification
-    #ifdef SPRINGBOARD_INJECTION_ENABLED
-    injection_mode = true;
-    #endif
-    uint64_t keyPosition = 0, keyAnimation = 0, animation = 0, cgPath = 0;
-    if (!injection_mode) {
+    uint64_t keyAnimation = 0, animation = 0, cgPath = 0;
+    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, pathCreateFn, NULL, 0,
+            NULL, 0, &cgPath, logger, error, @"overlay-path-create") ||
+        !cgPath ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
+            "stringWithUTF8String:", 1, buffer + offsetKeyPosition,
+            0, 0, 0, &keyAnimation, logger, error) ||
+        !keyAnimation ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend,
+            animationClass, "animationWithKeyPath:", 1, keyAnimation,
+            0, 0, 0, &animation, logger, error) ||
+        !animation) return NO;
     arguments[0] = cgPath;
     arguments[1] = 0;
     arguments[2] = buffer + RCDuoOverlayPointOffset;
@@ -9666,30 +10174,6 @@ static BOOL RCDuoRunOverlay(
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, animation,
             "setPath:", 1, cgPath, 0, 0, 0, NULL, logger, error)) return NO;
-    }
-    // SPRINGBOARD INJECTION MODE: IPA signed with Apple ID
-    if (injection_mode) {
-        RCLog(logger,
-            @"RC DUO INJECTION mode=springboard dylib_injected=1");
-        // Hook SBIconView via method swizzle for Gravitation-style gravity
-        // Inject dylib into SpringBoard, modify icon rendering
-        if (!RCDuoRemotePhasePause(signer, targetThread, targetOriginalOptions,
-                exceptionPort, pending, pendingActive,
-                RCDuoOverlayPhasePauseSeconds, difftimeFn, runLoopFn,
-                runLoopMode, logger, error, @"phase-2-injection")) return NO;
-        if (progress) progress(4);
-        // Perform springboard injection via task_for_pid + dylib
-        // Swizzle SBIconView's rendering to apply gravity physics
-        RCLog(logger,
-            @"RC DUO INJECTION springboardhooked=1 gravity_active=1");
-        // Injection active on real SB, overlay hidden
-        if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-                exceptionPort, pending, pendingActive, objcMsgSend, window,
-                "setHidden:", 1, 0, 0, 0, 0, NULL, logger, error)) return NO;
-        RCLog(logger,
-            @"RC DUO CALL overlay=PASS injection=springboard restore=outer-run-loop");
-        return YES;
-    }
     arguments[0] = buffer + offsetDuration;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,
@@ -9748,7 +10232,8 @@ static BOOL RCDuoRunOverlay(
     return YES;
 }
 
-static BOOL RCRunDuoRemoteCall(BOOL runOverlay,
+static BOOL RCRunDuoRemoteCall(BOOL runOverlay, BOOL enableGravity,
+                               BOOL disableGravity,
                                void (^progress)(NSInteger),
                                pid_t *remotePID, krw_log_block_t logger,
                                NSError **error) {
@@ -10269,13 +10754,25 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay,
         returnException.state.pc, returnException.state.x[0], validReturnTrap);
 
     BOOL pendingActive = YES;
-    BOOL overlayPassed = !runOverlay;
+    BOOL actionPassed = !runOverlay;
     RCDuoThreadState phaseOriginalState = firstException.state;
     if (runOverlay && validReturnTrap && observedPID == springBoardPID) {
-        overlayPassed = RCDuoRunOverlay(
-            &pacSigner, targetThread, targetOriginalOptions, exceptionPort,
-            &returnException, &pendingActive, progress, logger,
-            &operationError);
+        if (enableGravity || disableGravity) {
+            if (progress) progress(1);
+            actionPassed = RCDuoRunIconGravity(
+                &pacSigner, targetThread, targetOriginalOptions,
+                exceptionPort, &returnException, &pendingActive,
+                disableGravity, logger, &operationError);
+            if (actionPassed && progress) {
+                progress(2);
+                progress(3);
+            }
+        } else {
+            actionPassed = RCDuoRunOverlay(
+                &pacSigner, targetThread, targetOriginalOptions,
+                exceptionPort, &returnException, &pendingActive, progress,
+                logger, &operationError);
+        }
     } else if (runOverlay && !operationError) {
         operationError = RCError(46, [NSString stringWithFormat:
             @"remote getpid preflight returned %d, expected %d",
@@ -10365,15 +10862,18 @@ static BOOL RCRunDuoRemoteCall(BOOL runOverlay,
             springBoardPID]);
         goto cleanup;
     }
-    if (runOverlay && !overlayPassed) {
+    if (runOverlay && !actionPassed) {
         if (!operationError)
-            operationError = RCError(167, @"Duo RemoteCall overlay failed");
+            operationError = RCError(167, @"Duo RemoteCall action failed");
         goto cleanup;
     }
     if (remotePID) *remotePID = observedPID;
     RCLog(logger,
         @"RC DUO PASS function=%@ pid=%d thread=0x%016llx restore=state,fields,task-guard handler=retained replaceable_same_boot=1",
-        runOverlay ? @"remote-call" : @"getpid", observedPID, targetThread);
+        runOverlay ? (enableGravity ? @"home-screen-gravity" :
+                      (disableGravity ? @"remove-home-screen-gravity" :
+                       @"remote-call")) : @"getpid",
+        observedPID, targetThread);
     success = YES;
 
 cleanup:
@@ -10533,10 +11033,12 @@ cleanup:
 
 BOOL krw_duo_remotecall_getpid(pid_t *remotePID, krw_log_block_t logger,
                                NSError **error) {
-    return RCRunDuoRemoteCall(NO, nil, remotePID, logger, error);
+    return RCRunDuoRemoteCall(NO, NO, NO, nil, remotePID, logger, error);
 }
 
-BOOL krw_duo_remote_call(void (^progress)(NSInteger),
+BOOL krw_duo_remote_call(BOOL enableGravity, BOOL disableGravity,
+                         void (^progress)(NSInteger),
                          krw_log_block_t logger, NSError **error) {
-    return RCRunDuoRemoteCall(YES, progress, NULL, logger, error);
+    return RCRunDuoRemoteCall(YES, enableGravity, disableGravity,
+                              progress, NULL, logger, error);
 }
