@@ -7496,6 +7496,13 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
     Its `Info.plist` reports bundle id `com.forcequit.demo`, version
     `1.0.8`, build `9`, and minimum OS `26.0`. It is unsigned and must be
     signed/sideloaded by the tester.
+  - 1.0.9/build 10: commit `a5b6934`; Actions run `52021621540` succeeded.
+    The verified unsigned IPA is
+    `/Users/nottelling/Downloads/0x1Break-Terminus-unsigned-1.0.9.ipa`,
+    SHA-256
+    `94bb1a0b3c618ab86e95d72359893c8e81b2332b12be86a572b3b9d70393ec13`.
+    Its `Info.plist` reports bundle id `com.forcequit.demo`, version
+    `1.0.9`, build `10`, and minimum OS `26.0`.
 - **[LIMITATION]** Standard iPhone 16 (`iPhone17,3`) on `24B119` and other
   iPhone 16/iOS 27.2 combinations are not in the Demo target table. No
   support is claimed for those combinations. Terminus compatibility must be
@@ -7518,7 +7525,7 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   indefinitely for each remote-call return exception, which can leave Demo
   stuck at 1/3 if SpringBoard restarts instead of returning.
 
-### 106.2 1.0.9 (build 10) candidate changes
+### 106.2 1.0.9 (build 10) changes and verification
 
 - **[REPOSITORY]** Gravity traversal now retains each queued window/view in a
   SpringBoard-owned mutable array until a successful scan/apply or
@@ -7532,5 +7539,9 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **[REPOSITORY]** The nil-subview handling and the 1.0.8 same-boot reboot
   guard are retained. A full device reboot is still required before another
   test after a run that may have left the exception handler installed.
-- **[NOT VERIFIED]** These are source changes only until CI succeeds and the
-  user tests the resulting IPA. No claim is made that gravity now works.
+- **[BUILD]** GitHub Actions run `52021621540` completed the unsigned iOS
+  build and package steps successfully. The downloaded IPA metadata and
+  SHA-256 are recorded in §105.5.
+- **[NOT VERIFIED]** The user has not yet tested 1.0.9 on device. No claim is
+  made that gravity now works or that the retained-view approach prevents
+  another SpringBoard respring.
