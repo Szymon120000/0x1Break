@@ -9679,9 +9679,9 @@ static BOOL RCDuoRunIconGravity(
         if (!RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
                 pending, pendingActive, objcMsgSend, node.view, "subviews",
-                0, 0, 0, 0, 0, &subviews, logger, error) ||
-            !subviews ||
-            !RCDuoRemoteMessage(
+                0, 0, 0, 0, 0, &subviews, logger, error)) return NO;
+        if (!subviews) continue;
+        if (!RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
                 pending, pendingActive, objcMsgSend, subviews, "count",
                 0, 0, 0, 0, 0, &subviewCount, logger, error)) return NO;

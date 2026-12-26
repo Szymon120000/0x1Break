@@ -10,6 +10,7 @@
 
 static NSString *gDemoLastFailure;
 static NSLock *gDemoFailureLock;
+static _Atomic int gDuoRemoteCallRebootRequired;
 
 /* Over-the-air diagnostics: send the tail of Demo.log to a private ntfy
  * topic so failures can be inspected without a cable or local network access.
@@ -195,12 +196,25 @@ static BOOL RunDuo(BOOL showOverlay, BOOL enableGravity, BOOL disableGravity,
 
     RCDuoWorkerIO io = {.fd = -1};
     NSError *error = nil;
+    __block BOOL rebootRequired = NO;
     BOOL connected = RCDuoWorkerIOConnect(&io, NULL, &error);
     BOOL attached = connected && krw_duo_attach_worker_io(&io, &error);
     BOOL passed = attached && krw_duo_remote_call(
         showOverlay, enableGravity, disableGravity,
         ^(NSInteger stage) { ReportRemoteCallStage(report, stage); },
-        ^(NSString *line) { DemoLog(line); }, &error);
+        ^(NSString *line) {
+            if ([line containsString:@"reboot_required=1"]) {
+                rebootRequired = YES;
+                atomic_store(&gDuoRemoteCallRebootRequired, 1);
+                NSString *markerError = nil;
+                if (!RCDuoRemoteCallMarkRebootRequired(&markerError)) {
+                    DemoLog([NSString stringWithFormat:
+                        @"Duo RemoteCall failed to save reboot guard: %@",
+                        markerError ?: @"unknown error"]);
+                }
+            }
+            DemoLog(line);
+        }, &error);
 
     if (attached) krw_duo_detach_worker_io();
     if (io.fd >= 0 && !krw_duo_worker_io_quarantined()) {
@@ -208,8 +222,13 @@ static BOOL RunDuo(BOOL showOverlay, BOOL enableGravity, BOOL disableGravity,
         RCDuoWorkerIOClose(&io);
     }
     if (!passed) {
+        NSString *failure = error.localizedDescription ?: @"unknown error";
+        if (rebootRequired) {
+            failure = [failure stringByAppendingString:
+                @"; reboot before retrying"];
+        }
         DemoLog([NSString stringWithFormat:@"Duo RemoteCall failed: %@",
-            error.localizedDescription ?: @"unknown error"]);
+            failure]);
     }
     return passed;
 }
@@ -285,6 +304,24 @@ void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
             return;
         }
 
+        BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
+            target == RCDemoTargetX1Phone24A446 ||
+            target == RCDemoTargetDuo24A446;
+        if (x1RemoteCall) {
+            NSString *leaseError = nil;
+            BOOL markerAdmitted = RCDuoRemoteCallAdmit(&leaseError);
+            if (atomic_load(&gDuoRemoteCallRebootRequired) ||
+                !markerAdmitted) {
+                DemoLog([NSString stringWithFormat:
+                    @"Duo RemoteCall failed: %@",
+                    atomic_load(&gDuoRemoteCallRebootRequired) ?
+                        @"reboot required after the previous attempt" :
+                        leaseError]);
+                report(DemoPhaseFailed);
+                return;
+            }
+        }
+
         if (target == RCDemoTargetLegacy24B156) {
             NSString *error = nil;
             if (!RCBulkSessionAdmit(&error)) {
@@ -313,9 +350,6 @@ void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
         DemoLog([NSString stringWithFormat:@"krw ready slide=%#llx base=%#llx",
             info.kernelSlide, info.kernelBase]);
 
-        BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
-        target == RCDemoTargetX1Phone24A446 ||
-        target == RCDemoTargetDuo24A446;
         BOOL passed = x1RemoteCall ?
             RunDuo(showOverlay, enableGravity, disableGravity, report) :
             RunLegacy(info, showOverlay, report);

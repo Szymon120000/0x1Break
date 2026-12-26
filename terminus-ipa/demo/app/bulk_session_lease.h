@@ -4,6 +4,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 FOUNDATION_EXPORT BOOL RCBulkSessionAdmit(
     NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL RCDuoRemoteCallAdmit(
+    NSString * _Nullable * _Nullable error);
+FOUNDATION_EXPORT BOOL RCDuoRemoteCallMarkRebootRequired(
+    NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL RCBulkSessionBegin(
     NSString * _Nullable * _Nullable error);
 FOUNDATION_EXPORT BOOL RCBulkSessionEnd(

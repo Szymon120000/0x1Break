@@ -13,6 +13,13 @@ static NSString *MarkerPath(void)
         stringByAppendingPathComponent:@"Documents/bulk_session.open"];
 }
 
+static NSString *DuoRemoteCallMarkerPath(void)
+{
+    return [NSHomeDirectory()
+        stringByAppendingPathComponent:
+            @"Documents/duo_remote_call_reboot_required"];
+}
+
 static NSDate *CurrentBootDate(void)
 {
     struct timeval boot = {0};
@@ -43,10 +50,9 @@ static BOOL Fail(NSString **error, NSString *message)
     return NO;
 }
 
-BOOL RCBulkSessionAdmit(NSString **error)
+static BOOL AdmitMarker(NSString *path, NSString *message, NSString **error)
 {
     NSFileManager *files = NSFileManager.defaultManager;
-    NSString *path = MarkerPath();
     if (![files fileExistsAtPath:path]) return YES;
 
     NSDictionary *attributes = [files attributesOfItemAtPath:path error:nil];
@@ -67,13 +73,37 @@ BOOL RCBulkSessionAdmit(NSString **error)
     }
 
     if (sameBoot) {
-        return Fail(error,
-            @"a previous bulk session did not close; reboot before retrying");
+        return Fail(error, message);
     }
 
     NSError *removeError = nil;
     if (![files removeItemAtPath:path error:&removeError]) {
         return Fail(error, removeError.localizedDescription);
+    }
+    return YES;
+}
+
+BOOL RCBulkSessionAdmit(NSString **error)
+{
+    return AdmitMarker(MarkerPath(),
+        @"a previous bulk session did not close; reboot before retrying",
+        error);
+}
+
+BOOL RCDuoRemoteCallAdmit(NSString **error)
+{
+    return AdmitMarker(DuoRemoteCallMarkerPath(),
+        @"a previous Duo RemoteCall requires a reboot before retrying",
+        error);
+}
+
+BOOL RCDuoRemoteCallMarkRebootRequired(NSString **error)
+{
+    NSString *bootID = CurrentBootID() ?: @"unknown";
+    NSError *writeError = nil;
+    if (![bootID writeToFile:DuoRemoteCallMarkerPath() atomically:YES
+                    encoding:NSUTF8StringEncoding error:&writeError]) {
+        return Fail(error, writeError.localizedDescription);
     }
     return YES;
 }
