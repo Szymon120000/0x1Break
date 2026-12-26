@@ -7243,3 +7243,78 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **Not claimed:** no on-device run of 1.0.4 yet; RemoteCall overlay is not
   verified; the phone remains unreachable from this host except via its OTA
   uploads; macOS runner queue time is outside our control.
+
+## 103. Repository consolidation — Terminus IPA moved into `Szymon120000/0x1Break`
+
+### 103.1 Motivation and layout
+
+- **[REPOSITORY]** User request: move the `0x1break-terminus-ipa` build
+  and releases into the older `Szymon120000/0x1Break` repository because
+  existing links everywhere point to the old repository. The old repository
+  already hosted the 0x1Break IOSurfaceRoot/AppleAVE2 research app and its
+  `all.md`/README/STATUS documentation.
+- **[REPOSITORY]** Imported the fork tree at commit `896193a` (1.0.4,
+  version `1.0.4` build `5`) into `terminus-ipa/` on `main` (103 files,
+  ~73 MB including the exact 70 MB kernelcache; kernelcache sha256
+  `71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243`).
+  Root workflow `.github/workflows/build-unsigned-ipa.yml` adapted to
+  `working-directory: terminus-ipa/demo`, kernelcache path
+  `terminus-ipa/resources/...`, and `paths` filters (builds on
+  `terminus-ipa/**` except docs/license/gitignore and on workflow edits).
+- **[REPOSITORY]** Old-repo commit `fbe0d50` on `main`:
+  - updated the top warning callout to distinguish the non-working
+    IOSurfaceRoot/AppleAVE2 research app from the experimental Terminus IPA
+    (kernel KASLR + K/RW working on device; RemoteCall overlay experimental);
+  - added a "Terminus unsigned IPA — moved back into this repository"
+    section at the top of `README.md` with Releases/CI/source links and the
+    archive note for the old `0x1break-terminus-ipa` repo;
+  - corrected the research-app README/STATUS blanket "no Releases/IPAs"
+    statements to scope them to the research app;
+  - synced `all.md` from local (old repo copy was a strict prefix through
+    §95, 0 deleted lines) and added §102.
+- **[REPOSITORY]** Push issue: git 2.50.1 over HTTPS got HTTP 401 on the
+  `git-receive-pack` POST (info/refs authenticated, POST sent without
+  `Authorization`). Worked around with explicit
+  `http.extraHeader="Authorization: Basic <x-access-token:gh-token>"`
+  only for the push commands (token not stored in repo config). Deleted
+  temporary branch `ipa-move` after pushing `main`.
+- **[REPOSITORY]** `Szymon120000/0x1break-terminus-ipa` got a top-of-README
+  redirect note (commit `a82c97a`, docs-only) and was archived
+  (`isArchived=true`); old release assets remain downloadable. Its queued
+  Actions run `51949026747` was cancelled.
+
+### 103.2 1.0.4 build and releases on `Szymon120000/0x1Break`
+
+- **[REPOSITORY]** Actions run `51950427535` (push of `fbe0d50`, `main`,
+  `macos-26`) succeeded 12:52:44–12:53:37Z. Artifact
+  `0x1Break-Terminus-unsigned-ipa` downloaded and verified:
+  - local: `/Users/nottelling/0x1Break/build/0x1Break-Terminus-unsigned-1.0.4.ipa`
+    (and `build/oldrepo/1.0.4/0x1Break-Terminus-unsigned.ipa`)
+  - sha256 `3e10c6f5b10045988f5c79c0f3b867ac2e590da0b27f343116009bb85a880946`
+    (~23 MB)
+  - `Info.plist`: `CFBundleDisplayName=0x1Break`,
+    `CFBundleIdentifier=com.forcequit.demo`,
+    `CFBundleShortVersionString=1.0.4`, `CFBundleVersion=5`,
+    `MinimumOSVersion=26.0`; binary `Mach-O 64-bit executable arm64e`;
+    bundled kernelcache sha256 matches `71d3232a...`.
+- **[REPOSITORY]** Published release `v0.1.3-iphone16.2` (Latest) in
+  `Szymon120000/0x1Break` with asset
+  `0x1Break-Terminus-unsigned-1.0.4.ipa`:
+  https://github.com/Szymon120000/0x1Break/releases/tag/v0.1.3-iphone16.2
+- **[REPOSITORY]** Migrated the three earlier releases into the old repo
+  with identical asset names and sha256s, tags pointing at `fbe0d50`:
+  `v0.1-iphone16.2` (1.0.0, `7f9ed0b4...`), `v0.1.1-iphone16.2` (1.0.1,
+  `7ce0bbdc...`), `v0.1.2-iphone16.2` (1.0.3, `73b64fb3...`). Release notes
+  mark migration and SHA-256; `v0.1.3-iphone16.2` set as Latest.
+
+### 103.3 Integrity report
+
+- **Checked:** old repo `main` remote SHA `fbe0d50`; workflow run success;
+  downloaded IPA sha256, Info.plist fields, arm64e slice and embedded
+  kernelcache hash; release list on old repo shows 4 releases with 1.0.4
+  Latest; archived flag on `0x1break-terminus-ipa` true; README/STATUS
+  wording scoped; all.md synced.
+- **Not claimed:** 1.0.4 has not run on the device yet (OTA ntfy topic
+  unchanged since the 1.0.3 12:30Z upload batch); RemoteCall overlay is
+  still unverified; migrating the tags rebinds them to the import commit
+  rather than the original fork commits, which remain in the archived repo.

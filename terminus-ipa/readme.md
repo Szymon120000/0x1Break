@@ -99,6 +99,10 @@ This fork turns `Demo` into a single-button **0x1Break** app for
   `p_comm` at `proc+0x55c`. A sandboxed app cannot enumerate other processes
   through `sysctl(KERN_PROC_ALL)`, so that path only acts as an optional fast
   path; the PID hash table remains a fallback.
+- **Releases and CI moved:** the unsigned IPA is now built and published from
+  [`Szymon120000/0x1Break`](https://github.com/Szymon120000/0x1Break) at
+  https://github.com/Szymon120000/0x1Break/releases (previous repository
+  `Szymon120000/0x1break-terminus-ipa` is archived).
 - If a run fails or reaches a RemoteCall milestone, the app shows the last
   failure line on-screen and uploads the tail of `Documents/Demo.log` over
   HTTPS to a private `ntfy.sh` topic (with `ntfy.adminforge.de` as fallback and
@@ -107,8 +111,8 @@ This fork turns `Demo` into a single-button **0x1Break** app for
 
 #### Building the unsigned IPA
 
-`.github/workflows/build-unsigned-ipa.yml` builds `Demo` unsigned on a
-GitHub-hosted macOS runner and packages `Payload/Demo.app` with the bundled
+The repository-root `.github/workflows/build-unsigned-ipa.yml` builds `Demo`
+from `terminus-ipa/` unsigned on a GitHub-hosted macOS runner and packages `Payload/Demo.app` with the bundled
 exact kernelcache as `0x1Break-Terminus-unsigned.ipa`. The app is not signed;
 sign/sideload it with your own certificate. Local builds require an Xcode
 installation with a compatible iOS SDK (Xcode 27 requires Apple silicon and
