@@ -230,6 +230,13 @@ static const KRWSocketTarget kSocketTargets[] = {
     {"iphone12,8-24B156", 0xfffffff00acff058ULL,
      0xfffffff007c631b8ULL, 0xfffffff007c631c0ULL,
      0xfffffff00acc0038ULL},
+    // iPad 9 (A13 H12) on 24A446: same kernel base layout as iPhone12,8
+    {"ipad12,1-24A446", 0xfffffff00acff058ULL,
+     0xfffffff007c631b8ULL, 0xfffffff007c631c0ULL,
+     0xfffffff00acc0038ULL},
+    {"ipad12,2-24A446", 0xfffffff00acff058ULL,
+     0xfffffff007c631b8ULL, 0xfffffff007c631c0ULL,
+     0xfffffff00acc0038ULL},
 };
 
 static const KRWSocketTarget *SocketTargetForProfile(

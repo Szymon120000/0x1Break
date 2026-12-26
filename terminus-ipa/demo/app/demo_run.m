@@ -284,7 +284,8 @@ void RemoteCallRun(void (^phase)(DemoPhase))
             info.kernelSlide, info.kernelBase]);
 
         BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
-            target == RCDemoTargetX1Phone24A446;
+        target == RCDemoTargetX1Phone24A446 ||
+        target == RCDemoTargetDuo24A446;
         BOOL passed = x1RemoteCall ? RunDuo(report) :
             RunLegacy(info, report);
         report(passed ? DemoPhaseDone : DemoPhaseFailed);

@@ -4,6 +4,7 @@
 
 #import <dlfcn.h>
 #import <errno.h>
+#import <math.h>
 #import <mach/arm/thread_status.h>
 #import <mach/mach.h>
 #import <mach/mach_port.h>
@@ -11,9 +12,11 @@
 #import <mach-o/dyld.h>
 #import <objc/runtime.h>
 #import <pthread.h>
+#import <UIKit/UIKit.h>
 #import <stdarg.h>
 #import <stdatomic.h>
 #import <signal.h>
+#import <stdio.h>
 #import <sys/proc.h>
 #import <sys/sysctl.h>
 #import <sys/ucontext.h>
@@ -9064,7 +9067,6 @@ cleanup:
 
 enum {
     RCDuoOverlaySpillBytes = 80,
-    RCDuoOverlayTableMax = 0x140,
     RCDuoOverlayPhasePauseSeconds = 12,
 };
 
@@ -9308,6 +9310,90 @@ static BOOL RCDuoEnableNoPtrauthThreadState(
     return YES;
 }
 
+/* Screen size in points for the SpringBoard scene that hosts the overlay.
+ * UIScreen bounds are fixed in the device's current display orientation on
+ * some iPad configurations, so normalize them against our foreground
+ * window-scene interface orientation. */
+static CGRect RCDuoOverlayScreenBounds(void) {
+    __block CGRect bounds = CGRectZero;
+    __block UIInterfaceOrientation orientation =
+        UIInterfaceOrientationPortrait;
+    void (^sample)(void) = ^{
+        bounds = UIScreen.mainScreen.bounds;
+        for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+            if (![scene isKindOfClass:UIWindowScene.class]) continue;
+            if (scene.activationState != UISceneActivationStateForegroundActive)
+                continue;
+            orientation = ((UIWindowScene *)scene).interfaceOrientation;
+            break;
+        }
+    };
+    if (NSThread.isMainThread) sample();
+    else dispatch_sync(dispatch_get_main_queue(), sample);
+    if (CGRectIsEmpty(bounds) || bounds.size.width <= 0 ||
+        bounds.size.height <= 0) {
+        bounds = CGRectMake(0, 0, 430, 932);
+    }
+    BOOL landscape = UIInterfaceOrientationIsLandscape(orientation);
+    if (landscape && bounds.size.width < bounds.size.height) {
+        CGFloat side = bounds.size.width;
+        bounds.size.width = bounds.size.height;
+        bounds.size.height = side;
+    } else if (!landscape && bounds.size.width > bounds.size.height) {
+        CGFloat side = bounds.size.width;
+        bounds.size.width = bounds.size.height;
+        bounds.size.height = side;
+    }
+    return bounds;
+}
+
+enum {
+    RCDuoOverlayPointOffset = 0x100,
+    RCDuoOverlayPayloadMax = 0x1000,
+    RCDuoOverlayPointsMax = 128,
+    RCDuoOverlaySimulationSteps = 96,
+};
+
+typedef struct {
+    double x;
+    double y;
+} RCDuoOverlayPoint;
+
+/* Build a seamless gravity-driven bounce loop for the 100 pt overlay logo:
+ * it falls from the top edge under constant downward acceleration, rebounds
+ * elastically off the bottom edge, and drifts across the full width with
+ * elastic rebounds off both side edges.  The 96 samples are uniformly spaced
+ * in time (so the default linear CAKeyframeAnimation path pacing reproduces
+ * the ballistic acceleration), put every bounce corner on the sample grid,
+ * and return to the exact starting point for an endless loop. */
+static size_t RCDuoGravityOverlayPath(double width, double height,
+                                      RCDuoOverlayPoint *points,
+                                      size_t capacity) {
+    const double radius = 50.0;
+    const double gravity = 1800.0;
+    if (!points || capacity < RCDuoOverlaySimulationSteps + 1) return 0;
+    double spanX = width - 2.0 * radius;
+    double spanY = height - 2.0 * radius;
+    if (!isfinite(spanX) || !isfinite(spanY) ||
+        spanX < 1.0 || spanY < 1.0) return 0;
+    double fallTime = sqrt(2.0 * spanY / gravity);
+    double period = 6.0 * fallTime;
+    for (size_t index = 0; index <= RCDuoOverlaySimulationSteps; ++index) {
+        double t = period * (double)index /
+            (double)RCDuoOverlaySimulationSteps;
+        double vertical = fmod(t, 2.0 * fallTime);
+        double drop = vertical <= fallTime ?
+            vertical / fallTime : 2.0 - vertical / fallTime;
+        double y = radius + spanY * drop * drop;
+        double travel = fmod(t / (1.5 * fallTime), 2.0);
+        double slide = travel <= 1.0 ? travel : 2.0 - travel;
+        double x = radius + spanX * slide;
+        points[index] = (RCDuoOverlayPoint){x, y};
+    }
+    points[RCDuoOverlaySimulationSteps] = points[0];
+    return RCDuoOverlaySimulationSteps + 1;
+}
+
 static BOOL RCDuoRunOverlay(
     RCDuoPACSigner *signer, uint64_t targetThread,
     uint64_t targetOriginalOptions, mach_port_t exceptionPort,
@@ -9325,12 +9411,19 @@ static BOOL RCDuoRunOverlay(
     uint64_t atofFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "atof");
     uint64_t runLoopFn = (uint64_t)(uintptr_t)dlsym(
         RTLD_DEFAULT, "CFRunLoopRunInMode");
+    dlopen("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics",
+           RTLD_NOW);
+    uint64_t pathCreateFn = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "CGPathCreateMutable");
+    uint64_t pathAddLinesFn = (uint64_t)(uintptr_t)dlsym(
+        RTLD_DEFAULT, "CGPathAddLines");
     void *runLoopModeSymbol = dlsym(
         RTLD_DEFAULT, "kCFRunLoopDefaultMode");
     uint64_t runLoopMode = runLoopModeSymbol ?
         *(uint64_t *)runLoopModeSymbol : 0;
     if (!objcMsgSend || !mallocFn || !memsetFn || !setjmpFn ||
-        !difftimeFn || !atofFn || !runLoopFn || !runLoopMode) {
+        !difftimeFn || !atofFn || !runLoopFn || !runLoopMode ||
+        !pathCreateFn || !pathAddLinesFn) {
         if (error) *error = RCError(164,
             @"shared-cache call targets were unavailable");
         return NO;
@@ -9346,11 +9439,10 @@ static BOOL RCDuoRunOverlay(
     uint64_t configurationClass = RCDuoClass(
         signer, "UIImageSymbolConfiguration");
     uint64_t stringClass = RCDuoClass(signer, "NSString");
-    uint64_t numberClass = RCDuoClass(signer, "NSNumber");
-    uint64_t animationClass = RCDuoClass(signer, "CABasicAnimation");
+    uint64_t animationClass = RCDuoClass(signer, "CAKeyframeAnimation");
     uint64_t timingClass = RCDuoClass(signer, "CAMediaTimingFunction");
     if (!appClass || !windowClass || !imageClass || !imageViewClass ||
-        !stringClass || !numberClass || !animationClass) {
+        !stringClass || !animationClass) {
         if (error) *error = RCError(165, @"UIKit class resolution failed");
         return NO;
     }
@@ -9368,31 +9460,55 @@ static BOOL RCDuoRunOverlay(
         return NO;
     }
 
-    char table[RCDuoOverlayTableMax] = {0};
+    CGRect screen = RCDuoOverlayScreenBounds();
+    RCDuoOverlayPoint points[RCDuoOverlayPointsMax] = {{0}};
+    size_t pointCount = RCDuoGravityOverlayPath(
+        screen.size.width, screen.size.height, points,
+        RCDuoOverlayPointsMax);
+    if (pointCount < 2) {
+        if (error) *error = RCError(166,
+            @"overlay gravity path generation failed");
+        return NO;
+    }
+    /* The gravitational loop duration is twice the elapsed time of six
+     * vertical half-cycles; serialize it as text because only the integer
+     * argument registers can be seeded across the exception boundary and
+     * atof leaves the parsed double in d0 for setDuration:. */
+    double fallTime = sqrt(2.0 * (screen.size.height - 100.0) / 1800.0);
+    char durationText[48] = {0};
+    snprintf(durationText, sizeof(durationText), "%.6f",
+             6.0 * fallTime);
+
+    char header[RCDuoOverlayPointOffset] = {0};
     size_t length = 0;
     const char *path = imagePath.fileSystemRepresentation;
     size_t pathLength = strlen(path) + 1;
-    if (pathLength >= sizeof(table)) return NO;
-    memcpy(table, path, pathLength);
+    if (pathLength >= sizeof(header)) return NO;
+    memcpy(header, path, pathLength);
     length = pathLength;
 #define RC_DUO_APPEND_TEXT(variable, text) \
     size_t variable = length; \
-    memcpy(table + length, text, sizeof(text)); \
+    memcpy(header + length, text, sizeof(text)); \
     length += sizeof(text)
-    RC_DUO_APPEND_TEXT(offsetKeyX, "position.x");
-    RC_DUO_APPEND_TEXT(offsetKeyY, "position.y");
-    RC_DUO_APPEND_TEXT(offsetKeyBX, "x");
-    RC_DUO_APPEND_TEXT(offsetKeyBY, "y");
-    RC_DUO_APPEND_TEXT(offsetDurationX, "4.0");
-    RC_DUO_APPEND_TEXT(offsetDurationY, "10.1");
+    RC_DUO_APPEND_TEXT(offsetKeyPosition, "position");
+    RC_DUO_APPEND_TEXT(offsetKeyAnimation, "0x1break-gravitation");
+    RC_DUO_APPEND_TEXT(offsetDuration, durationText);
     RC_DUO_APPEND_TEXT(offsetStar, "star.fill");
 #undef RC_DUO_APPEND_TEXT
-    if (length > sizeof(table)) return NO;
+    if (length > sizeof(header)) return NO;
+    if (RCDuoOverlayPointOffset + pointCount * sizeof(RCDuoOverlayPoint) >
+        RCDuoOverlayPayloadMax) return NO;
+    uint8_t payload[RCDuoOverlayPayloadMax] = {0};
+    memcpy(payload, header, length);
+    memcpy(payload + RCDuoOverlayPointOffset, points,
+           pointCount * sizeof(RCDuoOverlayPoint));
+    size_t payloadLength = RCDuoOverlayPointOffset +
+        pointCount * sizeof(RCDuoOverlayPoint);
 
     uint64_t result = 0;
     uint64_t arguments[8] = {0};
     if (progress) progress(1);
-    arguments[0] = 0x400;
+    arguments[0] = RCDuoOverlayPayloadMax;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, mallocFn, arguments, 1,
             NULL, 0, &result, logger, error, @"malloc")) return NO;
@@ -9400,18 +9516,18 @@ static BOOL RCDuoRunOverlay(
     if (!buffer) return NO;
     arguments[0] = buffer;
     arguments[1] = 0;
-    arguments[2] = 0x400;
+    arguments[2] = RCDuoOverlayPayloadMax;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, memsetFn, arguments, 3,
             NULL, 0, NULL, logger, error, @"memset")) return NO;
-    NSUInteger spills = (length + RCDuoOverlaySpillBytes - 1) /
+    NSUInteger spills = (payloadLength + RCDuoOverlaySpillBytes - 1) /
         RCDuoOverlaySpillBytes;
     for (NSUInteger spill = 0; spill < spills; ++spill) {
         uint64_t data[10] = {0};
-        size_t amount = length - spill * RCDuoOverlaySpillBytes;
+        size_t amount = payloadLength - spill * RCDuoOverlaySpillBytes;
         if (amount > RCDuoOverlaySpillBytes)
             amount = RCDuoOverlaySpillBytes;
-        memcpy(data, table + spill * RCDuoOverlaySpillBytes, amount);
+        memcpy(data, payload + spill * RCDuoOverlaySpillBytes, amount);
         arguments[0] = buffer + spill * RCDuoOverlaySpillBytes;
         if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
                 exceptionPort, pending, pendingActive, setjmpFn, arguments, 1,
@@ -9527,77 +9643,71 @@ static BOOL RCDuoRunOverlay(
             exceptionPort, pending, pendingActive, objcMsgSend, imageView,
             "layer", 0, 0, 0, 0, 0, &layer, logger, error)) return NO;
 
-    uint64_t keyX = 0, keyY = 0, animationX = 0;
-    uint64_t number50 = 0, number325 = 0;
+    RCLog(logger,
+        @"RC DUO OVERLAY animation=gravitation bounds=%.0fx%.0f points=%zu period=%.3fs",
+        screen.size.width, screen.size.height, pointCount,
+        6.0 * fallTime);
+    uint64_t keyPosition = 0, keyAnimation = 0, animation = 0, cgPath = 0;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyX, 0, 0, 0,
-            &keyX, logger, error) ||
+            "stringWithUTF8String:", 1, buffer + offsetKeyPosition, 0, 0, 0,
+            &keyPosition, logger, error) ||
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyY, 0, 0, 0,
-            &keyY, logger, error) ||
+            "stringWithUTF8String:", 1, buffer + offsetKeyAnimation, 0, 0, 0,
+            &keyAnimation, logger, error) ||
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend,
-            animationClass, "animationWithKeyPath:", 1, keyX, 0, 0, 0,
-            &animationX, logger, error) ||
+            animationClass, "animationWithKeyPath:", 1, keyPosition, 0, 0, 0,
+            &animation, logger, error) || !animation) return NO;
+    arguments[0] = 0;
+    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, pathCreateFn, arguments, 0,
+            NULL, 0, &cgPath, logger, error, @"overlay-path-create") ||
+        !cgPath) return NO;
+    arguments[0] = cgPath;
+    arguments[1] = 0;
+    arguments[2] = buffer + RCDuoOverlayPointOffset;
+    arguments[3] = pointCount;
+    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, pathAddLinesFn, arguments,
+            4, NULL, 0, NULL, logger, error, @"overlay-path-lines") ||
         !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 50, 0, 0, 0, &number50, logger, error))
-        return NO;
-    if (animationX && number50 && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationX,
-            "setFromValue:", 1, number50, 0, 0, 0, NULL, logger, error))
-        return NO;
-    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 380, 0, 0, 0, &number325, logger, error))
-        return NO;
-
-    if (!RCDuoRemotePhasePause(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive,
-            RCDuoOverlayPhasePauseSeconds, difftimeFn, runLoopFn,
-            runLoopMode, logger, error, @"phase-2")) return NO;
-    if (progress) progress(3);
-
-    if (animationX && number325 && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationX, "setToValue:",
-            1, number325, 0, 0, 0, NULL, logger, error)) return NO;
-    arguments[0] = buffer + offsetDurationX;
+            exceptionPort, pending, pendingActive, objcMsgSend, animation,
+            "setPath:", 1, cgPath, 0, 0, 0, NULL, logger, error)) return NO;
+    arguments[0] = buffer + offsetDuration;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, atofFn, arguments, 1,
-            NULL, 0, NULL, logger, error, @"duration-x") ||
-        (animationX && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationX, "setDuration:", 0, 0, 0, 0, 0, NULL,
-            logger, error))) return NO;
+            NULL, 0, NULL, logger, error, @"overlay-duration") ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, animation,
+            "setDuration:", 0, 0, 0, 0, 0, NULL, logger, error)) return NO;
     arguments[0] = 1000000000;
     arguments[1] = 0;
     if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, difftimeFn, arguments, 2,
-            NULL, 0, NULL, logger, error, @"repeat-duration-x") ||
-        (animationX && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationX, "setRepeatDuration:", 0, 0, 0, 0, 0,
-            NULL, logger, error)) ||
-        (animationX && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationX, "setAutoreverses:", 1, 1, 0, 0, 0,
-            NULL, logger, error))) return NO;
-
+            NULL, 0, NULL, logger, error, @"overlay-repeat-duration") ||
+        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive, objcMsgSend, animation,
+            "setRepeatDuration:", 0, 0, 0, 0, 0, NULL, logger, error))
+        return NO;
     uint64_t timing = 0;
     if (timingClass && linearName && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, objcMsgSend, timingClass,
             "functionWithName:", 1, linearName, 0, 0, 0, &timing, logger,
             error)) return NO;
-    if (animationX && timing && !RCDuoRemoteMessage(
+    if (timing && !RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationX,
+            pending, pendingActive, objcMsgSend, animation,
             "setTimingFunction:", 1, timing, 0, 0, 0, NULL, logger,
             error)) return NO;
+
+    if (!RCDuoRemotePhasePause(signer, targetThread, targetOriginalOptions,
+            exceptionPort, pending, pendingActive,
+            RCDuoOverlayPhasePauseSeconds, difftimeFn, runLoopFn,
+            runLoopMode, logger, error, @"phase-2")) return NO;
+    if (progress) progress(3);
 
     /* The remaining phase performs enough exception round trips to exceed
      * SpringBoard's watchdog window on a busy device. Service its main run
@@ -9606,67 +9716,9 @@ static BOOL RCDuoRunOverlay(
             exceptionPort, pending, pendingActive, 1, difftimeFn, runLoopFn,
             runLoopMode, logger, error, @"phase-3-checkin")) return NO;
 
-    uint64_t keyBX = 0, keyBY = 0, animationY = 0, number617 = 0;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyBX, 0, 0, 0,
-            &keyBX, logger, error) ||
-        !RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend,
-            animationClass, "animationWithKeyPath:", 1, keyY, 0, 0, 0,
-            &animationY, logger, error)) return NO;
-    if (animationY && number50 && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationY,
-            "setFromValue:", 1, number50, 0, 0, 0, NULL, logger, error))
-        return NO;
-    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, numberClass,
-            "numberWithInt:", 1, 882, 0, 0, 0, &number617, logger, error))
-        return NO;
-    if (animationY && number617 && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationY, "setToValue:",
-            1, number617, 0, 0, 0, NULL, logger, error)) return NO;
-    arguments[0] = buffer + offsetDurationY;
-    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, atofFn, arguments, 1,
-            NULL, 0, NULL, logger, error, @"duration-y") ||
-        (animationY && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationY, "setDuration:", 0, 0, 0, 0, 0, NULL,
-            logger, error))) return NO;
-    arguments[0] = 1000000000;
-    arguments[1] = 0;
-    if (!RCDuoRemoteDispatch(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, difftimeFn, arguments, 2,
-            NULL, 0, NULL, logger, error, @"repeat-duration-y") ||
-        (animationY && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationY, "setRepeatDuration:", 0, 0, 0, 0, 0,
-            NULL, logger, error)) ||
-        (animationY && !RCDuoRemoteMessage(signer, targetThread,
-            targetOriginalOptions, exceptionPort, pending, pendingActive,
-            objcMsgSend, animationY, "setAutoreverses:", 1, 1, 0, 0, 0,
-            NULL, logger, error))) return NO;
-    if (animationY && timing && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, animationY,
-            "setTimingFunction:", 1, timing, 0, 0, 0, NULL, logger,
-            error)) return NO;
-    if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
-            exceptionPort, pending, pendingActive, objcMsgSend, stringClass,
-            "stringWithUTF8String:", 1, buffer + offsetKeyBY, 0, 0, 0,
-            &keyBY, logger, error)) return NO;
-    if (layer && animationX && keyBX && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, layer,
-            "addAnimation:forKey:", 2, animationX, keyBX, 0, 0, NULL,
-            logger, error)) return NO;
-    if (layer && animationY && keyBY && !RCDuoRemoteMessage(
-            signer, targetThread, targetOriginalOptions, exceptionPort,
-            pending, pendingActive, objcMsgSend, layer,
-            "addAnimation:forKey:", 2, animationY, keyBY, 0, 0, NULL,
+            exceptionPort, pending, pendingActive, objcMsgSend, layer,
+            "addAnimation:forKey:", 2, animation, keyAnimation, 0, 0, NULL,
             logger, error)) return NO;
     if (!RCDuoRemoteMessage(signer, targetThread, targetOriginalOptions,
             exceptionPort, pending, pendingActive, objcMsgSend, window,
