@@ -7503,6 +7503,13 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
     `94bb1a0b3c618ab86e95d72359893c8e81b2332b12be86a572b3b9d70393ec13`.
     Its `Info.plist` reports bundle id `com.forcequit.demo`, version
     `1.0.9`, build `10`, and minimum OS `26.0`.
+  - 1.0.10/build 11: commit `d26cec8`; Actions run `52025105327` succeeded.
+    The verified unsigned IPA is
+    `/Users/nottelling/Downloads/0x1Break-Terminus-unsigned-1.0.10.ipa`,
+    SHA-256
+    `5907d63d91270d291128b9c10b8e1d2996924d4b86c055855d1f98da295fbdc0`.
+    Its `Info.plist` reports bundle id `com.forcequit.demo`, version
+    `1.0.10`, build `11`, and minimum OS `26.0`.
 - **[LIMITATION]** Standard iPhone 16 (`iPhone17,3`) on `24B119` and other
   iPhone 16/iOS 27.2 combinations are not in the Demo target table. No
   support is claimed for those combinations. Terminus compatibility must be
@@ -7565,3 +7572,9 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   traversal limits, and the same-boot reboot guard. This is a diagnostic
   iteration based on the 1.0.9 timeout; it does not establish that gravity
   succeeds or that the new snapshot calls cannot stall.
+- **[BUILD]** The static audit passed. GitHub Actions run `52025105327`
+  completed the unsigned iOS build, IPA packaging, and artifact upload. The
+  verified IPA metadata and SHA-256 are recorded in §105.5.
+- **[NOT VERIFIED]** 1.0.10 has not been tested on device. Reboot after the
+  1.0.9 failure before trying it, and do not interpret a successful build as
+  proof that gravity works.
