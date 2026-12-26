@@ -9563,7 +9563,7 @@ static BOOL RCDuoRunIconGravity(
                 return NO;
             }
             nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
-            if ((index + 1) % 2 == 0 && index + 1 < windowCount &&
+            if ((index + 1) % 4 == 0 && index + 1 < windowCount &&
                 !RCDuoRemotePhasePause(
                     signer, targetThread, targetOriginalOptions,
                     exceptionPort, pending, pendingActive, 1, difftimeFn,
@@ -9607,15 +9607,7 @@ static BOOL RCDuoRunIconGravity(
                     exceptionPort, pending, pendingActive, objcMsgSend,
                     scene, "isKindOfClass:", 1, sceneClass, 0, 0, 0,
                     &isWindowScene, logger, error)) return NO;
-            if (!isWindowScene) {
-                if ((index + 1) % 2 == 0 && index + 1 < sceneCount &&
-                    !RCDuoRemotePhasePause(
-                        signer, targetThread, targetOriginalOptions,
-                        exceptionPort, pending, pendingActive, 1, difftimeFn,
-                        runLoopFn, runLoopMode, logger, error,
-                        @"gravity-scenes")) return NO;
-                continue;
-            }
+            if (!isWindowScene) continue;
             uint64_t sceneWindows = 0, sceneWindowCount = 0;
             if (!RCDuoRemoteMessage(
                     signer, targetThread, targetOriginalOptions,
@@ -9645,20 +9637,7 @@ static BOOL RCDuoRunIconGravity(
                     return NO;
                 }
                 nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
-                if ((windowIndex + 1) % 4 == 0 &&
-                    windowIndex + 1 < sceneWindowCount &&
-                    !RCDuoRemotePhasePause(
-                        signer, targetThread, targetOriginalOptions,
-                        exceptionPort, pending, pendingActive, 1, difftimeFn,
-                        runLoopFn, runLoopMode, logger, error,
-                        @"gravity-scene-windows")) return NO;
             }
-            if ((index + 1) % 2 == 0 && index + 1 < sceneCount &&
-                !RCDuoRemotePhasePause(
-                    signer, targetThread, targetOriginalOptions,
-                    exceptionPort, pending, pendingActive, 1, difftimeFn,
-                    runLoopFn, runLoopMode, logger, error,
-                    @"gravity-scenes")) return NO;
         }
     }
     if (!nodeCount) {
@@ -9726,12 +9705,6 @@ static BOOL RCDuoRunIconGravity(
             nodes[nodeCount++] = (RCDuoIconGravityNode){
                 child, (uint8_t)(node.depth + 1)
             };
-            if ((index + 1) % 4 == 0 && index + 1 < subviewCount &&
-                !RCDuoRemotePhasePause(
-                    signer, targetThread, targetOriginalOptions,
-                    exceptionPort, pending, pendingActive, 1, difftimeFn,
-                    runLoopFn, runLoopMode, logger, error,
-                    @"gravity-subviews")) return NO;
         }
     }
     if (iconCount == 0) {
