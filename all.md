@@ -7460,9 +7460,22 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   not include the app version; it was supplied while the 1.0.8 Actions build
   was still running, so it is not evidence that 1.0.8's same-boot guard was
   exercised.
-- **[NOT VERIFIED]** There is no device test of gravity after the nil-leaf fix
-  and no device test of the 1.0.8 reboot gate yet. The overlay result does
-  not establish that gravity works.
+- **[DEVICE]** After installing 1.0.8 and fully rebooting, the user ran
+  gravity-only and reported another SpringBoard respring at app stage 1/3.
+  The supplied `Demo (4).log` first records a failed SpringBoard lookup, then
+  a retry which finds SpringBoard at `allproc` index 198 and begins gravity
+  scanning 18 windows. It records 44 successful `gravity-scan-run-loop`
+  check-ins. Nil `subviews` results are now skipped and scanning continues,
+  so the 1.0.8 leaf-view fix is exercised but is not sufficient to complete
+  the scan.
+- **[DEVICE]** The log ends immediately after the state reply for a later
+  `objc:isKindOfClass:` call. It has no corresponding `RC DUO CALL` return
+  trap, `GRAVITY result=APPLIED`, or cleanup record. This localizes the
+  remaining failure to a remote view-classification call that did not return;
+  it does not prove why that particular call stopped. The log therefore does
+  not establish whether 1.0.8 persisted its same-boot reboot marker.
+- **[NOT VERIFIED]** Gravity has still not completed successfully on device.
+  The overlay-only success does not establish that gravity works.
 
 ### 105.5 Build and release record
 
@@ -7487,3 +7500,37 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   iPhone 16/iOS 27.2 combinations are not in the Demo target table. No
   support is claimed for those combinations. Terminus compatibility must be
   derived and validated for each exact machine/build pair.
+
+## 106. 1.0.8 gravity respring reproduction and bounded scan calls
+
+### 106.1 1.0.8 failure evidence
+
+- **[DEVICE]** `Demo (4).log` targets `iphone16,2-24A446`. Its first Duo
+  attempt reports SpringBoard absent from `allproc`; the retry resolves PID
+  37 and proceeds through the RemoteCall setup. The final scan reaches
+  repeated, successful one-second run-loop yields, followed by a
+  `objc:isKindOfClass:` state reply with no return-sentinel record before the
+  log ends.
+- **[INFERENCE]** The last observed fault is not the earlier nil-`subviews`
+  branch. A plausible risk is that raw view pointers queued before a run-loop
+  yield can become stale while SpringBoard mutates its hierarchy, but the log
+  does not prove that is the cause. The prior implementation also waited
+  indefinitely for each remote-call return exception, which can leave Demo
+  stuck at 1/3 if SpringBoard restarts instead of returning.
+
+### 106.2 1.0.9 (build 10) candidate changes
+
+- **[REPOSITORY]** Gravity traversal now retains each queued window/view in a
+  SpringBoard-owned mutable array until a successful scan/apply or
+  remove completes. This keeps the objects alive across run-loop yields.
+  Each classification attempt logs its visit index, depth, and view pointer
+  to help locate any remaining fault.
+- **[REPOSITORY]** Remote-call return waits, including the initial SpringBoard
+  `getpid` call, now have a 15-second timeout. A missing return should become
+  an explicit failure rather than an indefinite wait at 1/3. This does not
+  itself prevent a SpringBoard respring.
+- **[REPOSITORY]** The nil-subview handling and the 1.0.8 same-boot reboot
+  guard are retained. A full device reboot is still required before another
+  test after a run that may have left the exception handler installed.
+- **[NOT VERIFIED]** These are source changes only until CI succeeds and the
+  user tests the resulting IPA. No claim is made that gravity now works.

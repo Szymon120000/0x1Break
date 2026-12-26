@@ -1216,8 +1216,15 @@ static BOOL RCWaitException(mach_port_t port, RCDuoExceptionMessage *message,
         options, 0, sizeof(*message), port, timeout,
         MACH_PORT_NULL);
     if (kr == KERN_SUCCESS) return YES;
-    if (error) *error = RCError(31, [NSString stringWithFormat:
-        @"%@ exception wait failed: 0x%x", label, kr]);
+    if (error) {
+        NSString *messageText = kr == MACH_RCV_TIMED_OUT ?
+            [NSString stringWithFormat:
+                @"%@ exception wait timed out after %u ms",
+                label, (unsigned)timeout] :
+            [NSString stringWithFormat:
+                @"%@ exception wait failed: 0x%x", label, kr];
+        *error = RCError(31, messageText);
+    }
     return NO;
 }
 
@@ -9113,6 +9120,10 @@ static BOOL RCDuoTranslateSharedCacheAddress(
     return YES;
 }
 
+enum {
+    RCDuoRemoteDispatchTimeoutMs = 15000,
+};
+
 static BOOL RCDuoRemoteDispatch(
     RCDuoPACSigner *signer, uint64_t targetThread,
     uint64_t targetOriginalOptions, mach_port_t exceptionPort,
@@ -9173,7 +9184,7 @@ static BOOL RCDuoRemoteDispatch(
     *pendingActive = NO;
 
     RCDuoExceptionMessage next = {0};
-    if (!RCWaitException(exceptionPort, &next, MACH_MSG_TIMEOUT_NONE,
+    if (!RCWaitException(exceptionPort, &next, RCDuoRemoteDispatchTimeoutMs,
                          error, label)) return NO;
     *pending = next;
     *pendingActive = YES;
@@ -9287,6 +9298,23 @@ static BOOL RCDuoRemotePhasePause(
         @"RC DUO CALL phase=%@ resumed=1 method=remote-run-loop seconds=%u reason=%llu",
         phase, (unsigned)seconds, reason);
     return YES;
+}
+
+static BOOL RCDuoGravityHoldView(
+    RCDuoPACSigner *signer, uint64_t targetThread,
+    uint64_t targetOriginalOptions, mach_port_t exceptionPort,
+    RCDuoExceptionMessage *pending, BOOL *pendingActive,
+    uint64_t objcMsgSend, uint64_t retainedViews, uint64_t view,
+    krw_log_block_t logger, NSError **error) {
+    if (!view) {
+        if (error) *error = RCError(235,
+            @"SpringBoard view traversal encountered a nil object");
+        return NO;
+    }
+    return RCDuoRemoteMessage(
+        signer, targetThread, targetOriginalOptions, exceptionPort,
+        pending, pendingActive, objcMsgSend, retainedViews, "addObject:",
+        1, view, 0, 0, 0, NULL, logger, error);
 }
 
 static BOOL RCDuoEnableNoPtrauthThreadState(
@@ -9459,9 +9487,9 @@ static BOOL RCDuoRunIconGravity(
         RCDuoClass(signer, "CAKeyframeAnimation");
     uint64_t timingClass = removeGravity ? 0 :
         RCDuoClass(signer, "CAMediaTimingFunction");
-    if (!applicationClass || !stringClass ||
-        (!removeGravity && (!numberClass || !arrayClass ||
-                            !animationClass || !timingClass))) {
+    if (!applicationClass || !stringClass || !arrayClass ||
+        (!removeGravity && (!numberClass || !animationClass ||
+                            !timingClass))) {
         if (error) *error = RCError(231,
             @"gravity UIKit or Foundation classes were unavailable");
         return NO;
@@ -9517,6 +9545,19 @@ static BOOL RCDuoRunIconGravity(
         return NO;
     }
 
+    // Run-loop yields can mutate SpringBoard's hierarchy; hold queued objects.
+    uint64_t retainedViews = 0;
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, arrayClass, "alloc",
+            0, 0, 0, 0, 0, &retainedViews, logger, error) ||
+        !retainedViews ||
+        !RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, retainedViews, "init",
+            0, 0, 0, 0, 0, &retainedViews, logger, error) ||
+        !retainedViews) return NO;
+
     uint64_t application = 0, windows = 0, windowCount = 0;
     if (!RCDuoRemoteMessage(
             signer, targetThread, targetOriginalOptions, exceptionPort,
@@ -9535,6 +9576,10 @@ static BOOL RCDuoRunIconGravity(
             @"SpringBoard did not expose its window list");
         return NO;
     }
+    if (!RCDuoGravityHoldView(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, retainedViews, windows,
+            logger, error)) return NO;
     if (!RCDuoRemotePhasePause(
             signer, targetThread, targetOriginalOptions, exceptionPort,
             pending, pendingActive, 1, difftimeFn, runLoopFn, runLoopMode,
@@ -9562,6 +9607,10 @@ static BOOL RCDuoRunIconGravity(
                     @"SpringBoard window traversal exceeded its bound");
                 return NO;
             }
+            if (!RCDuoGravityHoldView(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    retainedViews, window, logger, error)) return NO;
             nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
             if ((index + 1) % 4 == 0 && index + 1 < windowCount &&
                 !RCDuoRemotePhasePause(
@@ -9636,6 +9685,10 @@ static BOOL RCDuoRunIconGravity(
                         @"SpringBoard scene contained an invalid window");
                     return NO;
                 }
+                if (!RCDuoGravityHoldView(
+                        signer, targetThread, targetOriginalOptions,
+                        exceptionPort, pending, pendingActive, objcMsgSend,
+                        retainedViews, window, logger, error)) return NO;
                 nodes[nodeCount++] = (RCDuoIconGravityNode){window, 0};
             }
         }
@@ -9658,6 +9711,10 @@ static BOOL RCDuoRunIconGravity(
                 runLoopFn, runLoopMode, logger, error, @"gravity-scan")) {
             return NO;
         }
+        RCLog(logger,
+            @"RC DUO GRAVITY scan-node visited=%zu depth=%u view=0x%016llx",
+            visited, (unsigned)node.depth,
+            (unsigned long long)node.view);
         uint64_t isIconView = 0;
         if (!RCDuoRemoteMessage(
                 signer, targetThread, targetOriginalOptions, exceptionPort,
@@ -9702,6 +9759,10 @@ static BOOL RCDuoRunIconGravity(
                     @"SpringBoard view hierarchy contained a nil child");
                 return NO;
             }
+            if (!RCDuoGravityHoldView(
+                    signer, targetThread, targetOriginalOptions,
+                    exceptionPort, pending, pendingActive, objcMsgSend,
+                    retainedViews, child, logger, error)) return NO;
             nodes[nodeCount++] = (RCDuoIconGravityNode){
                 child, (uint8_t)(node.depth + 1)
             };
@@ -9747,6 +9808,10 @@ static BOOL RCDuoRunIconGravity(
                     layer, "removeAnimationForKey:", 1, keyY,
                     0, 0, 0, NULL, logger, error)) return NO;
         }
+        if (!RCDuoRemoteMessage(
+                signer, targetThread, targetOriginalOptions, exceptionPort,
+                pending, pendingActive, objcMsgSend, retainedViews, "release",
+                0, 0, 0, 0, 0, NULL, logger, error)) return NO;
         RCLog(logger, @"RC DUO GRAVITY result=REMOVED icons=%zu",
               iconCount);
         return YES;
@@ -9934,8 +9999,16 @@ static BOOL RCDuoRunIconGravity(
                     0, 0, 0, NULL, logger, NULL);
             }
         }
+        (void)RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, retainedViews, "release",
+            0, 0, 0, 0, 0, NULL, logger, NULL);
         return NO;
     }
+    if (!RCDuoRemoteMessage(
+            signer, targetThread, targetOriginalOptions, exceptionPort,
+            pending, pendingActive, objcMsgSend, retainedViews, "release",
+            0, 0, 0, 0, 0, NULL, logger, error)) return NO;
     RCLog(logger,
         @"RC DUO GRAVITY result=APPLIED icons=%zu direction=(%.2f,%.2f) tilt_updates_after_install=0",
         iconCount, gravityX, gravityY);
@@ -10866,7 +10939,7 @@ static BOOL RCRunDuoRemoteCall(BOOL showOverlay, BOOL enableGravity,
     // Once execution has been dispatched, this port must remain actively
     // serviced until the target parks at the return sentinel.
     if (!RCWaitException(exceptionPort, &returnException,
-                         MACH_MSG_TIMEOUT_NONE,
+                         RCDuoRemoteDispatchTimeoutMs,
                          &operationError, @"SpringBoard getpid return")) {
         goto cleanup;
     }
