@@ -7595,3 +7595,21 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   snapshots. This does not identify `objectAtIndex:` itself as the cause; it
   indicates that the remote traversal/return path remains unreliable. Gravity
   is still not verified on device.
+
+## 107. Removing SpringBoard effects and SPTM implementation boundary
+
+- **[DEVICE]** The 1.0.10 test ends with
+  `objc:objectAtIndex: exception wait timed out after 15000 ms`. It produced
+  no `GRAVITY result=APPLIED`; cleanup requires a full reboot before another
+  Duo RemoteCall.
+- **[REPOSITORY]** The 1.0.11 Demo is being reduced to KASLR recovery and
+  Terminus kernel read/write initialization. It no longer enters SpringBoard
+  or installs an overlay. Gravity, CoreMotion sampling, DVD-logo animation,
+  RemoteCall sources, and related UI/configuration are removed from the app.
+  Earlier experiment records in this file remain historical.
+- **[BLOCKER]** A live SPTM bypass cannot be implemented from the current
+  theoretical model alone. Required runtime FILL values and a validated
+  trigger are missing; the 0x1Break SPTM adapter callbacks still return
+  `SPTM_NOT_IMPLEMENTED`. The app will not claim or simulate a live bypass.
+- **[NOT VERIFIED]** Build 1.0.11 and SPTM device execution are not verified
+  yet.

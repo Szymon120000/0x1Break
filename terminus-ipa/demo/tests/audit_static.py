@@ -25,7 +25,9 @@ def main() -> None:
 
     runner = read(APP / "demo_run.m")
     targets = read(APP / "demo_target.m")
-    lease = read(APP / "bulk_session_lease.m")
+    content = read(APP / "content_view.swift")
+    bridge = read(APP / "bridging_header.h")
+    info = read(APP / "info.plist")
     for value in (
         "iPhone12,8",
         "24B156",
@@ -36,23 +38,20 @@ def main() -> None:
     ):
         assert value in targets
     assert "RCDemoTargetUnsupported" in runner
-    assert "krw_duo_remote_call" in runner
-    assert "bulk_session.open" in lease
-
-    duo = read(APP / "remotecall" / "duo_milestone.m")
-    offsets = read(APP / "remotecall" / "offsets_24a94425.h")
-    for invariant in (
-        "RCPrepareCrossProcessExceptionReply",
-        "RCThreadInMachException",
-        "no-ptrauth",
-        "replaceable_same_boot=1",
-        "krw_duo_remote_call",
-        "restore=outer-run-loop",
-        "24A446 final nested run loop is disabled",
-    ):
-        assert invariant in duo
-    for value in ("0xfffffe000b7c8840", "0xfffffe000b87f948"):
-        assert value in offsets
+    assert "krw_init(" in runner
+    assert "DemoPhaseDone" in runner
+    assert "krw_duo_remote_call" not in runner
+    assert "RemoteCallRun" not in bridge
+    assert "CoreMotion" not in content
+    assert "gravity" not in content.lower()
+    assert "dvd" not in content.lower()
+    assert "NSMotionUsageDescription" not in info
+    assert "duo_milestone.m in Sources" not in project
+    assert "remotecall.m in Sources" not in project
+    assert "revealer_squircle.png" not in project
+    assert not (APP / "remotecall").exists()
+    assert not (APP / "revealer_squircle.png").exists()
+    assert not (APP / "bulk_session_lease.m").exists()
 
     print("PASS")
 

@@ -1,16 +1,10 @@
 #import "bridging_header.h"
-#import "bulk_session_lease.h"
 #import "demo_target.h"
-#import "remotecall/duo_milestone.h"
-#import "remotecall/duo_worker_io.h"
 #import "krw.h"
-#import "rc_compat.h"
-#import "remotecall.h"
 #import <stdatomic.h>
 
 static NSString *gDemoLastFailure;
 static NSLock *gDemoFailureLock;
-static _Atomic int gDuoRemoteCallRebootRequired;
 
 /* Over-the-air diagnostics: send the tail of Demo.log to a private ntfy
  * topic so failures can be inspected without a cable or local network access.
@@ -163,121 +157,13 @@ static void DemoLog(NSString *line)
         NSNotFound;
     BOOL milestone =
         [line containsString:@"KASLR RESOLVED"] ||
-        [line containsString:@"krw ready"] ||
-        [line containsString:@"RC DUO BEGIN"] ||
-        [line containsString:@"RC DUO TASKS"] ||
-        [line containsString:@"RC DUO THREADS"] ||
-        [line containsString:@"RC DUO HANDLER"] ||
-        [line containsString:@"RC DUO CALL overlay="] ||
-        [line containsString:@"RC DUO GRAVITY"];
+        [line containsString:@"krw ready"];
     if (failed || milestone) {
         DemoUploadLogOTA();
     }
 }
 
-static void ReportRemoteCallStage(void (^report)(DemoPhase), NSInteger stage)
-{
-    switch (stage) {
-        case 0: report(DemoPhaseFind); break;
-        case 1: report(DemoPhaseRemoteCall); break;
-        case 2: report(DemoPhaseRemoteCall2); break;
-        case 3: report(DemoPhaseRemoteCall3); break;
-        default: break;
-    }
-}
-
-static BOOL RunDuo(BOOL showOverlay, BOOL enableGravity, BOOL disableGravity,
-                   void (^report)(DemoPhase))
-{
-    RCDuoWorkerIOPrepareLocalToken();
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        RCDuoWorkerIOServer();
-    });
-
-    RCDuoWorkerIO io = {.fd = -1};
-    NSError *error = nil;
-    __block BOOL rebootRequired = NO;
-    BOOL connected = RCDuoWorkerIOConnect(&io, NULL, &error);
-    BOOL attached = connected && krw_duo_attach_worker_io(&io, &error);
-    BOOL passed = attached && krw_duo_remote_call(
-        showOverlay, enableGravity, disableGravity,
-        ^(NSInteger stage) { ReportRemoteCallStage(report, stage); },
-        ^(NSString *line) {
-            if ([line containsString:@"reboot_required=1"]) {
-                rebootRequired = YES;
-                atomic_store(&gDuoRemoteCallRebootRequired, 1);
-                NSString *markerError = nil;
-                if (!RCDuoRemoteCallMarkRebootRequired(&markerError)) {
-                    DemoLog([NSString stringWithFormat:
-                        @"Duo RemoteCall failed to save reboot guard: %@",
-                        markerError ?: @"unknown error"]);
-                }
-            }
-            DemoLog(line);
-        }, &error);
-
-    if (attached) krw_duo_detach_worker_io();
-    if (io.fd >= 0 && !krw_duo_worker_io_quarantined()) {
-        RCDuoWorkerIOQuiesce(&io, NULL);
-        RCDuoWorkerIOClose(&io);
-    }
-    if (!passed) {
-        NSString *failure = error.localizedDescription ?: @"unknown error";
-        if (rebootRequired) {
-            failure = [failure stringByAppendingString:
-                @"; reboot before retrying"];
-        }
-        DemoLog([NSString stringWithFormat:@"Duo RemoteCall failed: %@",
-            failure]);
-    }
-    return passed;
-}
-
-BOOL DemoGravitySupported(void)
-{
-    RCDemoTarget target = RCDemoCurrentTarget(NULL, NULL);
-    return target == RCDemoTargetDuo24A94425 ||
-        target == RCDemoTargetX1Phone24A446 ||
-        target == RCDemoTargetDuo24A446;
-}
-
-BOOL DemoOverlaySupported(void)
-{
-    return RCDemoCurrentTarget(NULL, NULL) != RCDemoTargetUnsupported;
-}
-
-static BOOL RunLegacy(KRWInfo info, BOOL showOverlay,
-                      void (^report)(DemoPhase))
-{
-    rc_compat_init(info.kernelSlide);
-
-    NSString *error = nil;
-    if (!RCBulkSessionBegin(&error)) {
-        DemoLog([NSString stringWithFormat:
-            @"bulk session begin failed; reboot before retrying: %@", error]);
-        return NO;
-    }
-
-    int status = rc_run(showOverlay, ^(NSInteger stage) {
-        ReportRemoteCallStage(report, stage);
-    });
-
-    NSString *endError = nil;
-    if (!RCBulkSessionEnd(&endError)) {
-        DemoLog([NSString stringWithFormat:
-            @"bulk session end failed; reboot before retrying: %@", endError]);
-        return NO;
-    }
-    if (status != 0) {
-        DemoLog([NSString stringWithFormat:@"RemoteCall failed: %d", status]);
-        return NO;
-    }
-    return YES;
-}
-
-void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
-                   BOOL disableGravity,
-                   void (^phase)(DemoPhase))
+void DemoRun(void (^phase)(DemoPhase))
 {
     void (^report)(DemoPhase) = [phase copy];
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -289,46 +175,6 @@ void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
                 machine, build]);
             report(DemoPhaseFailed);
             return;
-        }
-        if ((enableGravity || disableGravity) &&
-            !DemoGravitySupported()) {
-            DemoLog([NSString stringWithFormat:
-                @"Home Screen gravity is unsupported on %@/%@",
-                machine, build]);
-            report(DemoPhaseFailed);
-            return;
-        }
-        if (enableGravity && disableGravity) {
-            DemoLog(@"Home Screen gravity enable/disable modes conflict");
-            report(DemoPhaseFailed);
-            return;
-        }
-
-        BOOL x1RemoteCall = target == RCDemoTargetDuo24A94425 ||
-            target == RCDemoTargetX1Phone24A446 ||
-            target == RCDemoTargetDuo24A446;
-        if (x1RemoteCall) {
-            NSString *leaseError = nil;
-            BOOL markerAdmitted = RCDuoRemoteCallAdmit(&leaseError);
-            if (atomic_load(&gDuoRemoteCallRebootRequired) ||
-                !markerAdmitted) {
-                DemoLog([NSString stringWithFormat:
-                    @"Duo RemoteCall failed: %@",
-                    atomic_load(&gDuoRemoteCallRebootRequired) ?
-                        @"reboot required after the previous attempt" :
-                        leaseError]);
-                report(DemoPhaseFailed);
-                return;
-            }
-        }
-
-        if (target == RCDemoTargetLegacy24B156) {
-            NSString *error = nil;
-            if (!RCBulkSessionAdmit(&error)) {
-                DemoLog(error);
-                report(DemoPhaseFailed);
-                return;
-            }
         }
 
         report(DemoPhaseKASLR);
@@ -349,10 +195,6 @@ void RemoteCallRun(BOOL showOverlay, BOOL enableGravity,
         KRWInfo info = krw_info();
         DemoLog([NSString stringWithFormat:@"krw ready slide=%#llx base=%#llx",
             info.kernelSlide, info.kernelBase]);
-
-        BOOL passed = x1RemoteCall ?
-            RunDuo(showOverlay, enableGravity, disableGravity, report) :
-            RunLegacy(info, showOverlay, report);
-        report(passed ? DemoPhaseDone : DemoPhaseFailed);
+        report(DemoPhaseDone);
     });
 }

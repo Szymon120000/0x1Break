@@ -1,9 +1,8 @@
 > [!WARNING]
-> **Experimental — may fail, panic, or reboot the device.** This fork's
-> 0x1Break demo targets only `iPhone16,2` on iOS 27.0.1 (`24A446`). It runs a
-> kernel exploit; 1.0.4 completed end-to-end on a physical device on
-> 2026-12-26 (KASLR, kernel R/W, SpringBoard lookup at `allproc` index 524 /
-> PID 37, RemoteCall `overlay=PASS` with the bouncing logo visible).
+> **Experimental — may fail, panic, or reboot the device.** The current Demo
+> runs KASLR recovery and initializes kernel read/write on its exact supported
+> targets. A historical 1.0.4 build completed on `iPhone16,2` / `24A446` with
+> a SpringBoard overlay; build 1.0.11 no longer makes SpringBoard RemoteCalls.
 > There is no jailbreak; failures, panics, or reboots remain possible and are
 > not success. Use at your own risk, keep a backup, and do not use on a
 > daily-driver device.
@@ -16,8 +15,9 @@ prepare the required ANE models and expose serialized kernel buffer I/O, and
 has been tested on the device/build pairs listed below. iOS 26.x and iOS 18.x
 are not susceptible to this bug.
 
-The repository also includes a demo that uses Terminus to demonstrate
-RemoteCall access to and interaction with SpringBoard.
+The repository also includes a demo that initializes Terminus's kernel
+read/write primitive and reports its status. The demo does not interact with
+SpringBoard.
 
 ## ANE parser bug
 
@@ -77,52 +77,39 @@ closes the sockets, and unlocks and unmaps the page.
 
 ## Demo
 
-`Demo` contains a SpringBoard remote-call demonstration built on
-Terminus. It installs an animated overlay that remains active after Demo exits.
-Reboot before retrying if `Documents/bulk_session.open` survives a run.
+`Demo` initializes KASLR recovery and Terminus kernel read/write, then remains
+open and reports the result. It does not make a SpringBoard RemoteCall or
+change the Home Screen.
 
 ### 0x1Break demo (iPhone16,2 / 24A446)
 
-This fork turns `Demo` into a single-button **0x1Break** app for
-`iPhone16,2` / `24A446`:
+This fork turns `Demo` into a single-button **0x1Break** app:
 
-- The app icon and the SpringBoard overlay use the 0x1Break logo
-  (`demo/app/Assets.xcassets/AppIcon.appiconset/appicon-1024.png` and
-  `demo/app/revealer_squircle.png`).
-- Tapping **run 0x1Break** runs KASLR recovery, the Terminus kernel R/W setup,
-  then the Duo RemoteCall into SpringBoard. On success the app exits and the
-  logo bounces edge-to-edge in a full-screen SpringBoard overlay.
-- Version 1.0.10 (build 11) keeps bounded copies of SpringBoard's window and
-  subview arrays alive during gravity scans, preallocates their keeper, logs
-  each scanned view, and times out a stalled RemoteCall instead of waiting
-  forever. It retains the 1.0.8 reboot-required marker, which blocks another
-  Duo RemoteCall on the same boot after cleanup requests a reboot. It also
-  keeps nil-subview handling, the optional DVD logo overlay, periodic run-loop
-  check-ins, and connected-scene fallback. Gravity samples device tilt while
-  Demo is open, then installs a looping Core Animation on SpringBoard's icon
-  views; motion is not tracked after Demo exits. Turn gravity off and run again
-  to remove the animation.
+- The app icon uses the 0x1Break logo at `demo/app/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png`.
+- Tapping **run 0x1Break** runs KASLR recovery and initializes the Terminus
+  kernel read/write primitive. The app stays open and reports success or the
+  last failure.
+- Version 1.0.11 (build 12) removes Home Screen gravity, CoreMotion sampling,
+  the DVD-logo overlay, and SpringBoard RemoteCall code from the Demo target.
+- The theoretical SPTM research is not integrated into Demo. Its device
+  adapter has no validated live trigger or required runtime values, so this
+  build does not attempt or claim an SPTM bypass.
 - The standard iPhone 16 (`iPhone17,3`) on build `24B119` is not supported.
-  Its exact ANE profile and RemoteCall layout remain unvalidated, and support
-  is deferred because no test device is available.
+  Its exact ANE profile remains unvalidated, and support is deferred because
+  no test device is available.
 - The exact-build kernelcache is bundled as
   `resources/kernelcache.iphone16,2-24A446` (sha256
   `71d3232aff357cf0e26d7252230cbcbc366b1f48d902de3d7fa5c13feea6f243`), so no
   network download is needed at runtime.
-- SpringBoard is resolved by walking the exact-build `allproc` list
-  (`0xfffffff00b364580` on `24A446`), reading `p_pid` at `proc+0x60` and
-  `p_comm` at `proc+0x55c`. A sandboxed app cannot enumerate other processes
-  through `sysctl(KERN_PROC_ALL)`, so that path only acts as an optional fast
-  path; the PID hash table remains a fallback.
 - **Releases and CI moved:** the unsigned IPA is now built and published from
   [`Szymon120000/0x1Break`](https://github.com/Szymon120000/0x1Break) at
   https://github.com/Szymon120000/0x1Break/releases (previous repository
   `Szymon120000/0x1break-terminus-ipa` is archived).
-- If a run fails or reaches a RemoteCall milestone, the app shows the last
-  failure line on-screen and uploads the tail of `Documents/Demo.log` over
-  HTTPS to a private `ntfy.sh` topic (with `ntfy.adminforge.de` as fallback and
-  retries) so the log can be read over the air without a cable. The full log
-  is also available in the app's Documents directory (`UIFileSharingEnabled`).
+- If a run fails or reaches a KASLR/kernel R/W milestone, the app shows the
+  last failure line on-screen and uploads the tail of `Documents/Demo.log`
+  over HTTPS to a private `ntfy.sh` topic (with `ntfy.adminforge.de` as
+  fallback and retries). The full log is also available in the app's Documents
+  directory (`UIFileSharingEnabled`).
 
 #### Building the unsigned IPA
 
