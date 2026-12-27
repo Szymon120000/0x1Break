@@ -107,6 +107,15 @@ This fork turns `Demo` into a single-button **0x1Break** app:
   driver: `terminus-ipa/demo/tools/demo_cmd.py`; falsifier check:
   `sptm/tools/check_observations.py`.  No GAPF race trigger or protection
   effect is claimed.
+- Version 1.1.0 (build 16) is the DVD-logo build: the home screen is just
+  the full-screen bouncing 0x1Break logo (tap it to run; small status and
+  token footer for the command channel).  Every validated Terminus KRW
+  profile is whitelisted in Demo — iPhone12,1/12,3/12,8, iPhone16,2,
+  iPhone19,2, iPhone19,4, iPad12,1/12,2, and iPad16,1 on their exact
+  builds — and the resolver downloads the exact kernelcache for the
+  running device on first use (iPhone16,2/24A446 remains bundled for
+  offline use).  GitHub Releases are published only for 1.1.x versions;
+  other versions ship as workflow artifacts only.
 - The theoretical SPTM research is not integrated into Demo. Its device
   adapter has no validated live trigger or required runtime values, so this
   build does not attempt or claim an SPTM bypass.

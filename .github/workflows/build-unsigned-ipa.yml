@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -59,6 +59,7 @@ jobs:
             build
 
       - name: Package unsigned IPA with bundled exact kernelcache
+        id: package
         run: |
           set -euo pipefail
           APP_PATH="$GITHUB_WORKSPACE/build/Release-iphoneos/Demo.app"
@@ -66,6 +67,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/terminus-ipa/resources/kernelcache.iphone16,2-24A446" \
              "$APP_PATH/kernelcache.iphone16,2-24A446"
           VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           IPA_NAME="0x1Break-Terminus-unsigned-${VERSION}.ipa"
           rm -rf Payload "$IPA_NAME"
           mkdir -p Payload
@@ -79,6 +81,22 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 0x1Break-Terminus-unsigned-ipa-1.0.14
+          name: 0x1Break-Terminus-unsigned-ipa-1.1.0
           path: 0x1Break-Terminus-unsigned-*.ipa
           if-no-files-found: error
+
+      - name: Publish GitHub release (1.1.x only)
+        if: startsWith(steps.package.outputs.version, '1.1.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${{ steps.package.outputs.version }}"
+          IPA="0x1Break-Terminus-unsigned-${{ steps.package.outputs.version }}.ipa"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA" --clobber
+          else
+            gh release create "$TAG" "$IPA" \
+              --title "0x1Break ${{ steps.package.outputs.version }}" \
+              --generate-notes
+          fi

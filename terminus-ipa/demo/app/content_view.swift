@@ -1,6 +1,39 @@
 import SwiftUI
 import UIKit
 
+/// Full-screen bouncing 0x1Break logo (1.1.0 home screen).  The logo
+/// drifts edge-to-edge on independent linear autoreversing axes, scaled
+/// to the actual view size so it behaves the same on iPhone and iPad.
+private struct DvdLogoView: View {
+    @State private var origin = CGPoint(x: 50, y: 50)
+
+    var body: some View {
+        GeometryReader { geo in
+            Image("dvd_logo")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 100, height: 100)
+                .position(origin)
+                .onAppear {
+                    let maxX = max(geo.size.width - 50, 50)
+                    let maxY = max(geo.size.height - 50, 50)
+                    let spanX = max(maxX - 50, 1)
+                    let spanY = max(maxY - 50, 1)
+                    withAnimation(
+                        .linear(duration: spanX / 82.5)
+                            .repeatForever(autoreverses: true)) {
+                        origin.x = maxX
+                    }
+                    withAnimation(
+                        .linear(duration: spanY / 82.5)
+                            .repeatForever(autoreverses: true)) {
+                        origin.y = maxY
+                    }
+                }
+        }
+    }
+}
+
 struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
@@ -17,7 +50,7 @@ struct ContentView: View {
 
     private var title: String {
         switch phase {
-        case .idle: return "run 0x1Break"
+        case .idle: return "tap logo to run 0x1Break"
         case .failed: return "failed — reboot and try again"
         case .kaslr: return "defeating kASLR..."
         case .exploit: return "initializing kernel R/W..."
@@ -30,52 +63,41 @@ struct ContentView: View {
     }
 
     var body: some View {
-        VStack {
-            Spacer()
-            Button(action: run) {
+        ZStack(alignment: .bottom) {
+            DvdLogoView()
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isEnabled { run() }
+                }
+
+            VStack(spacing: 4) {
                 Text(title)
-                    .foregroundColor(phase == .idle ? .blue : .primary)
-                    .multilineTextAlignment(.center)
-            }
-            .buttonStyle(.plain)
-            .disabled(!isEnabled)
-            if phase == .done {
-                Text("This build does not modify SpringBoard. SPTM test commands run over the token command channel.")
                     .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
-            }
-            if phase == .failed {
-                Text(String(cString: DemoLastFailureText()))
-                    .font(.footnote)
-                    .foregroundColor(.red)
-                    .multilineTextAlignment(.leading)
-                    .textSelection(.enabled)
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-            }
-            VStack(spacing: 6) {
+                    .foregroundColor(phase == .failed ? .red : .secondary)
+                if phase == .failed {
+                    Text(String(cString: DemoLastFailureText()))
+                        .font(.caption2)
+                        .foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, 16)
+                }
                 Text(logPullServer.status)
-                    .font(.footnote)
+                    .font(.caption2)
                     .foregroundColor(.secondary)
                 Text("PULL \(logPullServer.token)")
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundColor(.secondary)
                     .textSelection(.enabled)
                 Text("TCP port 8765; trusted local network only")
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                Text("Token commands: STATUS / KRW_INIT / SPTM_OBSERVE / SPTM_WRITE_TEST")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                Text("SPTM_WRITE_TEST writes one counter and restores it; trusted LAN only")
+                Text("Commands: STATUS / KRW_INIT / SPTM_OBSERVE / SPTM_WRITE_TEST")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 12)
-            Spacer()
+            .padding(.bottom, 12)
         }
         .navigationTitle("0x1Break")
         .navigationBarTitleDisplayMode(.inline)

@@ -27,6 +27,22 @@ RCDemoTarget RCDemoCurrentTarget(NSString **machineOut, NSString **buildOut)
         [build isEqualToString:@"24B156"]) {
         return RCDemoTargetSupported;
     }
+    if ([machine isEqualToString:@"iPhone12,8"] &&
+        [build isEqualToString:@"24A446"]) {
+        return RCDemoTargetSupported;
+    }
+    if ([machine isEqualToString:@"iPhone12,1"] &&
+        [build isEqualToString:@"24B156"]) {
+        return RCDemoTargetSupported;
+    }
+    if ([machine isEqualToString:@"iPhone12,3"] &&
+        [build isEqualToString:@"24B156"]) {
+        return RCDemoTargetSupported;
+    }
+    if ([machine isEqualToString:@"iPad16,1"] &&
+        [build isEqualToString:@"24B156"]) {
+        return RCDemoTargetSupported;
+    }
     if ([machine isEqualToString:@"iPhone19,4"] &&
         [build isEqualToString:@"24A94425"]) {
         return RCDemoTargetSupported;

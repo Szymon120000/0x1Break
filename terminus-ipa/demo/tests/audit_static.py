@@ -32,6 +32,11 @@ def main() -> None:
     assert (ROOT / "tools" / "pull_demo_log.py").is_file()
     for value in (
         "iPhone12,8",
+        "iPhone12,1",
+        "iPhone12,3",
+        "iPad12,1",
+        "iPad12,2",
+        "iPad16,1",
         "24B156",
         "iPhone19,2",
         "24A446",
@@ -46,7 +51,9 @@ def main() -> None:
     assert "RemoteCallRun" not in bridge
     assert "CoreMotion" not in content
     assert "gravity" not in content.lower()
-    assert "dvd" not in content.lower()
+    assert "DvdLogoView" in content
+    assert "dvd_logo" in content
+    assert "dvd_logo.png in Resources" in project
     assert "DemoUploadLogOTA" not in content + bridge + runner
     assert "ntfy.sh" not in content + bridge + runner
     assert "NWListener" in pull_server
