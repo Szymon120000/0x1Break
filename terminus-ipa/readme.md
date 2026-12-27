@@ -119,12 +119,12 @@ This fork turns `Demo` into a single-button **0x1Break** app:
 #### Building the unsigned IPA
 
 The repository-root `.github/workflows/build-unsigned-ipa.yml` builds `Demo`
-from `terminus-ipa/` unsigned on a GitHub-hosted macOS runner and packages
-`Payload/Demo.app` with the bundled exact kernelcache as
+from `terminus-ipa/` unsigned on a GitHub-hosted macOS 26 Intel runner using
+Xcode 26.6. It packages `Payload/Demo.app` with the bundled exact kernelcache as
 `0x1Break-Terminus-unsigned-<version>.ipa`. The app is not signed; sign/sideload
-it with your own certificate. Local builds require an Xcode
-installation with a compatible iOS SDK (Xcode 27 requires Apple silicon and
-macOS Tahoe 26.6 or later).
+it with your own certificate. Local builds require an Xcode installation with
+a compatible iOS SDK. Xcode 27 is also supported, but requires Apple silicon
+and macOS Tahoe 26.6 or later.
 
 ## KASLR slide recovery
 
