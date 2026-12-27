@@ -130,9 +130,9 @@ final class LogPullServer: ObservableObject {
             }
         case "SPTM_OBSERVE", "SPTM_WRITE_TEST":
             guard parts.count >= 4 else {
-                send(Data("ERR usage: \(parts[0]) <token> <slide_hex> "
-                          + "<state_hex> [peer_hex]\n".utf8),
-                     on: connection)
+                let message = "ERR usage: \(parts[0]) <token> <slide_hex> "
+                    + "<state_hex> [peer_hex]\n"
+                send(Data(message.utf8), on: connection)
                 return
             }
             let writeTest = parts[0] == "SPTM_WRITE_TEST"
