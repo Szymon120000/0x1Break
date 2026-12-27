@@ -100,8 +100,9 @@ final class LogPullServer: ObservableObject {
         switch parts[0] {
         case "STATUS":
             var buf = [CChar](repeating: 0, count: 4096)
+            let capacity = buf.count
             let rc = buf.withUnsafeMutableBufferPointer {
-                DemoCmdStatus($0.baseAddress, buf.count)
+                DemoCmdStatus($0.baseAddress, capacity)
             }
             if rc == 0 {
                 send(Data((String(cString: buf) + "\n").utf8), on: connection)
@@ -143,13 +144,14 @@ final class LogPullServer: ObservableObject {
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
                 guard let self else { return }
                 var buf = [CChar](repeating: 0, count: 16384)
+                let capacity = buf.count
                 let rc: Int32 = buf.withUnsafeMutableBufferPointer { ptr in
                     slide.withCString { slidePtr in
                         state.withCString { statePtr in
                             peerText.withCString { peerPtr in
                                 DemoCmdSPTM(slidePtr, statePtr, peerPtr,
                                              writeTest ? 1 : 0,
-                                             ptr.baseAddress, buf.count)
+                                             ptr.baseAddress, capacity)
                             }
                         }
                     }
