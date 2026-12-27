@@ -29,6 +29,7 @@ def main() -> None:
     pull_server = read(APP / "log_pull_server.swift")
     bridge = read(APP / "bridging_header.h")
     info = read(APP / "info.plist")
+    assert (ROOT / "tools" / "pull_demo_log.py").is_file()
     for value in (
         "iPhone12,8",
         "24B156",

@@ -89,8 +89,10 @@ This fork turns `Demo` into a single-button **0x1Break** app:
 - Tapping **run 0x1Break** runs KASLR recovery and initializes the Terminus
   kernel read/write primitive. The app stays open and reports success or the
   last failure.
-- Version 1.0.12 (build 13) removes Home Screen gravity, CoreMotion sampling,
-  the DVD-logo overlay, and SpringBoard RemoteCall code from the Demo target.
+- Version 1.0.13 (build 14) adds a host-side client for connecting to the
+  foreground app by device IP and pulling `Demo.log`. It retains the 1.0.12
+  removal of Home Screen gravity, CoreMotion sampling, the DVD-logo overlay,
+  and SpringBoard RemoteCall code from the Demo target.
 - The theoretical SPTM research is not integrated into Demo. Its device
   adapter has no validated live trigger or required runtime values, so this
   build does not attempt or claim an SPTM bypass.
@@ -107,12 +109,12 @@ This fork turns `Demo` into a single-button **0x1Break** app:
   `Szymon120000/0x1break-terminus-ipa` is archived).
 - The app serves `Documents/Demo.log` over a direct TCP listener on port 8765
   only while it is in the foreground. Approve the iOS Local Network prompt.
-  Copy the per-launch `PULL` token shown in the app, then pull from a trusted
-  machine on the same LAN with
-  `printf 'PULL TOKEN_FROM_APP\n' | nc -w 5 DEVICE_IP 8765`. The reply begins
-  with `OK <byte-count>` and then contains the log. The token is regenerated
-  each launch; the connection is unencrypted, so use a trusted private LAN.
-  No external logging service is used.
+  From a trusted machine on the same LAN, run
+  `python3 terminus-ipa/demo/tools/pull_demo_log.py DEVICE_IP --token 'PULL TOKEN_FROM_APP' --output Demo.log`.
+  The tool validates the byte-count response and writes the log locally; it
+  sends only the read-only `PULL` request and exposes no remote write commands.
+  The token is regenerated each launch. The connection is unencrypted, so use
+  a trusted private LAN. No external logging service is used.
 
 #### Building the unsigned IPA
 

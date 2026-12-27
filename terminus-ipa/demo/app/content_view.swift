@@ -68,6 +68,9 @@ struct ContentView: View {
                 Text("TCP port 8765; trusted local network only")
                     .font(.caption2)
                     .foregroundColor(.secondary)
+                Text("Read-only log pull; no remote write commands")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
