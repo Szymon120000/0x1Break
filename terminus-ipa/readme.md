@@ -116,6 +116,16 @@ This fork turns `Demo` into a single-button **0x1Break** app:
   running device on first use (iPhone16,2/24A446 remains bundled for
   offline use).  GitHub Releases are published only for 1.1.x versions;
   other versions ship as workflow artifacts only.
+- Version 1.1.1 (build 17) bundles nine exact-build kernelcaches in the
+  app (compressed IMG4 members from the matching restore IPSWs; the
+  resolver also accepts the raw decompressed form): iphone12,1-24B156,
+  iphone12,3-24B156, iphone12,8-24B156, iphone12,8-24A446,
+  iphone16,2-24A446, iphone19,2-24A446, iphone19,4-24A94425,
+  ipad12,1-24A446, and ipad16,1-24B156.  Each was verified host-side by
+  decompressing it and re-deriving the profile's `__TEXT_EXEC` base with
+  `tools/target_profile.py`.  Community devices in this set need no
+  network download on first run; the IPA is correspondingly large
+  (~230 MB uncompressed resources).
 - The theoretical SPTM research is not integrated into Demo. Its device
   adapter has no validated live trigger or required runtime values, so this
   build does not attempt or claim an SPTM bypass.

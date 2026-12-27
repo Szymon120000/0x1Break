@@ -69,6 +69,21 @@ def main() -> None:
     assert not (APP / "revealer_squircle.png").exists()
     assert not (APP / "bulk_session_lease.m").exists()
 
+    resources = ROOT.parent / "resources"
+    for name in (
+        "kernelcache.iphone12,1-24B156",
+        "kernelcache.iphone12,3-24B156",
+        "kernelcache.iphone12,8-24B156",
+        "kernelcache.iphone12,8-24A446",
+        "kernelcache.iphone16,2-24A446",
+        "kernelcache.iphone19,2-24A446",
+        "kernelcache.iphone19,4-24A94425",
+        "kernelcache.ipad12,1-24A446",
+        "kernelcache.ipad16,1-24B156",
+    ):
+        bundled = resources / name
+        assert bundled.is_file() and bundled.stat().st_size > 1_000_000, name
+
     print("PASS")
 
 

@@ -64,8 +64,8 @@ jobs:
           set -euo pipefail
           APP_PATH="$GITHUB_WORKSPACE/build/Release-iphoneos/Demo.app"
           test -d "$APP_PATH"
-          cp "$GITHUB_WORKSPACE/terminus-ipa/resources/kernelcache.iphone16,2-24A446" \
-             "$APP_PATH/kernelcache.iphone16,2-24A446"
+          cp "$GITHUB_WORKSPACE"/terminus-ipa/resources/kernelcache.* \
+             "$APP_PATH"/
           VERSION=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_PATH/Info.plist")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           IPA_NAME="0x1Break-Terminus-unsigned-${VERSION}.ipa"
@@ -81,7 +81,7 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: 0x1Break-Terminus-unsigned-ipa-1.1.0
+          name: 0x1Break-Terminus-unsigned-ipa-1.1.1
           path: 0x1Break-Terminus-unsigned-*.ipa
           if-no-files-found: error
 
