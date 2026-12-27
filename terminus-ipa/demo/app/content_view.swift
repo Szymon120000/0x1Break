@@ -60,11 +60,9 @@ struct ContentView: View {
                 Text(logPullServer.status)
                     .font(.footnote)
                     .foregroundColor(.secondary)
-                if let token = logPullServer.token {
-                    Text("PULL \(token)")
-                        .font(.system(.footnote, design: .monospaced))
-                        .textSelection(.enabled)
-                }
+                Text("PULL \(logPullServer.token)")
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
                 Text("TCP port 8765; trusted local network only")
                     .font(.caption2)
                     .foregroundColor(.secondary)
