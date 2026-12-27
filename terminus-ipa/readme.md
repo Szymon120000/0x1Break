@@ -89,7 +89,7 @@ This fork turns `Demo` into a single-button **0x1Break** app:
 - Tapping **run 0x1Break** runs KASLR recovery and initializes the Terminus
   kernel read/write primitive. The app stays open and reports success or the
   last failure.
-- Version 1.0.11 (build 12) removes Home Screen gravity, CoreMotion sampling,
+- Version 1.0.12 (build 13) removes Home Screen gravity, CoreMotion sampling,
   the DVD-logo overlay, and SpringBoard RemoteCall code from the Demo target.
 - The theoretical SPTM research is not integrated into Demo. Its device
   adapter has no validated live trigger or required runtime values, so this
@@ -105,11 +105,14 @@ This fork turns `Demo` into a single-button **0x1Break** app:
   [`Szymon120000/0x1Break`](https://github.com/Szymon120000/0x1Break) at
   https://github.com/Szymon120000/0x1Break/releases (previous repository
   `Szymon120000/0x1break-terminus-ipa` is archived).
-- If a run fails or reaches a KASLR/kernel R/W milestone, the app shows the
-  last failure line on-screen and uploads the tail of `Documents/Demo.log`
-  over HTTPS to a private `ntfy.sh` topic (with `ntfy.adminforge.de` as
-  fallback and retries). The full log is also available in the app's Documents
-  directory (`UIFileSharingEnabled`).
+- The app serves `Documents/Demo.log` over a direct TCP listener on port 8765
+  only while it is in the foreground. Approve the iOS Local Network prompt.
+  Copy the per-launch `PULL` token shown in the app, then pull from a trusted
+  machine on the same LAN with
+  `printf 'PULL TOKEN_FROM_APP\n' | nc -w 5 DEVICE_IP 8765`. The reply begins
+  with `OK <byte-count>` and then contains the log. The token is regenerated
+  each launch; the connection is unencrypted, so use a trusted private LAN.
+  No external logging service is used.
 
 #### Building the unsigned IPA
 

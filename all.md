@@ -7618,3 +7618,43 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   `SPTM_NOT_IMPLEMENTED`. The app will not claim or simulate a live bypass.
 - **[NOT VERIFIED]** SPTM device execution is not verified. Build success
   does not establish that KRW initialization or any device operation succeeds.
+
+## 108. SPTM review and direct LAN log pull
+
+### 108.1 SPTM implementation review
+
+- **[REVIEW]** A read-only security review of `sptm/` and
+  `exploit/0x1break/main.m` found no validated live SPTM bypass. The device
+  adapter KRW/`kcall` callbacks return `SPTM_NOT_IMPLEMENTED`; the main
+  exploit contains no SPTM adapter or live FILL integration.
+- **[BLOCKER]** Preconditions remain unvalidated: exact T8110 DART profile,
+  runtime SPTM slide and state/map addresses, target and peer sharing one map
+  entry, global and per-state gates, lifecycle and lock bytes, entry-counter
+  headroom, and a concurrent trigger on distinct CPUs. Host tests use
+  synthetic memory and fake triggers; they do not establish hardware CAS,
+  memory-ordering behavior, a live counter anomaly, or a protection effect.
+- **[NEXT STEP]** Only perform read-only primitive/address validation on an
+  isolated authorized test device. Record the required runtime values and
+  shared-entry conditions without triggering state transitions. Do not add
+  writes or claim a bypass until those observations and an independently
+  validated trigger exist.
+- **[SECURITY NOTE]** `STATUS.md` documents an unauthenticated control listener
+  for trusted-lab-LAN use only. Do not expose it to untrusted networks.
+
+### 108.2 On-demand log pull
+
+- **[REPOSITORY]** Replace the automatic upload to public ntfy endpoints with
+  a direct TCP listener on port 8765. It starts only while the app is
+  foregrounded and stops when the app backgrounds or closes. iOS Local
+  Network permission is required.
+- **[REPOSITORY]** The app displays a random per-launch token. A client sends
+  `PULL <token>` followed by a newline; only that command returns
+  `Documents/Demo.log`. The response starts with `OK <byte-count>` followed
+  by the log bytes. No HTTP or external logging service is used.
+- **[SECURITY NOTE]** This raw TCP connection is unencrypted, and the token
+  travels in cleartext. Use only on a trusted private LAN; rotate the token
+  by restarting the app. The listener does not execute commands or accept
+  arbitrary paths.
+- **[DEVICE]** The supplied device IP is `192.168.1.37`. Device-side
+  connectivity and log retrieval remain unverified until build 1.0.12 is
+  installed, the Local Network prompt is accepted, and the app is running.

@@ -2,6 +2,8 @@ import SwiftUI
 import UIKit
 
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
+
     private enum Phase: Int {
         case idle = 0
         case kaslr = 1
@@ -11,6 +13,7 @@ struct ContentView: View {
     }
 
     @State private var phase: Phase = .idle
+    @StateObject private var logPullServer = LogPullServer()
 
     private var title: String {
         switch phase {
@@ -53,15 +56,43 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
             }
+            VStack(spacing: 6) {
+                Text(logPullServer.status)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                if let token = logPullServer.token {
+                    Text("PULL \(token)")
+                        .font(.system(.footnote, design: .monospaced))
+                        .textSelection(.enabled)
+                }
+                Text("TCP port 8765; trusted local network only")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
             Spacer()
         }
         .navigationTitle("0x1Break")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            if scenePhase == .active {
+                logPullServer.start()
+            }
             if CommandLine.arguments.contains("--auto-run") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     run()
                 }
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .active {
+                    logPullServer.start()
+                } else {
+                    logPullServer.stop()
+                }
+            }
+            .onDisappear {
+                logPullServer.stop()
             }
         }
     }
@@ -78,10 +109,6 @@ struct ContentView: View {
                 phase = mapped
                 if mapped == .failed {
                     UIApplication.shared.isIdleTimerDisabled = false
-                    DemoUploadLogOTA()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        DemoUploadLogOTA()
-                    }
                 } else if mapped == .done {
                     UIApplication.shared.isIdleTimerDisabled = false
                 }

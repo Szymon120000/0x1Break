@@ -26,6 +26,7 @@ def main() -> None:
     runner = read(APP / "demo_run.m")
     targets = read(APP / "demo_target.m")
     content = read(APP / "content_view.swift")
+    pull_server = read(APP / "log_pull_server.swift")
     bridge = read(APP / "bridging_header.h")
     info = read(APP / "info.plist")
     for value in (
@@ -45,6 +46,13 @@ def main() -> None:
     assert "CoreMotion" not in content
     assert "gravity" not in content.lower()
     assert "dvd" not in content.lower()
+    assert "DemoUploadLogOTA" not in content + bridge + runner
+    assert "ntfy.sh" not in content + bridge + runner
+    assert "NWListener" in pull_server
+    assert 'request == "PULL \\(token)"' in pull_server
+    assert "TCP port 8765" in content
+    assert "NSLocalNetworkUsageDescription" in info
+    assert "log_pull_server.swift in Sources" in project
     assert "NSMotionUsageDescription" not in info
     assert "duo_milestone.m in Sources" not in project
     assert "remotecall.m in Sources" not in project
