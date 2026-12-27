@@ -84,16 +84,16 @@ struct ContentView: View {
                     run()
                 }
             }
-            .onChange(of: scenePhase) { _, newPhase in
-                if newPhase == .active {
-                    logPullServer.start()
-                } else {
-                    logPullServer.stop()
-                }
-            }
-            .onDisappear {
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .active {
+                logPullServer.start()
+            } else {
                 logPullServer.stop()
             }
+        }
+        .onDisappear {
+            logPullServer.stop()
         }
     }
 
