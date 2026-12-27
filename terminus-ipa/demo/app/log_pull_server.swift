@@ -86,11 +86,89 @@ final class LogPullServer: ObservableObject {
     }
 
     private func respond(to request: String, on connection: NWConnection) {
-        guard request == "PULL \(token)" else {
+        if request == "PULL \(token)" {
+            respondPull(on: connection)
+            return
+        }
+
+        let parts = request.split(separator: " ").map(String.init)
+        guard parts.count >= 2, parts[1] == token else {
             send(Data("ERR unauthorized\n".utf8), on: connection)
             return
         }
 
+        switch parts[0] {
+        case "STATUS":
+            var buf = [CChar](repeating: 0, count: 4096)
+            let rc = buf.withUnsafeMutableBufferPointer {
+                DemoCmdStatus($0.baseAddress, buf.count)
+            }
+            if rc == 0 {
+                send(Data((String(cString: buf) + "\n").utf8), on: connection)
+            } else {
+                send(Data("ERR status failed\n".utf8), on: connection)
+            }
+        case "KRW_INIT":
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                guard let self else { return }
+                let sem = DispatchSemaphore(value: 0)
+                var reply = "ERR krw_init timed out\n"
+                DemoRun { phase in
+                    switch Int(phase.rawValue) {
+                    case 3:
+                        reply = "OK krw_init done\n"
+                        sem.signal()
+                    case 4:
+                        reply = "ERR krw_init failed\n"
+                        sem.signal()
+                    default:
+                        break
+                    }
+                }
+                _ = sem.wait(timeout: .now() + 240)
+                self.send(Data(reply.utf8), on: connection)
+            }
+        case "SPTM_OBSERVE", "SPTM_WRITE_TEST":
+            guard parts.count >= 4 else {
+                send(Data("ERR usage: \(parts[0]) <token> <slide_hex> "
+                          + "<state_hex> [peer_hex]\n".utf8),
+                     on: connection)
+                return
+            }
+            let writeTest = parts[0] == "SPTM_WRITE_TEST"
+            let slide = parts[2]
+            let state = parts[3]
+            let peer: String? = parts.count >= 5 ? parts[4] : nil
+            let peerText = peer ?? ""
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                guard let self else { return }
+                var buf = [CChar](repeating: 0, count: 16384)
+                let rc: Int32 = buf.withUnsafeMutableBufferPointer { ptr in
+                    slide.withCString { slidePtr in
+                        state.withCString { statePtr in
+                            peerText.withCString { peerPtr in
+                                DemoCmdSPTM(slidePtr, statePtr, peerPtr,
+                                             writeTest ? 1 : 0,
+                                             ptr.baseAddress, buf.count)
+                            }
+                        }
+                    }
+                }
+                let text = String(cString: buf)
+                if rc == 0 {
+                    self.send(Data((text + "\n").utf8), on: connection)
+                } else {
+                    self.send(Data((text.isEmpty
+                                     ? "ERR sptm command failed\n"
+                                     : text).utf8), on: connection)
+                }
+            }
+        default:
+            send(Data("ERR unknown command\n".utf8), on: connection)
+        }
+    }
+
+    private func respondPull(on connection: NWConnection) {
         let logURL = URL(fileURLWithPath: NSHomeDirectory())
             .appendingPathComponent("Documents/Demo.log")
         do {

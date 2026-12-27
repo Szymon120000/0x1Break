@@ -34,6 +34,12 @@
 		A1000000000000000000002F /* utils.m in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000004C /* utils.m */; };
 		A10000000000000000000030 /* partial.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000050 /* partial.m */; };
 		A10000000000000000000031 /* log_pull_server.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000053 /* log_pull_server.swift */; };
+		A10000000000000000000032 /* demo_cmd.m in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000054 /* demo_cmd.m */; };
+		A10000000000000000000033 /* sptm_profile.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000055 /* sptm_profile.c */; };
+		A10000000000000000000034 /* sptm_fill.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000056 /* sptm_fill.c */; };
+		A10000000000000000000035 /* sptm_krw.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000057 /* sptm_krw.c */; };
+		A10000000000000000000036 /* sptm_exploit.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000058 /* sptm_exploit.c */; };
+		A10000000000000000000037 /* sptm_discover.c in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000059 /* sptm_discover.c */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -82,6 +88,12 @@
 		A20000000000000000000051 /* partial.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial/include/partial.h; sourceTree = "<group>"; };
 		A20000000000000000000052 /* partial_private.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = partial/include/partial_private.h; sourceTree = "<group>"; };
 		A20000000000000000000053 /* log_pull_server.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = log_pull_server.swift; sourceTree = "<group>"; };
+		A20000000000000000000054 /* demo_cmd.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = demo_cmd.m; sourceTree = "<group>"; };
+		A20000000000000000000055 /* sptm_profile.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sptm_profile.c; sourceTree = "<group>"; };
+		A20000000000000000000056 /* sptm_fill.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sptm_fill.c; sourceTree = "<group>"; };
+		A20000000000000000000057 /* sptm_krw.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sptm_krw.c; sourceTree = "<group>"; };
+		A20000000000000000000058 /* sptm_exploit.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sptm_exploit.c; sourceTree = "<group>"; };
+		A20000000000000000000059 /* sptm_discover.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = sptm_discover.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +116,7 @@
 				A40000000000000000000005 /* krw */,
 				A40000000000000000000008 /* kaslr */,
 				A40000000000000000000009 /* third_party */,
+				A4000000000000000000000A /* sptm */,
 				A40000000000000000000007 /* resources */,
 				A40000000000000000000003 /* Frameworks */,
 				A40000000000000000000004 /* Products */,
@@ -121,9 +134,22 @@
 				A20000000000000000000038 /* demo_app.swift */,
 				A20000000000000000000039 /* content_view.swift */,
 				A20000000000000000000053 /* log_pull_server.swift */,
+				A20000000000000000000054 /* demo_cmd.m */,
 				A2000000000000000000003A /* Assets.xcassets */,
 			);
 			path = app;
+			sourceTree = "<group>";
+		};
+		A4000000000000000000000A /* sptm */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000055 /* sptm_profile.c */,
+				A20000000000000000000056 /* sptm_fill.c */,
+				A20000000000000000000057 /* sptm_krw.c */,
+				A20000000000000000000058 /* sptm_exploit.c */,
+				A20000000000000000000059 /* sptm_discover.c */,
+			);
+			path = ../../sptm/device/src;
 			sourceTree = "<group>";
 		};
 		A40000000000000000000005 /* krw */ = {
@@ -296,6 +322,12 @@
 				A10000000000000000000023 /* demo_app.swift in Sources */,
 				A10000000000000000000024 /* content_view.swift in Sources */,
 				A10000000000000000000031 /* log_pull_server.swift in Sources */,
+				A10000000000000000000032 /* demo_cmd.m in Sources */,
+				A10000000000000000000033 /* sptm_profile.c in Sources */,
+				A10000000000000000000034 /* sptm_fill.c in Sources */,
+				A10000000000000000000035 /* sptm_krw.c in Sources */,
+				A10000000000000000000036 /* sptm_exploit.c in Sources */,
+				A10000000000000000000037 /* sptm_discover.c in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -340,7 +372,7 @@
 				ARCHS = arm64e;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/App",
@@ -348,9 +380,10 @@
 					"$(SRCROOT)/../sources/kaslr",
 					"$(SRCROOT)/../third_party/libgrabkernel2/include",
 					"$(SRCROOT)/../third_party/partial/include",
+					"$(SRCROOT)/../../sptm/device/include",
 				);
 				INFOPLIST_FILE = app/info.plist;
-				MARKETING_VERSION = 1.0.13;
+				MARKETING_VERSION = 1.0.14;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lcompression",
@@ -374,7 +407,7 @@
 				ARCHS = arm64e;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				GENERATE_INFOPLIST_FILE = NO;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/App",
@@ -382,9 +415,10 @@
 					"$(SRCROOT)/../sources/kaslr",
 					"$(SRCROOT)/../third_party/libgrabkernel2/include",
 					"$(SRCROOT)/../third_party/partial/include",
+					"$(SRCROOT)/../../sptm/device/include",
 				);
 				INFOPLIST_FILE = app/info.plist;
-				MARKETING_VERSION = 1.0.13;
+				MARKETING_VERSION = 1.0.14;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lcompression",

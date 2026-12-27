@@ -93,6 +93,20 @@ This fork turns `Demo` into a single-button **0x1Break** app:
   foreground app by device IP and pulling `Demo.log`. It retains the 1.0.12
   removal of Home Screen gravity, CoreMotion sampling, the DVD-logo overlay,
   and SpringBoard RemoteCall code from the Demo target.
+- Version 1.0.14 (build 15) extends the same token listener into a command
+  channel the host drives while the app is foregrounded: `STATUS` reports
+  version/machine/KRW state, `KRW_INIT` runs the one-button init remotely,
+  and `SPTM_OBSERVE` / `SPTM_WRITE_TEST` run the backend-neutral SPTM
+  discovery layer (`sptm/device/src/sptm_discover.c`) over Terminus KRW.
+  Observe derives and binds every read-derivable FILL (map pointer, both
+  indexes, gates) from validated reads and returns a JSON observation;
+  write-test additionally writes the shared entry's active counter +1
+  through KRW, reads it back, and restores it — only after a valid
+  preflight snapshot, and never with `kcall`.  Slide and state VAs remain
+  required caller-supplied inputs and fail closed when absent.  Host
+  driver: `terminus-ipa/demo/tools/demo_cmd.py`; falsifier check:
+  `sptm/tools/check_observations.py`.  No GAPF race trigger or protection
+  effect is claimed.
 - The theoretical SPTM research is not integrated into Demo. Its device
   adapter has no validated live trigger or required runtime values, so this
   build does not attempt or claim an SPTM bypass.

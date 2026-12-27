@@ -7658,3 +7658,41 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
 - **[DEVICE]** The supplied device IP is `192.168.1.37`. Device-side
   connectivity and log retrieval remain unverified until build 1.0.12 is
   installed, the Local Network prompt is accepted, and the app is running.
+
+## 109. SPTM discovery layer and 1.0.14 remote command channel
+
+- **[REPOSITORY]** New backend-neutral discovery layer in
+  `sptm/device/src/sptm_discover.c`: given only caller-supplied slide and
+  target/peer state VAs (fail-closed `SPTM_FILL_UNSET` with a blocker mask
+  and zero reads when absent), it reads and production-binds MAP_PTR, both
+  map indexes, both state gates, and the global gate/completion bytes,
+  reads the shared entry fields, computes F2 (disjoint entries) itself,
+  and runs the existing `sptm_exploit_preflight` snapshot cross-check.
+  `sptm_discover_write_test` is the single opt-in writing entry point:
+  valid preflight + `active+1 <= max` required, then KRW write of
+  `active+1`, readback, restore, verify; best-effort restore on backend
+  failure; never `kcall`.  Observations serialize to deterministic JSON.
+- **[REPOSITORY]** Host falsifier analyzer `sptm/tools/check_observations.py`
+  recomputes F1 (global/state gate bit0 clear, completion == 1) and F2
+  (disjoint entries) from raw JSON values and reports remaining C1-C5
+  gaps; exit 2 = falsified, 1 = malformed, 0 = incomplete/untested.
+- **[REPOSITORY]** Demo 1.0.14 (build 15) extends the port-8765 token
+  listener with `STATUS`, `KRW_INIT`, `SPTM_OBSERVE`, and
+  `SPTM_WRITE_TEST` commands (`demo_cmd.m` Terminus adapter over
+  `krw_kreadbuf`/`krw_kwritebuf`; host driver
+  `terminus-ipa/demo/tools/demo_cmd.py`).  PULL/log behavior is unchanged.
+- **[VERIFICATION]** Host-side: new discover/write-test harness (fake
+  backend, synthetic fixtures only) passes all cases including
+  no-headroom and gate-clear no-write paths; existing host model (388)
+  and device skeleton (2,781) suites still pass; both static audits pass;
+  `demo_cmd.m` and SPTM C files compile clean under `-Wall -Wextra
+  -Werror -pedantic` syntax checks; Swift files pass `swiftc -parse`.
+  No Xcode/iOS SDK is available locally, so the full Demo build is CI's.
+- **[NOT VERIFIED]** 1.0.14 has not been installed on a device. SPTM
+  slide/state VAs are still unknowns; observe/write-test cannot run
+  until a validated derivation supplies them. No GAPF race trigger,
+  counter anomaly on hardware, or protection effect is claimed.
+- **[SECURITY NOTE]** The command channel (including an explicit
+  counter-write test) rides the same unencrypted, token-authenticated
+  TCP listener as log pull; trusted private LAN only, token rotates per
+  launch, app must be foregrounded.

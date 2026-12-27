@@ -40,7 +40,7 @@ struct ContentView: View {
             .buttonStyle(.plain)
             .disabled(!isEnabled)
             if phase == .done {
-                Text("This build does not modify SpringBoard. The SPTM bypass is not implemented.")
+                Text("This build does not modify SpringBoard. SPTM test commands run over the token command channel.")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -66,7 +66,10 @@ struct ContentView: View {
                 Text("TCP port 8765; trusted local network only")
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                Text("Read-only log pull; no remote write commands")
+                Text("Token commands: STATUS / KRW_INIT / SPTM_OBSERVE / SPTM_WRITE_TEST")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                Text("SPTM_WRITE_TEST writes one counter and restores it; trusted LAN only")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
