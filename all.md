@@ -7602,14 +7602,19 @@ native macOS usbmuxd, device `00008130-00181469263A001C`).
   `objc:objectAtIndex: exception wait timed out after 15000 ms`. It produced
   no `GRAVITY result=APPLIED`; cleanup requires a full reboot before another
   Duo RemoteCall.
-- **[REPOSITORY]** The 1.0.11 Demo is being reduced to KASLR recovery and
+- **[REPOSITORY]** The 1.0.11 Demo is reduced to KASLR recovery and
   Terminus kernel read/write initialization. It no longer enters SpringBoard
   or installs an overlay. Gravity, CoreMotion sampling, DVD-logo animation,
   RemoteCall sources, and related UI/configuration are removed from the app.
   Earlier experiment records in this file remain historical.
+- **[BUILD]** Commit `77e78a633ec189e5ab982ba0929f508f9f46e769` passed the
+  static audit and GitHub Actions run `52028291509`, including unsigned build,
+  IPA packaging, and artifact upload. The IPA is version `1.0.11`, build `12`,
+  named `0x1Break-Terminus-unsigned-1.0.11.ipa`, and was copied to Downloads.
+  SHA-256: `bebfde6ff5332ae0c989219556ff41cd8ce496c23f43395b71389a62eb99860b`.
 - **[BLOCKER]** A live SPTM bypass cannot be implemented from the current
   theoretical model alone. Required runtime FILL values and a validated
   trigger are missing; the 0x1Break SPTM adapter callbacks still return
   `SPTM_NOT_IMPLEMENTED`. The app will not claim or simulate a live bypass.
-- **[NOT VERIFIED]** Build 1.0.11 and SPTM device execution are not verified
-  yet.
+- **[NOT VERIFIED]** SPTM device execution is not verified. Build success
+  does not establish that KRW initialization or any device operation succeeds.
